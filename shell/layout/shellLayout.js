@@ -24,7 +24,7 @@ export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
                         aria-label="Open page settings" data-i18n-aria-label="shell.openSettings">&#9881;</button>
             </div>
             <nav class="app-nav">
-                <a class="app-nav-link" data-shell-route="about" href="/" data-i18n="nav.about">About</a>
+                <a class="app-nav-link" data-shell-route="about" href="/" data-i18n="nav.about">Home</a>
                 <a class="app-nav-link" data-shell-route="bonus" href="/bonuses" data-i18n="nav.bonus">Bonuses</a>
                 <a class="app-nav-link" data-shell-route="item" href="/bonuses?v=i" data-i18n="nav.item">Items and Stats</a>
                 <a class="app-nav-link" data-shell-route="catalog" href="/items" data-i18n="nav.catalog">Item Catalog</a>
@@ -50,7 +50,7 @@ export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
         ${renderDrawerHeader({ closeAttributes: ' id="shell-mobile-close"', titleAttributes: ' data-i18n="shell.navigation"', title: 'Navigation' })}
         <div class="mobile-drawer-body">
             <div class="mobile-drawer-nav">
-                <a class="mobile-drawer-nav-btn" data-shell-route="about" href="/" data-i18n="nav.about">About</a>
+                <a class="mobile-drawer-nav-btn" data-shell-route="about" href="/" data-i18n="nav.about">Home</a>
                 <a class="mobile-drawer-nav-btn" data-shell-route="bonus" href="/bonuses" data-i18n="nav.bonus">Bonuses</a>
                 <a class="mobile-drawer-nav-btn" data-shell-route="item" href="/bonuses?v=i" data-i18n="nav.item">Items and Stats</a>
                 <a class="mobile-drawer-nav-btn" data-shell-route="catalog" href="/items" data-i18n="nav.catalog">Item Catalog</a>

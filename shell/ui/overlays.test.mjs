@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { openOverlay } from './overlays.js';
@@ -46,7 +46,7 @@ class Element extends EventTarget {
     }
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
-    getBoundingClientRect() { return { left: 270, bottom: 190 }; }
+    getBoundingClientRect() { return { left: 270, bottom: 190, height: this.offsetHeight }; }
     querySelector(selector) { return this.children[selector === 'button' ? 1 : 0]; }
     querySelectorAll() { return this.tabbable ?? []; }
     contains(child) { return child === this || this.children.some(element => element.contains(child)); }
@@ -120,6 +120,39 @@ test('anchored overlays clamp to the viewport and clean up resize and Escape', (
     overlay.close({ restoreFocus: true });
     assert.equal(key(doc, 'Escape').defaultPrevented, false);
     assert.equal(closed, 1);
+});
+
+test('opt-in desktop bounds follow the navigation edge and constrain height on resize', () => {
+    const { doc, view, observers, trigger } = fixture();
+    const navigation = doc.createElement();
+    let navBottom = 64;
+    navigation.getBoundingClientRect = () => ({ bottom: navBottom });
+    const overlay = openOverlay(trigger, {
+        title: 'Details',
+        desktopVerticalBounds: { topBoundary: navigation, inset: 16 }
+    });
+    const { panel } = overlay;
+    assert.equal(observers[0].element, navigation);
+    assert.equal(panel.style.maxHeight, '124px');
+    assert.equal(panel.style.top, '124px');
+    assert.equal(panel.style.left, '192px');
+
+    panel.style.top = '-30px';
+    observers[0].callback();
+    assert.equal(panel.style.top, '80px');
+
+    navBottom = 100;
+    observers[0].callback();
+    assert.equal(panel.style.top, '116px');
+    assert.equal(panel.style.maxHeight, '88px');
+
+    panel.offsetHeight = 60;
+    view.innerHeight = 210;
+    view.dispatchEvent(new Event('resize'));
+    assert.equal(panel.style.top, '116px');
+    assert.equal(panel.style.maxHeight, '78px');
+    overlay.close();
+    assert.equal(observers[0].disconnected, true);
 });
 
 test('legacy callers retain text, same-trigger toggling and boolean close', () => {

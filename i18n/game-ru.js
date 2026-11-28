@@ -89,6 +89,10 @@ export default {
     "max": "МАКС",
     "nextTier": "Карточек до след. ранга"
   },
+  "combatUi": {
+    "auto_fight": "Автобой",
+    "skills": "Навыки"
+  },
   "difficulty": {
     "hard": "Сложно",
     "nightmare": "Кошмар",
@@ -1383,8 +1387,10 @@ export default {
   "stat": {
     "ash_upgrades_discount": "Скидка на улучшения за пепел",
     "attack": "АТК",
+    "attack_speed": "Скор. атаки",
     "card_drop_chance": "Шанс выпадения карт",
     "combat_experience": "Боевой Опыт",
+    "combat_multiloot": "Доп. добыча в бою",
     "combat_offline_gains": "Боевой Офлайн Доход",
     "crit_chance": "Крит. Шанс",
     "crit_damage": "Крит. Урон",
@@ -1404,8 +1410,10 @@ export default {
     "mining_multiloot": "Мульт. горн. дела",
     "mining_offline_gains": "Офлайн Доход Горного Дела",
     "mining_power": "Сила горн. дела",
+    "movement_speed": "Скор. движ.",
     "offline_gains": "Офлайн Доход",
     "phys_defence": "Физ. Защита",
+    "respawn_time": "Скор. возр. монстров",
     "rune_drop_chance": "Шанс выпадения рун",
     "sacrifice_max_level": "Максимальный уровень улучшений Жертвоприношения",
     "sand_income": "Песочные часы: доход песка",

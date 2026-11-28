@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import en from '../../i18n/ui-en.js';
+import ru from '../../i18n/ui-ru.js';
+import gameEn from '../../i18n/game-en.js';
+import gameRu from '../../i18n/game-ru.js';
+import { hasDisplayLabel, setLocale, translateLabel } from '../../i18n/locale.js';
+import { buildCatalog, catalogFilterTypes, filterCatalog, parseCatalogFilters } from '../../items/catalog.js';
+import { resolveTopLevelRoute } from '../routing/routeResolver.js';
+import { resolveToolsRouteState } from '../../tools/app/urlState.js';
+import { hasHomepageOverlay, renderAboutSectionMarkup, renderMechanicsOverlayMarkup, renderHomepageDetailMarkup, resolveHomepageDetail } from './aboutSection.js';
+import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+
+const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const definitions = readJson('../../bonuses/bonuses.json').bonus_types;
+const itemData = readJson('../../items/items.json');
+const itemSources = readJson('../../items/item-sources.json');
+const cardData = readJson('../../cards/cards.json');
+const mechanicsCards = homepageSections.flatMap(section => section.cards);
+const cards = [...homepageGoals, ...mechanicsCards];
+const destinations = [
+    ...cards.flatMap(card => [card.primary, ...(card.related ?? [])].filter(Boolean)),
+    ...homepageGoals.flatMap(card => card.links)
+];
+
+test('compact gameplay goals preserve direct links and only the two pilot entries expose new detail URLs', () => {
+    const markup = renderAboutSectionMarkup(definitions);
+    const search = markup.indexOf('id="home-search-slot"');
+    const mechanics = markup.indexOf('home-section-mechanics');
+    const gameplay = markup.indexOf('home-section-goals');
+    assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
+    const goals = markup.slice(gameplay);
+    assert.equal(homepageGoals.length, 9);
+    assert.equal(mechanicsCards.length, 11);
+    assert.ok(mechanicsCards.every(hasHomepageOverlay));
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 12);
+    assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 9);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 8);
+    const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
+    const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
+    assert.equal(statLists.length, goalsWithStats.length);
+    statLists.forEach(([, markup], index) => {
+        assert.equal((markup.match(/<li><a class="home-text-link home-stat-link"/g) ?? []).length,
+            goalsWithStats[index].stats.length);
+        assert.doesNotMatch(markup, /<\/li>\s*,|<button/);
+    });
+    assert.match(goals, /href="\/tools\?x=a"/);
+    assert.match(goals, /href="\/bonuses\?b=sgs"/);
+    assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
+    assert.equal((goals.match(/<button/g) ?? []).length, 1);
+    assert.match(goals, /data-home-detail="kill-faster"/);
+    assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
+    assert.match(markup, /id="home-search-slot"/);
+    assert.doesNotMatch(markup, /<input|home\.(guides|questions|database|tools)"/);
+    assert.equal(homepageGuides.length, 0);
+});
+
+test('Kill faster keeps the compact reference order and separate detail and calculator actions', () => {
+    const markup = renderAboutSectionMarkup(definitions);
+    const card = markup.match(/<article class="home-goal home-goal-pilot[^"]*">([\s\S]*?)<\/article>/)?.[1].trim();
+    assert.ok(card);
+    assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy"><\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="home-text-link home-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
+    assert.doesNotMatch(card, /<ul|<li|home-goal-links/);
+    assert.equal(en['home.pilot.details'], 'How to improve efficiency →');
+    assert.equal(ru['home.pilot.details'], 'Как повысить эффективность →');
+});
+
+test('all mechanics overlays render their destinations as compact text links', () => {
+    for (const card of mechanicsCards.filter(card => !card.detail)) {
+        const markup = renderMechanicsOverlayMarkup(card, definitions);
+        const expectedStats = card.stats.map(id => bonusDestination(id, definitions));
+        const expectedTools = [card.primary, ...(card.related ?? [])].filter(Boolean);
+        const links = Array.from(markup.matchAll(/<li><a class="([^"]+)" href="([^"]+)"/g),
+            ([, classes, href]) => [classes, href.replaceAll('&amp;', '&')]);
+        assert.deepEqual(links, [
+            ...expectedStats.map(link => ['home-text-link home-stat-link', link.href]),
+            ...expectedTools.map(link => [
+                link.href.startsWith('/tools?') ? 'home-text-link home-calculator-link' : 'home-text-link',
+                link.href
+            ])
+        ], card.label);
+        assert.equal(markup.includes('class="home-overlay-links"'), expectedTools.length > 0, card.label);
+        assert.match(markup, /class="home-overlay-stats"/, card.label);
+        assert.doesNotMatch(markup, /<p|<button|ui-button|overlaySummary/, card.label);
+    }
+    const unavailable = renderMechanicsOverlayMarkup(mechanicsCards.find(card => !card.detail), [], true);
+    assert.match(unavailable, /href="\/bonuses" data-shell-link><span data-i18n="home.statsUnavailable"/);
+});
+
+test('pilot articles keep the reference structure, localized copy, and exact destinations', () => {
+    for (const [id, detail] of Object.entries(homepageDetails)) {
+        assert.equal(resolveHomepageDetail(`?other=1&detail=${id}`), id);
+        const markup = renderHomepageDetailMarkup(detail, definitions);
+        for (const [, label] of markup.matchAll(/data-i18n="([^"]+)"/g)) {
+            if (label.startsWith('stat:')) {
+                const id = label.slice('stat:'.length);
+                assert.ok(gameEn.stat[id] && gameRu.stat[id], id);
+            } else {
+                assert.ok(en[label]?.trim() && ru[label]?.trim(), label);
+            }
+        }
+        for (const block of detail.blocks) {
+            const stats = [
+                ...(block.stats ?? []),
+                ...(block.groups ?? []).flatMap(group => group.stats),
+                ...(block.inline?.stat ? [block.inline.stat] : [])
+            ];
+            for (const stat of stats) {
+                assert.ok(markup.includes(`href="${bonusDestination(stat, definitions).href}"`), stat);
+                assert.ok(markup.includes(`data-i18n="stat:${stat}"`), stat);
+            }
+            for (const paragraph of block.paragraphs ?? []) {
+                assert.ok(markup.includes(`<p data-i18n="${paragraph}"`), paragraph);
+            }
+        }
+        assert.ok(markup.lastIndexOf('home.pilot.tools') > markup.lastIndexOf('home-detail-stat-links'));
+        assert.match(markup, /class="home-detail-tool"[\s\S]*?href="\/tools\?x=a"/);
+    }
+    assert.equal(resolveHomepageDetail('?detail=constructor'), null);
+    assert.equal(resolveHomepageDetail('?detail=mining'), null);
+    assert.equal(resolveHomepageDetail(''), null);
+
+    const combat = renderHomepageDetailMarkup(homepageDetails.combat, definitions);
+    assert.match(combat, /href="\/cards"[^>]*><span data-i18n="home.pilot.monsters"/);
+    assert.equal((combat.match(/class="home-detail-pair"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="home-detail-mode ui-surface-panel ui-surface-radius-sm"/g) ?? []).length, 4);
+    assert.equal((combat.match(/class="home-detail-checks"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="home-detail-mark is-positive"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="home-detail-mark is-negative"/g) ?? []).length, 2);
+    assert.match(combat, /<p><a [^>]*href="\/bonuses\?b=caf"[^>]*>[\s\S]*?home.pilot.afkRoleCopy/);
+
+    const kill = renderHomepageDetailMarkup(homepageDetails['kill-faster'], definitions);
+    assert.equal((kill.match(/class="home-detail-section home-detail-with-icon"/g) ?? []).length, 4);
+    const headingWithIcon = /<h3 class="home-detail-heading"><img class="home-detail-icon"[^>]*><span/g;
+    assert.equal([...combat.matchAll(headingWithIcon)].length, 3);
+    assert.equal([...kill.matchAll(headingWithIcon)].length, 4);
+    assert.match(combat, /<h3 class="home-detail-heading"><span data-i18n="home.pilot.afkRole"><\/span><\/h3>/);
+    assert.equal((kill.match(/href="\/tools\?x=a"/g) ?? []).length, 2);
+    assert.match(kill, /<p><span data-i18n="home.pilot.damageCheck"><\/span><a [^>]*href="\/tools\?x=a"/);
+});
+
+test('homepage stat references resolve to exact bonus definitions, including duplicate compact keys', () => {
+    for (const id of new Set([...cards.flatMap(card => card.stats ?? []), 'rift_worker', 'sand_income'])) {
+        const destination = bonusDestination(id, definitions);
+        assert.ok(destination, id);
+        const value = new URL(destination.href, 'https://evitania.local').searchParams.get('b');
+        assert.equal(definitions.find(entry => entry.key === value)?.id ?? value, id);
+        assert.ok(hasDisplayLabel(destination.label), destination.label);
+    }
+});
+
+test('homepage links use supported routes, visible catalog filters, and supported tool selections', () => {
+    const catalog = buildCatalog(itemData, itemSources, cardData);
+    const types = catalogFilterTypes(catalog).filter(type => !itemSources.hidden_type_filters.includes(type));
+    const mechanics = [...new Set(catalog.flatMap(item => [...item.mechanics]))]
+        .filter(mechanic => !itemSources.hidden_mechanic_filters.includes(mechanic));
+    for (const destination of new Set(destinations)) {
+        const url = new URL(destination.href, 'https://evitania.local');
+        const routeId = resolveTopLevelRoute(url.pathname);
+        assert.notEqual(routeId, 'about', destination.href);
+        if (routeId === 'catalog' && url.search) {
+            const filters = parseCatalogFilters(url.search, types, mechanics, itemSources.filter_keys);
+            assert.ok(filters.mechanic, destination.href);
+            if (url.searchParams.has('t')) assert.ok(filters.type, destination.href);
+            assert.ok(filterCatalog(catalog, filters).length, destination.href);
+        }
+        if (routeId === 'tools' && url.search) {
+            const state = resolveToolsRouteState(url.search);
+            assert.ok(['a', 's', 'e', 'c', 'h'].includes(state.calc), destination.href);
+            if (url.searchParams.has('em')) assert.equal(state.engineeringMode, 'throughput_calc');
+        }
+    }
+});
+
+test('homepage sprite IDs exist and all custom copy has matching locale entries', () => {
+    const itemIds = new Set(itemData.map(item => item.id));
+    for (const card of cards) {
+        assert.ok(card.icon[0], card.label);
+        if (card.icon[1]) assert.ok(itemIds.has(card.icon[1]), card.icon[1]);
+    }
+    const keys = new Set([
+        ...Object.keys(en).filter(key => key.startsWith('home.')),
+        ...Object.keys(ru).filter(key => key.startsWith('home.')),
+        ...cards.flatMap(card => [card.label, card.description, card.summary].filter(Boolean)),
+        ...destinations.map(link => link.note).filter(Boolean),
+        ...destinations.filter(link => !link.displayLabel).map(link => link.label)
+    ]);
+    for (const key of keys) {
+        if (key.includes(':')) continue;
+        assert.ok(en[key] && ru[key], key);
+    }
+    setLocale('ru');
+    try {
+        for (const destination of destinations.filter(link => link.displayLabel)) {
+            assert.notEqual(translateLabel(destination.label), destination.label);
+        }
+    } finally {
+        setLocale('en');
+    }
+});

@@ -1,45 +1,457 @@
-import { buildTopLevelHref } from '../routing/routeResolver.js?v=e9b5811898';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=d4fa2391a3';
+import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
+import { openOverlay } from '../ui/overlays.js';
+import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
-export function renderAboutSectionMarkup() {
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
+
+function escapeMarkup(value) {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+function labelMarkup({ label, displayLabel }, tag = 'span') {
+    const escaped = escapeMarkup(label);
+    return displayLabel
+        ? `<${tag} data-home-display="${escaped}">${escapeMarkup(translateLabel(label))}</${tag}>`
+        : `<${tag} data-i18n="${escaped}"></${tag}>`;
+}
+
+function linkAttributes(destination, shellNavigation = true) {
+    if (!shellNavigation) return `href="${escapeMarkup(destination.href)}"`;
+    const route = destination.route && !destination.href.includes('?')
+        ? ` data-shell-route="${destination.route}"`
+        : '';
+    return `href="${escapeMarkup(destination.href)}" data-shell-link${route}`;
+}
+
+function renderLink(destination, classes, shellNavigation, icon = '') {
+    return `<a class="${classes}" ${linkAttributes(destination, shellNavigation)}>${icon}${labelMarkup(destination)}</a>`;
+}
+
+export function hasHomepageOverlay(card) {
+    return Boolean(card.detail || card.stats?.length || card.related?.length);
+}
+
+function renderIcon([fallback, sprite]) {
+    return `<span class="home-icon" aria-hidden="true"${sprite ? ` data-home-sprite="${sprite}"` : ''}>${fallback}</span>`;
+}
+
+function renderCard(card, sectionIndex, cardIndex) {
+    const hasOverlay = hasHomepageOverlay(card);
+    const tag = hasOverlay ? 'button' : 'a';
+    const attributes = hasOverlay
+        ? `type="button" aria-haspopup="dialog" aria-expanded="false" data-home-card="${sectionIndex}:${cardIndex}"${card.detail ? ` data-home-detail="${card.detail}"` : ''}`
+        : linkAttributes(card.primary);
+    return `<${tag} class="home-card ui-surface-link ui-surface-radius-sm" ${attributes}>
+        ${renderIcon(card.icon)}
+        <span class="home-card-text">
+            ${labelMarkup(card, 'strong')}
+            ${card.description ? labelMarkup({ label: card.description }, 'small') : ''}
+        </span>
+        ${hasOverlay ? '<span class="home-card-arrow" aria-hidden="true">›</span>' : ''}
+    </${tag}>`;
+}
+
+function renderStatLinks(card, definitions, failed = false) {
+    const links = failed
+        ? [{ label: 'home.statsUnavailable', href: '/bonuses' }]
+        : card.stats.map(id => bonusDestination(id, definitions)).filter(Boolean);
+    return renderTextLinks(links, 'home-text-link home-stat-link');
+}
+
+function renderTextLinks(links, classes) {
+    return links.map(link => `<li>${renderLink(link, classes)}</li>`).join('');
+}
+
+function renderResourceLink(link, showCalculatorIcon = false) {
+    if (!link.href.startsWith('/tools?')) return renderLink(link, 'home-text-link');
+    const icon = showCalculatorIcon ? '<span class="home-calculator-icon" aria-hidden="true">🧮</span>' : '';
+    return renderLink(link, 'home-text-link home-calculator-link', true, icon);
+}
+
+function renderResourceItem(link, showCalculatorIcon = false) {
+    return `<li>${renderResourceLink(link, showCalculatorIcon)}${link.note
+        ? ` <span class="home-link-note">${labelMarkup({ label: link.note })}</span>` : ''}</li>`;
+}
+
+function renderKillFasterGoal(card) {
+    return `<article class="home-goal home-goal-pilot ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
+        <header class="home-goal-heading">
+            ${renderIcon(card.icon)}
+            ${labelMarkup(card, 'h3')}
+        </header>
+        ${labelMarkup({ label: card.description }, 'p')}
+        <button type="button" class="home-detail-trigger home-text-link ui-button-text" data-home-detail="${card.detail}"
+            aria-haspopup="dialog" aria-expanded="false" data-i18n="home.pilot.details"
+            data-i18n-aria-label="home.pilot.killDetails"></button>
+        <div class="home-goal-pilot-divider" aria-hidden="true"></div>
+        ${renderResourceLink(card.links[0], true)}
+    </article>`;
+}
+
+function renderGoal(card, index, definitions) {
+    if (card.detail === 'kill-faster') return renderKillFasterGoal(card);
+    const stats = card.stats?.length
+        ? `<ul class="home-goal-stats" role="list" data-home-goal-stats="${index}">${renderStatLinks(card, definitions)}</ul>`
+        : '';
+    return `<article class="home-goal ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
+        <div class="home-goal-heading">
+            ${renderIcon(card.icon)}
+            ${labelMarkup(card, 'h3')}
+        </div>
+        ${labelMarkup({ label: card.description }, 'p')}
+        ${stats}
+        <ul class="home-goal-links">
+            ${card.links.map(link => renderResourceItem(link, true)).join('')}
+        </ul>
+    </article>`;
+}
+
+const compactLink = 'home-compact-link ui-button-surface ui-button-action';
+
+function renderLinkSection({ id, links, shellNavigation }) {
+    return `<section class="ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
+        <h2 data-i18n="home.${id}"></h2>
+        <div class="home-link-grid">${links.map(link => renderLink(link, compactLink, shellNavigation)).join('')}</div>
+    </section>`;
+}
+
+export function renderAboutSectionMarkup(definitions = []) {
     return `
         <div class="layout about-view about-mobile-browser">
-            <main class="content-center">
-                <section class="about-shell">
-                    <div class="about-hero">
-                        <div class="about-eyebrow" data-i18n="about.eyebrow">Evitania Reference</div>
-                        <h1 class="about-title" data-i18n="about.title">Everything is grouped under one menu.</h1>
-                        <p class="about-copy" data-i18n="about.copy">Use the sections above to move between bonuses, items, cards, and calculators without bouncing through separate controls.</p>
-                    </div>
-
-                    <div class="about-grid">
-                        <a class="about-card" data-shell-link data-shell-route="bonus" href="${buildTopLevelHref('bonuses')}">
-                            <span class="about-card-kicker" data-i18n="nav.bonus">Bonuses</span>
-                            <strong data-i18n="about.bonus.title">Browse all bonus sources</strong>
-                            <span data-i18n="about.bonus.copy">Find a bonus and see where it comes from, what affects it, and how much you can stack.</span>
-                        </a>
-                        <a class="about-card" data-shell-link data-shell-route="item" href="/bonuses?v=i">
-                            <span class="about-card-kicker" data-i18n="nav.item">Items and Stats</span>
-                            <strong data-i18n="about.item.title">Browse items and stat details</strong>
-                            <span data-i18n="about.item.copy">Inspect item categories, slots, and embedded stat breakdowns in one place.</span>
-                        </a>
-                        <a class="about-card" data-shell-link data-shell-route="cards" href="${buildTopLevelHref('cards')}">
-                            <span class="about-card-kicker" data-i18n="nav:cards">Cards</span>
-                            <strong data-i18n="about.cards.title">Open the cards viewer</strong>
-                            <span data-i18n="about.cards.copy">Browse cards, bonuses, drops, and tiers.</span>
-                        </a>
-                        <a class="about-card" data-shell-link data-shell-route="smith" href="${buildTopLevelHref('smith')}">
-                            <span class="about-card-kicker" data-i18n="nav:smith">Smithing</span>
-                            <strong data-i18n="about.smith.title">Browse craftable smith gear</strong>
-                            <span data-i18n="about.smith.copy">Inspect item stats, tab layouts, and recipe requirements in one place.</span>
-                        </a>
-                        <a class="about-card" data-shell-link data-shell-route="tools" href="${buildTopLevelHref('tools')}">
-                            <span class="about-card-kicker" data-i18n="nav.tools">Calculators</span>
-                            <strong data-i18n="about.tools.title">Use planning tools</strong>
-                            <span data-i18n="about.tools.copy">Open calculators and planning panels.</span>
-                        </a>
-                    </div>
+            <div class="content-center about-shell">
+                <div class="home-hero" id="home-search-slot">
+                    <h1>${labelMarkup({ label: 'home.title' })}</h1>
+                    <p>${labelMarkup({ label: 'home.intro' })}</p>
+                </div>
+                ${homepageSections.map(({ id, cards }, sectionIndex) => `
+                    <section class="home-section home-section-${id}">
+                        <h2>${labelMarkup({ label: `home.${id}` })}</h2>
+                        <div class="home-grid">${cards.map((card, index) => renderCard(card, sectionIndex, index)).join('')}</div>
+                    </section>
+                `).join('')}
+                <section class="home-section home-section-goals">
+                    <h2>${labelMarkup({ label: 'home.goals' })}</h2>
+                    <div class="home-goal-grid">${homepageGoals.map((card, index) => renderGoal(card, index, definitions)).join('')}</div>
                 </section>
-            </main>
+                ${homepageGuides.length ? renderLinkSection({ id: 'guides', links: homepageGuides, shellNavigation: false }) : ''}
+            </div>
         </div>
     `;
+}
+
+async function readHomepageData(url) {
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
+    return response.json();
+}
+
+function atlasForItem(item, manifest) {
+    const path = item?.icon ?? item?.image;
+    if (!path) return null;
+    const original = new URL(path, new URL('/items/', atlasUrl));
+    return atlasSourcePathToImageAsset(manifest, original.pathname, value => new URL(value, atlasUrl).href)
+        ?? original.href;
+}
+
+function loadSprite(url) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.addEventListener('load', resolve, { once: true });
+        image.addEventListener('error', reject, { once: true });
+        image.src = url;
+    });
+}
+
+async function enhanceHomepageIcons(mount) {
+    const [items, manifest, { createAssetNode }] = await Promise.all([
+        readHomepageData('/items/items.json'),
+        readHomepageData(atlasUrl).catch(() => null),
+        import('../../smith/module.js?v=2e57e78974')
+    ]);
+    const itemsById = new Map(items.map(item => [item.id, item]));
+    const preloads = new Map();
+    await Promise.all([...mount.querySelectorAll('[data-home-sprite]')].map(async slot => {
+        const asset = atlasForItem(itemsById.get(slot.dataset.homeSprite), manifest);
+        if (!asset) return;
+        const url = asset.url ?? asset;
+        if (!preloads.has(url)) preloads.set(url, loadSprite(url));
+        try {
+            await preloads.get(url);
+            slot.replaceChildren(createAssetNode(asset, '', 'home-sprite'));
+        } catch {
+            // The fixed-size slot already contains the approved fallback icon.
+        }
+    }));
+}
+
+function renderOverlayGroup(label, listClass, links) {
+    if (!links) return '';
+    return `<section>
+        <h4 data-i18n="${label}"></h4>
+        <ul class="${listClass}" role="list">${links}</ul>
+    </section>`;
+}
+
+export function renderMechanicsOverlayMarkup(card, definitions, failed = false) {
+    const destinations = [card.primary, ...(card.related ?? [])].filter(Boolean);
+    const tools = destinations.map(link => `<li>${renderResourceLink(link)}</li>`).join('');
+    const stats = card.stats?.length ? renderStatLinks(card, definitions, failed) : '';
+    return `
+        ${renderOverlayGroup('home.stats', 'home-overlay-stats', stats)}
+        ${renderOverlayGroup('home.related', 'home-overlay-links', tools)}
+    `;
+}
+
+const detailSprites = {
+    attack: '/items/images/gear/act1/copper_sword.png',
+    time: '/items/images/usables/1_hour_hourglass.png',
+    armor: '/bonuses/images/hourglass/phys_defence.png',
+    afk: '/bonuses/images/hourglass/combat_offline_gains.png'
+};
+
+function renderDetailIcon(icon) {
+    if (icon === 'calculator') {
+        return '<svg class="home-detail-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg>';
+    }
+    return `<img class="home-detail-icon" src="${detailSprites[icon]}" alt="">`;
+}
+
+function renderDetailChecks(checks) {
+    return `<div class="home-detail-checks">${checks.map(([label, positive]) => `
+        <div>
+            <svg class="home-detail-mark ${positive ? 'is-positive' : 'is-negative'}" viewBox="0 0 16 16" aria-hidden="true"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${positive ? 'M3 8l3 3 7-7' : 'M4 4l8 8m0-8-8 8'}"/></svg>
+            ${labelMarkup({ label })}
+        </div>`).join('')}</div>`;
+}
+
+function renderDetailHeading(label, icon) {
+    return `<h3 class="home-detail-heading">${icon ? renderDetailIcon(icon) : ''}${labelMarkup({ label })}</h3>`;
+}
+
+function renderDetailComparison(panels) {
+    return `<div class="home-detail-pair">${panels.map(({ heading, paragraph, icon, checks }) => `
+        <section class="home-detail-mode ui-surface-panel ui-surface-radius-sm">
+            ${renderDetailHeading(heading, icon)}
+            ${labelMarkup({ label: paragraph }, 'p')}
+            ${checks ? renderDetailChecks(checks) : ''}
+        </section>`).join('')}</div>`;
+}
+
+function renderDetailStat(id, definitions) {
+    const label = `stat:${id}`;
+    const destination = bonusDestination(id, definitions);
+    return destination
+        ? renderLink({ ...destination, label, displayLabel: false }, 'home-text-link home-stat-link')
+        : labelMarkup({ label });
+}
+
+function renderDetailStatGroup(stats, definitions) {
+    return `<div class="home-detail-stat-links">${stats.map(id => renderDetailStat(id, definitions)).join('')}</div>`;
+}
+
+function renderDetailInline({ before, link, stat, after, punctuation = '' }, definitions) {
+    return `<p>${before ? labelMarkup({ label: before }) : ''}${link
+        ? renderResourceLink(link)
+        : renderDetailStat(stat, definitions)}${after ? labelMarkup({ label: after }) : ''}${punctuation}</p>`;
+}
+
+function renderDetailTool(tool) {
+    return `<div class="home-detail-tool">
+        ${renderDetailIcon('calculator')}
+        <div>
+            ${renderResourceLink(tool)}
+            ${labelMarkup({ label: tool.note }, 'p')}
+        </div>
+    </div>`;
+}
+
+function renderDetailBlock(block, definitions) {
+    const { heading, paragraphs = [], inline, resource, panels, groups, stats, tool, icon, sideIcon, divided } = block;
+    const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
+    const content = `
+        ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
+        ${inline ? renderDetailInline(inline, definitions) : ''}
+        ${resource ? renderLink(resource, 'home-text-link') : ''}
+        ${panels ? renderDetailComparison(panels) : ''}
+        ${groups ? groups.map(group => `<div class="home-detail-stat-group">
+            ${labelMarkup({ label: group.heading }, 'strong')}
+            ${renderDetailStatGroup(group.stats, definitions)}
+        </div>`).join('') : ''}
+        ${stats ? renderDetailStatGroup(stats, definitions) : ''}
+        ${tool ? renderDetailTool(tool) : ''}`;
+
+    if (sideIcon) {
+        return `<section class="home-detail-section home-detail-with-icon">
+            ${headingMarkup}
+            <div class="home-detail-section-copy">${content}</div>
+        </section>`;
+    }
+    return divided ? `<section class="home-detail-section">${headingMarkup}${content}</section>` : headingMarkup + content;
+}
+
+export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
+    return `<article class="home-detail-article">
+        ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, 'home-text-link') : ''}
+        ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
+    </article>`;
+}
+
+function setOverlayTitle(overlay, title) {
+    const heading = overlay.panel.querySelector('.shell-popover-title');
+    heading.textContent = title;
+    if (overlay.panel.classList.contains('home-detail-overlay')) {
+        heading.insertAdjacentHTML('afterbegin', renderDetailIcon('attack'));
+    }
+}
+
+export function resolveHomepageDetail(search) {
+    const id = new URLSearchParams(search).get('detail');
+    return Object.hasOwn(homepageDetails, id) ? id : null;
+}
+
+function translatePilotCopy(root) {
+    const nodes = root.querySelectorAll('[data-i18n^="home.pilot."], [data-i18n="home.killCopy"]');
+    if (!nodes.length) return;
+    const terms = {
+        attack: gameTerm('stat', 'attack'),
+        attackSpeed: gameTerm('stat', 'attack_speed'),
+        movementSpeed: gameTerm('stat', 'movement_speed'),
+        respawnTime: gameTerm('stat', 'respawn_time'),
+        hp: gameTerm('stat', 'hp'),
+        defence: gameTerm('stat', 'phys_defence'),
+        offlineGains: gameTerm('stat', 'combat_offline_gains'),
+        autoFight: gameTerm('combatUi', 'auto_fight'),
+        skills: gameTerm('combatUi', 'skills')
+    };
+    for (const node of nodes) node.textContent = t(node.dataset.i18n, terms);
+}
+
+function renderOverlayBody(overlay, entry, definitions, failed) {
+    overlay.body.innerHTML = entry.detail
+        ? renderHomepageDetailMarkup(entry.detail, definitions, failed)
+        : renderMechanicsOverlayMarkup(entry.card, definitions, failed);
+    translateMarkup(overlay.body);
+    translatePilotCopy(overlay.body);
+    overlay.position();
+}
+
+export function bindAboutSection(mount) {
+    const view = mount.ownerDocument.defaultView;
+    let active;
+    let routeClosing = false;
+    let statDefinitions = [];
+    let failed = false;
+
+    const loadStats = readHomepageData('/bonuses/bonuses.json')
+        .then(data => { statDefinitions = data.bonus_types; })
+        .catch(() => { failed = true; })
+        .then(() => {
+            for (const node of mount.querySelectorAll('[data-home-goal-stats]')) {
+                const card = homepageGoals[Number(node.dataset.homeGoalStats)];
+                node.innerHTML = renderStatLinks(card, statDefinitions, failed);
+                translateMarkup(node);
+            }
+        });
+
+    translatePilotCopy(mount);
+
+    function refreshLanguage() {
+        translatePilotCopy(mount);
+        for (const node of mount.querySelectorAll('[data-home-display]')) {
+            node.textContent = translateLabel(node.dataset.homeDisplay);
+        }
+        if (!active) return;
+        const { overlay } = active;
+        const title = active.title();
+        overlay.panel.setAttribute('aria-label', title);
+        setOverlayTitle(overlay, title);
+        overlay.panel.querySelector('.ui-overlay-close').setAttribute('aria-label', t('catalog.close'));
+        for (const node of overlay.body.querySelectorAll('[data-home-display]')) {
+            node.textContent = translateLabel(node.dataset.homeDisplay);
+        }
+        translateMarkup(overlay.body);
+        translatePilotCopy(overlay.body);
+        overlay.position();
+    }
+
+    function updateDetailUrl(id) {
+        const url = new URL(view.location.href);
+        if (id) url.searchParams.set('detail', id);
+        else url.searchParams.delete('detail');
+        const method = id ? 'pushState' : 'replaceState';
+        view.history[method](view.history.state, '', url);
+    }
+
+    function showEntry(trigger, entry) {
+        const title = entry.detail ? () => t(entry.detail.title) : () => trigger.querySelector('strong').textContent;
+        const navigation = entry.detail && mount.ownerDocument.getElementById('shell-shared-header');
+        const overlay = openOverlay(trigger, {
+            title: title(),
+            closeLabel: t('catalog.close'),
+            panelClass: 'home-overlay',
+            bodyClass: 'home-overlay-content',
+            desktopVerticalBounds: navigation ? { topBoundary: navigation, inset: 16 } : undefined,
+            mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
+            onClose() {
+                active = null;
+                if (!routeClosing && entry.id && resolveHomepageDetail(view.location.search) === entry.id) {
+                    updateDetailUrl(null);
+                }
+            }
+        });
+        overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
+        if (entry.detail) {
+            overlay.panel.classList.add('home-detail-overlay');
+            overlay.body.classList.add('home-detail-content');
+            setOverlayTitle(overlay, title());
+        }
+        active = { overlay, title };
+        renderOverlayBody(overlay, entry, statDefinitions, failed);
+        if ((entry.detail || entry.card?.stats?.length) && !statDefinitions.length && !failed) {
+            loadStats.then(() => {
+                if (active?.overlay === overlay) renderOverlayBody(overlay, entry, statDefinitions, failed);
+            });
+        }
+    }
+
+    function openDetail(trigger, id) {
+        if (active?.overlay.trigger === trigger) return;
+        showEntry(trigger, { id, detail: homepageDetails[id] });
+    }
+
+    function syncDetail(search) {
+        const id = resolveHomepageDetail(search);
+        if (!id) return;
+        const trigger = mount.querySelector(`[data-home-detail="${id}"]`);
+        if (!trigger) return;
+        trigger.scrollIntoView({ block: 'nearest' });
+        openDetail(trigger, id);
+    }
+
+    mount.addEventListener('click', event => {
+        const trigger = event.target.closest('[data-home-detail], [data-home-card]');
+        if (!trigger) return;
+        const { homeDetail, homeCard } = trigger.dataset;
+        if (homeDetail) {
+            if (resolveHomepageDetail(view.location.search) !== homeDetail) updateDetailUrl(homeDetail);
+            openDetail(trigger, homeDetail);
+            return;
+        }
+        const [section, index] = homeCard.split(':').map(Number);
+        showEntry(trigger, { card: homepageSections[section].cards[index] });
+    });
+
+    enhanceHomepageIcons(mount).catch(() => {});
+    return {
+        close() {
+            routeClosing = true;
+            active?.overlay.close();
+            routeClosing = false;
+        },
+        refreshLanguage,
+        syncDetail
+    };
 }

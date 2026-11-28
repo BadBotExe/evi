@@ -88,6 +88,10 @@
     "max": ["UI", "cards_max"],
     "nextTier": ["UI", "cards_until_next_tier"]
   },
+  "combatUi": {
+    "auto_fight": ["UI", "settings_binding_autofight"],
+    "skills": ["UI", "tal_skills"]
+  },
   "difficulty": {
     "hard": ["UI", "diff_1"],
     "nightmare": ["UI", "diff_2"],
@@ -1382,8 +1386,10 @@
   "stat": {
     "ash_upgrades_discount": ["Names", "stat_ashdiscount"],
     "attack": ["Names", "stat_patk"],
+    "attack_speed": ["Names", "stat_atkspd"],
     "card_drop_chance": ["Names", "stat_carddropchance"],
     "combat_experience": ["Names", "stat_combatexp"],
+    "combat_multiloot": ["Names", "stat_combatmultiloot"],
     "combat_offline_gains": ["Names", "stat_combatofflinerate"],
     "crit_chance": ["Names", "stat_critchance"],
     "crit_damage": ["Names", "stat_critdamage"],
@@ -1403,8 +1409,10 @@
     "mining_multiloot": ["Names", "stat_miningmultiloot"],
     "mining_offline_gains": ["Names", "stat_miningofflinerate"],
     "mining_power": ["Names", "stat_miningpower"],
+    "movement_speed": ["Names", "stat_movespeed"],
     "offline_gains": ["Names", "stat_offlinerate"],
     "phys_defence": ["Names", "stat_pdef"],
+    "respawn_time": ["Names", "stat_mobspawn"],
     "rune_drop_chance": ["Names", "stat_runedropchance"],
     "sacrifice_max_level": ["Names", "stat_sacrificeaddedmaxlevel"],
     "sand_income": ["Names", "stat_hourglasssandincome"],

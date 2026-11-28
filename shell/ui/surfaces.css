@@ -10,7 +10,7 @@
 .smith-browser-panel,
 .drop-panel,
 .browser-panel {
-    background: var(--bg-panel);
+    background: var(--surface-background, var(--bg-panel));
 }
 
 .ui-surface-row,

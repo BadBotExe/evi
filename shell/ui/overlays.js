@@ -34,7 +34,7 @@ export function openOverlay(trigger, settings) {
 }
 
 function showOverlay(trigger, {
-    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet'
+    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet', desktopVerticalBounds
 }, isolateMobile) {
     closeShellTextPopover();
 
@@ -50,6 +50,7 @@ function showOverlay(trigger, {
 
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
+    const clampPosition = (left, top) => clampPanel(panel, view, desktopVerticalBounds, left, top);
     let dragged = false;
     let resizeObserver;
     let releaseModal;
@@ -61,11 +62,11 @@ function showOverlay(trigger, {
         position() {
             if (mobile || !panel.isConnected) return;
             if (dragged) {
-                clampPanel(panel, view);
+                clampPosition();
                 return;
             }
             const anchor = trigger.getBoundingClientRect();
-            clampPanel(panel, view, anchor.left, anchor.bottom + EDGE_GAP);
+            clampPosition(anchor.left, anchor.bottom + EDGE_GAP);
         },
         close({ restoreFocus = false } = {}) {
             if (activeOverlay !== overlay) return;
@@ -98,10 +99,11 @@ function showOverlay(trigger, {
 
     if (modal) releaseModal = isolateModal(doc, view, panel, backdrop, closeButton, options);
     if (!mobile) {
-        configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, onDrag: () => { dragged = true; } });
+        configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, clampPosition, onDrag: () => { dragged = true; } });
         if (view.ResizeObserver) {
-            resizeObserver = new view.ResizeObserver(() => clampPanel(panel, view));
+            resizeObserver = new view.ResizeObserver(() => clampPosition());
             resizeObserver.observe(panel);
+            if (desktopVerticalBounds) resizeObserver.observe(desktopVerticalBounds.topBoundary);
         }
         overlay.position();
     }
@@ -157,22 +159,31 @@ function mountOverlayFrame(doc, {
     return { panel, header, body, closeButton, backdrop };
 }
 
-function configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, onDrag }) {
+function configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, clampPosition, onDrag }) {
     doc.addEventListener('pointerdown', event => {
         if (!panel.contains(event.target) && !trigger.contains(event.target)) overlay.close();
     }, options);
-    view.addEventListener('resize', () => clampPanel(panel, view), options);
-    installPopoverDrag(panel, header, view, onDrag, options);
+    view.addEventListener('resize', () => clampPosition(), options);
+    installPopoverDrag(panel, header, clampPosition, onDrag, options);
 }
 
-function clampPanel(panel, view, left = panel.offsetLeft, top = panel.offsetTop) {
+function clampPanel(panel, view, bounds, left = panel.offsetLeft, top = panel.offsetTop) {
+    let minTop = EDGE_GAP;
+    let bottom = view.innerHeight - EDGE_GAP;
+    if (bounds) {
+        minTop = bounds.topBoundary.getBoundingClientRect().bottom + bounds.inset;
+        bottom = view.innerHeight - bounds.inset;
+        const maxHeight = Math.max(0, bottom - minTop) + 'px';
+        if (panel.style.maxHeight !== maxHeight) panel.style.maxHeight = maxHeight;
+    }
     const maxLeft = view.innerWidth - panel.offsetWidth - EDGE_GAP;
-    const maxTop = view.innerHeight - panel.offsetHeight - EDGE_GAP;
+    const height = bounds ? panel.getBoundingClientRect().height : panel.offsetHeight;
+    const maxTop = bottom - height;
     panel.style.left = Math.max(EDGE_GAP, Math.min(left, maxLeft)) + 'px';
-    panel.style.top = Math.max(EDGE_GAP, Math.min(top, maxTop)) + 'px';
+    panel.style.top = Math.max(minTop, Math.min(top, maxTop)) + 'px';
 }
 
-function installPopoverDrag(panel, header, view, onDrag, options) {
+function installPopoverDrag(panel, header, clampPosition, onDrag, options) {
     let drag;
 
     header.addEventListener('pointerdown', event => {
@@ -189,7 +200,7 @@ function installPopoverDrag(panel, header, view, onDrag, options) {
     header.addEventListener('pointermove', event => {
         if (drag?.id !== event.pointerId) return;
         onDrag();
-        clampPanel(panel, view, event.clientX - drag.x, event.clientY - drag.y);
+        clampPosition(event.clientX - drag.x, event.clientY - drag.y);
     }, options);
     header.addEventListener('lostpointercapture', () => {
         drag = undefined;

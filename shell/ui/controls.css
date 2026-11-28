@@ -186,6 +186,15 @@ select.tools-input-filled option {
     cursor: pointer;
 }
 
+.ui-button-text {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
 .ui-button-action,
 .smith-smeltery-calc-apply,
 .tools-smeltery-calc-apply {

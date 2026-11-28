@@ -1,6 +1,6 @@
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=d4fa2391a3';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=cb98f2305c';
-import { renderAboutSectionMarkup } from './routes/aboutSection.js?v=3b0ede95c9';
+import { bindAboutSection, renderAboutSectionMarkup } from './routes/aboutSection.js?v=3b0ede95c9';
 import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=83ec9bcd2a';
 import {
     createShellLoaderController,
@@ -87,6 +87,7 @@ function resetShellMobileInlineActions() {
 }
 
 function prepareRouteTransition() {
+    sectionCache.about?.handle.close();
     host()?.querySelector(':scope > [data-i18n="shell.loadError"]')?.remove();
     resetShellMobileInlineActions();
     const searchButton = document.getElementById('shell-mobile-search');
@@ -171,7 +172,7 @@ function ensureAboutSection() {
     const mount = createSectionMount();
     mount.innerHTML = renderAboutSectionMarkup();
     translateMarkup(mount);
-    sectionCache.about = { mount };
+    sectionCache.about = { mount, handle: bindAboutSection(mount) };
     return sectionCache.about;
 }
 
@@ -305,6 +306,7 @@ async function activateRoute(routeId, {
             attachMount(routeId, section);
             updateActiveNav(routeId, search);
             configureShellMobileSecondaryAction(routeId, search);
+            section.handle.syncDetail(search);
             return;
         }
 
@@ -477,6 +479,7 @@ window.EvitaniaShell = {
 
 function refreshShellLanguage() {
     translateMarkup(document.getElementById('shell-root'));
+    sectionCache.about?.handle.refreshLanguage();
     const routeId = resolveTopLevelRoute(location.pathname);
     setText('shell-mobile-title', currentMobileTitle(routeId));
     setSectionTitle(routeId);

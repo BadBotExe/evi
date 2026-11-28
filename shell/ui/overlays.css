@@ -52,6 +52,7 @@
 
 .shell-popover-panel:is(.item-popover, .mobile-drawer) {
     background-color: var(--popover-background, #262240);
+    overscroll-behavior-y: contain;
 }
 
 .shell-popover-panel > :is(.popover-header, .mobile-drawer-header) {
@@ -75,6 +76,7 @@
 .shell-popover-panel.item-sheet > .mobile-drawer-body {
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
 }
 
 .shell-text-popover-body {
@@ -106,9 +108,6 @@
     inline-size: 32px;
     block-size: 32px;
     padding: 0;
-    border: 1px solid var(--hint-old);
-    border-radius: 999px;
-    background: var(--bg-row);
     color: var(--text);
     font: inherit;
     font-size: 1.25rem;
@@ -116,7 +115,13 @@
     cursor: pointer;
 }
 
-:is(.ui-overlay-close, .popover-close, .mobile-drawer-close):hover {
+:is(.ui-overlay-close, .popover-close, .mobile-drawer-close):where(:not(.ui-button-close)) {
+    border: 1px solid var(--hint-old);
+    border-radius: 999px;
+    background: var(--bg-row);
+}
+
+:is(.ui-overlay-close, .popover-close, .mobile-drawer-close):hover:where(:not(.ui-button-close)) {
     background: var(--hint-old);
 }
 

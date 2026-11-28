@@ -16,7 +16,7 @@ assert.equal(
 );
 
 assert.equal(
-    markup.includes('href="/tools"'),
+    markup.includes('href="/tools?x=a"'),
     true,
     'about section should link to calculators'
 );

@@ -89,6 +89,10 @@ export default {
     "max": "MAX",
     "nextTier": "Cards until next tier"
   },
+  "combatUi": {
+    "auto_fight": "Auto fight",
+    "skills": "Skills"
+  },
   "difficulty": {
     "hard": "Hard",
     "nightmare": "Nightmare",
@@ -1383,8 +1387,10 @@ export default {
   "stat": {
     "ash_upgrades_discount": "Ash Upgrades Discount",
     "attack": "ATK",
+    "attack_speed": "Attack Speed",
     "card_drop_chance": "Card Drop Chance",
     "combat_experience": "Combat XP",
+    "combat_multiloot": "Combat Multiloot",
     "combat_offline_gains": "Combat Offline Gains",
     "crit_chance": "Crit Chance",
     "crit_damage": "Crit Damage",
@@ -1404,8 +1410,10 @@ export default {
     "mining_multiloot": "Mining Multiloot",
     "mining_offline_gains": "Mining Offline Gains",
     "mining_power": "Mining Power",
+    "movement_speed": "Movement Speed",
     "offline_gains": "Offline Gains",
     "phys_defence": "Phys. Defence",
+    "respawn_time": "Mob Spawn Time",
     "rune_drop_chance": "Rune Drop Chance",
     "sacrifice_max_level": "Sacrifice Max Upgrade Level",
     "sand_income": "Hourglass Sand Income",
