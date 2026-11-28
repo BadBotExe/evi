@@ -472,19 +472,16 @@
 }
 
 .item-card {
-    background: var(--bg-panel);
     display: flex;
     flex-direction: column;
     gap: 0;
     min-width: 0;
-    border-radius: 18px;
     overflow: hidden;
 }
 
 .item-card.unavailable {
     opacity: 1;
     filter: none;
-    background: var(--bg-panel);
 }
 
 .item-card-head {
@@ -573,10 +570,6 @@
 }
 
 .item-section-panel {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;

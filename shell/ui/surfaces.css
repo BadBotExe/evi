@@ -1,0 +1,141 @@
+/* Surface fills, borders, radii, and padding can be composed independently. */
+.ui-surface-panel,
+.ui-surface-accented,
+.ui-surface-roomy,
+.source-section,
+.item-card,
+.item-section-panel,
+.item-catalog,
+.smith-detail-panel,
+.smith-browser-panel,
+.drop-panel,
+.browser-panel {
+    background: var(--bg-panel);
+}
+
+.ui-surface-row,
+.engineering-card,
+.catalog-card,
+.smith-item-card,
+.tools-per-item-card {
+    background: var(--bg-row);
+}
+
+.ui-surface-bordered,
+.ui-surface-accented,
+.source-section,
+.engineering-card,
+.item-section-panel,
+.item-catalog,
+.catalog-card,
+.smith-detail-panel,
+.smith-browser-panel,
+.smith-item-card,
+.tools-per-item-card {
+    border: 1px solid var(--border);
+}
+
+.ui-surface-radius-sm,
+.item-catalog,
+.catalog-card {
+    border-radius: var(--surface-radius-sm);
+}
+
+.ui-surface-radius-md,
+.ui-surface-accented,
+.ui-surface-roomy,
+.ui-surface-inset,
+.source-section,
+.drop-panel,
+.browser-panel,
+.tools-result-card,
+.tools-per-item-card {
+    border-radius: var(--surface-radius-md);
+}
+
+.ui-surface-radius-lg,
+.item-card,
+.item-section-panel,
+.smith-item-card {
+    border-radius: var(--surface-radius-lg);
+}
+
+.ui-surface-radius-xl,
+.ui-surface-link,
+.smith-detail-panel,
+.smith-browser-panel,
+.about-card {
+    border-radius: var(--surface-radius-xl);
+}
+
+.engineering-card {
+    border-radius: 14px;
+}
+
+.ui-surface-pad-sm,
+.ui-surface-inset,
+.engineering-card,
+.tools-result-card,
+.tools-per-item-card {
+    padding: 12px;
+}
+
+.smith-browser-panel,
+.smith-item-card {
+    padding: 14px;
+}
+
+.ui-surface-pad-md,
+.item-section-panel,
+.item-catalog {
+    padding: 16px;
+}
+
+.smith-detail-panel {
+    padding: 18px;
+}
+
+.ui-surface-roomy,
+.drop-panel,
+.browser-panel {
+    padding: 18px 16px;
+}
+
+.ui-surface-accented,
+.source-section {
+    border-left: 4px solid var(--section-color, var(--border));
+}
+
+.ui-surface-inset,
+.tools-result-card {
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.ui-surface-link,
+.about-card {
+    padding: 22px;
+    border: 1px solid rgba(90, 80, 128, 0.9);
+    background: linear-gradient(180deg, rgba(28, 24, 54, 0.96), rgba(22, 18, 43, 0.96));
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ui-surface-link:hover,
+.about-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(240, 192, 64, 0.4);
+    box-shadow: 0 16px 32px rgba(8, 7, 16, 0.2);
+}
+
+@media (max-width: 900px) {
+    .ui-surface-link,
+    .about-card {
+        padding: 18px;
+        border-radius: var(--surface-radius-lg);
+    }
+}

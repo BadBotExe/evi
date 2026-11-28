@@ -1,0 +1,236 @@
+const CLOSE_POPOVER_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+export function renderDrawerHeader({ closeAttributes = '', titleAttributes = '', title = '', closeIcon = '&times;' }) {
+    return `<div class="mobile-drawer-header">
+            <div class="mobile-drawer-handle"></div>
+            <button${closeAttributes} class="mobile-drawer-close" type="button">${closeIcon}</button>
+            <div class="mobile-drawer-title"${titleAttributes}>${title}</div>
+        </div>`;
+}
+
+const MOBILE_VIEWPORT = '(max-width: 900px)';
+const EDGE_GAP = 8;
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]';
+let activeOverlay;
+
+export function closeShellTextPopover(restoreFocus = false) {
+    activeOverlay?.close({ restoreFocus });
+}
+
+export { toggleShellPopover as toggleShellTextPopover };
+
+export function toggleShellPopover(trigger, settings) {
+    if (activeOverlay?.trigger === trigger) {
+        closeShellTextPopover();
+        return;
+    }
+
+    const overlay = showOverlay(trigger, settings, false);
+    return { ...overlay, close: (restoreFocus = false) => overlay.close({ restoreFocus }) };
+}
+
+export function openOverlay(trigger, settings) {
+    return showOverlay(trigger, settings, true);
+}
+
+function showOverlay(trigger, {
+    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet'
+}, isolateMobile) {
+    closeShellTextPopover();
+
+    const doc = trigger.ownerDocument;
+    const view = doc.defaultView;
+    const viewport = view.matchMedia(MOBILE_VIEWPORT);
+    const mobile = viewport.matches;
+    const modal = mobile && isolateMobile;
+    const fullscreen = modal && mobilePresentation === 'fullscreen';
+    const { panel, header, body, closeButton, backdrop } = mountOverlayFrame(doc, {
+        title, text, closeLabel, panelClass, bodyClass, mobile, modal, fullscreen
+    });
+
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    let dragged = false;
+    let resizeObserver;
+    let releaseModal;
+    const overlay = {
+        trigger,
+        panel,
+        body,
+        mobile,
+        position() {
+            if (mobile || !panel.isConnected) return;
+            if (dragged) {
+                clampPanel(panel, view);
+                return;
+            }
+            const anchor = trigger.getBoundingClientRect();
+            clampPanel(panel, view, anchor.left, anchor.bottom + EDGE_GAP);
+        },
+        close({ restoreFocus = false } = {}) {
+            if (activeOverlay !== overlay) return;
+            activeOverlay = null;
+            listeners.abort();
+            resizeObserver?.disconnect();
+            releaseModal?.();
+            backdrop?.remove();
+            panel.remove();
+            trigger.setAttribute('aria-expanded', 'false');
+            if (restoreFocus && trigger.isConnected && !trigger.closest('[inert]') && !trigger.matches(':disabled')) {
+                trigger.focus({ preventScroll: true });
+            }
+            onClose?.();
+        }
+    };
+    activeOverlay = overlay;
+
+    const dismiss = () => overlay.close({ restoreFocus: true });
+    trigger.setAttribute('aria-expanded', 'true');
+    closeButton.addEventListener('click', dismiss, options);
+    backdrop?.addEventListener('click', dismiss, options);
+    doc.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+    }, { ...options, capture: true });
+    viewport.addEventListener('change', () => overlay.close(), options);
+
+    if (modal) releaseModal = isolateModal(doc, view, panel, backdrop, closeButton, options);
+    if (!mobile) {
+        configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, onDrag: () => { dragged = true; } });
+        if (view.ResizeObserver) {
+            resizeObserver = new view.ResizeObserver(() => clampPanel(panel, view));
+            resizeObserver.observe(panel);
+        }
+        overlay.position();
+    }
+
+    closeButton.focus({ preventScroll: true });
+    return overlay;
+}
+
+function mountOverlayFrame(doc, {
+    title, text, closeLabel, panelClass, bodyClass, mobile, modal, fullscreen
+}) {
+    const panel = doc.createElement('div');
+    panel.className = mobile ? 'mobile-drawer item-sheet' : 'item-popover floating-panel ui-overlay-anchored';
+    panel.classList.add('shell-popover-panel');
+    if (panelClass) panel.classList.add(panelClass);
+    if (modal) panel.classList.add('ui-overlay-modal');
+    if (fullscreen) panel.classList.add('ui-overlay-fullscreen');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', title);
+    if (modal) panel.setAttribute('aria-modal', 'true');
+
+    panel.innerHTML = mobile
+        ? renderDrawerHeader({ closeIcon: CLOSE_POPOVER_ICON })
+        : '<div class="popover-header"><span></span><button type="button" class="popover-close">' + CLOSE_POPOVER_ICON + '</button></div>';
+    const header = panel.firstElementChild;
+    const heading = header.querySelector(mobile ? '.mobile-drawer-title' : 'span');
+    heading.classList.add('shell-popover-title');
+    heading.textContent = title;
+    const closeButton = header.querySelector('button');
+    closeButton.classList.add('ui-overlay-close');
+    closeButton.setAttribute('aria-label', closeLabel);
+
+    const body = doc.createElement('div');
+    body.className = mobile ? 'mobile-drawer-body' : 'shell-text-popover-body';
+    if (bodyClass) body.classList.add(bodyClass);
+    if (text != null) body.textContent = text;
+    panel.append(body);
+
+    const backdrop = mobile ? doc.createElement('div') : null;
+    if (backdrop) {
+        backdrop.className = 'mobile-drawer-overlay open';
+        if (modal) backdrop.classList.add('ui-overlay-backdrop');
+        doc.body.append(backdrop);
+    }
+    doc.body.append(panel);
+    if (mobile) {
+        // Resolve the closed position before starting the shared drawer transition.
+        panel.getBoundingClientRect();
+        panel.classList.add('open');
+    } else {
+        panel.classList.add('shell-text-popover');
+    }
+    return { panel, header, body, closeButton, backdrop };
+}
+
+function configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, onDrag }) {
+    doc.addEventListener('pointerdown', event => {
+        if (!panel.contains(event.target) && !trigger.contains(event.target)) overlay.close();
+    }, options);
+    view.addEventListener('resize', () => clampPanel(panel, view), options);
+    installPopoverDrag(panel, header, view, onDrag, options);
+}
+
+function clampPanel(panel, view, left = panel.offsetLeft, top = panel.offsetTop) {
+    const maxLeft = view.innerWidth - panel.offsetWidth - EDGE_GAP;
+    const maxTop = view.innerHeight - panel.offsetHeight - EDGE_GAP;
+    panel.style.left = Math.max(EDGE_GAP, Math.min(left, maxLeft)) + 'px';
+    panel.style.top = Math.max(EDGE_GAP, Math.min(top, maxTop)) + 'px';
+}
+
+function installPopoverDrag(panel, header, view, onDrag, options) {
+    let drag;
+
+    header.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || drag || event.target.closest('button')) return;
+        drag = {
+            id: event.pointerId,
+            x: event.clientX - panel.offsetLeft,
+            y: event.clientY - panel.offsetTop
+        };
+        header.setPointerCapture(event.pointerId);
+        header.classList.add('shell-popover-dragging');
+        event.preventDefault();
+    }, options);
+    header.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        onDrag();
+        clampPanel(panel, view, event.clientX - drag.x, event.clientY - drag.y);
+    }, options);
+    header.addEventListener('lostpointercapture', () => {
+        drag = undefined;
+        header.classList.remove('shell-popover-dragging');
+    }, options);
+}
+
+function isolateModal(doc, view, panel, backdrop, closeButton, options) {
+    const isolated = new Set();
+    const isolateBackground = () => {
+        for (const child of doc.body.children) {
+            if (child === panel || child === backdrop || child.inert) continue;
+            child.inert = true;
+            isolated.add(child);
+        }
+    };
+
+    isolateBackground();
+    const observer = new view.MutationObserver(isolateBackground);
+    observer.observe(doc.body, { childList: true });
+    doc.addEventListener('focusin', event => {
+        if (!panel.contains(event.target)) closeButton.focus({ preventScroll: true });
+    }, options);
+    panel.addEventListener('keydown', event => {
+        if (event.key !== 'Tab' || event.defaultPrevented) return;
+        const tabbable = [...panel.querySelectorAll(FOCUSABLE)]
+            .filter(element => element.tabIndex >= 0
+                && !element.matches(':disabled')
+                && !element.closest('[inert]')
+                && element.getClientRects().length
+                && view.getComputedStyle(element).visibility === 'visible')
+            .sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
+        const boundary = event.shiftKey ? tabbable[0] : tabbable.at(-1);
+        if (boundary && doc.activeElement !== boundary && tabbable.includes(doc.activeElement)) return;
+        event.preventDefault();
+        const next = event.shiftKey ? tabbable.at(-1) : tabbable[0];
+        (next ?? closeButton).focus();
+    }, options);
+
+    return () => {
+        observer.disconnect();
+        for (const child of isolated) child.inert = false;
+    };
+}

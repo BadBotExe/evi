@@ -84,3 +84,61 @@ Structure rules:
 - Every meaningful logic change should either add/update a targeted unit test or clearly justify why direct automated coverage is not feasible.
 - `npm test` is the required repo-wide verification entrypoint. When adding tests, wire them into the unified test flow instead of creating isolated undocumented commands.
 - Preserve direct file-loading semantics and relative path behavior. Do not introduce bundler assumptions into `bonuses`, `cards`, or shared data access.
+- See the [shared UI library reference](shell/ui/README.md) for tokens, component classes, and overlay usage.
+
+
+
+
+
+
+
+
+
+
+## UI architecture and styling
+
+### Current state (AS-IS)
+
+The application is an existing, functional website developed incrementally.
+
+Its current styling contains inconsistencies, duplicated CSS, and independently implemented visual patterns across different sections.
+
+Existing implementations must not automatically be treated as architectural standards or copied into new components.
+
+### Target state (TO-BE)
+
+Maintain a unified, reusable UI library shared across the entire application, including Vue and DOM-rendered sections.
+
+The library must provide:
+
+- Centralized design tokens.
+- Shared component styles.
+- Reusable interactive components.
+- Consistent visual variants.
+- Consistent responsive and accessibility behavior.
+
+Visually and functionally equivalent components must share the same implementation wherever technically feasible.
+
+Page-specific CSS should describe page-specific layouts, not redefine shared components.
+
+### Rules for new development
+
+- Inspect existing implementations before introducing new styles or components.
+- Reuse suitable shared implementations.
+- When no suitable shared implementation exists, create one in the shared UI library.
+- Do not reproduce existing CSS duplication or inconsistencies.
+- Do not create page-specific copies of shared components.
+- Do not introduce temporary local styling as a substitute for proper shared architecture.
+- Do not create multiple competing UI libraries.
+
+### Existing functionality and migration
+
+Existing styling inconsistencies are acknowledged technical debt.
+
+The target architecture applies immediately to new development.
+
+Existing pages should be migrated incrementally through explicitly scoped tasks.
+
+Do not interpret these rules as authorization to refactor the entire application.
+
+Preserve existing functionality and working interfaces during migration.

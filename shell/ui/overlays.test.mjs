@@ -1,0 +1,174 @@
+﻿import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { openOverlay } from './overlays.js';
+import { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../layout/shellLayout.js';
+
+class Element extends EventTarget {
+    attributes = new Map();
+    children = [];
+    className = '';
+    style = {};
+    tabIndex = 0;
+    offsetWidth = 100;
+    offsetHeight = 80;
+    inert = false;
+
+    constructor(doc) {
+        super();
+        this.ownerDocument = doc;
+    }
+
+    get firstElementChild() { return this.children[0]; }
+    get isConnected() { return this === this.ownerDocument.body || !!this.parent?.isConnected; }
+    get offsetLeft() { return parseFloat(this.style.left) || 0; }
+    get offsetTop() { return parseFloat(this.style.top) || 0; }
+    get classList() {
+        return {
+            add: token => { this.className += ' ' + token; },
+            contains: token => this.className.split(/\s+/).includes(token)
+        };
+    }
+
+    set innerHTML(_) {
+        const header = new Element(this.ownerDocument);
+        header.append(new Element(this.ownerDocument), new Element(this.ownerDocument));
+        this.append(header);
+    }
+
+    append(...children) {
+        this.children.push(...children);
+        for (const child of children) child.parent = this;
+    }
+    remove() {
+        if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
+        this.parent = null;
+    }
+    setAttribute(name, value) { this.attributes.set(name, value); }
+    getAttribute(name) { return this.attributes.get(name); }
+    getBoundingClientRect() { return { left: 270, bottom: 190 }; }
+    querySelector(selector) { return this.children[selector === 'button' ? 1 : 0]; }
+    querySelectorAll() { return this.tabbable ?? []; }
+    contains(child) { return child === this || this.children.some(element => element.contains(child)); }
+    focus() { this.ownerDocument.activeElement = this; }
+    matches() { return false; }
+    closest() { return this.inert ? this : this.parent?.closest(); }
+    getClientRects() { return [this.getBoundingClientRect()]; }
+}
+
+function fixture(mobile = false) {
+    const doc = new EventTarget();
+    const view = new EventTarget();
+    const viewport = new EventTarget();
+    const observers = [];
+    class Observer {
+        constructor(callback) { this.callback = callback; observers.push(this); }
+        observe(element) { this.element = element; }
+        disconnect() { this.disconnected = true; }
+    }
+
+    viewport.matches = mobile;
+    Object.assign(view, {
+        innerWidth: 300,
+        innerHeight: 220,
+        matchMedia: () => viewport,
+        ResizeObserver: Observer,
+        MutationObserver: Observer,
+        getComputedStyle: () => ({ visibility: 'visible' })
+    });
+    doc.defaultView = view;
+    doc.createElement = () => new Element(doc);
+    doc.body = doc.createElement();
+    const trigger = doc.createElement();
+    doc.body.append(trigger);
+    return { doc, view, viewport, observers, trigger };
+}
+
+function key(target, name, shiftKey = false) {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: name, shiftKey });
+    target.dispatchEvent(event);
+    return event;
+}
+
+test('shell loads overlay chrome after controls and surfaces', async () => {
+    const read = name => readFile(new URL(name, import.meta.url), 'utf8');
+    const shell = await read('../style.css');
+    assert.match(shell, /@import url\('\/shell\/ui\/surfaces\.css'\);\s*@import url\('\/shell\/ui\/overlays\.css'\);/);
+    const css = await read('./overlays.css');
+    assert.match(css, /\.ui-overlay-anchored,\s*\.shell-text-popover\s*\{/);
+    assert.match(css, /\.ui-overlay-close,\s*\.popover-close,\s*\.mobile-drawer-close\s*\{/);
+    assert.doesNotMatch(shell, /^\.shell-text-popover\s*\{/m);
+});
+
+test('anchored overlays clamp to the viewport and clean up resize and Escape', () => {
+    const { doc, view, observers, trigger } = fixture();
+    let closed = 0;
+    const overlay = openOverlay(trigger, { title: 'Help', onClose: () => { closed++; } });
+    assert.equal(overlay.panel.style.left, '192px');
+    assert.equal(overlay.panel.style.top, '132px');
+    assert.equal(overlay.panel.getAttribute('role'), 'dialog');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+
+    view.innerWidth = 260;
+    observers[0].callback();
+    assert.equal(overlay.panel.style.left, '152px');
+    assert.equal(key(doc, 'Escape').defaultPrevented, true);
+    assert.equal(overlay.panel.isConnected, false);
+    assert.equal(observers[0].disconnected, true);
+    assert.equal(doc.activeElement, trigger);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    overlay.close({ restoreFocus: true });
+    assert.equal(key(doc, 'Escape').defaultPrevented, false);
+    assert.equal(closed, 1);
+});
+
+test('legacy callers retain text, same-trigger toggling and boolean close', () => {
+    const { doc, viewport, trigger } = fixture(true);
+    assert.equal(toggleShellTextPopover, toggleShellPopover);
+    const settings = { title: 'Help', text: 'A description' };
+    let legacy = toggleShellTextPopover(trigger, settings);
+    assert.equal(legacy.mobile, true);
+    assert.equal(legacy.body.textContent, settings.text);
+    assert.equal(legacy.panel.getAttribute('aria-modal'), undefined);
+    assert.equal(toggleShellPopover(trigger, settings), undefined);
+    assert.equal(legacy.panel.isConnected, false);
+    legacy = toggleShellPopover(trigger, settings);
+    legacy.close(true);
+    assert.equal(doc.activeElement, trigger);
+    legacy = toggleShellPopover(trigger, settings);
+    viewport.dispatchEvent(new Event('change'));
+    assert.equal(legacy.panel.isConnected, false);
+    closeShellTextPopover();
+});
+
+test('fullscreen isolates the background, wraps Tab and restores original inert state', () => {
+    const { doc, observers, trigger } = fixture(true);
+    const alreadyInert = doc.createElement();
+    alreadyInert.inert = true;
+    doc.body.append(alreadyInert);
+    const overlay = openOverlay(trigger, { title: 'Details', mobilePresentation: 'fullscreen' });
+    assert.equal(overlay.panel.classList.contains('ui-overlay-fullscreen'), true);
+    assert.equal(overlay.panel.getAttribute('aria-modal'), 'true');
+    assert.equal(trigger.inert, true);
+
+    const close = overlay.panel.firstElementChild.querySelector('button');
+    const link = doc.createElement();
+    overlay.body.append(link);
+    overlay.panel.tabbable = [close, link];
+    assert.equal(key(overlay.panel, 'Tab', true).defaultPrevented, true);
+    assert.equal(doc.activeElement, link);
+    assert.equal(key(overlay.panel, 'Tab').defaultPrevented, true);
+    assert.equal(doc.activeElement, close);
+
+    const inserted = doc.createElement();
+    doc.body.append(inserted);
+    observers[0].callback();
+    assert.equal(inserted.inert, true);
+    overlay.close({ restoreFocus: true });
+    assert.equal(observers[0].disconnected, true);
+    assert.equal(trigger.inert, false);
+    assert.equal(inserted.inert, false);
+    assert.equal(alreadyInert.inert, true);
+    assert.equal(doc.activeElement, trigger);
+});
+

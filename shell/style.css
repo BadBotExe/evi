@@ -1,4 +1,7 @@
 @import url('/shell/app-theme.css?v=a3ac7c8570');
+@import url('/shell/ui/controls.css');
+@import url('/shell/ui/surfaces.css');
+@import url('/shell/ui/overlays.css');
 
 :root {
     --sidebar-w: 360px;
@@ -212,12 +215,8 @@
 }
 
 .source-section {
-    background: var(--bg-panel);
-    border-radius: 16px;
     overflow: hidden;
     margin-bottom: 12px;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--section-color, var(--border));
 }
 
 .source-section:last-child {
@@ -312,39 +311,6 @@
     border-radius: 10px;
 }
 
-.engineering-mode-btn {
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 7px;
-    padding: 7px 16px;
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.55);
-    font: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-    white-space: nowrap;
-}
-
-.engineering-mode-btn:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.10);
-    color: rgba(255, 255, 255, 0.80);
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.engineering-mode-btn.active {
-    background: var(--gold, #e8a820);
-    color: #1a1520;
-    font-weight: 700;
-}
-
-.engineering-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
 .engineering-planner-controls .engineering-field {
     flex: 0 0 auto;
     display: grid;
@@ -364,92 +330,6 @@
 
 .engineering-field-block {
     margin-bottom: 2px;
-}
-
-.engineering-field-label {
-    color: var(--hint);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.engineering-planner-help-btn {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 3px 10px;
-    cursor: pointer;
-    color: var(--gold-lt);
-    background: rgba(200, 160, 32, 0.08);
-    font-size: 0.76rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    font-family: inherit;
-    line-height: 1.2;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-.engineering-planner-help-btn:hover,
-.engineering-planner-help-btn:focus-visible {
-    border-color: var(--gold);
-    background: rgba(200, 160, 32, 0.2);
-    outline: none;
-}
-
-.engineering-planner-help-btn-icon {
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    font-weight: 800;
-    line-height: 1;
-}
-
-.engineering-input {
-    width: auto;
-    min-width: 0;
-    background: var(--bg-row);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 9px 11px;
-    color: var(--text);
-    font: inherit;
-    outline: none;
-}
-
-.engineering-input:focus {
-    border-color: var(--gold);
-}
-
-.tools-input-surface,
-.tools-number-input {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 7px;
-    color: var(--text);
-    transition: border-color 0.15s;
-}
-
-.tools-input-filled,
-.tools-number-input {
-    background: rgba(0, 0, 0, 0.30);
-}
-
-.tools-input-full {
-    width: 100%;
-    min-width: 0;
-}
-
-select.tools-input-filled {
-    background: #141126;
-}
-
-select.tools-input-filled option {
-    background: #141126;
-    color: var(--text);
 }
 
 .engineering-planner-controls .engineering-input {
@@ -539,10 +419,6 @@ select.tools-input-filled option {
 }
 
 .engineering-card {
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px;
-    background: var(--bg-row);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -755,89 +631,6 @@ select.tools-input-filled option {
     gap: 10px;
 }
 
-.item-sheet {
-    z-index: 500;
-}
-
-.item-sheet .mobile-drawer-body {
-    overflow: hidden;
-}
-
-.item-popover {
-    position: fixed;
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    width: 340px;
-}
-
-@media (min-width: 901px) {
-    :is(
-        .floating-panel:is(.popover, .item-popover, .tier-popover),
-        .tools-smeltery-calc-popover,
-        .smith-smeltery-calc-popover
-    ) {
-        background-color: var(--popover-background, #262240);
-        border-color: #766c97;
-        box-shadow: 0 18px 42px rgba(8, 7, 16, 0.55);
-    }
-
-    .floating-panel :is(.popover-header, .item-popover-header) {
-        background-color: #1f1839;
-    }
-}
-
-.shell-text-popover {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    box-sizing: border-box;
-    max-width: calc(100vw - 16px);
-    max-height: calc(100vh - 16px);
-    z-index: 400;
-}
-
-.shell-text-popover > .popover-header {
-    cursor: grab;
-    touch-action: none;
-}
-
-.shell-text-popover > .shell-popover-dragging {
-    cursor: grabbing;
-}
-
-.shell-popover-panel:is(.item-popover, .mobile-drawer) {
-    background-color: var(--popover-background, #262240);
-}
-
-.shell-popover-panel > :is(.popover-header, .mobile-drawer-header) {
-    background-color: #1f1839;
-    border-bottom: 1px solid var(--hint-old);
-}
-
-.shell-popover-panel > .mobile-drawer-header {
-    padding-bottom: 12px;
-}
-
-.shell-popover-panel .shell-popover-title {
-    color: var(--text);
-}
-
-.shell-popover-panel .mobile-drawer-title {
-    padding-inline-end: 40px;
-}
-
-.shell-text-popover-body,
-.shell-popover-panel.item-sheet > .mobile-drawer-body {
-    min-height: 0;
-    overflow-y: auto;
-}
-
-.shell-text-popover-body {
-    padding: 12px 16px;
-    line-height: 1.45;
-}
-
 .item-popover-header {
     display: flex;
     align-items: center;
@@ -874,48 +667,6 @@ select.tools-input-filled option {
     box-shadow: none;
     flex: 1 1 auto;
     min-height: 0;
-}
-
-.popover-header {
-    padding: 10px 16px;
-    background: var(--bg-stat);
-    border-bottom: 1px solid var(--border);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    user-select: none;
-}
-
-.popover-close,
-.mobile-drawer-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    inline-size: 32px;
-    block-size: 32px;
-    padding: 0;
-    border: 1px solid var(--hint-old);
-    border-radius: 999px;
-    background: var(--bg-row);
-    color: var(--text);
-    font: inherit;
-    font-size: 1.25rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-:is(.popover-close, .mobile-drawer-close):hover {
-    background: var(--hint-old);
-}
-
-:is(.popover-close, .mobile-drawer-close):focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
 }
 
 .about-shell {
@@ -980,22 +731,6 @@ select.tools-input-filled option {
     flex-direction: column;
     gap: 10px;
     min-height: 220px;
-    padding: 22px;
-    border: 1px solid rgba(90, 80, 128, 0.9);
-    border-radius: 22px;
-    background: linear-gradient(180deg, rgba(28, 24, 54, 0.96), rgba(22, 18, 43, 0.96));
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.about-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(240, 192, 64, 0.4);
-    box-shadow: 0 16px 32px rgba(8, 7, 16, 0.2);
 }
 
 .about-card strong {
@@ -1245,8 +980,6 @@ select.tools-input-filled option {
 
     .about-card {
         min-height: 0;
-        padding: 18px;
-        border-radius: 18px;
     }
 
     .mobile-dropdown.open {
@@ -1425,62 +1158,6 @@ select.tools-input-filled option {
         line-height: 1;
     }
 
-    .mobile-drawer-overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.5);
-        z-index: 300;
-    }
-
-    .mobile-drawer {
-        display: flex;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        max-height: 90vh;
-        background: var(--bg-panel);
-        border-radius: 20px 20px 0 0;
-        z-index: 400;
-        overflow: hidden;
-        padding: 0;
-        flex-direction: column;
-        gap: 0;
-        transform: translateY(100%);
-        transition: transform 0.3s ease;
-    }
-
-    .mobile-drawer-header {
-        padding: 12px 16px 0;
-        flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        position: relative;
-    }
-
-    .mobile-drawer-body {
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding: 12px 16px 32px;
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
-    }
-
-    .mobile-drawer-title {
-        color: var(--gold-lt);
-        font-size: 0.95rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-
     .mobile-drawer-nav {
         display: grid;
         gap: 8px;
@@ -1518,31 +1195,6 @@ select.tools-input-filled option {
     .mobile-drawer-nav + .mobile-drawer-report,
     .site-language-mobile + .mobile-drawer-report {
         margin-top: 4px;
-    }
-
-    .mobile-drawer-handle {
-        width: 40px;
-        height: 4px;
-        background: var(--hint-old);
-        border-radius: 2px;
-        margin: 0 auto 16px;
-        flex-shrink: 0;
-    }
-
-    .mobile-drawer-close {
-        position: absolute;
-        top: 12px;
-        right: 16px;
-        z-index: 1;
-    }
-
-    .mobile-drawer.open {
-        display: flex;
-        transform: translateY(0);
-    }
-
-    .mobile-drawer-overlay.open {
-        display: block;
     }
 
     .mobile-drawer-report {

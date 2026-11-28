@@ -425,9 +425,6 @@
 
 /* ── LEFT: DROP TABLE ────────────────── */
 .drop-panel {
-  background: var(--bg-panel);
-  border-radius: 16px;
-  padding: 18px 16px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -839,9 +836,6 @@
 
 /* ── RIGHT: BROWSER ──────────────────── */
 .browser-panel {
-  background: var(--bg-panel);
-  border-radius: 16px;
-  padding: 18px 16px;
   display: flex;
   flex-direction: column;
   min-height: 0;

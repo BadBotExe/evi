@@ -1,0 +1,196 @@
+.ui-button-choice,
+.engineering-mode-btn {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: var(--control-compact-radius);
+    padding: 7px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.55);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+}
+
+.ui-button-choice:hover:not(.active),
+.engineering-mode-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.80);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.ui-button-choice.active,
+.engineering-mode-btn.active {
+    background: var(--gold, #e8a820);
+    color: #1a1520;
+    font-weight: 700;
+}
+
+.ui-field,
+.engineering-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ui-field-label,
+.engineering-field-label {
+    color: var(--hint);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ui-button-help,
+.engineering-planner-help-btn {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    cursor: pointer;
+    color: var(--gold-lt);
+    background: rgba(200, 160, 32, 0.08);
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-family: inherit;
+    line-height: 1.2;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.ui-button-help:hover,
+.ui-button-help:focus-visible,
+.engineering-planner-help-btn:hover,
+.engineering-planner-help-btn:focus-visible {
+    border-color: var(--gold);
+    background: rgba(200, 160, 32, 0.2);
+    outline: none;
+}
+
+.ui-button-help-icon,
+.engineering-planner-help-btn-icon {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.ui-input,
+.engineering-input {
+    width: auto;
+    min-width: 0;
+    background: var(--bg-row);
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    padding: 9px 11px;
+    color: var(--text);
+    font: inherit;
+    outline: none;
+}
+
+.ui-input:focus,
+.engineering-input:focus {
+    border-color: var(--gold);
+}
+
+.ui-input-surface,
+.ui-number-input,
+.tools-input-surface,
+.tools-number-input {
+    border: 1px solid var(--control-compact-border);
+    border-radius: var(--control-compact-radius);
+    color: var(--text);
+    transition: border-color 0.15s;
+}
+
+.ui-input-filled,
+.ui-number-input,
+.tools-input-filled,
+.tools-number-input {
+    background: var(--control-filled-bg);
+}
+
+.ui-input-full,
+.tools-input-full {
+    width: 100%;
+    min-width: 0;
+}
+
+select.ui-input-filled,
+select.tools-input-filled {
+    background: var(--control-filled-select-bg);
+}
+
+select.ui-input-filled option,
+select.tools-input-filled option {
+    background: var(--control-filled-select-bg);
+    color: var(--text);
+}
+
+.ui-button-surface,
+.smith-smeltery-calc-toggle,
+.smith-smeltery-calc-apply,
+.smith-smeltery-calc-close,
+.tools-smeltery-calc-toggle,
+.tools-smeltery-calc-apply,
+.tools-smeltery-calc-close {
+    border: 1px solid var(--border);
+    border-radius: var(--control-button-radius);
+    background: var(--bg-row);
+    color: var(--text);
+    font: inherit;
+}
+
+.ui-button-square,
+.smith-smeltery-calc-toggle,
+.tools-smeltery-calc-toggle {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.ui-button-surface:hover,
+.smith-smeltery-calc-toggle:hover,
+.smith-smeltery-calc-apply:hover,
+.smith-smeltery-calc-close:hover,
+.tools-smeltery-calc-toggle:hover,
+.tools-smeltery-calc-apply:hover,
+.tools-smeltery-calc-close:hover {
+    border-color: var(--control-button-hover-border);
+}
+
+.ui-button-close,
+.smith-smeltery-calc-close,
+.tools-smeltery-calc-close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ui-button-action,
+.smith-smeltery-calc-apply,
+.tools-smeltery-calc-apply {
+    min-height: 40px;
+    padding: 0 14px;
+    font-weight: 800;
+    cursor: pointer;
+}

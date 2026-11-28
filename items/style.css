@@ -7,11 +7,7 @@
     max-width: 1100px;
     margin: var(--app-layout-top-padding) auto var(--app-page-bottom);
     width: calc(100% - 2 * var(--app-page-gutter));
-    padding: 16px;
     position: relative;
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
 }
 
 .item-catalog h1 { margin-bottom: 12px; font-size: 20px; }
@@ -47,9 +43,6 @@
 
 .catalog-card {
     min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg-row);
 }
 
 .catalog-item-name {
