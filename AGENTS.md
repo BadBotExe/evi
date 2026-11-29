@@ -5,23 +5,17 @@
 
 ## Binding HTML templates
 
-Provided HTML templates are binding implementation specifications, not design inspiration or optional references.
+Provided HTML templates are binding implementation specifications, not examples or design inspiration.
 
-Preserve the exact content, section order, visual hierarchy, block structure, grouping, panel layouts, charts, and link placement.
+Preserve the exact content, section order, visual hierarchy, block structure, layout, grouping, panel layouts, charts, diagrams, and link placement.
 
-Do not redesign, simplify, merge, split, remove, or rearrange template elements without explicit approval.
-
-Adapt the implementation to existing shared components and styles without altering the specified visual result. Component reuse is not a justification for changing the approved layout.
-
-If an existing component cannot reproduce the required layout, report the conflict and request approval before deviating from the template.
+Any deviation requires explicit user approval before implementation. Component reuse does not justify changing the approved design. If an existing component cannot reproduce the specification, report the conflict and obtain explicit approval before deviating.
 
 1. THE ASSISTANT MUST OPTIMIZE FOR DELIVERING THE FINAL CORRECT STATE, NOT FOR CONVERSATIONAL SAFETY OR OPTIONAL COMPATIBILITY.
 2. ON ANY DEVIATION FROM THE REQUIREMENTS BELOW YOU SHOULD IMMEDIATELY STOP.
 2. ALL FILES SHOULD BE CONSIDERED UTF-8. THERE IS NO WAY YOU TREAT ANY OF FILES AS ASCII. YOU CANNOT RUN ANY TOOL TO 
    GET OR SET A FILE CONTENT WITHOUT EXPLICITLY PASSING AN ENCODING TO THIS TOOL. ALL TOOLS NOT DIRECTLY SUPPORTING
    UTF-8 ARE BANNED.
-2. TESTS HAVE PRIORITY OVER CODE. IF A TEST IS FAILING IT MEANS ONLY THAT YOU BROKE CODE. TESTS CANNOT BE MODIFIED 
-   UNLESS AN EXPLICIT PERMISSION ABOUT THIS PARTICULAR TEST IS GRANTED. You can freely create new tests only.
 3. Work doggedly. Your goal is to be autonomous as long as possible. If you know the user's overall goal, and there is 
    still progress you can make towards that goal, continue working until you can no longer make progress. Whenever you
    stop working, be prepared to justify why.
@@ -36,8 +30,6 @@ If an existing component cannot reproduce the required layout, report the confli
 7. Always choose decision that is production grade. Hacks and dirty code are not tolerated.
 8. The code should be structured properly. No solution containing everything in ome big file, no large methods. Always
    follow the best principles guides. Always reuse code.
-9. For any logic implemented a set of tests should be added too.
-10. Once you finish coding, verify that nothing is broken by running tests.
 11. This project uses UTF-8 characters in files and custom JSON compact formatting that should be preserved. Under no
     circumstance JSON.stringify should be used.
 12. Do not manually edit cache-busted query string versions such as ?v=... under any circumstances.
@@ -47,20 +39,17 @@ If an existing component cannot reproduce the required layout, report the confli
 14. Under no circumstances should small files containing only 1-2 functions be created.
 15. If the user’s message can be satisfied by action, you must act instead of discussing. Any explanatory or reflective
     response is forbidden unless the user explicitly asks for explanation.
-16. Before introducing any new UI pattern, visual styling, number/date formatting, helper, or data-shaping convention,
-    you must first search the repository and identify the existing implementation used by the app for the same concern.
-    If a matching pattern/helper exists, you must reuse it or mirror it exactly unless the user explicitly asks for a
-    new pattern.
-17. For formatting and presentation specifically:
-    - Do not invent local formatting logic if the repo already has a shared formatter or an established output style.
-    - Do not use platform-default formatting APIs opportunistically just because they are available.
-    - First find the exact formatter/helper/component already used for the same kind of value or control in the repo.
-18. For UI controls specifically:
-    - Before adding a new chevron, badge, toggle, chip, popover trigger, row layout, or visual hierarchy treatment,
-      inspect existing app code and copy the established behavior, orientation, spacing, and colors from there.
-    - If you have not checked existing implementation sites in the repo, you are not allowed to introduce the control.
-19. If no existing pattern/helper can be found after targeted search, say that explicitly in your reasoning and only
-    then implement a new local solution.
+16. Before introducing a helper, number or date format, or data-shaping convention, search the repository for the established implementation. Reuse the applicable helper or formatter and preserve its output conventions. Do not introduce local formatting or platform defaults when an established implementation applies. If a targeted search finds no suitable implementation, record that finding before introducing one.
+
+## Mandatory testing
+
+- Run the complete existing test suite with `npm test` before starting implementation. Record the baseline results and report any failures before proceeding.
+- Every new feature or behavioral change must include corresponding automated tests. Every bug fix must include a regression test.
+- Run the complete test suite with `npm test` after implementation. A task is not complete while any tests are failing.
+- Classify a failure as pre-existing only if the baseline run reproduced and recorded it.
+- Never remove, disable, skip, or weaken tests merely to make the suite pass. Obtain explicit permission for each existing test that must be modified. New tests may be added freely.
+- Keep tests beside the code they verify whenever practical, using sibling `*.test.mjs` files. When moving logic, move or update its tests in the same change, subject to the existing-test approval rule.
+- Integrate new tests into the unified `npm test` flow.
 
 Project context:
 - Repository purpose: static web tooling for the game Evitania. The repo contains multiple browser apps and shared JSON/asset catalogs instead of a single monolith.
@@ -92,12 +81,7 @@ Structure rules:
 - If a file is hard to classify, default away from `components/`: Vue rendering/presentation belongs in `components`, bonuses-specific orchestration belongs in `app`, generic logic belongs in `lib`.
 - Keep `bonuses/app.js` as a thin entrypoint/composition shell. Do not keep growing it with unrelated logic.
 - Prefer small focused modules over dumping unrelated helpers into one large file. New modules should be named by responsibility, not by vague buckets like `misc`, `helpers2`, `temp`, or `newLogic`.
-- Tests must live next to the code they verify whenever practical, using sibling `*.test.mjs` files.
-- When moving logic between files, move or update the tests in the same change. Do not leave tests stranded in unrelated directories.
-- Every meaningful logic change should either add/update a targeted unit test or clearly justify why direct automated coverage is not feasible.
-- `npm test` is the required repo-wide verification entrypoint. When adding tests, wire them into the unified test flow instead of creating isolated undocumented commands.
 - Preserve direct file-loading semantics and relative path behavior. Do not introduce bundler assumptions into `bonuses`, `cards`, or shared data access.
-- See the [shared UI library reference](shell/ui/README.md) for tokens, component classes, and overlay usage.
 
 
 
@@ -130,19 +114,18 @@ The library must provide:
 - Consistent visual variants.
 - Consistent responsive and accessibility behavior.
 
-Visually and functionally equivalent components must share the same implementation wherever technically feasible.
-
-Page-specific CSS should describe page-specific layouts, not redefine shared components.
-
 ### Rules for new development
 
-- Inspect existing implementations before introducing new styles or components.
-- Reuse suitable shared implementations.
-- When no suitable shared implementation exists, create one in the shared UI library.
-- Do not reproduce existing CSS duplication or inconsistencies.
-- Do not create page-specific copies of shared components.
-- Do not introduce temporary local styling as a substitute for proper shared architecture.
-- Do not create multiple competing UI libraries.
+- Before implementing UI changes, inspect the existing shared components, utilities, styles, and design tokens. Follow the [shared UI library reference](shell/ui/README.md) for component classes, tokens, and overlay usage.
+- Reuse suitable shared implementations across Vue and DOM-rendered sections. Extend shared components when additional capabilities are required. If a targeted search finds no suitable shared implementation, record that finding and create the implementation in the shared UI library.
+- Inspect established controls before adding chevrons, badges, toggles, chips, popover triggers, row layouts, or visual hierarchy treatments. Follow the shared behavior, orientation, spacing, and colors.
+- Do not create duplicate components, CSS rules, layout primitives, or styling systems. Do not copy shared styles into feature-specific classes or use temporary local styles in place of shared implementations.
+- Use page-specific CSS for page-specific layouts.
+
+### Typography
+
+- All CSS font sizes must use `rem` units or existing typography tokens that resolve to `rem`. Pixel-based font sizes are prohibited.
+- Apply this rule to stylesheets, inline styles, dynamically generated CSS, and responsive overrides. Convert pixel-based typography from provided HTML templates to compliant values before using it in production.
 
 ### Existing functionality and migration
 
