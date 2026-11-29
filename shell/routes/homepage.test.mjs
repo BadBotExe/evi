@@ -55,11 +55,11 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.equal(homepageGoals.length, 8);
     assert.equal(mechanicsCards.length, 11);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 16);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 17);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 3);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 2);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
-    const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
+    const goalsWithStats = homepageGoals.filter(card => !card.detail && card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
     statLists.forEach(([, markup], index) => {
         assert.equal((markup.match(/<li><a class="home-text-link home-stat-link"/g) ?? []).length,
@@ -69,9 +69,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.doesNotMatch(goals, /home\.rebirthGoal|href="\/tools\?x=h"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 5);
+    assert.equal((goals.match(/<button/g) ?? []).length, 6);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
-        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'craft']);
+        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'craft', 'improve-engineering']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup, /id="home-search-slot"/);

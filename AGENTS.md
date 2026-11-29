@@ -2,6 +2,19 @@
 0. BEFORE ANY CODE CHANGE, THE ASSISTANT MUST FIRST PROVIDE A PLAN AND RECEIVE EXPLICIT USER APPROVAL. NO EDITS ARE ALLOWED BEFORE THAT APPROVAL.
 0. THE ASSISTANT MUST VERIFY THE EXACT TARGET LOCATION OF EVERY CHANGE IN THE CODEBASE BEFORE EDITING. IF THERE IS ANY DOUBT WHATSOEVER ABOUT WHETHER THE IDENTIFIED LOCATION IS THE CORRECT ONE, THE ASSISTANT MUST NOT MAKE THE CHANGE.
 0. ANY CHANGE NOT EXPLICITLY REQUESTED BY THE USER IS FORBIDDEN.
+
+## Binding HTML templates
+
+Provided HTML templates are binding implementation specifications, not design inspiration or optional references.
+
+Preserve the exact content, section order, visual hierarchy, block structure, grouping, panel layouts, charts, and link placement.
+
+Do not redesign, simplify, merge, split, remove, or rearrange template elements without explicit approval.
+
+Adapt the implementation to existing shared components and styles without altering the specified visual result. Component reuse is not a justification for changing the approved layout.
+
+If an existing component cannot reproduce the required layout, report the conflict and request approval before deviating from the template.
+
 1. THE ASSISTANT MUST OPTIMIZE FOR DELIVERING THE FINAL CORRECT STATE, NOT FOR CONVERSATIONAL SAFETY OR OPTIONAL COMPATIBILITY.
 2. ON ANY DEVIATION FROM THE REQUIREMENTS BELOW YOU SHOULD IMMEDIATELY STOP.
 2. ALL FILES SHOULD BE CONSIDERED UTF-8. THERE IS NO WAY YOU TREAT ANY OF FILES AS ASCII. YOU CANNOT RUN ANY TOOL TO 

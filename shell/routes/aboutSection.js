@@ -1,4 +1,5 @@
 import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=d4fa2391a3';
+import { formatVal } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
 import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
@@ -27,11 +28,30 @@ function bonfireMessage(key) {
     return t(key, terms);
 }
 
+function engineeringMessage(key) {
+    return t(key, {
+        engineer: gameTerm('display', 'Engineer'),
+        act: gameTerm('display', 'Act 1'),
+        gold: gameTerm('item', 'gold'),
+        blueprint: gameTerm('item', 'blueprint'),
+        runicBlueprint: gameTerm('item', 'runic_blueprint'),
+        sunScroll: gameTerm('item', 'sun_scroll'),
+        idea: gameTerm('item', 'idea'),
+        hunter: gameTerm('mechanic', 'hunter'),
+        bonfire: gameTerm('mechanic', 'bonfire')
+    });
+}
+
 function labelMarkup({ label, displayLabel }, tag = 'span') {
     const escaped = escapeMarkup(label);
+    const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
+    const copy = engineering ? engineeringMessage(label)
+        : label.startsWith('home.bonfire.') ? bonfireMessage(label)
+            : label.startsWith('item:') || label === 'display:Engineer' ? gameTerm(...label.split(':'))
+                : '';
     return displayLabel
         ? `<${tag} data-home-display="${escaped}">${escapeMarkup(translateLabel(label))}</${tag}>`
-        : `<${tag} data-i18n="${escaped}">${label.startsWith('home.bonfire.') ? escapeMarkup(bonfireMessage(label)) : ''}</${tag}>`;
+        : `<${tag} data-i18n="${escaped}">${escapeMarkup(copy)}</${tag}>`;
 }
 
 function linkAttributes(destination, shellNavigation = true) {
@@ -227,6 +247,10 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
+    engineer: '/shell/images/mechanics/engineer.png',
+    engineeringSpeed: '/items/images/engineer/blueprint.png',
+    engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png',
+    engineeringBalance: '/items/images/engineer/idea.png',
     bonfire: '/shell/images/mechanics/bonfire.png',
 
     sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
@@ -385,6 +409,12 @@ function renderHitExample({ required, base, critChance, critical, labels: copyPr
 }
 
 function renderDetailTool(tool) {
+    if (tool.iconInLink) {
+        return `<div class="home-detail-tool-inline">
+            ${renderResourceLink(tool, true)}
+            ${tool.note ? labelMarkup({ label: tool.note }, 'p') : ''}
+        </div>`;
+    }
     return `<div class="home-detail-tool">
         ${renderDetailIcon(tool.icon ?? 'calculator')}
         <div>
@@ -400,27 +430,61 @@ function renderHunterDiscount({ rows, calculator }, definitions) {
         rowLabel: day => `<span data-home-hunter-day="${day}"></span>`,
         rowValue: cost => `${cost}%`
     });
-    const warning = renderDetailPanel(`<p>
-        <span aria-hidden="true" style="color: var(--gold-lt)">⚠</span>
-        ${labelMarkup({ label: 'home.hunter.warning' }, 'strong')}
-        ${labelMarkup({ label: 'home.hunter.reset' })}
-    </p>`);
+    const warning = renderDetailWarning(['home.hunter.warning', 'home.hunter.reset']);
     return `<div class="home-detail-stack home-detail-hunter-discount">${renderDetailPanel(chart)}${warning}
         ${renderDetailInline(calculator, definitions)}
     </div>`;
 }
 
+function renderDetailWarning([heading, description], separateIcon = false) {
+    const icon = '<span aria-hidden="true" style="color: var(--gold-lt)">⚠</span>';
+    const copy = `${labelMarkup({ label: heading }, 'strong')} ${labelMarkup({ label: description })}`;
+    return renderDetailPanel(separateIcon
+        ? `<div class="ui-panel-with-icon">${icon}<p>${copy}</p></div>`
+        : `<p>${icon} ${copy}</p>`);
+}
+
+function renderResourceChain(resources) {
+    return renderDetailPanel(`<ol class="ui-resource-chain" role="list">
+        ${resources.map(id => `<li class="ui-surface-row ui-surface-radius-sm">
+            ${renderIcon(['', null, `/items/images/engineer/${id}.png`])}
+            ${labelMarkup({ label: `item:${id}` })}
+        </li>`).join('')}
+    </ol>`);
+}
+
+function renderBalanceExample({ heading, production, spent }) {
+    const rows = [['gross', production], ['spent', -spent], ['net', production - spent]];
+    return renderDetailPanel(`${labelMarkup({ label: heading }, 'strong')}
+        <dl class="ui-numeric-rows">
+            ${rows.map(([label, amount]) => {
+                const total = label === 'net';
+                const value = formatVal(amount, '').replace('-', '−');
+                const copy = total ? t('home.engineering.hourly', { value }) : value;
+                return `<div${total ? ' class="ui-numeric-total"' : ''}>
+                    ${labelMarkup({ label: `home.engineering.${label}` }, 'dt')}
+                    <dd class="${amount < 0 ? 'is-negative' : 'is-positive'}"${total ? ` data-home-hourly-value="${value}"` : ''}>${escapeMarkup(copy)}</dd>
+                </div>`;
+            }).join('')}
+        </dl>`);
+}
+
 function renderDetailBlock(block, definitions) {
     const {
         heading, paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
-        stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided, hunterDiscount
+        stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided, hunterDiscount,
+        opening, chain, warning, balance, list
     } = block;
     const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
     const content = `
         ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
         ${inline ? renderDetailInline(inline, definitions) : ''}
         ${panels ? renderDetailComparison(panels, definitions) : ''}
+        ${chain ? renderResourceChain(chain) : ''}
+        ${balance ? renderBalanceExample(balance) : ''}
         ${afterPanels.map(label => labelMarkup({ label }, 'p')).join('')}
+        ${warning ? renderDetailWarning(warning, true) : ''}
+        ${list ? `<ul class="ui-bulleted-list">${list.map(label => labelMarkup({ label }, 'li')).join('')}</ul>` : ''}
         ${hunterDiscount ? renderHunterDiscount(hunterDiscount, definitions) : ''}
         ${resource ? renderResourceLink(resource) : ''}
         ${resources ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
@@ -442,6 +506,7 @@ function renderDetailBlock(block, definitions) {
             <div class="home-detail-section-copy">${content}</div>
         </section>`;
     }
+    if (opening) return `<section>${headingMarkup}${content}</section>`;
     return divided ? `<section class="home-detail-section">${headingMarkup}${content}</section>` : headingMarkup + content;
 }
 
@@ -466,6 +531,13 @@ export function resolveHomepageDetail(search) {
 }
 
 function translatePilotCopy(root) {
+    for (const node of root.querySelectorAll('[data-i18n^="home.engineering."], [data-i18n="home.engineeringGoalCopy"]')) {
+        node.textContent = engineeringMessage(node.dataset.i18n);
+    }
+    for (const node of root.querySelectorAll('[data-home-hourly-value]')) {
+        node.textContent = t('home.engineering.hourly', { value: node.dataset.homeHourlyValue });
+    }
+
     const bonfireCopy = root.querySelectorAll('[data-i18n^="home.bonfire."]');
     if (bonfireCopy.length) {
         for (const node of bonfireCopy) node.textContent = bonfireMessage(node.dataset.i18n);

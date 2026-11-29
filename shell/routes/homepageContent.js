@@ -18,10 +18,11 @@ const smithSpeed = link('stat:smeltery_speed', '/bonuses?b=sp');
 const allTools = route('tools', 'home.allTools');
 const afk = tool('AFK Combat Calculator', 'a');
 const recipes = tool('Craft Planner', 's');
-const engineer = tool('Engineering Planner', 'e');
 const camp = tool('Camp Calculator', 'c');
 const hourglass = tool('Hourglass Rebirth Calculator', 'h');
-const throughput = link('home.throughput', '/tools?x=e&em=c');
+const productionCalculator = { ...link('home.engineering.calculator', '/tools?x=e&em=c'), iconInLink: true };
+const productionUpgrades = link('home.engineering.productionUpgrades', '/bonuses?v=i&iy=ep');
+const engineerUpgrades = link('home.engineering.upgrades', '/bonuses?v=i&iy=e');
 
 const combat = ['attack', 'attack_speed', 'crit_chance', 'crit_damage', 'movement_speed', 'respawn_time'];
 const loot = ['drop_quantity', 'combat_multiloot', 'card_drop_chance', 'rune_drop_chance'];
@@ -68,13 +69,11 @@ function gatheringMechanic(label, activity) {
 const combatIcon = ['⚔', 'copper_sword'];
 const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png'];
 
-const engineeringStats = ['engineer_production_speed'];
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
 const campLimits = ['camp_rp_cap', 'camp_squad_size'];
 const engineeringIcon = ['⚙', null, '/shell/images/mechanics/engineer.png'];
 const campIcon = ['⌂', null, '/shell/images/mechanics/camp.png'];
 const hourglassIcon = ['⌛', null, '/shell/images/mechanics/hourglass.png'];
-const engineeringResources = link('home.engineeringResources', '/items?m=en');
 
 const annotated = (destination, note) => ({ ...destination, note });
 
@@ -92,7 +91,7 @@ export const homepageGoals = [
     { label: 'home.craft', description: 'home.craftCopy', icon: smithIcon,
         detail: 'craft', trigger: craftGuide.label, links: [recipes] },
     { label: 'home.engineeringGoal', description: 'home.engineeringGoalCopy', icon: engineeringIcon,
-        stats: engineeringStats, links: [annotated(engineer, 'home.engineerNote'), throughput, engineeringResources] },
+        detail: 'improve-engineering', trigger: 'home.engineering.guide', links: [productionCalculator] },
     { label: 'home.campGoal', description: 'home.campGoalCopy', icon: campIcon,
         stats: [...campProduction, 'camp_rp_rate', ...campLimits], links: [annotated(camp, 'home.campNote')] }
 ];
@@ -108,9 +107,7 @@ export const homepageSections = [
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
             { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png'], detail: 'hunter' },
             { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'], detail: 'bonfire' },
-            { label: 'home.engineer', icon: engineeringIcon, primary: engineer,
-                stats: engineeringStats,
-                related: [engineeringResources, throughput] },
+            { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
             { label: 'home.curio', icon: ['✧', null, '/shell/images/mechanics/curios.png'], primary: link('home.curioItems', '/items?m=cu'),
                 stats: ['curio_coins', 'curio_coin_capacity', 'curio_inventory'], related: [allTools] },
             { label: 'home.camp', icon: campIcon, primary: camp,
@@ -140,6 +137,40 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    engineer: {
+        title: 'display:Engineer', icon: 'engineer',
+        blocks: [
+            { paragraphs: ['home.engineering.intro'], resource: engineerUpgrades, opening: true },
+            { heading: 'home.engineering.production', icon: 'engineer', divided: true,
+                paragraphs: ['home.engineering.productionCopy'],
+                chain: ['idea', 'blueprint', 'runic_blueprint', 'sun_scroll'],
+                afterPanels: ['home.engineering.consumption'],
+                warning: ['home.engineering.warning', 'home.engineering.warningCopy'] },
+            { heading: 'home.engineering.speed', icon: 'engineeringSpeed', divided: true,
+                paragraphs: ['home.engineering.speedCopy'], resource: productionUpgrades },
+            { heading: 'home.engineering.upgrades', icon: 'engineeringUpgrades', divided: true,
+                paragraphs: ['home.engineering.upgradeCopy'],
+                list: ['home.engineering.mechanics', 'home.engineering.experience',
+                    'home.engineering.portalKills', 'home.engineering.levelCaps'],
+                resource: engineerUpgrades },
+            { heading: 'home.pilot.tools', divided: true,
+                tool: annotated(productionCalculator, 'home.engineering.calculatorNote') }
+        ]
+    },
+    'improve-engineering': {
+        title: 'home.engineeringGoal', icon: 'engineer',
+        blocks: [
+            { heading: 'home.engineering.speed', icon: 'engineeringSpeed', opening: true,
+                paragraphs: ['home.engineering.improveProductionCopy'], resource: productionUpgrades },
+            { heading: 'home.engineering.balance', icon: 'engineeringBalance', divided: true,
+                paragraphs: ['home.engineering.consumption', 'home.engineering.balanceCopy'],
+                balance: { heading: 'home.engineering.example', production: 100, spent: 120 },
+                afterPanels: ['home.engineering.exampleCopy'] },
+            { heading: 'home.engineering.planning', icon: 'calculator', divided: true,
+                paragraphs: ['home.engineering.planningCopy'], tool: productionCalculator },
+            { heading: 'home.engineering.related', divided: true, resources: [productionUpgrades, engineerUpgrades] }
+        ]
+    },
     bonfire: {
         title: 'mechanic:bonfire',
         icon: 'bonfire',

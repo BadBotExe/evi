@@ -1193,6 +1193,10 @@
     --surface-background: var(--bg-comparison-panel);
 }
 
+.home-detail-mode:has(.ui-resource-chain, .ui-numeric-rows, .ui-panel-with-icon) {
+    margin-block: 12px;
+}
+
 .home-detail-mode :is(h3, p) {
     margin: 0;
 }
@@ -1229,13 +1233,18 @@
     margin-top: 0.25em;
 }
 
+.ui-numeric-rows .is-positive,
 .home-detail-mark.is-positive {
     color: #86d3a0;
 }
 
+.ui-numeric-rows .is-negative,
+.home-detail-mark.is-negative {
+    color: #e59a9a;
+}
+
 .home-detail-mark.is-negative {
     width: 0.685em;
-    color: #e59a9a;
 }
 
 .home-detail-section {
@@ -1256,6 +1265,10 @@
 
 .home-detail-tool p {
     margin: 6px 0 0;
+}
+
+.home-detail-tool-inline > p {
+    margin-top: 8px;
 }
 
 .home-detail-stat-links {
