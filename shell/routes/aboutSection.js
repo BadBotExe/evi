@@ -46,6 +46,7 @@ function labelMarkup({ label, displayLabel }, tag = 'span') {
     const escaped = escapeMarkup(label);
     const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
     const copy = engineering ? engineeringMessage(label)
+        : label.startsWith('home.curio.') ? t(label)
         : label.startsWith('home.bonfire.') ? bonfireMessage(label)
             : label.startsWith('item:') || label === 'display:Engineer' ? gameTerm(...label.split(':'))
                 : '';
@@ -252,6 +253,7 @@ const detailSprites = {
     engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png',
     engineeringBalance: '/items/images/engineer/idea.png',
     bonfire: '/shell/images/mechanics/bonfire.png',
+    curio: '/shell/images/mechanics/curios.png',
 
     sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
     anvil: '/shell/images/mechanics/smithing.png',
@@ -510,7 +512,65 @@ function renderDetailBlock(block, definitions) {
     return divided ? `<section class="home-detail-section">${headingMarkup}${content}</section>` : headingMarkup + content;
 }
 
+const curioRarities = [
+    ['common', 'elden_monolith'],
+    ['uncommon', 'urn_flask'],
+    ['rare', 'century_tome'],
+    ['epic', 'crystal_cranium'],
+    ['legendary', 'ever_eclipsed_sun']
+];
+
+function renderCurioPedestals() {
+    return `<div class="home-curio-pedestals">${curioRarities.map(([, sprite], index) => `
+        <div class="home-curio-pedestal ui-surface-panel ui-surface-radius-sm">
+            <svg viewBox="0 0 48 54" aria-hidden="true">
+                <path d="M24 3L36 15 24 29 12 15Z" fill="#E6C888" fill-opacity=".25" stroke="#E6C888"/>
+                <image href="/items/images/curio/${sprite}.png" x="14" y="5" width="20" height="20"/>
+                <path d="M8 33H40V38H33V46H40V51H8V46H15V38H8Z" fill="#697386" stroke="#A5ADBA"/>
+            </svg>
+            ${index + 1}
+        </div>`).join('')}</div>`;
+}
+
+function renderCurioDetail(definitions) {
+    const copy = (key, params) => escapeMarkup(t(`home.curio.${key}`, params));
+    const paragraph = key => `<p>${copy(key)}</p>`;
+    const heading = (tag, key, icon) => `<${tag} class="home-detail-heading"><span class="home-curio-icon" aria-hidden="true">${icon}</span>${copy(key)}</${tag}>`;
+    const section = (key, icon, content) => `<section class="home-detail-section">${heading('h2', key, icon)}${content}</section>`;
+    const panel = (key, icon, content) => renderDetailPanel(heading('h3', key, icon) + content);
+    const resource = (key, href) => renderResourceLink({ label: `home.curio.${key}`, href });
+    const curios = () => resource('catalog', '/bonuses?v=i&iy=cu');
+    const statLink = (key, id, fallback) => {
+        const destination = bonusDestination(id, definitions);
+        const bonusQuery = destination?.href.split('?')[1] ?? `b=${fallback}`;
+        return resource(key, `/bonuses?v=b&${bonusQuery}&c=w`);
+    };
+
+    const fateSpiral = gameTerm('item', 'fate_spiral', translateLabel('Fate Spiral'));
+    const intro = `<p>${copy('introStart', { curios: gameTerm('display', 'Curios') })}<a class="home-text-link" ${linkAttributes({ href: '/items?i=fs' })}>${copy('fateSpirals', { fateSpiral })}</a>${copy('introEnd')}</p>`;
+    const rarity = renderDetailPanel(`<div class="home-curio-rarity">${curioRarities.map(([key]) => `
+        <div class="home-curio-rarity-${key}"><span aria-hidden="true">◇</span>${copy(key)}</div>`).join('')}</div>`);
+
+    const content = {
+        rarity: paragraph('rarityCopy') + rarity + curios(),
+        pedestals: paragraph('pedestalsCopy') + renderCurioPedestals(),
+        upgrading: paragraph('upgradingCopy') + `<div class="home-detail-pair">
+            ${panel('ascension', '▱', paragraph('ascensionCopy') + paragraph('ascensionRarity'))}
+            ${panel('leveling', '◉', paragraph('levelingCopy') + paragraph('levelingCost'))}
+        </div>` + paragraph('upgradesCatalog') + curios(),
+        production: paragraph('productionCopy') + statLink('production', 'curio_coins', 'ca') +
+            panel('capacity', '⚠', paragraph('capacityCopy') + statLink('capacitySources', 'curio_coin_capacity', 'cs')),
+        dismantling: paragraph('dismantlingCopy') + curios() + panel('essence', '♧', paragraph('essenceCopy'))
+    };
+
+    return `<article class="home-detail-article home-curio-detail">
+        ${intro}
+        ${homepageDetails.curio.blocks.map(({ heading, icon }) => section(heading, icon, content[heading])).join('')}
+    </article>`;
+}
+
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
+    if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
     return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
         ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, contextualLink) : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
@@ -677,6 +737,7 @@ export function bindAboutSection(mount) {
         }
         if (!active) return;
         const { overlay } = active;
+        if (active.id === 'curio') overlay.body.innerHTML = renderCurioDetail(statDefinitions);
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
         setOverlayTitle(overlay, title, active.icon);
@@ -724,7 +785,7 @@ export function bindAboutSection(mount) {
             overlay.body.classList.add('home-detail-content');
             setOverlayTitle(overlay, title(), entry.detail.icon);
         }
-        active = { overlay, title, icon: entry.detail?.icon };
+        active = { overlay, title, icon: entry.detail?.icon, id: entry.id };
         renderOverlayBody(overlay, entry, statDefinitions, failed);
         if ((entry.detail || entry.card?.stats?.length) && !statDefinitions.length && !failed) {
             loadStats.then(() => {

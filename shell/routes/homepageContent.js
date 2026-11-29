@@ -108,8 +108,7 @@ export const homepageSections = [
             { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png'], detail: 'hunter' },
             { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'], detail: 'bonfire' },
             { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
-            { label: 'home.curio', icon: ['✧', null, '/shell/images/mechanics/curios.png'], primary: link('home.curioItems', '/items?m=cu'),
-                stats: ['curio_coins', 'curio_coin_capacity', 'curio_inventory'], related: [allTools] },
+            { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png'], detail: 'curio' },
             { label: 'home.camp', icon: campIcon, primary: camp,
                 stats: [...campProduction, ...campLimits] },
             { label: 'home.hourglass', icon: hourglassIcon, primary: hourglass,
@@ -137,6 +136,16 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    curio: {
+        title: 'display:Curios', icon: 'curio',
+        blocks: [
+            { heading: 'rarity', icon: '◇' },
+            { heading: 'pedestals', icon: '▦' },
+            { heading: 'upgrading', icon: '↗' },
+            { heading: 'production', icon: '◉' },
+            { heading: 'dismantling', icon: '⚒' }
+        ]
+    },
     engineer: {
         title: 'display:Engineer', icon: 'engineer',
         blocks: [
