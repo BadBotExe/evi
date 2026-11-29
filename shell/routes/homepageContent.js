@@ -375,6 +375,11 @@ export const homepageDetails = {
                 paragraphs: ['home.mining.processingCopy'], resource: link('home.mining.smeltery', '/items?m=sm')
             },
             {
+                heading: 'home.progression', divided: true,
+                paragraphs: ['home.progressionCopy'],
+                resource: link('home.mining.progression', '/bonuses?v=i&iy=pr&is=pi')
+            },
+            {
                 heading: 'home.mining.relatedStats', divided: true,
                 groups: [
                     { heading: 'home.mining.efficiency', stats: ['mining_power', miningSpeed, ...miningPower.slice(1)] },
@@ -438,6 +443,11 @@ export const homepageDetails = {
             {
                 heading: 'home.woodcutting.processing', icon: 'charcoal', divided: true,
                 paragraphs: ['home.woodcutting.processingCopy'], resource: link('home.mining.smeltery', '/items?m=sm')
+            },
+            {
+                heading: 'home.progression', divided: true,
+                paragraphs: ['home.progressionCopy'],
+                resource: link('home.woodcutting.progression', '/bonuses?v=i&iy=pr&is=pw')
             },
             {
                 heading: 'home.mining.relatedStats', divided: true,

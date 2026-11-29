@@ -178,7 +178,7 @@
     { "id": "camp_store", "label": "Storehouse", "color": "#d8b45a", "key": "cpstore" },
     { "id": "camp_house", "label": "Housing", "color": "#d8b45a", "key": "cphouse" },
     { "id": "progression_novice",     "label": "Novice",            "color": "#d0d4dc", "key": "pn" },
-    { "id": "progression_warrior",    "label": "Warrior",           "color": "#d04040", "key": "pw" },
+    { "id": "progression_warrior",    "label": "Warrior",           "color": "#d04040", "key": "pwa" },
     { "id": "progression_rogue",      "label": "Rogue",             "color": "#40c080", "key": "pr" },
     { "id": "progression_mage",       "label": "Mage",              "color": "#4090d0", "key": "pm" },
     { "id": "progression_mining",     "label": "Mining",            "color": "#d0d4dc", "key": "pi" },
