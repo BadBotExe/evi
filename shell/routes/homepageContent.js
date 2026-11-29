@@ -109,6 +109,7 @@ export const homepageSections = [
             { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'], detail: 'bonfire' },
             { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
             { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png'], detail: 'curio' },
+            { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png'], detail: 'pets' },
             { label: 'home.camp', icon: campIcon, primary: camp,
                 stats: [...campProduction, ...campLimits] },
             { label: 'home.hourglass', icon: hourglassIcon, primary: hourglass,
@@ -136,6 +137,13 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    pets: {
+        title: 'catalog.type.pet', icon: 'pets',
+        blocks: [
+            { resource: { label: 'home.pets.statsLink', href: '/bonuses?v=i&iy=p' } },
+            { resource: { label: 'home.pets.acquisitionLink', href: '/items?t=pt' } }
+        ]
+    },
     curio: {
         title: 'display:Curios', icon: 'curio',
         blocks: [

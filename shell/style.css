@@ -1452,6 +1452,185 @@
     }
 }
 
+.home-detail-overlay:has(.home-pets-detail) {
+    --popover-background: #222735;
+}
+
+.home-detail-overlay:has(.home-pets-detail) .shell-popover-title {
+    font-size: 23px;
+}
+
+.home-overlay-content.home-detail-content:has(.home-pets-detail) {
+    padding-top: 12px;
+    color: #f0eff8;
+    font-size: 15px;
+}
+
+.home-detail-article.home-pets-detail {
+    max-width: 720px;
+    --pet-accent: #e6c888;
+    --pet-cell: #222735;
+}
+
+.home-pets-detail h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+.home-pets-detail h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.home-pets-detail p {
+    margin: 8px 0;
+}
+
+.home-pets-detail .home-text-link {
+    color: #9bc5ff;
+    text-decoration: none;
+}
+
+.home-pets-detail .home-text-link:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
+.home-pets-detail .ui-contextual-link {
+    display: inline-block;
+    margin-top: 6px;
+}
+
+.home-pets-detail .home-detail-mode {
+    display: block;
+    margin-top: 12px;
+    padding: 12px;
+    --surface-background: #303849;
+    --surface-radius-sm: 8px;
+}
+
+.home-pets-detail .home-detail-pair {
+    margin: 0;
+    gap: 8px;
+}
+
+.home-pets-detail .home-detail-pair .home-detail-mode {
+    margin-top: 0;
+}
+
+.home-pets-icon,
+.home-pets-tiers + svg {
+    flex: none;
+    color: var(--pet-accent);
+}
+
+.home-pets-tiers {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.home-pets-tier {
+    padding: 8px 2px;
+    border-radius: 6px;
+    background: var(--pet-cell);
+    text-align: center;
+    font-size: 12px;
+}
+
+.home-pets-sprite {
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin-inline: auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.home-pets-ends {
+    display: flex;
+    justify-content: space-between;
+    color: #c7c5d5;
+    font-size: 12px;
+}
+
+.home-pets-cycle {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+}
+
+.home-pets-cycle rect {
+    fill: var(--pet-cell);
+}
+
+.home-pets-cycle text {
+    fill: currentColor;
+    font-size: 12px;
+    text-anchor: middle;
+}
+
+.home-pets-cycle .home-pets-cycle-tier {
+    fill: var(--pet-accent);
+    font-size: 13px;
+}
+
+.home-pets-cycle path {
+    fill: none;
+    stroke: var(--pet-accent);
+}
+
+.home-pets-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+}
+
+.home-pets-flow > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.home-pets-service {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.home-pets-service + .home-pets-service {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--home-detail-line);
+}
+
+.home-pets-service p {
+    margin: 4px 0;
+}
+
+@media (max-width: 420px) {
+    .home-overlay-content.home-detail-content:has(.home-pets-detail) {
+        padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    }
+
+    .home-pets-detail .home-detail-pair {
+        gap: 6px;
+    }
+
+    .home-pets-detail .home-detail-mode {
+        padding: 9px;
+    }
+
+    .home-pets-flow {
+        gap: 5px;
+    }
+
+    .home-pets-tier {
+        font-size: 10px;
+    }
+}
+
 @media (max-width: 1280px) {
     .home-section-mechanics .home-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));

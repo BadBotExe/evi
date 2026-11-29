@@ -46,7 +46,7 @@ function labelMarkup({ label, displayLabel }, tag = 'span') {
     const escaped = escapeMarkup(label);
     const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
     const copy = engineering ? engineeringMessage(label)
-        : label.startsWith('home.curio.') ? t(label)
+        : label.startsWith('home.curio.') || label.startsWith('home.pets.') || label === 'catalog.type.pet' ? t(label)
         : label.startsWith('home.bonfire.') ? bonfireMessage(label)
             : label.startsWith('item:') || label === 'display:Engineer' ? gameTerm(...label.split(':'))
                 : '';
@@ -254,6 +254,7 @@ const detailSprites = {
     engineeringBalance: '/items/images/engineer/idea.png',
     bonfire: '/shell/images/mechanics/bonfire.png',
     curio: '/shell/images/mechanics/curios.png',
+    pets: '/shell/images/mechanics/pets.png',
 
     sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
     anvil: '/shell/images/mechanics/smithing.png',
@@ -569,8 +570,86 @@ function renderCurioDetail(definitions) {
     </article>`;
 }
 
+const petDiagramSprite = '/items/images/pets/basic_bat.png';
+
+function renderPetTierProgression(tier, copy, sprite) {
+    const cells = Array.from({ length: 6 }, (_, index) =>
+        `<div class="home-pets-tier">${sprite(petDiagramSprite)}${tier} ${index + 1}</div>`);
+    return renderDetailPanel(`
+        <div class="home-pets-tiers">${cells.join('')}</div>
+        <svg viewBox="0 0 300 18" width="100%" aria-hidden="true">
+            <path d="M5 5H288L298 9 288 13H5Z" fill="currentColor"/>
+        </svg>
+        <div class="home-pets-ends"><span>${copy('minimum')}</span><span>${copy('maximum')}</span></div>
+    `);
+}
+
+function renderPetUpgradeCycle(tier, level) {
+    const states = [[1, 1], [1, 50], [2, 1]];
+    return `<svg class="home-pets-cycle" viewBox="0 0 320 68" role="img"
+        aria-label="${states.map(([rank, xpLevel]) => `${tier} ${rank}, ${level} ${xpLevel}`).join('; ')}">
+        ${states.map(([rank, xpLevel], index) => `<g transform="translate(${112 * index})">
+            <rect x="1" y="4" width="94" height="60" rx="6"/>
+            <text class="home-pets-cycle-tier" x="48" y="27">${tier} ${rank}</text>
+            <text x="48" y="46">${level} ${xpLevel}</text>
+        </g>`).join('')}
+        <path d="M99 34h10 l-4 -4 m4 4 l-4 4 M211 34h10 l-4 -4 m4 4 l-4 4"/>
+    </svg>`;
+}
+
+function renderPetsDetail() {
+    const message = key => t(`home.pets.${key}`);
+    const copy = key => escapeMarkup(message(key));
+    const term = (group, id, fallback) => escapeMarkup(gameTerm(group, id, fallback));
+    const tier = term('petUi', 'pet_tier', message('tier'));
+    const level = term('petUi', 'pet_level', message('level'));
+    const knowledge = term('item', 'canned_knowledge', translateLabel('Canned Knowledge'));
+    const sprite = src => `<img class="home-pets-sprite" src="${src}" alt="">`;
+    const icon = symbol => `<span class="home-pets-icon" aria-hidden="true">${symbol}</span>`;
+    const heading = (tag, key, symbol) =>
+        `<${tag} class="home-detail-heading">${icon(symbol)}${copy(key)}</${tag}>`;
+    const paragraph = key => `<p>${copy(key)}</p>`;
+    const section = (key, symbol, content) =>
+        `<section class="home-detail-section">${heading('h2', key, symbol)}${content}</section>`;
+    const panel = (key, symbol, content) => renderDetailPanel(heading('h3', key, symbol) + content);
+    const [stats, acquisition] = homepageDetails.pets.blocks;
+    const statsLink = () => renderResourceLink(stats.resource);
+    const flyoutItem = `<a class="home-text-link" ${linkAttributes({ href: '/items?i=ck' })}>${knowledge}</a>`;
+    const upgrades = `<div class="home-detail-pair">
+        ${panel('levelUp', '↑', paragraph('levelCopy'))}
+        ${panel('tierUp', '▱', paragraph('tierCopy'))}
+    </div>`;
+    const arrow = '<svg class="home-pets-icon" width="15" height="12" viewBox="0 0 15 12" aria-hidden="true">' +
+        '<path d="M1 6h12m-4-4 4 4-4 4" fill="none" stroke="currentColor"/></svg>';
+    const flow = renderDetailPanel(`<div class="home-pets-flow">
+        <div>${sprite('/shell/images/mechanics/pet-egg.png')}${copy('egg')}</div>
+        ${arrow}
+        <div>${sprite('/items/images/pets/slyme.png')}${term('petUi', 'slyme', message('slyme'))}</div>
+        ${arrow}
+        <div>${sprite(petDiagramSprite)}${copy('tierUp')}</div>
+    </div>`);
+    const services = renderDetailPanel([
+        ['serviceTier', '▱'], ['reroll', '⤨'], ['skin', '◈']
+    ].map(([key, symbol]) => `<div class="home-pets-service">
+        ${icon(symbol)}<div><strong>${copy(key)}</strong>${paragraph(`${key}Copy`)}</div>
+    </div>`).join(''));
+
+    return `<article class="home-detail-article home-pets-detail">
+        ${paragraph('intro')}${statsLink()}
+        ${section('acquisition', '◉', paragraph('acquisitionCopy') + renderResourceLink(acquisition.resource))}
+        ${section('stats', '▱', paragraph('statsCopy') + renderPetTierProgression(tier, copy, sprite))}
+        ${section('upgrades', '↗', upgrades +
+            panel('cycle', '↻', renderPetUpgradeCycle(tier, level) + paragraph('cycleCopy')) +
+            paragraph('reference') + statsLink() + panel('protection', '♢', paragraph('protectionCopy')))}
+        ${section('instant', 'ϟ', `<p>${copy('instantBefore')}${flyoutItem}${copy('instantAfter')}</p>`)}
+        ${section('slymes', '◉', paragraph('eggCopy') + paragraph('slymeCopy') + flow)}
+        ${section('management', '♙', paragraph('managementCopy') + services)}
+    </article>`;
+}
+
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
     if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
+    if (detail === homepageDetails.pets) return renderPetsDetail();
     return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
         ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, contextualLink) : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
@@ -738,6 +817,7 @@ export function bindAboutSection(mount) {
         if (!active) return;
         const { overlay } = active;
         if (active.id === 'curio') overlay.body.innerHTML = renderCurioDetail(statDefinitions);
+        if (active.id === 'pets') overlay.body.innerHTML = renderPetsDetail();
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
         setOverlayTitle(overlay, title, active.icon);
