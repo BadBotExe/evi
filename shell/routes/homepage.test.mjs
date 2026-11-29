@@ -32,6 +32,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
     const icons = [...markup.matchAll(/<img class="home-sprite" src="\/shell\/images\/mechanics\/([^"]+)" alt="">/g)]
         .map(([, filename]) => filename);
     assert.deepEqual(icons, [
+        'class-warrior.png',
         'smithing.png',
         'hunter.png',
         'bonfire.png',
@@ -55,9 +56,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 13);
+    assert.equal(mechanicsCards.length, 14);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 19);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 20);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
     assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 2);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];

@@ -67,6 +67,13 @@ function gatheringMechanic(label, activity) {
 }
 
 const combatIcon = ['⚔', 'copper_sword'];
+export const classGuideSprites = {
+    beginner: '/shell/images/mechanics/class-beginner.png',
+    warrior: '/shell/images/mechanics/class-warrior.png',
+    rogue: '/shell/images/mechanics/class-rogue.png',
+    mage: '/shell/images/mechanics/class-mage.png'
+};
+const classesIcon = ['⚔', null, classGuideSprites.warrior];
 const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png'];
 
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
@@ -101,6 +108,7 @@ export const homepageSections = [
         id: 'mechanics',
         cards: [
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
+            { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
             { label: 'display:Mining', icon: miningIcon, detail: 'mining' },
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
@@ -488,6 +496,7 @@ export const homepageDetails = {
         ]
     },
 
+    'classes-talents': { title: 'home.classes.title', icon: 'classGuide', blocks: [] },
     combat: {
         title: 'catalog.mechanic.zone',
         blocks: [
@@ -518,6 +527,11 @@ export const homepageDetails = {
                     { heading: 'home.pilot.combatEffectiveness', stats: [...combat, ...survivalStats] },
                     { heading: 'home.pilot.combatRewards', stats: rewards }
                 ]
+            },
+            {
+                heading: 'home.progression', divided: true,
+                paragraphs: ['home.classes.combatProgression'],
+                overlayLink: { label: 'home.classes.title', detail: 'classes-talents' }
             },
             pilotTools('combatCalculator')
         ]

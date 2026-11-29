@@ -2,7 +2,7 @@ import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
-import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, classGuideSprites, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
 
@@ -283,6 +283,9 @@ const detailSprites = {
 };
 
 function renderDetailIcon(icon) {
+    if (icon === 'classGuide') {
+        return '<span aria-hidden="true">⚔</span>';
+    }
     if (icon === 'calculator') {
         return '<svg class="home-detail-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg>';
     }
@@ -477,7 +480,7 @@ function renderDetailBlock(block, definitions) {
     const {
         heading, paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
         stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided, hunterDiscount,
-        opening, chain, warning, balance, list
+        opening, chain, warning, balance, list, overlayLink
     } = block;
     const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
     const content = `
@@ -491,6 +494,7 @@ function renderDetailBlock(block, definitions) {
         ${list ? `<ul class="ui-bulleted-list">${list.map(label => labelMarkup({ label }, 'li')).join('')}</ul>` : ''}
         ${hunterDiscount ? renderHunterDiscount(hunterDiscount, definitions) : ''}
         ${resource ? renderResourceLink(resource) : ''}
+        ${overlayLink ? renderDetailOverlayLink(overlayLink) : ''}
         ${resources ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
         ${hitExample ? renderHitExample(hitExample) : ''}
         ${stackedPanels ? renderStackedDetailPanels(stackedPanels, definitions) : ''}
@@ -726,10 +730,82 @@ function renderRunesDetail(definitions) {
             unlockLink) + '</article>';
 }
 
+const advancedClasses = [
+    { id: 'warrior', name: 'Warrior', attribute: 'strength', tree: 'pwa', platforms: [[8, 64, 104, 5]] },
+    { id: 'rogue', name: 'Rogue', attribute: 'dexterity', tree: 'pr', platforms: [[8, 64, 104, 5], [30, 34, 60, 5]] },
+    { id: 'mage', name: 'Mage', attribute: 'intelligence', tree: 'pm', platforms: [[8, 64, 104, 5], [30, 39, 60, 5], [8, 14, 35, 5], [77, 14, 35, 5]] }
+];
+
+function renderDetailOverlayLink({ label, detail }) {
+    return `<a class="${contextualLink}" href="/?detail=${detail}" data-home-overlay-detail="${detail}" aria-haspopup="dialog">${labelMarkup({ label })}</a>`;
+}
+
+function renderClassSprite(id) {
+    return `<img class="home-class-sprite" src="${classGuideSprites[id]}" alt="">`;
+}
+
+function renderClassLocation(platforms) {
+    return `<svg viewBox="0 0 120 80" aria-hidden="true">${platforms.map(([x, y, width, height]) => {
+        const positions = width > 50 ? [0.2, 0.5, 0.8] : [0.5];
+        return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2"/>` +
+            positions.map(position =>
+                `<circle cx="${(x + width * position).toFixed(1)}" cy="${y - 5}" r="4"/>`).join('');
+    }).join('')}</svg>`;
+}
+
+function renderClassesDetail() {
+    const copy = (key, tag) => labelMarkup({ label: `home.classes.${key}` }, tag);
+    const name = (key, tag = 'span') => {
+        const [group, id] = key.split(':');
+        return group === 'classGuide'
+            ? `<${tag}>${escapeMarkup(gameTerm(group, id))}</${tag}>`
+            : labelMarkup({ label: key }, tag);
+    };
+    const panel = 'ui-surface-row ui-surface-radius-sm ui-surface-pad-sm home-class-panel';
+    const tile = content => `<div class="${panel} home-class-tile">${content}</div>`;
+    const row = render => `<div class="home-class-grid">${advancedClasses.map(render).join('')}</div>`;
+    const tree = code => renderResourceLink({ label: 'home.classes.tree', href: `/bonuses?v=i&iy=pr&is=${code}` });
+    const section = (key, symbol, content) => `<section class="home-detail-section">
+        <h2 class="home-detail-heading"><span class="home-class-section-icon" aria-hidden="true">${symbol}</span>${copy(key)}</h2>
+        ${content}
+    </section>`;
+
+    return `<article class="home-detail-article home-classes-detail">
+        ${copy('intro', 'p')}
+        ${tile(renderClassSprite('beginner') + name('classGuide:beginner', 'strong') + tree('pn'))}
+        <svg class="home-class-branch" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M150 0V10H50V25 M150 10V25 M150 10H250V25 M46 21L50 27L54 21 M146 21L150 27L154 21 M246 21L250 27L254 21" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        </svg>
+        ${row(entry => tile(`
+            ${renderClassSprite(entry.id)}${name(`display:${entry.name}`, 'strong')}
+            <small>${copy('primaryAttribute')}</small>
+            <span class="home-class-attribute home-class-${entry.id}">${name(`classGuide:${entry.attribute}`)}</span>
+            <hr><small>${copy('focus')}</small>${copy(`${entry.id}.focus`)}
+            ${tree(entry.tree)}
+        `))}
+        ${section('attributes', '▥', copy('attack', 'p') + copy('weapons', 'p'))}
+        ${section('characterProgression', '⑂', copy('points', 'p') + copy('passives', 'p'))}
+        ${section('choose', '⚖', `<div class="${panel}">${advancedClasses.map(entry => `
+            <div class="home-class-entry">
+                ${renderClassSprite(entry.id)}
+                <div>
+                    <strong>${name(`display:${entry.name}`)} - ${copy(`${entry.id}.stage`)}</strong>
+                    ${copy(`${entry.id}.description`, 'p')}
+                    ${entry.id === 'warrior' ? copy('warrior.penalty', 'p') : ''}
+                </div>
+            </div>`).join('')}</div>`)}
+        ${section('activeSkills', 'ϟ', copy('online', 'p') + row(entry => tile(
+            renderClassSprite(entry.id) + name(`display:${entry.name}`, 'strong') +
+            renderClassLocation(entry.platforms) + copy(`${entry.id}.location`)
+        )) + `<p>${renderDetailOverlayLink({ label: 'home.classes.combatLink', detail: 'combat' })}</p>`)}
+    </article>`;
+}
+
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
     if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
     if (detail === homepageDetails.pets) return renderPetsDetail();
     if (detail === homepageDetails.runes) return renderRunesDetail(definitions);
+    if (detail === homepageDetails['classes-talents']) return renderClassesDetail();
     return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
         ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, contextualLink) : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
@@ -899,6 +975,7 @@ export function bindAboutSection(mount) {
         if (active.id === 'curio') overlay.body.innerHTML = renderCurioDetail(statDefinitions);
         if (active.id === 'pets') overlay.body.innerHTML = renderPetsDetail();
         if (active.id === 'runes') overlay.body.innerHTML = renderRunesDetail(statDefinitions);
+        if (active.id === 'classes-talents') overlay.body.innerHTML = renderClassesDetail();
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
         setOverlayTitle(overlay, title, active.icon);
@@ -948,6 +1025,17 @@ export function bindAboutSection(mount) {
         }
         active = { overlay, title, icon: entry.detail?.icon, id: entry.id };
         renderOverlayBody(overlay, entry, statDefinitions, failed);
+        overlay.body.addEventListener('click', event => {
+            const link = event.target.closest('[data-home-overlay-detail]');
+            if (!link || event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const id = link.dataset.homeOverlayDetail;
+            const target = mount.querySelector(`[data-home-detail="${id}"]`);
+            if (!target) return;
+            event.preventDefault();
+            updateDetailUrl(id);
+            openDetail(target, id);
+        });
         if ((entry.detail || entry.card?.stats?.length) && !statDefinitions.length && !failed) {
             loadStats.then(() => {
                 if (active?.overlay === overlay) renderOverlayBody(overlay, entry, statDefinitions, failed);

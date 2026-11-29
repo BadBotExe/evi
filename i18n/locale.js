@@ -5,14 +5,19 @@ import gameRu from './game-ru.js?v=21c7995ada';
 import sectionRu, { petDisplayNames } from './section-ru.js?v=0fe8f94360';
 import { localeState } from './localeState.js?v=4b16b5aec1';
 
+function classGuideTerms(messages) {
+    const keys = ['beginner', 'strength', 'dexterity', 'intelligence'];
+    return Object.fromEntries(keys.map(key => [key, messages[`home.classes.${key}`]]));
+}
+
 const catalog = {
     en: {
         label: 'English', messages: en,
-        game: { ...gameEn, mechanic: { hunter: en['home.hunter'], bonfire: en['home.bonfire'], gem_shop: 'Gem Shop' } }
+        game: { ...gameEn, classGuide: classGuideTerms(en), mechanic: { hunter: en['home.hunter'], bonfire: en['home.bonfire'], gem_shop: 'Gem Shop' } }
     },
     ru: {
         label: 'Русский', messages: ru, sectionLabels: sectionRu, petDisplayNames,
-        game: { ...gameRu, mechanic: { hunter: ru['home.hunter'], bonfire: ru['home.bonfire'], gem_shop: sectionRu['Gem Shop'] } }
+        game: { ...gameRu, classGuide: classGuideTerms(ru), mechanic: { hunter: ru['home.hunter'], bonfire: ru['home.bonfire'], gem_shop: sectionRu['Gem Shop'] } }
     }
 };
 export const SITE_LOCALES = Object.freeze(

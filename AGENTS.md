@@ -155,7 +155,3 @@ Existing pages should be migrated incrementally through explicitly scoped tasks.
 Do not interpret these rules as authorization to refactor the entire application.
 
 Preserve existing functionality and working interfaces during migration.
-
-## Pending mechanic requirement
-
-When implementing the Classes and Talents mechanic, add a Combat progression section to the existing Combat popover. Include a contextual link that opens the Classes and Talents popover, and add it in the same change that makes the target popover available.
