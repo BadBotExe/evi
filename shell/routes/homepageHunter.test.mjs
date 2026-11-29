@@ -13,13 +13,13 @@ const { bonus_types: definitions, types } = readJson('../../bonuses/bonuses.json
 const gemShop = readJson('../../bonuses/sources/gem_shop.json');
 
 test('Hunter uses the homepage detail route and links to the exact bonus destinations', () => {
-    assert.match(renderAboutSectionMarkup(definitions), /data-home-detail="hunter"[^>]*>\s*<span[^>]*data-home-sprite="hunting_key"/);
+    assert.match(renderAboutSectionMarkup(definitions), /data-home-detail="hunter"[^>]*>\s*<span class="home-icon" aria-hidden="true"><img class="home-sprite" src="\/shell\/images\/icon_equip_arrows\.png" alt="">/);
     assert.equal(resolveHomepageDetail('?detail=hunter'), 'hunter');
     const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
     const urls = [...markup.matchAll(/href="([^"]+)"/g)].map(([, href]) =>
         new URL(href.replaceAll('&amp;', '&'), 'https://evitania.local'));
-    assert.deepEqual(urls.map(url => url.pathname), Array(6).fill('/bonuses'));
-    const [hunter, max, cost, calculatorUpgrades, calculatorCost, discount] = urls.map(url => url.searchParams);
+    assert.deepEqual(urls.map(url => url.pathname), Array(7).fill('/bonuses'));
+    const [hunter, max, cost, refund, calculatorUpgrades, calculatorCost, discount] = urls.map(url => url.searchParams);
     assert.equal(calculatorUpgrades.toString(), hunter.toString());
     assert.equal(calculatorCost.toString(), cost.toString());
     assert.equal(hunter.get('v'), 'i');
@@ -27,6 +27,7 @@ test('Hunter uses the homepage detail route and links to the exact bonus destina
     assert.equal(max.get('b'), definitions.find(stat => stat.id === 'hunter_max_level').key);
     const costKey = definitions.find(stat => stat.id === 'hunter_cost_reduction').key;
     assert.equal(cost.get('b'), costKey);
+    assert.equal(refund.get('b'), definitions.find(stat => stat.id === 'hunter_upgrade_refund').key);
     const app = {
         data: {
             types,
@@ -47,6 +48,32 @@ test('Hunter uses the homepage detail route and links to the exact bonus destina
     assert.equal(app.activeItemType, 'gem_shop');
     const sources = viewStateComputed.filteredItemSources.call(app);
     assert.deepEqual(sources.map(source => source.id), ['gem_shop_hunter_cost_cruncher']);
+});
+
+test('Hunter places each section icon before its label inside the shared heading', () => {
+    const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
+    const headings = [...markup.matchAll(/<h3 class="home-detail-heading"><img class="home-detail-icon" src="([^"]+)" alt=""><span data-i18n="home\.hunter\.([^"]+)"/g)];
+    assert.deepEqual(headings.map(([, icon, heading]) => [heading, icon]), [
+        ['upgrading', '/shell/images/icon_equip_arrows.png'],
+        ['reducingCosts', '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png'],
+        ['resourceRefund', '/bonuses/images/engineer_upgrades/hunter_tax_returns.png'],
+        ['accumulatingDiscount', '/bonuses/images/gem_shop/hunter_cost_cruncher.png']
+    ]);
+});
+
+test('Hunter places the resource refund section between the two discount sections', () => {
+    const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
+    const refundKey = definitions.find(stat => stat.id === 'hunter_upgrade_refund').key;
+    const sections = [...markup.matchAll(/<section class="home-detail-section">[\s\S]*?<\/section>/g)]
+        .map(([section]) => section);
+    const refundIndex = sections.findIndex(section => section.includes('data-i18n="home.hunter.resourceRefund"'));
+    assert.ok(refundIndex > 0);
+    assert.match(sections[refundIndex - 1], /data-i18n="home.hunter.reducingCosts"/);
+    assert.match(sections[refundIndex + 1], /data-i18n="home.hunter.accumulatingDiscount"/);
+    const refund = sections[refundIndex];
+    assert.ok(refund.includes('data-i18n="home.hunter.resourceRefundCopy"'));
+    assert.ok(refund.includes(`class="home-text-link ui-contextual-link" href="/bonuses?b=${refundKey}"`));
+    assert.ok(refund.includes('data-i18n="home.hunter.refundSources"'));
 });
 
 test('Hunter uses the Drop Quantity chart structure and places the warning before the calculator paragraph', () => {

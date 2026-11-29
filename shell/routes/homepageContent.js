@@ -102,7 +102,7 @@ export const homepageSections = [
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
-            { label: 'mechanic:hunter', icon: ['◎', 'hunting_key'], detail: 'hunter' },
+            { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/icon_equip_arrows.png'], detail: 'hunter' },
             { label: 'home.bonfire', icon: ['♨', 'ash'],
                 stats: ['fuel_capacity', 'fuel_efficiency', 'ash_upgrades_discount', 'ash_chance', 'sacrifice_max_level'],
                 related: [link('home.heatedRespawn', '/bonuses?b=rt&cd=f')] },
@@ -147,17 +147,22 @@ export const homepageDetails = {
                 resource: hunterUpgrades
             },
             {
-                heading: 'home.hunter.upgrading', divided: true,
+                heading: 'home.hunter.upgrading', icon: 'hunter', divided: true,
                 paragraphs: ['home.hunter.upgradingCopy', 'home.hunter.maxLevelCopy'],
                 resource: link('home.hunter.maxLevelSources', '/bonuses?b=hl')
             },
             {
-                heading: 'home.hunter.reducingCosts', divided: true,
+                heading: 'home.hunter.reducingCosts', icon: 'hunterCostReduction', divided: true,
                 paragraphs: ['home.hunter.reducingCostsCopy'],
                 resource: hunterCostSources
             },
             {
-                heading: 'home.hunter.accumulatingDiscount', divided: true,
+                heading: 'home.hunter.resourceRefund', icon: 'hunterRefund', divided: true,
+                paragraphs: ['home.hunter.resourceRefundCopy'],
+                resource: link('home.hunter.refundSources', '/bonuses?b=ht')
+            },
+            {
+                heading: 'home.hunter.accumulatingDiscount', icon: 'hunterCostCruncher', divided: true,
                 paragraphs: ['home.hunter.discountCopy'],
                 hunterDiscount: {
                     rows: [

@@ -33,7 +33,10 @@ export function hasHomepageOverlay(card) {
     return Boolean(card.detail || card.stats?.length || card.related?.length);
 }
 
-function renderIcon([fallback, sprite]) {
+function renderIcon([fallback, sprite, image]) {
+    if (image) {
+        return `<span class="home-icon" aria-hidden="true"><img class="home-sprite" src="${escapeMarkup(image)}" alt=""></span>`;
+    }
     return `<span class="home-icon" aria-hidden="true"${sprite ? ` data-home-sprite="${sprite}"` : ''}>${fallback}</span>`;
 }
 
@@ -207,7 +210,10 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
-    hunter: '/items/images/usables/hunting_key.png',
+    hunter: '/shell/images/icon_equip_arrows.png',
+    hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png',
+    hunterRefund: '/bonuses/images/engineer_upgrades/hunter_tax_returns.png',
+    hunterCostCruncher: '/bonuses/images/gem_shop/hunter_cost_cruncher.png',
     attack: '/items/images/gear/act1/copper_sword.png',
     loot: '/items/images/gold.png',
     cards: '/items/images/cards/hard/act1_hard_card.png',

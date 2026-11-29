@@ -114,7 +114,7 @@ test('homepage contextual links share a decorative arrow and preserve distinct l
     }
 
     const hunter = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
-    assert.equal((hunter.match(/class="home-text-link ui-contextual-link"/g) ?? []).length, 3);
+    assert.equal((hunter.match(/class="home-text-link ui-contextual-link"/g) ?? []).length, 4);
     assert.match(hunter, /class="home-text-link" href="\/bonuses\?v=i&amp;iy=h"[^>]*><span data-i18n="home.hunter.calculatorUpgrades"/);
 
     for (const dictionary of [en, ru]) {
