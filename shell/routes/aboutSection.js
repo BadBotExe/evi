@@ -205,6 +205,7 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
+    hunter: '/items/images/usables/hunting_key.png',
     attack: '/items/images/gear/act1/copper_sword.png',
     loot: '/items/images/gold.png',
     cards: '/items/images/cards/hard/act1_hard_card.png',
@@ -268,22 +269,31 @@ function renderDetailStatGroup(stats, definitions) {
     return `<div class="home-detail-stat-links">${stats.map(id => renderDetailStat(id, definitions)).join('')}</div>`;
 }
 
-function renderDetailInline({ before, link, stat, after, punctuation = '' }, definitions) {
+function renderDetailInline({ before, link, stat, after, punctuation = '', parts }, definitions) {
+    if (parts) {
+        return `<p>${parts.map(part => typeof part === 'string'
+            ? labelMarkup({ label: part })
+            : renderLink(part, 'home-text-link')).join('')}</p>`;
+    }
     return `<p>${before ? labelMarkup({ label: before }) : ''}${link
         ? renderResourceLink(link)
         : renderDetailStat(stat, definitions)}${after ? labelMarkup({ label: after }) : ''}${punctuation}</p>`;
 }
 
-function renderDropFrequencies(rows) {
-    const max = rows.at(-1)[1];
+function renderDropFrequencies(rows, {
+    labels = ['stat:drop_quantity', 'home.loot.frequency'],
+    rowLabel = quantity => `<span>${quantity}</span>`,
+    rowValue = frequency => `×${frequency}`
+} = {}) {
+    const max = Math.max(...rows.map(([, frequency]) => frequency));
     return `<div class="home-detail-frequencies">
         <div class="home-detail-frequency-label">
-            ${labelMarkup({ label: 'stat:drop_quantity' })} / ${labelMarkup({ label: 'home.loot.frequency' })}
+            ${labels.map(label => labelMarkup({ label })).join(' / ')}
         </div>
         ${rows.map(([quantity, frequency]) => `<div class="home-detail-frequency-row">
-            <span>${quantity}</span>
+            ${rowLabel(quantity)}
             <div class="home-detail-frequency-bar" aria-hidden="true" style="width: ${frequency / max * 100}%"></div>
-            <span>×${frequency}</span>
+            <span>${rowValue(frequency)}</span>
         </div>`).join('')}
     </div>`;
 }
@@ -350,10 +360,26 @@ function renderDetailTool(tool) {
     </div>`;
 }
 
+function renderHunterDiscount({ rows, calculator }, definitions) {
+    const chart = renderDropFrequencies(rows, {
+        labels: ['home.hunter.chartDay', 'home.hunter.chartCost'],
+        rowLabel: day => `<span data-home-hunter-day="${day}"></span>`,
+        rowValue: cost => `${cost}%`
+    });
+    const warning = renderDetailPanel(`<p>
+        <span aria-hidden="true" style="color: var(--gold-lt)">⚠</span>
+        ${labelMarkup({ label: 'home.hunter.warning' }, 'strong')}
+        ${labelMarkup({ label: 'home.hunter.reset' })}
+    </p>`);
+    return `<div class="home-detail-stack home-detail-hunter-discount">${renderDetailPanel(chart)}${warning}
+        ${renderDetailInline(calculator, definitions)}
+    </div>`;
+}
+
 function renderDetailBlock(block, definitions) {
     const {
         heading, paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
-        stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided
+        stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided, hunterDiscount
     } = block;
     const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
     const content = `
@@ -361,6 +387,7 @@ function renderDetailBlock(block, definitions) {
         ${inline ? renderDetailInline(inline, definitions) : ''}
         ${panels ? renderDetailComparison(panels) : ''}
         ${afterPanels.map(label => labelMarkup({ label }, 'p')).join('')}
+        ${hunterDiscount ? renderHunterDiscount(hunterDiscount, definitions) : ''}
         ${resource ? renderLink(resource, 'home-text-link') : ''}
         ${resources ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
         ${hitExample ? renderHitExample(hitExample) : ''}
@@ -405,6 +432,19 @@ export function resolveHomepageDetail(search) {
 }
 
 function translatePilotCopy(root) {
+    const hunterCopy = root.querySelectorAll('[data-i18n="home.hunter.intro"], [data-i18n="home.hunter.discountCopy"], [data-i18n="home.hunter.bonuses"]');
+    if (hunterCopy.length) {
+        const terms = {
+            hunter: gameTerm('mechanic', 'hunter'),
+            act: gameTerm('display', 'Act 1'),
+            gemShop: gameTerm('mechanic', 'gem_shop')
+        };
+        for (const node of hunterCopy) node.textContent = t(node.dataset.i18n, terms);
+    }
+    for (const node of root.querySelectorAll('[data-home-hunter-day]')) {
+        node.textContent = t('home.hunter.day', { day: node.dataset.homeHunterDay });
+    }
+
     const woodcutting = root.querySelectorAll('[data-i18n^="home.woodcutting."], [data-i18n="home.chopCopy"]');
     if (woodcutting.length) {
         const terms = {

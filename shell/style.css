@@ -1150,6 +1150,14 @@
     gap: 12px;
 }
 
+.home-detail-hunter-discount .home-detail-frequency-row {
+    grid-template-columns: 8ch minmax(0, 1fr) 5ch;
+}
+
+.home-detail-hunter-discount .home-detail-frequency-row > :is(:first-child, :last-child) {
+    white-space: nowrap;
+}
+
 .home-detail-frequency-row > :first-child {
     text-align: end;
 }

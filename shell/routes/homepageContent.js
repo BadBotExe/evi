@@ -102,9 +102,7 @@ export const homepageSections = [
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
-            { label: 'home.hunter', icon: ['◎', 'hunting_key'],
-                stats: ['hunter_max_level', 'hunter_cost_reduction', 'hunter_upgrade_refund',
-                    'hunting_keys_from_quests', 'hunting_keys_capacity'] },
+            { label: 'mechanic:hunter', icon: ['◎', 'hunting_key'], detail: 'hunter' },
             { label: 'home.bonfire', icon: ['♨', 'ash'],
                 stats: ['fuel_capacity', 'fuel_efficiency', 'ash_upgrades_discount', 'ash_chance', 'sacrifice_max_level'],
                 related: [link('home.heatedRespawn', '/bonuses?b=rt&cd=f')] },
@@ -136,7 +134,51 @@ const pilotTools = note => ({
     tool: annotated(afk, `home.pilot.${note}`)
 });
 
+const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
+const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
+
 export const homepageDetails = {
+    hunter: {
+        title: 'mechanic:hunter',
+        icon: 'hunter',
+        blocks: [
+            {
+                paragraphs: ['home.hunter.intro'],
+                resource: hunterUpgrades
+            },
+            {
+                heading: 'home.hunter.upgrading', divided: true,
+                paragraphs: ['home.hunter.upgradingCopy', 'home.hunter.maxLevelCopy'],
+                resource: link('home.hunter.maxLevelSources', '/bonuses?b=hl')
+            },
+            {
+                heading: 'home.hunter.reducingCosts', divided: true,
+                paragraphs: ['home.hunter.reducingCostsCopy'],
+                resource: hunterCostSources
+            },
+            {
+                heading: 'home.hunter.accumulatingDiscount', divided: true,
+                paragraphs: ['home.hunter.discountCopy'],
+                hunterDiscount: {
+                    rows: [
+                        [0, 100], [1, 90], [2, 80], [3, 70], [4, 60], [5, 50],
+                        [6, 40], [7, 30], [8, 20], [9, 10], [10, 1]
+                    ],
+                    calculator: {
+                        parts: [
+                            'home.hunter.calculatorStart',
+                            { ...hunterUpgrades, label: 'home.hunter.calculatorUpgrades' },
+                            'home.hunter.calculatorDetails',
+                            { ...hunterCostSources, label: 'home.hunter.calculatorCost' },
+                            'home.hunter.calculatorAnd',
+                            link('home.hunter.calculatorDiscount', '/bonuses?v=i&iq=Hunter+Cost+Cruncher&iy=gs'),
+                            'home.hunter.calculatorEnd'
+                        ]
+                    }
+                }
+            }
+        ]
+    },
     smithing: {
         title: 'nav:smith',
         icon: 'attack',

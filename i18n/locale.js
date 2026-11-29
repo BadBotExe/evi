@@ -6,8 +6,14 @@ import sectionRu, { petDisplayNames } from './section-ru.js?v=0fe8f94360';
 import { localeState } from './localeState.js?v=4b16b5aec1';
 
 const catalog = {
-    en: { label: 'English', messages: en, game: gameEn },
-    ru: { label: 'Русский', messages: ru, game: gameRu, sectionLabels: sectionRu, petDisplayNames }
+    en: {
+        label: 'English', messages: en,
+        game: { ...gameEn, mechanic: { hunter: en['home.hunter'], gem_shop: 'Gem Shop' } }
+    },
+    ru: {
+        label: 'Русский', messages: ru, sectionLabels: sectionRu, petDisplayNames,
+        game: { ...gameRu, mechanic: { hunter: ru['home.hunter'], gem_shop: sectionRu['Gem Shop'] } }
+    }
 };
 export const SITE_LOCALES = Object.freeze(
     Object.fromEntries(Object.entries(catalog).map(([id, entry]) => [id, entry.label]))
