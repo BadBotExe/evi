@@ -346,7 +346,7 @@ export function createToolsApp({
             calcEntries() {
                 const entries = [
                     { id: 'engineering-planner', key: 'e', label: 'Engineering Planner' },
-                    { id: 'smith-calculator', key: 's', label: 'Smith Recipe Calculator' },
+                    { id: 'smith-calculator', key: 's', label: 'Craft Planner' },
                     { id: 'afk-combat', key: 'a', label: 'AFK Combat Calculator' },
                     { id: 'hourglass-rebirth', key: 'h', label: 'Hourglass Rebirth Calculator' },
                     { id: 'camp', key: 'c', label: 'Camp Calculator' }

@@ -344,7 +344,7 @@ export default {
     "Set owned amount to required quantity": "Указать требуемое количество",
     "Set owned amount to zero": "Обнулить количество в наличии",
     "Smeltery Time": "Время плавки",
-    "Smith Recipe Calculator": "Калькулятор рецептов кузницы",
+    "Craft Planner": "Планировщик крафта",
     "Smith calculator breakdown mode": "Режим детализации калькулятора кузницы",
     "Time": "Время",
     "item(s)": "шт.",

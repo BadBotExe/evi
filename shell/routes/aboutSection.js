@@ -345,7 +345,7 @@ function renderDetailTool(tool) {
         ${renderDetailIcon(tool.icon ?? 'calculator')}
         <div>
             ${renderResourceLink(tool)}
-            ${labelMarkup({ label: tool.note }, 'p')}
+            ${tool.note ? labelMarkup({ label: tool.note }, 'p') : ''}
         </div>
     </div>`;
 }
@@ -353,7 +353,7 @@ function renderDetailTool(tool) {
 function renderDetailBlock(block, definitions) {
     const {
         heading, paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
-        stackedPanels, groups, stats, tool, tools, icon, sideIcon, divided
+        stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided
     } = block;
     const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
     const content = `
@@ -370,6 +370,8 @@ function renderDetailBlock(block, definitions) {
             ${renderDetailStatGroup(group.stats, definitions)}
         </div>`).join('') : ''}
         ${stats ? renderDetailStatGroup(stats, definitions) : ''}
+        ${statLinks ? `<div class="home-detail-stat-links">${statLinks.map(link =>
+            renderLink(link, 'home-text-link home-stat-link')).join('')}</div>` : ''}
         ${tool ? renderDetailTool(tool) : ''}
         ${tools ? `<div class="home-detail-stack">${tools.map(renderDetailTool).join('')}</div>` : ''}`;
 

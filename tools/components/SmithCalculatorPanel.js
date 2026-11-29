@@ -139,7 +139,7 @@ export const SmithCalculatorPanel = {
     template: `
         <section class="source-section engineering-planner-panel tools-smith-calculator-panel" :style="{ '--section-color': app.typeColor('engineering_production') }">
             <div class="section-header engineering-planner-header">
-                <span>Smith Recipe Calculator</span>
+                <span>Craft Planner</span>
             </div>
             <div class="engineering-planner-body">
                 <div class="tools-compact-panel">

@@ -22,9 +22,9 @@ assert.equal(
 );
 
 assert.equal(
-    markup.includes('data-shell-route="smith"'),
+    markup.includes('data-home-detail="smithing"'),
     true,
-    'about section should link to smith'
+    'about section should open the Smithing detail'
 );
 
 console.log('shell/aboutSection.test.mjs passed');

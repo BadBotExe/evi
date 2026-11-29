@@ -9,10 +9,15 @@ const items = route('catalog', 'nav.catalog');
 const cardsLink = (label, filter) =>
     link(label, `${resolveShellRoute('cards').href}?${serializeCardsRouteState({ filter })}`);
 const monsterLoot = cardsLink('home.loot.monsters', 'monsters');
-const smith = route('smith', 'nav:smith');
+const smithPath = resolveShellRoute('smith').href;
+const smithRecipes = link('home.smith.recipes', `${smithPath}?a=a1`);
+const smelteryRecipes = link('home.smith.smelteryRecipes', `${smithPath}?a=sm`);
+const craftGuide = link('home.craft.guide', '/?detail=craft');
+const smithMulticraft = link('display:Smeltery Multicraft', '/bonuses?b=sm');
+const smithSpeed = link('stat:smeltery_speed', '/bonuses?b=sp');
 const allTools = route('tools', 'home.allTools');
 const afk = tool('AFK Combat Calculator', 'a');
-const recipes = tool('Smith Recipe Calculator', 's');
+const recipes = tool('Craft Planner', 's');
 const engineer = tool('Engineering Planner', 'e');
 const camp = tool('Camp Calculator', 'c');
 const hourglass = tool('Hourglass Rebirth Calculator', 'h');
@@ -20,7 +25,6 @@ const throughput = link('home.throughput', '/tools?x=e&em=c');
 
 const combat = ['attack', 'attack_speed', 'crit_chance', 'crit_damage', 'movement_speed', 'respawn_time'];
 const loot = ['drop_quantity', 'combat_multiloot', 'card_drop_chance', 'rune_drop_chance'];
-const smelting = ['smeltery_speed', 'smeltery_capacity', 'smeltery_multicraft'];
 
 const miningIcon = ['⛏', 'copper_pickaxe'];
 const deposits = cardsLink('home.mining.deposits', 'ore');
@@ -55,7 +59,7 @@ function gatheringMechanic(label, activity) {
 }
 
 const combatIcon = ['⚔', 'copper_sword'];
-const smithIcon = ['⚒', 'copper_bar'];
+const smithIcon = ['⚒', 'copper_sword'];
 
 const engineeringStats = ['engineer_production_speed'];
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
@@ -79,7 +83,7 @@ export const homepageGoals = [
     { label: 'home.fish', description: 'home.fishCopy', icon: gathering.fishing.icon,
         stats: gathering.fishing.stats, links: [gathering.fishing.primary, ...gathering.fishing.related] },
     { label: 'home.craft', description: 'home.craftCopy', icon: smithIcon,
-        stats: smelting, links: [annotated(recipes, 'home.recipesNote'), smith] },
+        detail: 'craft', trigger: craftGuide.label, links: [recipes] },
     { label: 'home.engineeringGoal', description: 'home.engineeringGoalCopy', icon: engineeringIcon,
         stats: engineeringStats, links: [annotated(engineer, 'home.engineerNote'), throughput, engineeringResources] },
     { label: 'home.campGoal', description: 'home.campGoalCopy', icon: campIcon,
@@ -97,8 +101,7 @@ export const homepageSections = [
             { label: 'display:Mining', icon: miningIcon, detail: 'mining' },
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
-            { label: 'home.smithing', icon: smithIcon, primary: smith, stats: smelting,
-                related: [recipes, link('home.smeltingResources', '/items?m=sm')] },
+            { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
             { label: 'home.hunter', icon: ['◎', 'hunting_key'],
                 stats: ['hunter_max_level', 'hunter_cost_reduction', 'hunter_upgrade_refund',
                     'hunting_keys_from_quests', 'hunting_keys_capacity'] },
@@ -134,6 +137,43 @@ const pilotTools = note => ({
 });
 
 export const homepageDetails = {
+    smithing: {
+        title: 'nav:smith',
+        icon: 'attack',
+        blocks: [
+            { paragraphs: ['home.smith.intro'], resource: smithRecipes },
+            {
+                heading: 'display:Smeltery', icon: 'smeltery', divided: true,
+                paragraphs: ['home.smith.smelteryCopy'], resource: smelteryRecipes
+            },
+            {
+                heading: 'home.smith.craft', icon: 'attack', divided: true,
+                paragraphs: ['home.smith.craftCopy'], resource: craftGuide
+            },
+            { heading: 'home.smith.stats', divided: true, statLinks: [smithMulticraft, smithSpeed] },
+            {
+                heading: 'home.pilot.tools', divided: true,
+                tool: annotated(recipes, 'home.smith.calculatorNote')
+            }
+        ]
+    },
+    craft: {
+        title: 'home.craft',
+        icon: 'attack',
+        blocks: [
+            {
+                heading: smithMulticraft.label,
+                paragraphs: ['home.craft.multicraftCopy'],
+                resource: { ...smithMulticraft, label: 'home.craft.multicraftSources' }
+            },
+            {
+                heading: smithSpeed.label, divided: true,
+                paragraphs: ['home.craft.speedCopy'],
+                resource: { ...smithSpeed, label: 'home.craft.speedSources' }
+            },
+            { divided: true, resource: { ...smithRecipes, label: 'home.craft.recipes' }, tool: recipes }
+        ]
+    },
     mining: {
         title: 'display:Mining',
         icon: 'pickaxe',

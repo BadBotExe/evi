@@ -37,9 +37,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.equal(homepageGoals.length, 9);
     assert.equal(mechanicsCards.length, 11);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 15);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 16);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 9);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 5);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 4);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -51,9 +51,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.match(goals, /href="\/bonuses\?b=sgs"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 4);
+    assert.equal((goals.match(/<button/g) ?? []).length, 5);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
-        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood']);
+        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'craft']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup, /id="home-search-slot"/);
@@ -98,9 +98,9 @@ test('pilot articles keep the reference structure, localized copy, and exact des
         assert.equal(resolveHomepageDetail(`?other=1&detail=${id}`), id);
         const markup = renderHomepageDetailMarkup(detail, definitions);
         for (const [, label] of markup.matchAll(/data-i18n="([^"]+)"/g)) {
-            if (label.startsWith('stat:')) {
-                const id = label.slice('stat:'.length);
-                assert.ok(gameEn.stat[id] && gameRu.stat[id], id);
+            if (label.includes(':')) {
+                const [group, term] = label.split(':');
+                assert.ok(gameEn[group]?.[term] && gameRu[group]?.[term], label);
             } else {
                 assert.ok(en[label]?.trim() && ru[label]?.trim(), label);
             }

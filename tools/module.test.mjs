@@ -295,7 +295,7 @@ const { methods } = createToolsApp()._component;
         hiddenEntries.map(entry => [entry.id, entry.key, entry.label]),
         [
             ['engineering-planner', 'e', 'Engineering Planner'],
-            ['smith-calculator', 's', 'Smith Recipe Calculator'],
+            ['smith-calculator', 's', 'Craft Planner'],
             ['afk-combat', 'a', 'AFK Combat Calculator'],
             ['hourglass-rebirth', 'h', 'Hourglass Rebirth Calculator'],
             ['camp', 'c', 'Camp Calculator']
@@ -309,7 +309,7 @@ const { methods } = createToolsApp()._component;
         visibleEntries.map(entry => [entry.id, entry.key, entry.label]),
         [
             ['engineering-planner', 'e', 'Engineering Planner'],
-            ['smith-calculator', 's', 'Smith Recipe Calculator'],
+            ['smith-calculator', 's', 'Craft Planner'],
             ['afk-combat', 'a', 'AFK Combat Calculator'],
             ['hourglass-rebirth', 'h', 'Hourglass Rebirth Calculator'],
             ['camp', 'c', 'Camp Calculator'],
