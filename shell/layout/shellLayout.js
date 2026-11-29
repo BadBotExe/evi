@@ -22,6 +22,7 @@ export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
                         class="mobile-settings-btn mobile-header-settings-btn shell-hidden"
                         type="button"
                         aria-label="Open page settings" data-i18n-aria-label="shell.openSettings">&#9881;</button>
+                ${renderLanguageSelect('site-language-home-select', { compact: true })}
             </div>
             <nav class="app-nav">
                 <a class="app-nav-link" data-shell-route="about" href="/" data-i18n="nav.about">Home</a>

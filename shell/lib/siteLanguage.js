@@ -23,14 +23,24 @@ export function resolveSiteLocale(preference, browserLanguages = [], available =
     return DEFAULT_LOCALE;
 }
 
-export function renderLanguageSelect(className) {
+export function renderLanguageSelect(className, { compact = false } = {}) {
     const options = Object.entries(SITE_LOCALES)
-        .map(([locale, label]) => `<option value="${locale}" lang="${locale}">${label}</option>`)
+        .map(([locale, label]) => `<option value="${locale}" lang="${locale}">${compact ? locale.toUpperCase() : label}</option>`)
         .join('');
-    return `<select class="engineering-input ${className}" data-site-language aria-label="Site language" data-i18n-aria-label="shell.language">
-        <option value="" data-i18n="shell.browserLanguage">Browser language</option>
-        ${options}
-    </select>`;
+    const browserOption = '<option value="" data-i18n="shell.browserLanguage">Browser language</option>';
+    const inputClass = compact ? 'ui-input' : 'engineering-input';
+    const controlClass = compact ? 'site-language-home' : `${className}-control`;
+    return `<div class="site-language-control ${controlClass}">
+        <svg class="site-language-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <ellipse cx="12" cy="12" rx="4" ry="9"/>
+            <path d="M3 12h18"/>
+        </svg>
+        <select class="${inputClass} ${className}" data-site-language${compact ? ' data-site-language-resolved' : ''} aria-label="Site language" data-i18n-aria-label="shell.language">
+            ${compact ? '' : browserOption}
+            ${options}
+        </select>
+    </div>`;
 }
 
 export function installSiteLanguage(
@@ -53,7 +63,9 @@ export function installSiteLanguage(
         const locale = resolveSiteLocale(preference, browserLanguages, available);
         doc.documentElement.lang = locale;
         setLocale(locale);
-        controls.forEach(control => { control.value = preference; });
+        controls.forEach(control => {
+            control.value = control.hasAttribute?.('data-site-language-resolved') ? locale : preference;
+        });
     }
 
     applyPreference(preference);
