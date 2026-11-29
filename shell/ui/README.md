@@ -46,6 +46,8 @@ Set `--section-color` on an accented surface to override its leading border colo
 <button type="button" class="ui-button-surface ui-button-action">Apply</button>
 ```
 
+Use `ui-contextual-link` on links to related destinations and on text buttons that open detail popovers. The shared `::after` rule adds a decorative trailing arrow. Keep the label in markup and translations free of the arrow. Inline stat links and calculator links use their existing link styles.
+
 ## Surfaces
 
 Compose fill, border, radius, and padding as needed. Set layout through the owning component.

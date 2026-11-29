@@ -64,8 +64,10 @@ function renderTextLinks(links, classes) {
     return links.map(link => `<li>${renderLink(link, classes)}</li>`).join('');
 }
 
+const contextualLink = 'home-text-link ui-contextual-link';
+
 function renderResourceLink(link, showCalculatorIcon = false) {
-    if (!link.href.startsWith('/tools?')) return renderLink(link, 'home-text-link');
+    if (!link.href.startsWith('/tools?')) return renderLink(link, contextualLink);
     const icon = showCalculatorIcon ? '<span class="home-calculator-icon" aria-hidden="true">🧮</span>' : '';
     return renderLink(link, 'home-text-link home-calculator-link', true, icon);
 }
@@ -82,7 +84,7 @@ function renderDetailedGoal(card) {
             ${labelMarkup(card, 'h3')}
         </header>
         ${labelMarkup({ label: card.description }, 'p')}
-        <button type="button" class="home-detail-trigger home-text-link ui-button-text" data-home-detail="${card.detail}"
+        <button type="button" class="home-detail-trigger ${contextualLink} ui-button-text" data-home-detail="${card.detail}"
             aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
             ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></button>
         <div class="home-goal-pilot-divider" aria-hidden="true"></div>
@@ -388,7 +390,7 @@ function renderDetailBlock(block, definitions) {
         ${panels ? renderDetailComparison(panels) : ''}
         ${afterPanels.map(label => labelMarkup({ label }, 'p')).join('')}
         ${hunterDiscount ? renderHunterDiscount(hunterDiscount, definitions) : ''}
-        ${resource ? renderLink(resource, 'home-text-link') : ''}
+        ${resource ? renderResourceLink(resource) : ''}
         ${resources ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
         ${hitExample ? renderHitExample(hitExample) : ''}
         ${stackedPanels ? renderStackedDetailPanels(stackedPanels, definitions) : ''}
@@ -413,7 +415,7 @@ function renderDetailBlock(block, definitions) {
 
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
     return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
-        ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, 'home-text-link') : ''}
+        ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, contextualLink) : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
     </article>`;
 }

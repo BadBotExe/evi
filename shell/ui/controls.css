@@ -186,6 +186,10 @@ select.tools-input-filled option {
     cursor: pointer;
 }
 
+.ui-contextual-link::after {
+    content: "\00a0\2192" / "";
+}
+
 .ui-button-text {
     padding: 0;
     border: 0;

@@ -67,8 +67,8 @@ test('Kill faster keeps the compact reference order and separate detail and calc
     assert.ok(card);
     assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy"><\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="home-text-link home-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
     assert.doesNotMatch(card, /<ul|<li|home-goal-links/);
-    assert.equal(en['home.pilot.details'], 'How to improve efficiency →');
-    assert.equal(ru['home.pilot.details'], 'Как повысить эффективность →');
+    assert.equal(en['home.pilot.details'], 'How to improve efficiency');
+    assert.equal(ru['home.pilot.details'], 'Как повысить эффективность');
 });
 
 test('all mechanics overlays render their destinations as compact text links', () => {
@@ -81,7 +81,7 @@ test('all mechanics overlays render their destinations as compact text links', (
         assert.deepEqual(links, [
             ...expectedStats.map(link => ['home-text-link home-stat-link', link.href]),
             ...expectedTools.map(link => [
-                link.href.startsWith('/tools?') ? 'home-text-link home-calculator-link' : 'home-text-link',
+                link.href.startsWith('/tools?') ? 'home-text-link home-calculator-link' : 'home-text-link ui-contextual-link',
                 link.href
             ])
         ], card.label);
@@ -91,6 +91,37 @@ test('all mechanics overlays render their destinations as compact text links', (
     }
     const unavailable = renderMechanicsOverlayMarkup(mechanicsCards.find(card => !card.detail), [], true);
     assert.match(unavailable, /href="\/bonuses" data-shell-link><span data-i18n="home.statsUnavailable"/);
+});
+
+test('homepage contextual links share a decorative arrow and preserve distinct link types', () => {
+    const contextualClass = 'home-text-link ui-contextual-link';
+    const controls = readFileSync(new URL('../ui/controls.css', import.meta.url), 'utf8');
+    assert.match(controls, /\.ui-contextual-link::after\s*\{\s*content: "\\00a0\\2192" \/ "";/);
+
+    const homepage = renderAboutSectionMarkup(definitions);
+    assert.match(homepage, new RegExp(`class="home-detail-trigger ${contextualClass} ui-button-text"`));
+    for (const [id, detail] of Object.entries(homepageDetails)) {
+        const markup = renderHomepageDetailMarkup(detail, definitions);
+        assert.doesNotMatch(markup, /\u2192|&rarr;|&#(?:8594|x2192);/i, id);
+        assert.doesNotMatch(markup, /class="[^"]*(?:home-stat-link|home-calculator-link)[^"]*ui-contextual-link/, id);
+        for (const block of detail.blocks) {
+            for (const resource of [block.resource, ...(block.resources ?? [])].filter(Boolean)) {
+                if (resource.href.startsWith('/tools?')) continue;
+                const href = resource.href.replaceAll('&', '&amp;');
+                assert.ok(markup.includes(`class="${contextualClass}" href="${href}"`), resource.label);
+            }
+        }
+    }
+
+    const hunter = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
+    assert.equal((hunter.match(/class="home-text-link ui-contextual-link"/g) ?? []).length, 3);
+    assert.match(hunter, /class="home-text-link" href="\/bonuses\?v=i&amp;iy=h"[^>]*><span data-i18n="home.hunter.calculatorUpgrades"/);
+
+    for (const dictionary of [en, ru]) {
+        for (const [key, label] of Object.entries(dictionary).filter(([key]) => key.startsWith('home.'))) {
+            assert.doesNotMatch(label, /\u2192\s*$/, key);
+        }
+    }
 });
 
 test('pilot articles keep the reference structure, localized copy, and exact destinations', () => {
