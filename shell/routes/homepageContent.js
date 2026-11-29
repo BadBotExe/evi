@@ -1,6 +1,6 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js';
-import { renderCampDetail } from './homepageCamp.js';
+import { renderCampDetail, renderOptimizeCampDetail } from './homepageCamp.js';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
@@ -102,7 +102,8 @@ export const homepageGoals = [
     { label: 'home.engineeringGoal', description: 'home.engineeringGoalCopy', icon: engineeringIcon,
         detail: 'improve-engineering', trigger: 'home.engineering.guide', links: [productionCalculator] },
     { label: 'home.campGoal', description: 'home.campGoalCopy', icon: campIcon,
-        stats: [...campProduction, 'camp_rp_rate', ...campLimits], links: [annotated(camp, 'home.campNote')] }
+        detail: 'optimize-camp', trigger: 'home.optimizeCamp.guide',
+        links: [camp] }
 ];
 
 export const homepageSections = [
@@ -149,6 +150,10 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    'optimize-camp': {
+        title: 'home.optimizeCamp.title', icon: 'camp', panelVariant: 'ui-guide-overlay',
+        render: renderOptimizeCampDetail, blocks: []
+    },
     camp: { title: 'home.camp', icon: 'camp', panelVariant: 'ui-guide-overlay', render: renderCampDetail, blocks: [] },
     runes: {
         title: 'display:Runes', icon: 'runes',

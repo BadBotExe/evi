@@ -13,7 +13,9 @@ test('Camp opens from its mechanics card and preserves the template section and 
     const card = homepageSections.flatMap(section => section.cards).find(card => card.detail === 'camp');
     const goal = homepageGoals.find(goal => goal.label === 'home.campGoal');
     assert.match(renderAboutSectionMarkup(), /data-home-detail="camp"/);
-    assert.ok(card.stats.every(stat => goal.stats.includes(stat)));
+    assert.deepEqual(card.stats, [
+        'camp_ore_production', 'camp_wood_production', 'camp_fish_production', 'camp_rp_cap', 'camp_squad_size'
+    ]);
     assert.ok(goal.links.some(link => link.href === card.primary.href));
 
     const markup = render();

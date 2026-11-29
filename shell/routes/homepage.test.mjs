@@ -33,6 +33,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
         .map(([, filename]) => filename);
     assert.deepEqual(icons, [
         'class-warrior.png',
+        'difficulties.png',
         'smithing.png',
         'hunter.png',
         'bonfire.png',
@@ -56,11 +57,11 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 14);
+    assert.equal(mechanicsCards.length, 15);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 20);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 22);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 2);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 1);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => !card.detail && card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -72,11 +73,13 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.doesNotMatch(goals, /home\.rebirthGoal|href="\/tools\?x=h"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 6);
+    assert.equal((goals.match(/<button/g) ?? []).length, 7);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
-        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'craft', 'improve-engineering']);
+        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'craft', 'improve-engineering', 'optimize-camp']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
+    assert.match(markup.slice(mechanics, gameplay), /data-home-detail="difficulties"/);
+    assert.match(goals, /href="\/tools\?x=c"/);
     assert.match(markup, /id="home-search-slot"/);
     assert.doesNotMatch(markup, /<input|home\.(guides|questions|database|tools)"/);
     assert.equal(homepageGuides.length, 0);
@@ -191,9 +194,16 @@ test('pilot articles keep the reference structure, localized copy, and exact des
 
     const kill = renderHomepageDetailMarkup(homepageDetails['kill-faster'], definitions);
     assert.equal((kill.match(/class="home-detail-section home-detail-with-icon"/g) ?? []).length, 4);
-    const headingWithIcon = /<h3 class="home-detail-heading"><img class="home-detail-icon"[^>]*><span/g;
-    assert.equal([...combat.matchAll(headingWithIcon)].length, 4);
-    assert.equal([...kill.matchAll(headingWithIcon)].length, 4);
+    const headingsWithIcons = markup => [...markup.matchAll(
+        /<h3 class="home-detail-heading"><img class="home-detail-icon"[^>]*><span data-i18n="([^"]+)"/g
+    )].map(([, label]) => label);
+    assert.deepEqual(headingsWithIcons(combat), [
+        'home.pilot.online', 'home.pilot.offline', 'home.timeSkip',
+        'home.pilot.survival', 'home.pilot.online', 'home.pilot.offline'
+    ]);
+    assert.deepEqual(headingsWithIcons(kill), [
+        'home.pilot.moreDamage', 'home.pilot.lessDowntime', 'home.pilot.improveSurvival', 'home.pilot.moreAfk'
+    ]);
     assert.match(combat, /<h3 class="home-detail-heading"><span data-i18n="home.pilot.afkRole"><\/span><\/h3>/);
     assert.equal((kill.match(/href="\/tools\?x=a"/g) ?? []).length, 2);
     assert.match(kill, /<p><span data-i18n="home.pilot.damageCheck"><\/span><a [^>]*href="\/tools\?x=a"/);

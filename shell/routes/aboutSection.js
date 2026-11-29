@@ -121,6 +121,12 @@ function renderResourceItem(link, showCalculatorIcon = false) {
         ? ` <span class="home-link-note">${labelMarkup({ label: link.note })}</span>` : ''}</li>`;
 }
 
+function renderGoalDetailTrigger(card) {
+    return `<button type="button" class="home-detail-trigger ${contextualLink} ui-button-text" data-home-detail="${card.detail}"
+        aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
+        ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></button>`;
+}
+
 function renderDetailedGoal(card) {
     return `<article class="home-goal home-goal-pilot ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
         <header class="home-goal-heading">
@@ -128,9 +134,7 @@ function renderDetailedGoal(card) {
             ${labelMarkup(card, 'h3')}
         </header>
         ${labelMarkup({ label: card.description }, 'p')}
-        <button type="button" class="home-detail-trigger ${contextualLink} ui-button-text" data-home-detail="${card.detail}"
-            aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
-            ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></button>
+        ${renderGoalDetailTrigger(card)}
         <div class="home-goal-pilot-divider" aria-hidden="true"></div>
         ${renderResourceLink(card.links[0], true)}
     </article>`;
@@ -860,7 +864,7 @@ function renderDifficultiesDetail({ links }) {
 }
 
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
-    if (detail.render) return detail.render({ labelMarkup, renderResourceLink, renderDetailHeading, renderGuideSprite, escapeMarkup });
+    if (detail.render) return detail.render({ labelMarkup, renderResourceLink, renderDetailTool, renderDetailHeading, renderGuideSprite, escapeMarkup });
     if (detail === homepageDetails.difficulties) return renderDifficultiesDetail(detail);
     if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
     if (detail === homepageDetails.pets) return renderPetsDetail();
