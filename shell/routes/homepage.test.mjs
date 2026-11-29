@@ -8,6 +8,9 @@ import gameRu from '../../i18n/game-ru.js';
 import { hasDisplayLabel, setLocale, translateLabel } from '../../i18n/locale.js';
 import { buildCatalog, catalogFilterTypes, filterCatalog, parseCatalogFilters } from '../../items/catalog.js';
 import { resolveTopLevelRoute } from '../routing/routeResolver.js';
+import { buildCardsData } from '../../cards/app/cardsDataLoader.js';
+import { buildDesktopBrowserSections, buildMobileBrowserSections } from '../../cards/app/browserModel.js';
+import { decodeCardsRouteState, resolveCardsRouteState } from '../../cards/app/urlState.js';
 import { resolveToolsRouteState } from '../../tools/app/urlState.js';
 import { hasHomepageOverlay, renderAboutSectionMarkup, renderMechanicsOverlayMarkup, renderHomepageDetailMarkup, resolveHomepageDetail } from './aboutSection.js';
 import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
@@ -34,9 +37,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.equal(homepageGoals.length, 9);
     assert.equal(mechanicsCards.length, 11);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 14);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 15);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 9);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 6);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 5);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -48,9 +51,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.match(goals, /href="\/bonuses\?b=sgs"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 3);
+    assert.equal((goals.match(/<button/g) ?? []).length, 4);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
-        ['kill-faster', 'monster-loot', 'mine-more-ore']);
+        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup, /id="home-search-slot"/);
@@ -236,6 +239,42 @@ test('Mining details keep the template order, example, and direct destinations',
         for (const [, label] of guide.matchAll(/data-i18n-aria-label="([^"]+)"/g)) {
             assert.ok(locale[label]?.includes('100'), label);
         }
+    }
+});
+
+test('Woodcutting entries keep the template order, sprites, charts, and filtered destinations', () => {
+    const mechanic = renderHomepageDetailMarkup(homepageDetails.woodcutting, definitions);
+    const guide = renderHomepageDetailMarkup(homepageDetails['gather-more-wood'], definitions);
+    const compact = renderAboutSectionMarkup(definitions).match(
+        /<article class="home-goal home-goal-pilot[^"]*">(?:(?!<\/article>)[\s\S])*?data-home-detail="gather-more-wood"[\s\S]*?<\/article>/
+    )?.[0];
+    assert.ok(compact);
+    assert.match(compact, /data-home-sprite="copper_axe"[\s\S]*home.chopCopy[\s\S]*home.woodcutting.guide[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards\?f=tr" data-shell-link/);
+    assert.match(mechanic, /home.woodcutting.intro[\s\S]*\/cards\?f=tr[\s\S]*home.woodcutting.toolCopy[\s\S]*is=axe[\s\S]*home-detail-pair[\s\S]*home.woodcutting.initialAfk[\s\S]*detail=gather-more-wood[\s\S]*home.woodcutting.processingCopy[\s\S]*\/items\?m=sm[\s\S]*home.woodcutting.efficiency[\s\S]*home.woodcutting.rewards[\s\S]*stat:woodcutting_experience/);
+    assert.match(guide, /home.woodcutting.morePower[\s\S]*home.woodcutting.moreSpeed[\s\S]*stat:woodcutting_multiloot[\s\S]*stat:drop_quantity[\s\S]*home.woodcutting.moreAfk[\s\S]*\/cards\?f=tr[\s\S]*is=axe/);
+    assert.match(guide, /80 \+ 25% × 80 = 100/);
+    assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" d="([^"]+)"/g)].map(([, path]) => path),
+        ['M5 50H315', 'M5 20H315']);
+    assert.equal((guide.match(/class="is-sufficient"/g) ?? []).length, 5);
+    for (const sprite of ['copper_axe', 'woodcutting_speed', 'woodcutting_multiloot', 'woodcutting_offline_gains']) {
+        assert.ok(guide.includes(`/${sprite}.png`), sprite);
+    }
+    for (const locale of [en, ru]) {
+        assert.match(locale['home.woodcutting.initialAfk'], /50%/);
+        for (const [, label] of guide.matchAll(/data-i18n-aria-label="([^"]+)"/g)) {
+            assert.match(locale[label], /100/);
+        }
+    }
+    assert.equal(gameRu.stat.woodcutting_speed, 'Скор. Рубки Леса');
+    assert.equal(gameRu.stat.woodcutting_crit_damage, 'Крит. Уран Рубки леса');
+    const data = buildCardsData(cardData, readJson('../../bonuses/sources/cards.json'),
+        readJson('../../bonuses/bonuses.json'), itemData, itemSources);
+    const { filter } = decodeCardsRouteState(resolveCardsRouteState('?f=tr'), { data });
+    const state = { activeFilters: new Set([filter]), query: '', selectedId: null };
+    for (const buildSections of [buildDesktopBrowserSections, buildMobileBrowserSections]) {
+        const trees = buildSections(data.categories, state).sections.flatMap(section => section.entries)
+            .map(({ card }) => card.id);
+        assert.deepEqual(trees.sort(), ['ash_tree', 'goak_tree', 'ironwood_tree', 'palm_tree', 'pyrewood_tree']);
     }
 });
 

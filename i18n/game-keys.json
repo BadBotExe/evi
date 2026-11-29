@@ -1421,9 +1421,12 @@
     "sand_income": ["Names", "stat_hourglasssandincome"],
     "smeltery_speed": ["Names", "stat_smelteryspeed"],
     "timeline_engine_speed": ["Names", "stat_hourglassenginespeed"],
+    "woodcutting_crit_chance": ["Names", "stat_woodcuttingcritchance"],
+    "woodcutting_crit_damage": ["Names", "stat_woodcuttingcritdamage"],
     "woodcutting_experience": ["Names", "stat_woodcuttingexp"],
     "woodcutting_multiloot": ["Stat Info", "name.WoodcuttingMultiLoot"],
     "woodcutting_offline_gains": ["Names", "stat_woodcuttingofflinerate"],
-    "woodcutting_power": ["Stat Info", "name.WoodcuttingPower"]
+    "woodcutting_power": ["Stat Info", "name.WoodcuttingPower"],
+    "woodcutting_speed": ["Names", "stat_woodcuttingspeed"]
   }
 }

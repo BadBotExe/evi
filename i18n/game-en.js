@@ -1422,9 +1422,12 @@ export default {
     "sand_income": "Hourglass Sand Income",
     "smeltery_speed": "Smeltery Speed",
     "timeline_engine_speed": "Hourglass Engine Speed",
+    "woodcutting_crit_chance": "Woodcutting Crit Chance",
+    "woodcutting_crit_damage": "Woodcutting Crit Damage",
     "woodcutting_experience": "Woodcutting XP",
     "woodcutting_multiloot": "Woodcutting Multiloot",
     "woodcutting_offline_gains": "Woodcutting Offline Gains",
-    "woodcutting_power": "Woodcutting Power"
+    "woodcutting_power": "Woodcutting Power",
+    "woodcutting_speed": "Woodcutting Speed"
   }
 };

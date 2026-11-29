@@ -215,7 +215,12 @@ const detailSprites = {
     smeltery: '/items/images/smeltery/copper_bar.png',
     miningSpeed: '/bonuses/images/progression/mining_speed.png',
     miningLoot: '/bonuses/images/progression/mining_multiloot.png',
-    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png'
+    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png',
+    axe: '/items/images/gear/act1/copper_axe.png',
+    charcoal: '/items/images/smeltery/charcoal.png',
+    woodSpeed: '/bonuses/images/progression/woodcutting_speed.png',
+    woodLoot: '/bonuses/images/progression/woodcutting_multiloot.png',
+    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png'
 };
 
 function renderDetailIcon(icon) {
@@ -295,13 +300,13 @@ function renderStackedDetailPanels(panels, definitions) {
         `)).join('')}</div>`;
 }
 
-function renderHitChart(hits, required, mode) {
+function renderHitChart(hits, required, mode, copyPrefix) {
     const online = mode === 'online';
     const baseline = online ? 100 : 70;
     const height = online ? 126 : 90;
     const threshold = baseline - required / 2;
     return `<svg class="home-detail-hit-chart" viewBox="0 0 320 ${height}" role="img"
-        data-i18n-aria-label="home.mining.${mode}Chart">
+        data-i18n-aria-label="${copyPrefix}.${mode}Chart">
         ${hits.map((power, index) => `<rect x="${20 + index * 78}" y="${baseline - power / 2}"
             width="46" height="${power / 2}" rx="3" class="${power >= required ? 'is-sufficient' : ''}"/>`).join('')}
         <path class="home-detail-threshold" d="M5 ${threshold}H315"/>
@@ -314,21 +319,22 @@ function renderHitChart(hits, required, mode) {
     </svg>`;
 }
 
-function renderHitExample({ required, base, critChance, critical }) {
+function renderHitExample({ required, base, critChance, critical, labels: copyPrefix = 'home.mining' }) {
     const extra = critical - base;
     const average = base + critChance * extra / 100;
     const hits = [base, base, critical, base];
     const labels = { required, base, critChance: `${critChance}%`, critical };
-    const copy = (key, tag) => labelMarkup({ label: `home.mining.${key}` }, tag);
+    const copy = (key, tag) => labelMarkup({ label: `${copyPrefix}.${key}` }, tag);
+    const common = (key, tag) => labelMarkup({ label: `home.mining.${key}` }, tag);
     return `<div class="home-detail-hit-example">${renderDetailPanel(`
         ${copy('example', 'strong')}
-        <dl>${Object.entries(labels).map(([key, value]) => `<div>${copy(key, 'dt')}<dd>${value}</dd></div>`).join('')}</dl>
+        <dl>${Object.entries(labels).map(([key, value]) => `<div>${(key === 'critChance' ? copy : common)(key, 'dt')}<dd>${value}</dd></div>`).join('')}</dl>
         ${copy('online', 'strong')}
-        ${renderHitChart(hits, required, 'online')}
+        ${renderHitChart(hits, required, 'online', copyPrefix)}
         ${copy('onlineExample', 'p')}
         ${copy('offline', 'strong')}
-        ${renderHitChart(hits.map(() => average), required, 'offline')}
-        <p>${copy('average')} ${base} + ${critChance}% × ${extra} = ${average}.</p>
+        ${renderHitChart(hits.map(() => average), required, 'offline', copyPrefix)}
+        <p>${common('average')} ${base} + ${critChance}% × ${extra} = ${average}.</p>
         ${copy('offlineExample', 'p')}
         <div class="home-detail-threshold-legend">${copy('threshold')}</div>
     `)}</div>`;
@@ -377,7 +383,7 @@ function renderDetailBlock(block, definitions) {
 }
 
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
-    return `<article class="home-detail-article${detail.title === 'display:Mining' ? ' home-detail-mining' : ''}">
+    return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
         ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, 'home-text-link') : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
     </article>`;
@@ -397,6 +403,23 @@ export function resolveHomepageDetail(search) {
 }
 
 function translatePilotCopy(root) {
+    const woodcutting = root.querySelectorAll('[data-i18n^="home.woodcutting."], [data-i18n="home.chopCopy"]');
+    if (woodcutting.length) {
+        const terms = {
+            profession: gameTerm('display', 'Woodcutting'),
+            charcoal: gameTerm('item', 'charcoal'),
+            smeltery: gameTerm('display', 'Smeltery'),
+            power: gameTerm('stat', 'woodcutting_power'),
+            speed: gameTerm('stat', 'woodcutting_speed'),
+            critChance: gameTerm('stat', 'woodcutting_crit_chance'),
+            critDamage: gameTerm('stat', 'woodcutting_crit_damage'),
+            multiloot: gameTerm('stat', 'woodcutting_multiloot'),
+            dropQuantity: gameTerm('stat', 'drop_quantity'),
+            offlineGains: gameTerm('stat', 'woodcutting_offline_gains')
+        };
+        for (const node of woodcutting) node.textContent = t(node.dataset.i18n, terms);
+    }
+
     const mining = root.querySelectorAll('[data-i18n^="home.mining."]');
     if (mining.length) {
         const terms = {

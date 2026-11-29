@@ -30,15 +30,16 @@ const miningPower = ['mining_power', 'mining_crit_chance', 'mining_crit_damage']
 const miningSpeed = 'mining_speed';
 const miningAfk = 'mining_offline_gains';
 
+const woodIcon = ['🪓', 'copper_axe'];
+const trees = cardsLink('home.woodcutting.trees', 'trees');
+const axes = link('home.woodcutting.axes', '/bonuses?v=i&iy=g&is=axe');
+const woodGuide = link('home.woodcutting.guide', '/?detail=gather-more-wood');
+const woodPower = ['woodcutting_power', 'woodcutting_crit_chance', 'woodcutting_crit_damage'];
+const woodSpeed = 'woodcutting_speed';
+const woodLoot = 'woodcutting_multiloot';
+const woodAfk = 'woodcutting_offline_gains';
+
 const gathering = {
-    woodcutting: {
-        icon: ['♧', 'goak_log'],
-        primary: link('home.woodResources', '/items?m=tr'),
-        related: [link('catalog.type.wood', '/items?m=tr&t=wd')],
-        stats: ['woodcutting_power', 'woodcutting_speed', 'woodcutting_crit_chance',
-            'woodcutting_crit_damage', 'woodcutting_multiloot', 'woodcutting_offline_gains'],
-        experience: 'woodcutting_experience'
-    },
     fishing: {
         icon: ['≈', 'swordfish'],
         primary: link('home.fishingResources', '/items?m=fi'),
@@ -73,8 +74,8 @@ export const homepageGoals = [
         trigger: 'home.loot.details', links: [{ ...monsterLoot, label: 'home.loot.monstersLink' }] },
     { label: 'home.mine', description: 'home.mineCopy', icon: miningIcon, detail: 'mine-more-ore',
         trigger: mineGuide.label, links: [deposits] },
-    { label: 'home.chop', description: 'home.chopCopy', icon: gathering.woodcutting.icon,
-        stats: gathering.woodcutting.stats, links: [gathering.woodcutting.primary, ...gathering.woodcutting.related] },
+    { label: 'home.chop', description: 'home.chopCopy', icon: woodIcon, detail: 'gather-more-wood',
+        trigger: woodGuide.label, links: [trees] },
     { label: 'home.fish', description: 'home.fishCopy', icon: gathering.fishing.icon,
         stats: gathering.fishing.stats, links: [gathering.fishing.primary, ...gathering.fishing.related] },
     { label: 'home.craft', description: 'home.craftCopy', icon: smithIcon,
@@ -94,7 +95,7 @@ export const homepageSections = [
         cards: [
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'display:Mining', icon: miningIcon, detail: 'mining' },
-            gatheringMechanic('catalog.mechanic.tree', gathering.woodcutting),
+            { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'home.smithing', icon: smithIcon, primary: smith, stats: smelting,
                 related: [recipes, link('home.smeltingResources', '/items?m=sm')] },
@@ -193,6 +194,68 @@ export const homepageDetails = {
                 paragraphs: ['home.mining.afkCopy'], stats: [miningAfk]
             },
             { heading: 'home.related', divided: true, resources: [deposits, pickaxes] }
+        ]
+    },
+
+    woodcutting: {
+        title: 'display:Woodcutting',
+        icon: 'axe',
+        stackComparisonOnMobile: true,
+        blocks: [
+            { paragraphs: ['home.woodcutting.intro'], resource: trees },
+            {
+                heading: 'home.mining.tool', icon: 'axe', divided: true,
+                paragraphs: ['home.woodcutting.toolCopy'], resource: axes
+            },
+            {
+                heading: 'home.woodcutting.modes', divided: true,
+                panels: [
+                    { heading: 'home.woodcutting.online', paragraph: 'home.mining.onlineCopy', icon: 'axe' },
+                    { heading: 'home.woodcutting.offline', paragraph: 'home.woodcutting.offlineCopy', icon: 'woodAfk' }
+                ],
+                afterPanels: ['home.woodcutting.initialAfk'],
+                resource: woodGuide
+            },
+            {
+                heading: 'home.woodcutting.processing', icon: 'charcoal', divided: true,
+                paragraphs: ['home.woodcutting.processingCopy'], resource: link('home.mining.smeltery', '/items?m=sm')
+            },
+            {
+                heading: 'home.mining.relatedStats', divided: true,
+                groups: [
+                    { heading: 'home.woodcutting.efficiency', stats: [woodPower[0], woodSpeed, ...woodPower.slice(1)] },
+                    { heading: 'home.woodcutting.rewards', stats: [woodLoot, 'drop_quantity', woodAfk, 'woodcutting_experience'] }
+                ]
+            }
+        ]
+    },
+    'gather-more-wood': {
+        title: 'home.chop',
+        icon: 'axe',
+        blocks: [
+            { paragraphs: ['home.chopCopy'] },
+            {
+                heading: 'home.woodcutting.morePower', icon: 'axe', divided: true,
+                paragraphs: ['home.woodcutting.oneHit', 'home.woodcutting.cap', 'home.woodcutting.afterCap'],
+                hitExample: { required: 100, base: 80, critChance: 25, critical: 160, labels: 'home.woodcutting' },
+                stats: woodPower
+            },
+            {
+                heading: 'home.woodcutting.moreSpeed', icon: 'woodSpeed', divided: true,
+                paragraphs: ['home.woodcutting.speedCopy'], stats: [woodSpeed]
+            },
+            {
+                heading: 'home.mining.moreLoot', icon: 'woodLoot', divided: true,
+                stackedPanels: [
+                    { heading: 'home.mining.baseLoot', entries: [{ stat: woodLoot, copy: 'home.woodcutting.baseLootCopy' }] },
+                    { heading: 'home.mining.extraLoot', entries: [{ stat: 'drop_quantity', copy: 'home.woodcutting.extraLootCopy' }] }
+                ]
+            },
+            {
+                heading: 'home.woodcutting.moreAfk', icon: 'woodAfk', divided: true,
+                paragraphs: ['home.woodcutting.afkCopy'], stats: [woodAfk]
+            },
+            { heading: 'home.related', divided: true, resources: [trees, axes] }
         ]
     },
 

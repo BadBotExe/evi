@@ -1,6 +1,7 @@
 export const cardFilterCategories = [
     { id: 'monsters', key: 'mo', label: 'cards.filterMonsters', mechanics: ['zone', 'boss'] },
-    { id: 'ore', key: 'or', label: 'catalog.type.ore', mechanics: ['vein'] }
+    { id: 'ore', key: 'or', label: 'catalog.type.ore', mechanics: ['vein'] },
+    { id: 'trees', key: 'tr', label: 'catalog.mechanic.tree', mechanics: ['tree'] }
 ];
 
 export function normalizeCardSearchQuery(rawQuery) {

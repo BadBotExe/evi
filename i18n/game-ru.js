@@ -1422,9 +1422,12 @@ export default {
     "sand_income": "Песочные часы: доход песка",
     "smeltery_speed": "Скорость плавильни",
     "timeline_engine_speed": "Песочные часы: скорость Двигателя времени",
+    "woodcutting_crit_chance": "Крит. Шанс Рубки леса",
+    "woodcutting_crit_damage": "Крит. Уран Рубки леса",
     "woodcutting_experience": "Опыт Рубки леса",
     "woodcutting_multiloot": "Мультидроп рубки",
     "woodcutting_offline_gains": "Офлайн Доход Рубки Леса",
-    "woodcutting_power": "Сила рубки"
+    "woodcutting_power": "Сила рубки",
+    "woodcutting_speed": "Скор. Рубки Леса"
   }
 };
