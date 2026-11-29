@@ -1583,6 +1583,86 @@
     margin-top: 8px;
 }
 
+.home-camp-stack,
+.home-camp-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+    align-content: start;
+}
+
+.home-camp-content {
+    max-inline-size: 720px;
+    margin-inline: auto;
+}
+
+.home-camp-section {
+    border-block-start: 1px solid var(--guide-divider);
+    margin-block-start: 12px;
+    padding-block-start: 16px;
+}
+
+.home-camp-stack > p,
+.home-camp-section > p {
+    margin: 0;
+}
+
+.home-camp-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.home-camp-flow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.home-camp-step {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.home-camp-centered {
+    text-align: center;
+}
+
+.home-camp-effect,
+.home-camp-fish {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-camp-effect {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+
+.home-camp-fish {
+    grid-template-columns: 56px repeat(3, max-content);
+}
+
+.home-camp-workers {
+    display: inline-flex;
+    max-inline-size: 100%;
+    justify-content: center;
+}
+
+.home-camp-worker {
+    min-inline-size: 0;
+}
+
+.home-camp-meter-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
 .home-detail-stat-links {
     display: flex;
     flex-wrap: wrap;

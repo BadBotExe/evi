@@ -42,10 +42,10 @@ function engineeringMessage(key) {
     });
 }
 
-function labelMarkup({ label, displayLabel }, tag = 'span') {
+function labelMarkup({ label, displayLabel, localized = false }, tag = 'span') {
     const escaped = escapeMarkup(label);
     const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
-    const copy = engineering ? engineeringMessage(label)
+    const copy = localized ? t(label) : engineering ? engineeringMessage(label)
         : label.startsWith('home.difficulties.') || label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
         : label.startsWith('home.bonfire.') ? bonfireMessage(label)
             : label.startsWith('item:') || ['display:Engineer', 'display:Runes'].includes(label) ? gameTerm(...label.split(':'))
@@ -108,7 +108,9 @@ function renderTextLinks(links, classes) {
 const contextualLink = 'home-text-link ui-contextual-link';
 
 function renderResourceLink(link, showCalculatorIcon = false, trailingArrow = false) {
-    if (!link.href.startsWith('/tools?')) return renderLink(link, contextualLink);
+    if (!link.href.startsWith('/tools?')) {
+        return renderLink(link, link.plain ? contextualLink + ' ui-contextual-link-plain' : contextualLink);
+    }
     const icon = showCalculatorIcon ? '<span class="home-calculator-icon" aria-hidden="true">🧮</span>' : '';
     const classes = trailingArrow ? 'home-text-link home-calculator-link ui-link-arrow' : 'home-text-link home-calculator-link';
     return renderLink(link, classes, true, icon);
@@ -249,6 +251,7 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
+    camp: '/shell/images/mechanics/camp.png',
     difficulties: difficultiesSprite,
     engineer: '/shell/images/mechanics/engineer.png',
     engineeringSpeed: '/items/images/engineer/blueprint.png',
@@ -303,8 +306,14 @@ function renderDetailChecks(checks) {
         </div>`).join('')}</div>`;
 }
 
-function renderDetailHeading(label, icon) {
-    return `<h3 class="home-detail-heading">${icon ? renderDetailIcon(icon) : ''}${labelMarkup({ label })}</h3>`;
+function renderGuideSprite(src, variant, alt = '') {
+    const sizeClass = variant === 'diagram' ? ' ui-guide-sprite-diagram' : '';
+    return `<img class="ui-guide-sprite${sizeClass}" src="${escapeMarkup(src)}" alt="${escapeMarkup(alt)}">`;
+}
+
+function renderDetailHeading(label, icon, { image, localized = false, variant = 'home-detail-heading' } = {}) {
+    const graphic = image ?? (icon ? renderDetailIcon(icon) : '');
+    return `<h3 class="${variant}">${graphic}${labelMarkup({ label, localized })}</h3>`;
 }
 
 function renderDetailPanel(content) {
@@ -851,6 +860,7 @@ function renderDifficultiesDetail({ links }) {
 }
 
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
+    if (detail.render) return detail.render({ labelMarkup, renderResourceLink, renderDetailHeading, renderGuideSprite, escapeMarkup });
     if (detail === homepageDetails.difficulties) return renderDifficultiesDetail(detail);
     if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
     if (detail === homepageDetails.pets) return renderPetsDetail();
@@ -1022,6 +1032,7 @@ export function bindAboutSection(mount) {
         }
         if (!active) return;
         const { overlay } = active;
+        if (active.detail?.render) overlay.body.innerHTML = renderHomepageDetailMarkup(active.detail, statDefinitions, failed);
         if (active.id === 'curio') overlay.body.innerHTML = renderCurioDetail(statDefinitions);
         if (active.id === 'pets') overlay.body.innerHTML = renderPetsDetail();
         if (active.id === 'runes') overlay.body.innerHTML = renderRunesDetail(statDefinitions);
@@ -1071,10 +1082,11 @@ export function bindAboutSection(mount) {
         overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
         if (entry.detail) {
             overlay.panel.classList.add('home-detail-overlay');
+            if (entry.detail.panelVariant) overlay.panel.classList.add(entry.detail.panelVariant);
             overlay.body.classList.add('home-detail-content');
             setOverlayTitle(overlay, title(), entry.detail.icon);
         }
-        active = { overlay, title, icon: entry.detail?.icon, id: entry.id };
+        active = { overlay, title, icon: entry.detail?.icon, id: entry.id, detail: entry.detail };
         renderOverlayBody(overlay, entry, statDefinitions, failed);
         overlay.body.addEventListener('click', event => {
             const link = event.target.closest('[data-home-overlay-detail]');

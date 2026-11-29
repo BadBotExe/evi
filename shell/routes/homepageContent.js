@@ -1,5 +1,6 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js';
+import { renderCampDetail } from './homepageCamp.js';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
@@ -121,7 +122,7 @@ export const homepageSections = [
             { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png'], detail: 'runes' },
             { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png'], detail: 'curio' },
             { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png'], detail: 'pets' },
-            { label: 'home.camp', icon: campIcon, primary: camp,
+            { label: 'home.camp', icon: campIcon, detail: 'camp', primary: camp,
                 stats: [...campProduction, ...campLimits] },
             { label: 'home.hourglass', icon: hourglassIcon, primary: hourglass,
                 stats: ['hourglass_echo_milestones', 'rift_worker'] }
@@ -148,6 +149,7 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    camp: { title: 'home.camp', icon: 'camp', panelVariant: 'ui-guide-overlay', render: renderCampDetail, blocks: [] },
     runes: {
         title: 'display:Runes', icon: 'runes',
         blocks: [

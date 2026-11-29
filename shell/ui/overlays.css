@@ -31,6 +31,10 @@
     }
 }
 
+.ui-guide-overlay {
+    --popover-background: var(--bg-guide);
+}
+
 .ui-overlay-anchored,
 .shell-text-popover {
     display: grid;

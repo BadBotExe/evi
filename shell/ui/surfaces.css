@@ -144,10 +144,86 @@
     color: var(--guide-text, var(--text));
 }
 
+.ui-guide-panel,
 .ui-guide :is(.ui-surface-panel, .ui-surface-row) {
     border-radius: var(--guide-panel-radius, var(--surface-radius-sm));
     background: var(--guide-panel-background, var(--bg-comparison-panel));
 }
+
+.ui-guide-panel {
+    --guide-panel-radius: 8px;
+    min-inline-size: 0;
+}
+
+.ui-guide-cell {
+    min-inline-size: 0;
+    background: var(--bg-guide);
+    border-radius: 6px;
+    padding: 8px 4px;
+}
+
+.ui-guide-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font: var(--ui-guide-heading);
+}
+
+.ui-guide-sprite {
+    display: inline-block;
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+    max-inline-size: 100%;
+    object-fit: contain;
+    vertical-align: middle;
+}
+
+.ui-guide-sprite-diagram {
+    inline-size: 36px;
+    block-size: 36px;
+}
+
+.ui-diagram-text {
+    font-size: 1.125rem;
+}
+
+.ui-diagram-symbol {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    vertical-align: middle;
+}
+
+.ui-diagram-symbol-large {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.ui-diagram-arrow,
+.ui-guide-accent {
+    color: var(--gold-lt);
+}
+
+.ui-diagram-arrow-right::after { content: "\2192" / ""; }
+.ui-diagram-arrow-down { display: block; }
+.ui-diagram-arrow-down::after { content: "\2193" / ""; }
+.ui-diagram-arrow-up { color: var(--guide-positive); }
+.ui-diagram-arrow-up::after { content: "\2191" / ""; }
+
+.ui-guide-divider {
+    border-block-end: 1px solid var(--guide-divider);
+    padding-block-end: 8px;
+}
+
+.ui-guide-critical { color: var(--guide-critical); }
+
+.ui-rarity-common { color: #e5e5e5; }
+.ui-rarity-uncommon { color: #6fdc6f; }
+.ui-rarity-rare { color: #5fb0ff; }
+.ui-rarity-epic { color: #c27bff; }
 
 .ui-comparison-table {
     width: 100%;
