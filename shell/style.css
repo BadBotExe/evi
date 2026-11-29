@@ -767,10 +767,6 @@
     gap: 10px;
 }
 
-:is(.home-goal-heading h3, .home-overlay-content h4) {
-    font-size: 1.08rem;
-}
-
 .home-goal > p {
     color: color-mix(in srgb, var(--text) 86%, var(--bg-panel));
 }
@@ -781,7 +777,6 @@
     align-content: start;
     gap: 4px 8px;
     list-style: none;
-    font-size: 0.94rem;
 }
 
 :is(.home-goal-stats, .home-overlay-stats) > li {
@@ -832,7 +827,6 @@
 .home-calculator-icon {
     display: inline-block;
     margin-inline-end: 0.35em;
-    font-size: 0.82em;
 }
 
 :is(.home-goal-links, .home-overlay-links) {
@@ -857,15 +851,6 @@
     min-height: 0;
 }
 
-.home-goal-pilot .home-goal-heading h3 {
-    font-size: 17px;
-    font-weight: 600;
-}
-
-.home-goal-pilot > p {
-    font-size: 15px;
-}
-
 .home-detail-trigger {
     align-self: flex-start;
     color: var(--link-accent);
@@ -885,7 +870,6 @@
 .home-link-note {
     display: block;
     color: color-mix(in srgb, var(--text) 78%, var(--bg-panel));
-    font-size: 0.88rem;
 }
 
 @media (min-width: 901px) {
@@ -941,6 +925,7 @@
 
 .home-card-text {
     min-width: 0;
+    font-size: var(--ui-text-size);
     overflow-wrap: anywhere;
     line-height: 1.25;
 }
@@ -1016,6 +1001,16 @@
     }
 }
 
+.home-detail-overlay:has(.ui-guide) {
+    --popover-background: #222735;
+    --guide-panel-radius: 8px;
+    --guide-text: #f0eff8;
+}
+
+.home-overlay-content.home-detail-content:has(:is(.home-curio-detail, .home-runes-detail, .home-pets-detail)) {
+    padding-top: 12px;
+}
+
 .home-detail-overlay {
     --detail-heading-icon-size: 20px;
     --detail-heading-gap: 8px;
@@ -1034,8 +1029,40 @@
     height: var(--detail-heading-icon-size);
 }
 
+.home-overlay-content.home-detail-content,
+.home-goal {
+    font: var(--ui-guide-body);
+}
+
 .home-detail-overlay .shell-popover-title {
-    font: 700 22px/1.5 system-ui, sans-serif;
+    font: var(--ui-guide-title);
+}
+
+.home-goal-heading h3,
+.home-overlay-content h4,
+.home-detail-article :is(h2, h3) {
+    font: var(--ui-guide-heading);
+}
+
+:is(.home-curio-detail, .home-pets-detail) h3 {
+    font: var(--ui-guide-subheading);
+}
+
+.home-detail-hit-example dd {
+    font: var(--ui-guide-value);
+}
+
+:is(.home-goal-stats, .home-overlay-stats, .home-link-note, .home-calculator-icon,
+    .home-detail-hit-example dt, .home-detail-threshold-legend, .home-detail-hit-chart text,
+    .home-detail-frequency-label, .home-runes-rarity, .home-runes-bonuses,
+    .home-pets-tier, .home-pets-cycle text),
+.home-card small,
+.home-detail-article small,
+.home-pets-detail .home-pets-cycle-tier {
+    font: var(--ui-guide-caption);
+}
+
+.home-detail-overlay .shell-popover-title {
     letter-spacing: normal;
     text-transform: none;
 }
@@ -1046,7 +1073,6 @@
     padding: 20px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
         max(20px, env(safe-area-inset-left));
     color: #edf0f6;
-    font: 16px/1.5 system-ui, sans-serif;
 }
 
 .home-detail-article {
@@ -1056,7 +1082,6 @@
 
 .home-detail-article h3 {
     margin: 0 0 8px;
-    font-size: 17px;
 }
 
 .home-detail-article p {
@@ -1084,14 +1109,12 @@
 
 .home-detail-hit-example dd {
     margin: 0;
-    font-size: 20px;
     font-weight: 600;
 }
 
 .home-detail-hit-example dt,
 .home-detail-threshold-legend {
     color: var(--muted);
-    font-size: 13px;
 }
 
 .home-detail-hit-chart {
@@ -1103,7 +1126,6 @@
 
 .home-detail-hit-chart text {
     fill: currentColor;
-    font-size: 12px;
 }
 
 .home-detail-hit-chart rect {
@@ -1135,10 +1157,6 @@
     .home-detail-mining .home-detail-pair {
         grid-template-columns: 1fr;
     }
-
-    .home-detail-hit-chart text {
-        font-size: 15px;
-    }
 }
 
 .home-detail-panel-entry + .home-detail-panel-entry,
@@ -1148,6 +1166,9 @@
 }
 
 .home-detail-frequencies {
+    --bar-size: 10px;
+    --bar-radius: 3px;
+    --bar-color: var(--gold-lt);
     display: grid;
     gap: 8px;
     font-variant-numeric: tabular-nums;
@@ -1155,7 +1176,6 @@
 
 .home-detail-frequency-label {
     color: var(--muted);
-    font-size: 13px;
 }
 
 .home-detail-frequency-row {
@@ -1175,12 +1195,6 @@
 
 .home-detail-frequency-row > :first-child {
     text-align: end;
-}
-
-.home-detail-frequency-bar {
-    height: 10px;
-    border-radius: 3px;
-    background: var(--gold-lt);
 }
 
 .home-detail-mode {
@@ -1254,8 +1268,77 @@
 }
 
 
+@media (min-width: 901px) {
+    .home-detail-overlay.home-overlay.ui-overlay-anchored:has(.home-difficulties-detail) {
+        width: 740px;
+    }
+}
+
+.home-difficulties-detail h3 {
+    margin-bottom: 10px;
+}
+
+.home-difficulties-detail p {
+    margin: 10px 0;
+}
+
+.home-difficulties-panel {
+    --comparison-divider: var(--home-detail-line);
+}
+
+.home-difficulties-panel .is-available,
+.home-difficulty-multiplier.is-normal {
+    color: #86d3a0;
+}
+
+.home-difficulties-panel .is-unavailable {
+    color: #707989;
+}
+
+.home-difficulty-multiplier.is-hard {
+    color: #e6c888;
+}
+
+.home-difficulty-multiplier.is-nightmare {
+    color: #e89a89;
+}
+
+.home-difficulties-panel small {
+    color: #b4b9c2;
+}
+
+.home-difficulty-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.home-difficulty-label strong {
+    font: inherit;
+}
+
+.home-difficulty-track {
+    margin: 4px 0 12px;
+    --bar-track-color: var(--popover-background);
+}
+
+.home-difficulties-detail a.home-text-link {
+    display: block;
+    margin-top: 8px;
+}
+
+.home-detail-article.home-difficulties-detail a.home-calculator-link {
+    color: #e6c888;
+}
+
+@media (max-width: 420px) {
+    .home-difficulties-panel {
+        --comparison-cell-padding: 8px 4px;
+    }
+}
+
 .home-detail-overlay:has(.home-classes-detail) {
-    --popover-background: #222735;
     --class-guide-inset: 20px;
 }
 
@@ -1265,17 +1348,10 @@
     background: var(--popover-background);
 }
 
-.home-detail-overlay:has(.home-classes-detail) .shell-popover-title {
-    color: #f0eff8;
-    font-size: 23px;
-}
-
 .home-overlay-content.home-detail-content:has(.home-classes-detail) {
     padding: 4px max(var(--class-guide-inset), env(safe-area-inset-right))
         max(var(--class-guide-inset), env(safe-area-inset-bottom))
         max(var(--class-guide-inset), env(safe-area-inset-left));
-    color: #f0eff8;
-    font-size: 15px;
 }
 
 .home-detail-article.home-classes-detail {
@@ -1285,25 +1361,9 @@
 
 .home-classes-detail .home-detail-heading {
     margin: 0 0 10px;
-    font-size: 17px;
 }
 
-.home-classes-detail a.ui-contextual-link {
-    color: #9bc5ff;
-    font-size: 14px;
-    text-decoration: none;
-}
-
-.home-classes-detail a.ui-contextual-link:hover {
-    text-decoration: underline;
-}
-
-.home-class-panel {
-    --bg-row: #303849;
-    --surface-radius-sm: 8px;
-}
-
-.home-classes-detail p {
+:is(.home-classes-detail, .home-runes-detail, .home-pets-detail) p {
     margin: 8px 0;
 }
 
@@ -1328,7 +1388,6 @@
 
 .home-class-tile small {
     color: #b4b9c2;
-    font-size: 12px;
 }
 
 .home-class-tile hr {
@@ -1413,44 +1472,17 @@
 
     .home-classes-detail .home-class-tile {
         padding: 7px;
-        font-size: 12px;
     }
 
-    .home-classes-detail .home-class-tile a.ui-contextual-link,
-    .home-class-tile small {
-        font-size: 11px;
-    }
-}
-
-.home-detail-overlay:has(.home-curio-detail) {
-    --popover-background: #222735;
-}
-
-.home-detail-overlay:has(.home-curio-detail) .shell-popover-title {
-    font-size: 23px;
-}
-
-.home-overlay-content.home-detail-content:has(.home-curio-detail) {
-    padding-top: 12px;
-    color: #f0eff8;
-    font-size: 15px;
 }
 
 .home-detail-article.home-curio-detail {
     max-width: 718px;
-    --surface-background: #303849;
-    --surface-radius-sm: 8px;
-    --curio-link-color: #9bc5ff;
 }
 
-.home-curio-detail h2 {
+.home-curio-detail h2,
+.home-pets-detail h2 {
     margin: 0 0 10px;
-    font-size: 17px;
-}
-
-.home-curio-detail h3 {
-    margin: 0 0 8px;
-    font-size: 15px;
 }
 
 .home-curio-detail p {
@@ -1469,8 +1501,6 @@
 .home-curio-detail .home-detail-mode {
     display: block;
     padding: 12px;
-    --surface-background: #303849;
-    --surface-radius-sm: 8px;
 }
 
 .home-curio-detail .home-detail-pair {
@@ -1478,21 +1508,10 @@
     margin: 0 0 10px;
 }
 
-.home-curio-detail .home-text-link {
-    color: var(--curio-link-color);
-    text-decoration-color: currentColor;
-}
-
 .home-curio-detail .ui-contextual-link {
     display: block;
     width: fit-content;
     margin: 8px 0;
-    color: var(--curio-link-color);
-    text-decoration: none;
-}
-
-.home-curio-detail .ui-contextual-link:hover {
-    text-decoration: underline;
 }
 
 .home-curio-rarity > div {
@@ -1600,15 +1619,10 @@
     .home-overlay-content.home-detail-content {
         padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
             max(12px, env(safe-area-inset-left));
-        font-size: 14px;
     }
 
     .home-detail-article {
         max-width: calc(100% - 18px);
-    }
-
-    .home-detail-article h3 {
-        font-size: 15px;
     }
 
     .home-detail-pair {
@@ -1621,37 +1635,17 @@
 }
 
 
-.home-detail-overlay:has(.home-runes-detail) {
-    --popover-background: #222735;
-}
-
-.home-detail-overlay:has(.home-runes-detail) .shell-popover-title {
-    font-size: 24px;
-}
-
-.home-overlay-content.home-detail-content:has(.home-runes-detail) {
-    padding-top: 12px;
-    color: #f0eff8;
-    font-size: 15px;
-}
-
 .home-detail-article.home-runes-detail {
     max-width: 100%;
 }
 
 .home-runes-detail h2 {
     margin: 0 0 8px;
-    font-size: 17px;
-}
-
-.home-runes-detail p {
-    margin: 8px 0;
 }
 
 .home-runes-detail .ui-contextual-link {
     display: block;
     margin-top: 8px;
-    color: #9bc5ff;
 }
 
 .home-runes-heading-icon,
@@ -1675,8 +1669,6 @@
 }
 
 .home-runes-detail .home-detail-mode {
-    --surface-background: #303849;
-    --surface-radius-sm: 8px;
     margin-top: 12px;
     padding: 12px;
 }
@@ -1697,7 +1689,6 @@
     flex: 1;
     min-width: 0;
     text-align: center;
-    font-size: 12px;
 }
 
 .home-runes-rarity.is-common { color: #b4b9c2; }
@@ -1763,14 +1754,9 @@
 .home-runes-bonuses {
     display: grid;
     gap: 4px;
-    font-size: 13px;
 }
 
 @media (max-width: 420px) {
-    .home-runes-rarity {
-        font-size: 10px;
-    }
-
     .home-runes-progression,
     .home-runes-transition {
         gap: 4px;
@@ -1781,47 +1767,10 @@
     }
 }
 
-.home-detail-overlay:has(.home-pets-detail) {
-    --popover-background: #222735;
-}
-
-.home-detail-overlay:has(.home-pets-detail) .shell-popover-title {
-    font-size: 23px;
-}
-
-.home-overlay-content.home-detail-content:has(.home-pets-detail) {
-    padding-top: 12px;
-    color: #f0eff8;
-    font-size: 15px;
-}
-
 .home-detail-article.home-pets-detail {
     max-width: 720px;
     --pet-accent: #e6c888;
     --pet-cell: #222735;
-}
-
-.home-pets-detail h2 {
-    margin: 0 0 10px;
-    font-size: 17px;
-}
-
-.home-pets-detail h3 {
-    margin: 0 0 8px;
-    font-size: 15px;
-}
-
-.home-pets-detail p {
-    margin: 8px 0;
-}
-
-.home-pets-detail .home-text-link {
-    color: #9bc5ff;
-    text-decoration: none;
-}
-
-.home-pets-detail .home-text-link:is(:hover, :focus-visible) {
-    text-decoration: underline;
 }
 
 .home-pets-detail .ui-contextual-link {
@@ -1833,8 +1782,6 @@
     display: block;
     margin-top: 12px;
     padding: 12px;
-    --surface-background: #303849;
-    --surface-radius-sm: 8px;
 }
 
 .home-pets-detail .home-detail-pair {
@@ -1863,7 +1810,6 @@
     border-radius: 6px;
     background: var(--pet-cell);
     text-align: center;
-    font-size: 12px;
 }
 
 .home-pets-sprite {
@@ -1879,7 +1825,6 @@
     display: flex;
     justify-content: space-between;
     color: #c7c5d5;
-    font-size: 12px;
 }
 
 .home-pets-cycle {
@@ -1895,13 +1840,11 @@
 
 .home-pets-cycle text {
     fill: currentColor;
-    font-size: 12px;
     text-anchor: middle;
 }
 
 .home-pets-cycle .home-pets-cycle-tier {
     fill: var(--pet-accent);
-    font-size: 13px;
 }
 
 .home-pets-cycle path {
@@ -1953,10 +1896,6 @@
 
     .home-pets-flow {
         gap: 5px;
-    }
-
-    .home-pets-tier {
-        font-size: 10px;
     }
 }
 
@@ -2018,7 +1957,6 @@
     }
 
     .home-card-text {
-        font-size: 0.94rem;
         hyphens: auto;
     }
 
@@ -2055,7 +1993,7 @@
         padding: 0 5px 0 var(--site-language-label-start);
         border-radius: var(--control-button-radius);
         color-scheme: dark;
-        font-size: 0.85rem;
+        font-size: var(--ui-caption-size);
         font-weight: 700;
         cursor: pointer;
         touch-action: manipulation;
@@ -2153,6 +2091,11 @@
     white-space: normal;
 }
 
+body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
+:is(.app-nav-link, .site-language-desktop, .mobile-header-title) {
+    font-size: max(var(--ui-caption-size), var(--home-header-font-size, 1rem));
+}
+
 .app-nav-link:hover {
     color: var(--text);
 }
@@ -2177,6 +2120,7 @@
 @media (min-width: 901px) and (max-width: 1200px) {
     .app-header-inner {
         gap: 10px;
+        --home-header-font-size: var(--ui-caption-size);
     }
 
     .app-nav {
@@ -2237,6 +2181,7 @@
     }
 
     .mobile-header-title {
+        --home-header-font-size: var(--ui-caption-size);
         flex: 1 1 auto;
         min-width: 0;
         color: var(--gold-lt);

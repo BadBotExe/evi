@@ -2,7 +2,7 @@ import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
-import { bonusDestination, classGuideSprites, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
 
@@ -46,7 +46,7 @@ function labelMarkup({ label, displayLabel }, tag = 'span') {
     const escaped = escapeMarkup(label);
     const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
     const copy = engineering ? engineeringMessage(label)
-        : label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
+        : label.startsWith('home.difficulties.') || label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
         : label.startsWith('home.bonfire.') ? bonfireMessage(label)
             : label.startsWith('item:') || ['display:Engineer', 'display:Runes'].includes(label) ? gameTerm(...label.split(':'))
                 : '';
@@ -107,10 +107,11 @@ function renderTextLinks(links, classes) {
 
 const contextualLink = 'home-text-link ui-contextual-link';
 
-function renderResourceLink(link, showCalculatorIcon = false) {
+function renderResourceLink(link, showCalculatorIcon = false, trailingArrow = false) {
     if (!link.href.startsWith('/tools?')) return renderLink(link, contextualLink);
     const icon = showCalculatorIcon ? '<span class="home-calculator-icon" aria-hidden="true">🧮</span>' : '';
-    return renderLink(link, 'home-text-link home-calculator-link', true, icon);
+    const classes = trailingArrow ? 'home-text-link home-calculator-link ui-link-arrow' : 'home-text-link home-calculator-link';
+    return renderLink(link, classes, true, icon);
 }
 
 function renderResourceItem(link, showCalculatorIcon = false) {
@@ -248,6 +249,7 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
+    difficulties: difficultiesSprite,
     engineer: '/shell/images/mechanics/engineer.png',
     engineeringSpeed: '/items/images/engineer/blueprint.png',
     engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png',
@@ -569,7 +571,7 @@ function renderCurioDetail(definitions) {
         dismantling: paragraph('dismantlingCopy') + curios() + panel('essence', '♧', paragraph('essenceCopy'))
     };
 
-    return `<article class="home-detail-article home-curio-detail">
+    return `<article class="home-detail-article home-curio-detail ui-guide">
         ${intro}
         ${homepageDetails.curio.blocks.map(({ heading, icon }) => section(heading, icon, content[heading])).join('')}
     </article>`;
@@ -639,7 +641,7 @@ function renderPetsDetail() {
         ${icon(symbol)}<div><strong>${copy(key)}</strong>${paragraph(`${key}Copy`)}</div>
     </div>`).join(''));
 
-    return `<article class="home-detail-article home-pets-detail">
+    return `<article class="home-detail-article home-pets-detail ui-guide">
         ${paragraph('intro')}${statsLink()}
         ${section('acquisition', '◉', paragraph('acquisitionCopy') + renderResourceLink(acquisition.resource))}
         ${section('stats', '▱', paragraph('statsCopy') + renderPetTierProgression(tier, copy, sprite))}
@@ -719,7 +721,7 @@ function renderRunesDetail(definitions) {
         '<h2 class="home-detail-heading"><span class="home-runes-heading-icon" aria-hidden="true">' + icon + '</span>' +
         copy(key) + '</h2>' + body + '</section>';
     const [rarities, fusion] = renderRuneProgression(copy);
-    return '<article class="home-detail-article home-runes-detail">' +
+    return '<article class="home-detail-article home-runes-detail ui-guide">' +
         paragraph('intro', { runes: gameTerm('display', 'Runes'), act: gameTerm('display', 'Act 2') }) +
         itemsLink + runeBonuses +
         section('rarity', '▱', paragraph('rarityCopy') + rarities) +
@@ -770,7 +772,7 @@ function renderClassesDetail() {
         ${content}
     </section>`;
 
-    return `<article class="home-detail-article home-classes-detail">
+    return `<article class="home-detail-article home-classes-detail ui-guide">
         ${copy('intro', 'p')}
         ${tile(renderClassSprite('beginner') + name('classGuide:beginner', 'strong') + tree('pn'))}
         <svg class="home-class-branch" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
@@ -801,7 +803,55 @@ function renderClassesDetail() {
     </article>`;
 }
 
+const difficultyMultipliers = [
+    ['normal', 1],
+    ['hard', 16],
+    ['nightmare', 64]
+];
+
+function renderDifficultiesDetail({ links }) {
+    const key = part => `home.difficulties.${part}`;
+    const copy = (part, tag = 'p') => labelMarkup({ label: key(part) }, tag);
+    const name = mode => escapeMarkup(gameTerm('difficulty', mode));
+    const panel = content => `<div class="home-difficulties-panel ui-surface-panel ui-surface-pad-sm">${content}</div>`;
+    const section = (part, icon, content) => `<section class="home-detail-section">
+        ${renderDetailHeading(key(part), icon)}${content}
+    </section>`;
+    const matrix = `<table class="ui-comparison-table" aria-label="${escapeMarkup(t(key('availability')))}">
+        <thead><tr><th scope="col">${copy('act', 'span')}</th>${difficultyMultipliers.map(([mode]) =>
+            `<th scope="col">${name(mode)}</th>`).join('')}</tr></thead>
+        <tbody>${[1, 2, 3].map(act => `<tr>
+            <th scope="row">${escapeMarkup(gameTerm('display', `Act ${act}`))}</th>
+            ${difficultyMultipliers.map(([mode]) => {
+                const available = act < 3 || mode === 'normal';
+                return `<td class="${available ? 'is-available' : 'is-unavailable'}">
+                    <span aria-label="${escapeMarkup(t(key(available ? 'available' : 'unavailable')))}" role="img">${available ? '✓' : '–'}</span>
+                </td>`;
+            }).join('')}
+        </tr>`).join('')}</tbody>
+    </table>`;
+    const maxMultiplier = difficultyMultipliers.at(-1)[1];
+    const chart = `${copy('multiplier', 'small')}
+        ${difficultyMultipliers.map(([mode, multiplier]) => `<div class="home-difficulty-multiplier is-${mode}">
+            <div class="home-difficulty-label"><span>${name(mode)}</span><strong>×${multiplier}</strong></div>
+            <div class="home-difficulty-track ui-bar-track" aria-hidden="true">
+                <div class="home-difficulty-bar ui-bar" style="width:${100 * multiplier / maxMultiplier}%"></div>
+            </div>
+        </div>`).join('')}
+        <small>${escapeMarkup(t(key('comparison'), {
+            nightmare: gameTerm('difficulty', 'nightmare'),
+            hard: gameTerm('difficulty', 'hard')
+        }))}</small>`;
+    return `<article class="home-detail-article home-difficulties-detail ui-guide">
+        ${copy('intro')}${panel(matrix)}
+        ${section('quantity', 'loot', copy('quantityCopy') + panel(chart) + copy('otherLoot'))}
+        ${section('unique', 'difficulties', copy('uniqueCopy') + copy('bossLoot'))}
+        ${section('selection', 'armor', copy('selectionCopy') + links.map(link => renderResourceLink(link, true, true)).join(''))}
+    </article>`;
+}
+
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
+    if (detail === homepageDetails.difficulties) return renderDifficultiesDetail(detail);
     if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
     if (detail === homepageDetails.pets) return renderPetsDetail();
     if (detail === homepageDetails.runes) return renderRunesDetail(definitions);
@@ -976,6 +1026,7 @@ export function bindAboutSection(mount) {
         if (active.id === 'pets') overlay.body.innerHTML = renderPetsDetail();
         if (active.id === 'runes') overlay.body.innerHTML = renderRunesDetail(statDefinitions);
         if (active.id === 'classes-talents') overlay.body.innerHTML = renderClassesDetail();
+        if (active.id === 'difficulties') overlay.body.innerHTML = renderDifficultiesDetail(homepageDetails.difficulties);
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
         setOverlayTitle(overlay, title, active.icon);

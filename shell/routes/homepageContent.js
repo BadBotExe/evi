@@ -74,6 +74,7 @@ export const classGuideSprites = {
     mage: '/shell/images/mechanics/class-mage.png'
 };
 const classesIcon = ['⚔', null, classGuideSprites.warrior];
+export const difficultiesSprite = '/shell/images/mechanics/difficulties.png';
 const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png'];
 
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
@@ -109,6 +110,7 @@ export const homepageSections = [
         cards: [
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
+            { label: 'home.difficulties.title', icon: ['◇', null, difficultiesSprite], detail: 'difficulties' },
             { label: 'display:Mining', icon: miningIcon, detail: 'mining' },
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
@@ -497,6 +499,12 @@ export const homepageDetails = {
     },
 
     'classes-talents': { title: 'home.classes.title', icon: 'classGuide', blocks: [] },
+    difficulties: {
+        title: 'home.difficulties.title',
+        icon: 'difficulties',
+        links: [route('cards', 'home.difficulties.monsters'), afk],
+        blocks: []
+    },
     combat: {
         title: 'catalog.mechanic.zone',
         blocks: [
@@ -519,7 +527,7 @@ export const homepageDetails = {
             {
                 heading: 'home.pilot.survival', icon: 'armor', divided: true,
                 paragraphs: ['home.pilot.survivalArmor', 'home.pilot.survivalModes'],
-                panels: [combatMode('online', 'survivalOnline'), combatMode('offline', 'survivalOffline')]
+                panels: [combatMode('online', 'survivalOnline', 'attack'), combatMode('offline', 'survivalOffline', 'afk')]
             },
             {
                 heading: 'home.stats', divided: true,

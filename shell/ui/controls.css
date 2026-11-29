@@ -186,6 +186,16 @@ select.tools-input-filled option {
     cursor: pointer;
 }
 
+.ui-guide a.ui-contextual-link {
+    color: var(--link-accent);
+    text-decoration: none;
+}
+
+.ui-guide a.ui-contextual-link:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
+.ui-link-arrow::after,
 .ui-contextual-link::after {
     content: "\00a0\2192" / "";
 }
