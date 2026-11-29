@@ -107,6 +107,8 @@ test('anchored overlays clamp to the viewport and clean up resize and Escape', (
     assert.equal(overlay.panel.style.left, '192px');
     assert.equal(overlay.panel.style.top, '132px');
     assert.equal(overlay.panel.getAttribute('role'), 'dialog');
+    assert.equal(doc.activeElement, overlay.panel);
+    assert.equal(overlay.panel.tabIndex, -1);
     assert.equal(trigger.getAttribute('aria-expanded'), 'true');
 
     view.innerWidth = 260;
@@ -115,11 +117,15 @@ test('anchored overlays clamp to the viewport and clean up resize and Escape', (
     assert.equal(key(doc, 'Escape').defaultPrevented, true);
     assert.equal(overlay.panel.isConnected, false);
     assert.equal(observers[0].disconnected, true);
-    assert.equal(doc.activeElement, trigger);
+    assert.notEqual(doc.activeElement, trigger);
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
     overlay.close({ restoreFocus: true });
     assert.equal(key(doc, 'Escape').defaultPrevented, false);
     assert.equal(closed, 1);
+
+    const reopened = openOverlay(trigger, { title: "Help" });
+    assert.equal(doc.activeElement, reopened.panel);
+    reopened.close();
 });
 
 test('opt-in desktop bounds follow the navigation edge and constrain height on resize', () => {

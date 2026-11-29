@@ -41,6 +41,10 @@
     z-index: 400;
 }
 
+.ui-overlay-anchored[tabindex="-1"]:focus {
+    outline: none;
+}
+
 .shell-text-popover > .popover-header {
     cursor: grab;
     touch-action: none;

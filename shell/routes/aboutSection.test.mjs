@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { renderAboutSectionMarkup } from './aboutSection.js';
+import { getHomepageGoalPositions, renderAboutSectionMarkup } from './aboutSection.js';
 
 const markup = renderAboutSectionMarkup();
 
@@ -26,5 +26,19 @@ assert.equal(
     true,
     'about section should open the Smithing detail'
 );
+
+const heights = [120, 80, 100, 90];
+assert.deepEqual(getHomepageGoalPositions(heights, 3, 12), {
+    cards: [{ column: 0, top: 0 }, { column: 1, top: 0 }, { column: 2, top: 0 }, { column: 0, top: 132 }],
+    height: 222
+});
+assert.deepEqual(getHomepageGoalPositions(heights, 2, 12), {
+    cards: [{ column: 0, top: 0 }, { column: 1, top: 0 }, { column: 0, top: 132 }, { column: 1, top: 92 }],
+    height: 232
+});
+assert.deepEqual(getHomepageGoalPositions(heights, 1, 8), {
+    cards: [{ column: 0, top: 0 }, { column: 0, top: 128 }, { column: 0, top: 216 }, { column: 0, top: 324 }],
+    height: 414
+});
 
 console.log('shell/aboutSection.test.mjs passed');

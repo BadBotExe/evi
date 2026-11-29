@@ -93,7 +93,7 @@ function showOverlay(trigger, {
         if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
         event.preventDefault();
         event.stopPropagation();
-        dismiss();
+        overlay.close({ restoreFocus: mobile });
     }, { ...options, capture: true });
     viewport.addEventListener('change', () => overlay.close(), options);
 
@@ -108,7 +108,7 @@ function showOverlay(trigger, {
         overlay.position();
     }
 
-    closeButton.focus({ preventScroll: true });
+    (mobile ? closeButton : panel).focus({ preventScroll: true });
     return overlay;
 }
 
@@ -122,6 +122,7 @@ function mountOverlayFrame(doc, {
     if (modal) panel.classList.add('ui-overlay-modal');
     if (fullscreen) panel.classList.add('ui-overlay-fullscreen');
     panel.setAttribute('role', 'dialog');
+    if (!mobile) panel.tabIndex = -1;
     panel.setAttribute('aria-label', title);
     if (modal) panel.setAttribute('aria-modal', 'true');
 

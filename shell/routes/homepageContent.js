@@ -26,6 +26,13 @@ const throughput = link('home.throughput', '/tools?x=e&em=c');
 const combat = ['attack', 'attack_speed', 'crit_chance', 'crit_damage', 'movement_speed', 'respawn_time'];
 const loot = ['drop_quantity', 'combat_multiloot', 'card_drop_chance', 'rune_drop_chance'];
 
+function hourglassTimeSkip(copy) {
+    return {
+        heading: 'home.timeSkip', icon: 'time', divided: true,
+        inline: { parts: [link('home.timeSkip.hourglasses', '/items?i=1hh,8hh,24hh'), copy] }
+    };
+}
+
 const miningIcon = ['⛏', 'copper_pickaxe'];
 const deposits = cardsLink('home.mining.deposits', 'ore');
 const pickaxes = link('home.mining.pickaxes', '/bonuses?v=i&iy=g&is=px');
@@ -87,10 +94,7 @@ export const homepageGoals = [
     { label: 'home.engineeringGoal', description: 'home.engineeringGoalCopy', icon: engineeringIcon,
         stats: engineeringStats, links: [annotated(engineer, 'home.engineerNote'), throughput, engineeringResources] },
     { label: 'home.campGoal', description: 'home.campGoalCopy', icon: campIcon,
-        stats: [...campProduction, 'camp_rp_rate', ...campLimits], links: [annotated(camp, 'home.campNote')] },
-    { label: 'home.rebirthGoal', description: 'home.rebirthGoalCopy', icon: hourglassIcon,
-        stats: ['hourglass_five_item_merge', 'sand_generator_speed', 'timeline_engine_speed'],
-        links: [annotated(hourglass, 'home.hourglassNote')] }
+        stats: [...campProduction, 'camp_rp_rate', ...campLimits], links: [annotated(camp, 'home.campNote')] }
 ];
 
 export const homepageSections = [
@@ -260,6 +264,12 @@ export const homepageDetails = {
                 heading: 'home.smith.craft', icon: 'attack', divided: true,
                 paragraphs: ['home.smith.craftCopy'], resource: craftGuide
             },
+            {
+                heading: 'home.timeSkip', icon: 'fuel', divided: true,
+                inline: {
+                    parts: [{ ...link('Solid Fuel', '/items?i=sofu'), displayLabel: true }, 'home.timeSkip.smithing']
+                }
+            },
             { heading: 'home.smith.stats', divided: true, statLinks: [smithMulticraft, smithSpeed] },
             {
                 heading: 'home.pilot.tools', divided: true,
@@ -302,6 +312,7 @@ export const homepageDetails = {
                 afterPanels: ['home.mining.initialAfk'],
                 resource: mineGuide
             },
+            hourglassTimeSkip('home.timeSkip.mining'),
             {
                 heading: 'home.mining.processing', icon: 'smeltery', divided: true,
                 paragraphs: ['home.mining.processingCopy'], resource: link('home.mining.smeltery', '/items?m=sm')
@@ -366,6 +377,7 @@ export const homepageDetails = {
                 afterPanels: ['home.woodcutting.initialAfk'],
                 resource: woodGuide
             },
+            hourglassTimeSkip('home.timeSkip.woodcutting'),
             {
                 heading: 'home.woodcutting.processing', icon: 'charcoal', divided: true,
                 paragraphs: ['home.woodcutting.processingCopy'], resource: link('home.mining.smeltery', '/items?m=sm')
@@ -427,6 +439,7 @@ export const homepageDetails = {
                 heading: 'home.pilot.afkRole',
                 inline: { stat: afkStat, after: 'home.pilot.afkRoleCopy' }
             },
+            hourglassTimeSkip('home.timeSkip.combat'),
             {
                 heading: 'home.pilot.survival', icon: 'armor', divided: true,
                 paragraphs: ['home.pilot.survivalArmor', 'home.pilot.survivalModes'],

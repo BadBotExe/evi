@@ -41,8 +41,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
         'hourglass.png',
         'smithing.png',
         'engineer.png',
-        'camp.png',
-        'hourglass.png'
+        'camp.png'
     ]);
 });
 
@@ -53,12 +52,12 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     const gameplay = markup.indexOf('home-section-goals');
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
-    assert.equal(homepageGoals.length, 9);
+    assert.equal(homepageGoals.length, 8);
     assert.equal(mechanicsCards.length, 11);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
     assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 16);
-    assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 9);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 4);
+    assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 3);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -68,7 +67,7 @@ test('compact gameplay goals preserve direct links and expose only the intended 
         assert.doesNotMatch(markup, /<\/li>\s*,|<button/);
     });
     assert.match(goals, /href="\/tools\?x=a"/);
-    assert.match(goals, /href="\/bonuses\?b=sgs"/);
+    assert.doesNotMatch(goals, /home\.rebirthGoal|href="\/tools\?x=h"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
     assert.equal((goals.match(/<button/g) ?? []).length, 5);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
@@ -190,7 +189,7 @@ test('pilot articles keep the reference structure, localized copy, and exact des
     const kill = renderHomepageDetailMarkup(homepageDetails['kill-faster'], definitions);
     assert.equal((kill.match(/class="home-detail-section home-detail-with-icon"/g) ?? []).length, 4);
     const headingWithIcon = /<h3 class="home-detail-heading"><img class="home-detail-icon"[^>]*><span/g;
-    assert.equal([...combat.matchAll(headingWithIcon)].length, 3);
+    assert.equal([...combat.matchAll(headingWithIcon)].length, 4);
     assert.equal([...kill.matchAll(headingWithIcon)].length, 4);
     assert.match(combat, /<h3 class="home-detail-heading"><span data-i18n="home.pilot.afkRole"><\/span><\/h3>/);
     assert.equal((kill.match(/href="\/tools\?x=a"/g) ?? []).length, 2);
@@ -376,4 +375,24 @@ test('monster loot links localized stats and shows four proportional drop-freque
     const rows = [...markup.matchAll(/<div class="home-detail-frequency-row">\s+<span>(\d+)<\/span>\s+<div class="home-detail-frequency-bar" aria-hidden="true" style="width: (\d+)%"><\/div>\s+<span>×(\d+)<\/span>/g)]
         .map(([, quantity, width, frequency]) => [Number(quantity), Number(width), Number(frequency)]);
     assert.deepEqual(rows, [[0, 25, 1], [100, 50, 2], [200, 75, 3], [300, 100, 4]]);
+});
+
+test('mechanic time skip sections use shared markup and link to the consumables', () => {
+    for (const [mechanic, query, sprite] of [
+        ['smithing', 'sofu', '/items/images/materials/act1/solid_fuel.png'],
+        ['combat', '1hh,8hh,24hh', '/items/images/usables/1_hour_hourglass.png'],
+        ['mining', '1hh,8hh,24hh', '/items/images/usables/1_hour_hourglass.png'],
+        ['woodcutting', '1hh,8hh,24hh', '/items/images/usables/1_hour_hourglass.png']
+    ]) {
+        const markup = renderHomepageDetailMarkup(homepageDetails[mechanic], definitions);
+        const section = [...markup.matchAll(/<section class="home-detail-section">([\s\S]*?)<\/section>/g)]
+            .find(([, body]) => body.includes('data-i18n="home.timeSkip"'))?.[1];
+        assert.ok(section, mechanic);
+        assert.ok(section.includes('<h3 class="home-detail-heading">'), mechanic);
+        assert.ok(section.includes(`src="${sprite}"`), mechanic);
+        assert.ok(section.includes(`class="home-text-link" href="/items?i=${query}"`), mechanic);
+        assert.ok(section.includes(`data-i18n="home.timeSkip.${mechanic}"`), mechanic);
+        assert.ok(en[`home.timeSkip.${mechanic}`]);
+        assert.ok(ru[`home.timeSkip.${mechanic}`]);
+    }
 });

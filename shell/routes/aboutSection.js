@@ -239,6 +239,7 @@ const detailSprites = {
     loot: '/items/images/gold.png',
     cards: '/items/images/cards/hard/act1_hard_card.png',
     time: '/items/images/usables/1_hour_hourglass.png',
+    fuel: '/items/images/materials/act1/solid_fuel.png',
     armor: '/bonuses/images/hourglass/phys_defence.png',
     afk: '/bonuses/images/hourglass/combat_offline_gains.png',
     pickaxe: '/items/images/gear/act1/copper_pickaxe.png',
@@ -538,6 +539,45 @@ function renderOverlayBody(overlay, entry, definitions, failed) {
     overlay.position();
 }
 
+export function getHomepageGoalPositions(heights, columns, gap) {
+    const nextOffset = Array(columns).fill(0);
+    const cards = heights.map((height, index) => {
+        const column = index % columns;
+        const top = nextOffset[column];
+        nextOffset[column] += height + gap;
+        return { column, top };
+    });
+    return { cards, height: Math.max(0, ...nextOffset.map(offset => offset - gap)) };
+}
+
+function observeHomepageGoals(grid, view) {
+    if (!grid || !view.ResizeObserver) return;
+    const cards = [...grid.children];
+    const observer = new view.ResizeObserver(() => {
+        if (!grid.clientWidth) return;
+        const styles = view.getComputedStyle(grid);
+        const columns = Number(styles.getPropertyValue('--home-goal-columns'));
+        const gap = parseFloat(styles.columnGap);
+        if (columns === 1) {
+            grid.removeAttribute('data-packed');
+            return;
+        }
+
+        grid.setAttribute('data-packed', '');
+        const placement = getHomepageGoalPositions(
+            cards.map(card => card.getBoundingClientRect().height), columns, gap
+        );
+        const width = (grid.getBoundingClientRect().width - (columns - 1) * gap) / columns;
+        placement.cards.forEach(({ column, top }, index) => {
+            cards[index].style.setProperty('--home-goal-inline', `${column * (width + gap)}px`);
+            cards[index].style.setProperty('--home-goal-block', `${top}px`);
+        });
+        grid.style.setProperty('--home-goal-height', `${placement.height}px`);
+    });
+    observer.observe(grid);
+    for (const card of cards) observer.observe(card);
+}
+
 export function bindAboutSection(mount) {
     const view = mount.ownerDocument.defaultView;
     let active;
@@ -648,6 +688,7 @@ export function bindAboutSection(mount) {
         showEntry(trigger, { card: homepageSections[section].cards[index] });
     });
 
+    observeHomepageGoals(mount.querySelector('.home-goal-grid'), view);
     enhanceHomepageIcons(mount).catch(() => {});
     return {
         close() {

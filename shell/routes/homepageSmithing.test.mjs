@@ -23,14 +23,14 @@ test('Smithing and Craft expose their homepage popovers and link to explicit sel
 
     const smithingLinks = links(renderHomepageDetailMarkup(homepageDetails.smithing, definitions));
     const craftLinks = links(renderHomepageDetailMarkup(homepageDetails.craft, definitions));
-    assert.deepEqual(smithingLinks.map(url => url.pathname), ['/smith', '/smith', '/', '/bonuses', '/bonuses', '/tools']);
+    assert.deepEqual(smithingLinks.map(url => url.pathname), ['/smith', '/smith', '/', '/items', '/bonuses', '/bonuses', '/tools']);
     assert.deepEqual(craftLinks.map(url => url.pathname), ['/bonuses', '/bonuses', '/smith', '/tools']);
     const selectedAct = url => decodeSmithRouteState(resolveSmithRouteState(url.search), { data: smith }).act;
     assert.deepEqual(smithingLinks.slice(0, 2).map(selectedAct), ['act1', 'smeltery']);
     assert.equal(selectedAct(craftLinks[2]), 'act1');
     assert.equal(resolveHomepageDetail(smithingLinks[2].search), 'craft');
 
-    for (const urls of [smithingLinks.slice(3, 5), craftLinks.slice(0, 2)]) {
+    for (const urls of [smithingLinks.slice(4, 6), craftLinks.slice(0, 2)]) {
         assert.deepEqual(urls.map(url => definitions.find(stat => stat.key === url.searchParams.get('b'))?.id),
             ['smeltery_multicraft', 'smeltery_speed']);
     }

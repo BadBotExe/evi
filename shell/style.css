@@ -729,9 +729,24 @@
 }
 
 .home-goal-grid {
+    --home-goal-gap: 12px;
+    --home-goal-columns: 3;
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(var(--home-goal-columns), minmax(0, 1fr));
+    gap: var(--home-goal-gap);
+}
+
+.home-goal-grid[data-packed] {
+    block-size: var(--home-goal-height);
+}
+
+.home-goal-grid[data-packed] > .home-goal {
+    position: absolute;
+    inline-size: calc((100% - (var(--home-goal-columns) - 1) * var(--home-goal-gap)) / var(--home-goal-columns));
+    inset-inline-start: var(--home-goal-inline);
+    inset-block-start: var(--home-goal-block);
+    box-sizing: border-box;
 }
 
 :is(.home-goal, .home-overlay-content) {
@@ -901,13 +916,13 @@
 
 @media (max-width: 1100px) {
     .home-goal-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        --home-goal-columns: 2;
     }
 }
 
 @media (max-width: 680px) {
     .home-goal-grid {
-        grid-template-columns: minmax(0, 1fr);
+        --home-goal-columns: 1;
     }
 }
 
@@ -1339,7 +1354,7 @@
     }
 
     .home-goal-grid {
-        gap: 8px;
+        --home-goal-gap: 8px;
     }
 
     :is(.home-goal:not(.home-goal-pilot), .home-overlay-content) {
