@@ -1,5 +1,5 @@
 import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=d4fa2391a3';
-import { formatVal } from '../../bonuses/lib/utils.js';
+import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
 import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
@@ -46,9 +46,9 @@ function labelMarkup({ label, displayLabel }, tag = 'span') {
     const escaped = escapeMarkup(label);
     const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
     const copy = engineering ? engineeringMessage(label)
-        : label.startsWith('home.curio.') || label.startsWith('home.pets.') || label === 'catalog.type.pet' ? t(label)
+        : label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
         : label.startsWith('home.bonfire.') ? bonfireMessage(label)
-            : label.startsWith('item:') || label === 'display:Engineer' ? gameTerm(...label.split(':'))
+            : label.startsWith('item:') || ['display:Engineer', 'display:Runes'].includes(label) ? gameTerm(...label.split(':'))
                 : '';
     return displayLabel
         ? `<${tag} data-home-display="${escaped}">${escapeMarkup(translateLabel(label))}</${tag}>`
@@ -255,6 +255,7 @@ const detailSprites = {
     bonfire: '/shell/images/mechanics/bonfire.png',
     curio: '/shell/images/mechanics/curios.png',
     pets: '/shell/images/mechanics/pets.png',
+    runes: '/shell/images/mechanics/runes.png',
 
     sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
     anvil: '/shell/images/mechanics/smithing.png',
@@ -647,9 +648,88 @@ function renderPetsDetail() {
     </article>`;
 }
 
+
+const runeRarities = [
+    ['common', 'rys'],
+    ['rare', 'lum'],
+    ['epic', 'ort'],
+    ['legendary', 'vex']
+];
+
+// The example follows runes_rune_word_1 in bonuses/sources/runes.json.
+const runeWordExample = {
+    name: 'GOR + MU + HAS',
+    runes: [
+        ['gor', [['hp', 22, 'flat']]],
+        ['mu', [['gold_multiplier', 1, 'percent']]],
+        ['has', [['all_experience', 1, 'percent']]]
+    ],
+    bonuses: [['hp', 200, 'flat'], ['portal_kills', 1, 'flat'], ['all_experience', 10, 'percent']]
+};
+
+function renderRuneSprite(id) {
+    return '<img class="home-runes-sprite" src="/items/images/runes/' + id + '.png" alt="">';
+}
+
+function renderRuneProgression(copy) {
+    const arrow = '<svg class="home-runes-arrow" width="14" height="12" viewBox="0 0 14 12" aria-hidden="true">' +
+        '<path d="M1 6h11m-4-4 4 4-4 4" fill="none" stroke="currentColor"/></svg>';
+    const quantity = count => '<strong class="home-runes-quantity">' + count + arrow + '1</strong>';
+    const progression = runeRarities.map(([rarity, id]) =>
+        '<div class="home-runes-rarity is-' + rarity + '">' + renderRuneSprite(id) + copy(rarity) + '</div>');
+    const fusion = runeRarities.slice(0, -1).map(([rarity, id], index) => {
+        const [nextRarity, nextId] = runeRarities[index + 1];
+        return '<div class="home-runes-fusion">' +
+            '<div class="home-runes-transition"><span class="is-' + rarity + '" aria-label="' + copy(rarity) + '">' +
+            renderRuneSprite(id) + '</span>' + arrow +
+            '<span class="is-' + nextRarity + '" aria-label="' + copy(nextRarity) + '">' + renderRuneSprite(nextId) + '</span></div>' +
+            '<div>' + quantity(3) + '<div class="home-runes-chance">' + (index === 0 ? '50%' : '33%') + '</div></div>' +
+            '<div>' + quantity(index === 0 ? 6 : 9) + '<div class="home-runes-sure">100%</div></div></div>';
+    });
+    return [
+        renderDetailPanel('<div class="home-runes-progression">' + progression.join(arrow) + '</div>'),
+        renderDetailPanel(fusion.join(''))
+    ];
+}
+
+function renderRuneComparison(copy, definitions) {
+    const statLabels = { portal_kills: 'Portal Kills', all_experience: 'All Experience' };
+    const bonuses = entries => entries.map(([id, value, type]) =>
+        '<div>' + escapeMarkup(formatVal(value, unitFor(definitions, id, type), type)) + ' ' +
+        escapeMarkup(statLabels[id] ? gameTerm('display', statLabels[id]) : gameTerm('stat', id)) + '</div>').join('');
+    const sprites = runeWordExample.runes.map(([id]) => renderRuneSprite(id)).join('');
+    const individual = runeWordExample.runes.map(([id, entries]) =>
+        '<div><strong>' + escapeMarkup(gameTerm('item', 'rune_' + id)) + '</strong>' + bonuses(entries) + '</div>').join('');
+    const word = '<strong>' + escapeMarkup(gameTerm('display', runeWordExample.name)) + '</strong>' + bonuses(runeWordExample.bonuses);
+    const panel = (key, example, wordClass = '') => renderDetailPanel(
+        '<strong>' + copy(key) + '</strong><div class="home-runes-examples' + wordClass + '">' + sprites + '</div>' +
+        '<div>' + copy(key + 'Copy') + '</div><div class="home-runes-bonuses">' + example + '</div>');
+    return '<div class="home-runes-comparison">' + panel('individual', individual) + panel('word', word, ' is-word') + '</div>';
+}
+
+function renderRunesDetail(definitions) {
+    const copy = (key, params) => escapeMarkup(t('home.runes.' + key, params));
+    const paragraph = (key, params) => '<p>' + copy(key, params) + '</p>';
+    const [itemsLink, runeBonuses, unlockLink] = homepageDetails.runes.blocks.map(({ resource }) => renderResourceLink(resource));
+    const section = (key, icon, body) => '<section class="home-detail-section">' +
+        '<h2 class="home-detail-heading"><span class="home-runes-heading-icon" aria-hidden="true">' + icon + '</span>' +
+        copy(key) + '</h2>' + body + '</section>';
+    const [rarities, fusion] = renderRuneProgression(copy);
+    return '<article class="home-detail-article home-runes-detail">' +
+        paragraph('intro', { runes: gameTerm('display', 'Runes'), act: gameTerm('display', 'Act 2') }) +
+        itemsLink + runeBonuses +
+        section('rarity', '▱', paragraph('rarityCopy') + rarities) +
+        section('fusion', '⊕', paragraph('fusionCopy') + fusion) +
+        section('words', '◇', paragraph('wordsCopy') + renderRuneComparison(copy, definitions) + runeBonuses) +
+        section('sockets', '▦', paragraph('socketsCopy') + paragraph('unlockCopy', { gemShop: gameTerm('mechanic', 'gem_shop') }) +
+            paragraph('socketLimitsCopy') +
+            unlockLink) + '</article>';
+}
+
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
     if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
     if (detail === homepageDetails.pets) return renderPetsDetail();
+    if (detail === homepageDetails.runes) return renderRunesDetail(definitions);
     return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
         ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, contextualLink) : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
@@ -818,6 +898,7 @@ export function bindAboutSection(mount) {
         const { overlay } = active;
         if (active.id === 'curio') overlay.body.innerHTML = renderCurioDetail(statDefinitions);
         if (active.id === 'pets') overlay.body.innerHTML = renderPetsDetail();
+        if (active.id === 'runes') overlay.body.innerHTML = renderRunesDetail(statDefinitions);
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
         setOverlayTitle(overlay, title, active.icon);

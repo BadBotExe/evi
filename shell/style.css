@@ -1452,6 +1452,167 @@
     }
 }
 
+
+.home-detail-overlay:has(.home-runes-detail) {
+    --popover-background: #222735;
+}
+
+.home-detail-overlay:has(.home-runes-detail) .shell-popover-title {
+    font-size: 24px;
+}
+
+.home-overlay-content.home-detail-content:has(.home-runes-detail) {
+    padding-top: 12px;
+    color: #f0eff8;
+    font-size: 15px;
+}
+
+.home-detail-article.home-runes-detail {
+    max-width: 100%;
+}
+
+.home-runes-detail h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.home-runes-detail p {
+    margin: 8px 0;
+}
+
+.home-runes-detail .ui-contextual-link {
+    display: block;
+    margin-top: 8px;
+    color: #9bc5ff;
+}
+
+.home-runes-heading-icon,
+.home-runes-chance {
+    color: #e6c888;
+}
+
+.home-runes-sure {
+    color: #86d3a0;
+}
+
+.home-runes-arrow {
+    flex: none;
+    color: #9ca3af;
+}
+
+.home-runes-quantity {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.home-runes-detail .home-detail-mode {
+    --surface-background: #303849;
+    --surface-radius-sm: 8px;
+    margin-top: 12px;
+    padding: 12px;
+}
+
+.home-runes-detail .home-detail-mode:has(.home-runes-fusion) {
+    gap: 0;
+}
+
+.home-runes-progression,
+.home-runes-transition,
+.home-runes-examples {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-runes-rarity {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 12px;
+}
+
+.home-runes-rarity.is-common { color: #b4b9c2; }
+.home-runes-rarity.is-rare { color: #6ca9ff; }
+.home-runes-rarity.is-epic { color: #ba8aff; }
+.home-runes-rarity.is-legendary { color: #e6c888; }
+
+.home-runes-sprite {
+    display: block;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.home-runes-rarity .home-runes-sprite {
+    margin-inline: auto;
+}
+
+.home-runes-fusion {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    text-align: center;
+}
+
+.home-runes-fusion + .home-runes-fusion {
+    border-top: 1px solid var(--home-detail-line);
+}
+
+.home-runes-transition,
+.home-runes-examples {
+    justify-content: center;
+}
+
+.home-runes-transition .home-runes-sprite {
+    width: 24px;
+    height: 24px;
+}
+
+.home-runes-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.home-runes-examples {
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+}
+
+.home-runes-examples.is-word {
+    border-color: #e6c888;
+}
+
+.home-runes-examples .home-runes-sprite {
+    width: min(26px, 26%);
+    height: 26px;
+}
+
+.home-runes-bonuses {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+}
+
+@media (max-width: 420px) {
+    .home-runes-rarity {
+        font-size: 10px;
+    }
+
+    .home-runes-progression,
+    .home-runes-transition {
+        gap: 4px;
+    }
+
+    .home-runes-comparison .home-detail-mode {
+        padding: 8px;
+    }
+}
+
 .home-detail-overlay:has(.home-pets-detail) {
     --popover-background: #222735;
 }

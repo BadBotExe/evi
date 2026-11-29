@@ -184,7 +184,7 @@
       "id": "base_stats_rune_sockets",
       "name": "Rune Sockets",
       "bonuses": [
-        { "bonus": "rune_socket", "unit_type": "flat", "value": 6 }
+        { "bonus": "rune_socket", "unit_type": "flat", "value": 7 }
       ]
     },
     {

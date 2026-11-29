@@ -108,6 +108,7 @@ export const homepageSections = [
             { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png'], detail: 'hunter' },
             { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'], detail: 'bonfire' },
             { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
+            { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png'], detail: 'runes' },
             { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png'], detail: 'curio' },
             { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png'], detail: 'pets' },
             { label: 'home.camp', icon: campIcon, primary: camp,
@@ -137,6 +138,14 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    runes: {
+        title: 'display:Runes', icon: 'runes',
+        blocks: [
+            { resource: { label: 'home.runes.itemsLink', href: '/items?t=rn' } },
+            { resource: { label: 'home.runes.statsLink', href: '/bonuses?v=i&iy=ru' } },
+            { resource: { label: 'home.runes.unlockLink', href: '/bonuses?v=b&b=rs&c=w' } }
+        ]
+    },
     pets: {
         title: 'catalog.type.pet', icon: 'pets',
         blocks: [
