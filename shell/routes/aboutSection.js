@@ -210,7 +210,8 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
-    hunter: '/shell/images/icon_equip_arrows.png',
+    anvil: '/shell/images/mechanics/smithing.png',
+    hunter: '/shell/images/mechanics/hunter.png',
     hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png',
     hunterRefund: '/bonuses/images/engineer_upgrades/hunter_tax_returns.png',
     hunterCostCruncher: '/bonuses/images/gem_shop/hunter_cost_cruncher.png',

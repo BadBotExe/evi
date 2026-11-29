@@ -27,6 +27,25 @@ const destinations = [
     ...homepageGoals.flatMap(card => card.links)
 ];
 
+test('homepage mechanics and related goals use the game menu icons', () => {
+    const markup = renderAboutSectionMarkup(definitions);
+    const icons = [...markup.matchAll(/<img class="home-sprite" src="\/shell\/images\/mechanics\/([^"]+)" alt="">/g)]
+        .map(([, filename]) => filename);
+    assert.deepEqual(icons, [
+        'smithing.png',
+        'hunter.png',
+        'bonfire.png',
+        'engineer.png',
+        'curios.png',
+        'camp.png',
+        'hourglass.png',
+        'smithing.png',
+        'engineer.png',
+        'camp.png',
+        'hourglass.png'
+    ]);
+});
+
 test('compact gameplay goals preserve direct links and expose only the intended detail URLs', () => {
     const markup = renderAboutSectionMarkup(definitions);
     const search = markup.indexOf('id="home-search-slot"');

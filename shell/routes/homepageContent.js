@@ -59,14 +59,14 @@ function gatheringMechanic(label, activity) {
 }
 
 const combatIcon = ['⚔', 'copper_sword'];
-const smithIcon = ['⚒', 'copper_sword'];
+const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png'];
 
 const engineeringStats = ['engineer_production_speed'];
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
 const campLimits = ['camp_rp_cap', 'camp_squad_size'];
-const engineeringIcon = ['⚙', 'blueprint'];
-const campIcon = ['⌂', 'camp_rp'];
-const hourglassIcon = ['⌛', 'sands_of_time'];
+const engineeringIcon = ['⚙', null, '/shell/images/mechanics/engineer.png'];
+const campIcon = ['⌂', null, '/shell/images/mechanics/camp.png'];
+const hourglassIcon = ['⌛', null, '/shell/images/mechanics/hourglass.png'];
 const engineeringResources = link('home.engineeringResources', '/items?m=en');
 
 const annotated = (destination, note) => ({ ...destination, note });
@@ -102,14 +102,14 @@ export const homepageSections = [
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
-            { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/icon_equip_arrows.png'], detail: 'hunter' },
-            { label: 'home.bonfire', icon: ['♨', 'ash'],
+            { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png'], detail: 'hunter' },
+            { label: 'home.bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'],
                 stats: ['fuel_capacity', 'fuel_efficiency', 'ash_upgrades_discount', 'ash_chance', 'sacrifice_max_level'],
                 related: [link('home.heatedRespawn', '/bonuses?b=rt&cd=f')] },
             { label: 'home.engineer', icon: engineeringIcon, primary: engineer,
                 stats: engineeringStats,
                 related: [engineeringResources, throughput] },
-            { label: 'home.curio', icon: ['✧', 'fate_spiral'], primary: link('home.curioItems', '/items?m=cu'),
+            { label: 'home.curio', icon: ['✧', null, '/shell/images/mechanics/curios.png'], primary: link('home.curioItems', '/items?m=cu'),
                 stats: ['curio_coins', 'curio_coin_capacity', 'curio_inventory'], related: [allTools] },
             { label: 'home.camp', icon: campIcon, primary: camp,
                 stats: [...campProduction, ...campLimits] },
@@ -186,7 +186,7 @@ export const homepageDetails = {
     },
     smithing: {
         title: 'nav:smith',
-        icon: 'attack',
+        icon: 'anvil',
         blocks: [
             { paragraphs: ['home.smith.intro'], resource: smithRecipes },
             {
