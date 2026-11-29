@@ -10,11 +10,28 @@ function escapeMarkup(value) {
         .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
+function bonfireMessage(key) {
+    const terms = {
+        bonfire: gameTerm('mechanic', 'bonfire'),
+        act: gameTerm('display', 'Act 2'),
+        ash: gameTerm('display', 'Ash'),
+        heat: gameTerm('display', 'Heat'),
+        hunter: gameTerm('mechanic', 'hunter'),
+        bonuses: gameTerm('display', 'Bonfire Bonuses', translateLabel('Bonfire Bonuses')),
+        heatedZones: gameTerm('display', 'Bonfire Heated Zones', translateLabel('Bonfire Heated Zones')),
+
+        ashChance: gameTerm('display', 'Chance to get 1 Ash per Kill'),
+        cap: gameTerm('stat', 'sacrifice_max_level'),
+        refund: gameTerm('display', 'Sacrifices Upgrade Refund', translateLabel('Sacrifices Upgrade Refund'))
+    };
+    return t(key, terms);
+}
+
 function labelMarkup({ label, displayLabel }, tag = 'span') {
     const escaped = escapeMarkup(label);
     return displayLabel
         ? `<${tag} data-home-display="${escaped}">${escapeMarkup(translateLabel(label))}</${tag}>`
-        : `<${tag} data-i18n="${escaped}"></${tag}>`;
+        : `<${tag} data-i18n="${escaped}">${label.startsWith('home.bonfire.') ? escapeMarkup(bonfireMessage(label)) : ''}</${tag}>`;
 }
 
 function linkAttributes(destination, shellNavigation = true) {
@@ -210,6 +227,9 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
+    bonfire: '/shell/images/mechanics/bonfire.png',
+
+    sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
     anvil: '/shell/images/mechanics/smithing.png',
     hunter: '/shell/images/mechanics/hunter.png',
     hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png',
@@ -257,12 +277,14 @@ function renderDetailPanel(content) {
     return `<section class="home-detail-mode ui-surface-panel ui-surface-radius-sm">${content}</section>`;
 }
 
-function renderDetailComparison(panels) {
-    return `<div class="home-detail-pair">${panels.map(({ heading, paragraph, icon, checks }) =>
+function renderDetailComparison(panels, definitions) {
+    return `<div class="home-detail-pair">${panels.map(({ heading, paragraph, inline, icon, checks, emphasis, emphasisCopy, resources = [] }) =>
         renderDetailPanel(`
             ${renderDetailHeading(heading, icon)}
-            ${labelMarkup({ label: paragraph }, 'p')}
+            ${inline ? renderDetailInline(inline, definitions) : labelMarkup({ label: paragraph }, 'p')}
+            ${emphasis ? `<p>${labelMarkup({ label: emphasis }, 'strong')}${emphasisCopy ? ` ${labelMarkup({ label: emphasisCopy })}` : ''}</p>` : ''}
             ${checks ? renderDetailChecks(checks) : ''}
+            ${resources.map(link => renderResourceLink(link)).join('')}
         `)).join('')}</div>`;
 }
 
@@ -308,9 +330,11 @@ function renderDropFrequencies(rows, {
 }
 
 function renderStackedDetailPanels(panels, definitions) {
-    return `<div class="home-detail-stack">${panels.map(({ heading, entries, frequencies }) =>
+    return `<div class="home-detail-stack">${panels.map(({ heading, icon, entries = [], frequencies, paragraphs = [], resources = [] }) =>
         renderDetailPanel(`
-            ${heading ? renderDetailHeading(heading) : ''}
+            ${heading ? renderDetailHeading(heading, icon) : ''}
+            ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
+            ${resources.length ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
             ${entries.map(({ stat, copy }) => `<div class="home-detail-panel-entry">
                 ${renderDetailStat(stat, definitions)}
                 ${labelMarkup({ label: copy }, 'p')}
@@ -394,7 +418,7 @@ function renderDetailBlock(block, definitions) {
     const content = `
         ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
         ${inline ? renderDetailInline(inline, definitions) : ''}
-        ${panels ? renderDetailComparison(panels) : ''}
+        ${panels ? renderDetailComparison(panels, definitions) : ''}
         ${afterPanels.map(label => labelMarkup({ label }, 'p')).join('')}
         ${hunterDiscount ? renderHunterDiscount(hunterDiscount, definitions) : ''}
         ${resource ? renderResourceLink(resource) : ''}
@@ -441,6 +465,11 @@ export function resolveHomepageDetail(search) {
 }
 
 function translatePilotCopy(root) {
+    const bonfireCopy = root.querySelectorAll('[data-i18n^="home.bonfire."]');
+    if (bonfireCopy.length) {
+        for (const node of bonfireCopy) node.textContent = bonfireMessage(node.dataset.i18n);
+    }
+
     const hunterCopy = root.querySelectorAll('[data-i18n="home.hunter.intro"], [data-i18n="home.hunter.discountCopy"], [data-i18n="home.hunter.bonuses"]');
     if (hunterCopy.length) {
         const terms = {

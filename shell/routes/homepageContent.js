@@ -103,9 +103,7 @@ export const homepageSections = [
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
             { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png'], detail: 'hunter' },
-            { label: 'home.bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'],
-                stats: ['fuel_capacity', 'fuel_efficiency', 'ash_upgrades_discount', 'ash_chance', 'sacrifice_max_level'],
-                related: [link('home.heatedRespawn', '/bonuses?b=rt&cd=f')] },
+            { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'], detail: 'bonfire' },
             { label: 'home.engineer', icon: engineeringIcon, primary: engineer,
                 stats: engineeringStats,
                 related: [engineeringResources, throughput] },
@@ -138,6 +136,71 @@ const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 export const homepageDetails = {
+    bonfire: {
+        title: 'mechanic:bonfire',
+        icon: 'bonfire',
+        stackComparisonOnMobile: true,
+        blocks: [
+            {
+                paragraphs: ['home.bonfire.intro'],
+                resources: [
+                    link('home.bonfire.bonuses', '/bonuses?v=i&iy=b'),
+                    link('home.bonfire.ashBonuses', '/bonuses?v=i&iy=ba'),
+                    link('home.bonfire.sacrificeBonuses', '/bonuses?v=i&iy=bs')
+                ]
+            },
+            {
+                heading: 'home.bonfire.acquisition', divided: true,
+                paragraphs: ['home.bonfire.ashCurrency'],
+                panels: [
+                    {
+                        heading: 'home.bonfire.burning', icon: 'bonfire',
+                        inline: { parts: [
+                            'home.bonfire.burningStart',
+                            link('home.bonfire.logs', '/items?t=wd'),
+                            'home.bonfire.burningAnd',
+                            link('home.bonfire.coal', '/items?i=chd,plf'),
+                            'home.bonfire.burningEnd'
+                        ] },
+                        emphasis: 'home.bonfire.optimalHeat',
+                        emphasisCopy: 'home.bonfire.optimalHeatCopy'
+                    },
+                    {
+                        heading: 'home.bonfire.kills', icon: 'attack',
+                        paragraph: 'home.bonfire.killsCopy',
+                        resources: [link('home.bonfire.killSources', '/bonuses?b=ac')]
+                    }
+                ]
+            },
+            {
+                heading: 'home.bonfire.heatedZones', icon: 'bonfire', divided: true,
+                paragraphs: ['home.bonfire.heatedZonesCopy', 'home.bonfire.heatedCondition'],
+                resource: link('home.bonfire.heatedSources', '/bonuses?cd=f')
+            },
+            {
+                heading: 'home.bonfire.branches', divided: true,
+                stackedPanels: [
+                    {
+                        heading: 'display:Ash', paragraphs: ['home.bonfire.ashCopy'],
+                        resources: [link('home.bonfire.ashBonuses', '/bonuses?v=i&iy=ba')]
+                    },
+                    {
+                        heading: 'home.bonfire.sacrifice',
+                        paragraphs: ['home.bonfire.sacrificeCopy', 'home.bonfire.sacrificeCapCopy'],
+                        resources: [
+                            link('home.bonfire.sacrificeBonuses', '/bonuses?v=i&iy=bs'),
+                            link('home.bonfire.capSources', '/bonuses?b=sl')
+                        ]
+                    }
+                ]
+            },
+            {
+                heading: 'home.bonfire.refund', icon: 'sacrificeRefund', divided: true,
+                paragraphs: ['home.bonfire.refundCopy'],
+                resource: link('home.bonfire.refundSources', '/bonuses?b=sr')
+            }
+        ]
+    },
     hunter: {
         title: 'mechanic:hunter',
         icon: 'hunter',

@@ -8,11 +8,11 @@ import { localeState } from './localeState.js?v=4b16b5aec1';
 const catalog = {
     en: {
         label: 'English', messages: en,
-        game: { ...gameEn, mechanic: { hunter: en['home.hunter'], gem_shop: 'Gem Shop' } }
+        game: { ...gameEn, mechanic: { hunter: en['home.hunter'], bonfire: en['home.bonfire'], gem_shop: 'Gem Shop' } }
     },
     ru: {
         label: 'Русский', messages: ru, sectionLabels: sectionRu, petDisplayNames,
-        game: { ...gameRu, mechanic: { hunter: ru['home.hunter'], gem_shop: sectionRu['Gem Shop'] } }
+        game: { ...gameRu, mechanic: { hunter: ru['home.hunter'], bonfire: ru['home.bonfire'], gem_shop: sectionRu['Gem Shop'] } }
     }
 };
 export const SITE_LOCALES = Object.freeze(
