@@ -6,6 +6,7 @@ const tool = (label, key) => ({ ...link(label, `/tools?x=${key}`), displayLabel:
 
 const items = route('catalog', 'nav.catalog');
 const cards = route('cards', 'nav:cards');
+const monsterLoot = { ...cards, label: 'home.loot.monsters' };
 const smith = route('smith', 'nav:smith');
 const allTools = route('tools', 'home.allTools');
 const afk = tool('AFK Combat Calculator', 'a');
@@ -65,9 +66,9 @@ const annotated = (destination, note) => ({ ...destination, note });
 
 export const homepageGoals = [
     { label: 'home.kill', description: 'home.killCopy', icon: combatIcon, detail: 'kill-faster',
-        links: [afk] },
-    { label: 'home.loot', description: 'home.lootCopy', icon: ['✦', 'gold'],
-        stats: loot, links: [annotated(items, 'home.itemsNote'), annotated(cards, 'home.cardsNote')] },
+        trigger: 'home.pilot.details', triggerLabel: 'home.pilot.killDetails', links: [afk] },
+    { label: 'home.loot', description: 'home.lootCopy', icon: ['✦', 'gold'], detail: 'monster-loot',
+        trigger: 'home.loot.details', links: [{ ...monsterLoot, label: 'home.loot.monstersLink' }] },
     { label: 'home.mine', description: 'home.mineCopy', icon: gathering.mining.icon,
         stats: gathering.mining.stats, links: [gathering.mining.primary, ...gathering.mining.related] },
     { label: 'home.chop', description: 'home.chopCopy', icon: gathering.woodcutting.icon,
@@ -181,6 +182,49 @@ export const homepageDetails = {
             { heading: 'home.pilot.improveSurvival', sideIcon: 'armor', paragraphs: ['home.pilot.improveSurvivalCopy'], stats: survivalStats },
             { heading: 'home.pilot.moreAfk', sideIcon: 'afk', paragraphs: ['home.pilot.moreAfkCopy', 'home.pilot.afkAfterCap'], stats: [afkStat] },
             pilotTools('killCalculator')
+        ]
+    },
+    'monster-loot': {
+        title: 'home.loot',
+        icon: 'loot',
+        blocks: [
+            {
+                heading: 'home.loot.kills', icon: 'attack',
+                paragraphs: ['home.loot.killsCopy'],
+                resource: link('home.loot.killGuide', '/?detail=kill-faster')
+            },
+            {
+                heading: 'home.loot.bonuses', icon: 'loot', divided: true,
+                paragraphs: ['home.loot.bonusesCopy'],
+                stackedPanels: [
+                    {
+                        heading: 'home.loot.base',
+                        entries: [{ stat: 'combat_multiloot', copy: 'home.loot.baseCopy' }]
+                    },
+                    {
+                        heading: 'home.loot.other',
+                        entries: [{ stat: 'drop_quantity', copy: 'home.loot.otherCopy' }],
+                        frequencies: [[0, 1], [100, 2], [200, 3], [300, 4]]
+                    }
+                ]
+            },
+            {
+                heading: 'home.loot.cardsRunes', icon: 'cards', divided: true,
+                paragraphs: ['home.loot.cardsRunesCopy'],
+                stackedPanels: [{
+                    entries: [
+                        { stat: 'card_drop_chance', copy: 'home.loot.cardsCopy' },
+                        { stat: 'rune_drop_chance', copy: 'home.loot.runesCopy' }
+                    ]
+                }]
+            },
+            {
+                heading: 'home.pilot.tools', divided: true,
+                tools: [
+                    { ...annotated(monsterLoot, 'home.loot.monstersNote'), icon: 'cards' },
+                    annotated(afk, 'home.loot.calculatorNote')
+                ]
+            }
         ]
     }
 };

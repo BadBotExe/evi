@@ -1055,6 +1055,45 @@
     margin-block: 16px;
 }
 
+.home-detail-stack {
+    display: grid;
+    gap: 12px;
+}
+
+.home-detail-panel-entry + .home-detail-panel-entry,
+.home-detail-frequencies {
+    border-top: 1px solid var(--home-detail-line);
+    padding-top: 8px;
+}
+
+.home-detail-frequencies {
+    display: grid;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-detail-frequency-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.home-detail-frequency-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 32px;
+    align-items: center;
+    gap: 12px;
+}
+
+.home-detail-frequency-row > :first-child {
+    text-align: end;
+}
+
+.home-detail-frequency-bar {
+    height: 10px;
+    border-radius: 3px;
+    background: var(--gold-lt);
+}
+
 .home-detail-mode {
     display: flex;
     flex-direction: column;

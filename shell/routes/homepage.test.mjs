@@ -24,7 +24,7 @@ const destinations = [
     ...homepageGoals.flatMap(card => card.links)
 ];
 
-test('compact gameplay goals preserve direct links and only the two pilot entries expose new detail URLs', () => {
+test('compact gameplay goals preserve direct links and expose only the intended detail URLs', () => {
     const markup = renderAboutSectionMarkup(definitions);
     const search = markup.indexOf('id="home-search-slot"');
     const mechanics = markup.indexOf('home-section-mechanics');
@@ -34,9 +34,9 @@ test('compact gameplay goals preserve direct links and only the two pilot entrie
     assert.equal(homepageGoals.length, 9);
     assert.equal(mechanicsCards.length, 11);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 12);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 13);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 9);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 8);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 7);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -48,8 +48,9 @@ test('compact gameplay goals preserve direct links and only the two pilot entrie
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.match(goals, /href="\/bonuses\?b=sgs"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 1);
-    assert.match(goals, /data-home-detail="kill-faster"/);
+    assert.equal((goals.match(/<button/g) ?? []).length, 2);
+    assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
+        ['kill-faster', 'monster-loot']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup, /id="home-search-slot"/);
     assert.doesNotMatch(markup, /<input|home\.(guides|questions|database|tools)"/);
@@ -198,4 +199,40 @@ test('homepage sprite IDs exist and all custom copy has matching locale entries'
     } finally {
         setLocale('en');
     }
+});
+
+
+test('monster loot reuses the compact guide card with a direct cards link', () => {
+    const markup = renderAboutSectionMarkup(definitions);
+    const card = [...markup.matchAll(/<article class="home-goal home-goal-pilot[^"]*">([\s\S]*?)<\/article>/g)]
+        .map(([, content]) => content)
+        .find(content => content.includes('data-home-detail="monster-loot"'));
+    assert.ok(card);
+    assert.match(card, /data-i18n="home.loot"[\s\S]*data-i18n="home.lootCopy"[\s\S]*data-i18n="home.loot.details"[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards"/);
+    assert.doesNotMatch(card, /href="\/tools|home-goal-stats/);
+    assert.equal(resolveHomepageDetail('?detail=monster-loot'), 'monster-loot');
+});
+
+test('monster loot links localized stats and shows four proportional drop-frequency bars', () => {
+    const markup = renderHomepageDetailMarkup(homepageDetails['monster-loot'], definitions);
+    assert.match(markup, /href="\/\?detail=kill-faster"/);
+    assert.match(markup, /href="\/cards"/);
+    assert.match(markup, /href="\/tools\?x=a"/);
+    const stats = [...markup.matchAll(/<a class="home-text-link home-stat-link" href="\/bonuses\?b=(\w+)"[^>]*><span data-i18n="stat:(\w+)"/g)]
+        .map(([, key, stat]) => [key, stat]);
+    assert.deepEqual(stats, [
+        ['cm', 'combat_multiloot'],
+        ['dq', 'drop_quantity'],
+        ['cdc', 'card_drop_chance'],
+        ['rdc', 'rune_drop_chance']
+    ]);
+    for (const [, stat] of stats) {
+        assert.ok(gameEn.stat[stat]);
+        assert.ok(gameRu.stat[stat]);
+        assert.notEqual(gameRu.stat[stat], gameEn.stat[stat]);
+    }
+    assert.equal((markup.match(/class="home-detail-mode ui-surface-panel ui-surface-radius-sm"/g) ?? []).length, 3);
+    const rows = [...markup.matchAll(/<div class="home-detail-frequency-row">\s+<span>(\d+)<\/span>\s+<div class="home-detail-frequency-bar" aria-hidden="true" style="width: (\d+)%"><\/div>\s+<span>×(\d+)<\/span>/g)]
+        .map(([, quantity, width, frequency]) => [Number(quantity), Number(width), Number(frequency)]);
+    assert.deepEqual(rows, [[0, 25, 1], [100, 50, 2], [200, 75, 3], [300, 100, 4]]);
 });

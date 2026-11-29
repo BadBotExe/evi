@@ -75,7 +75,7 @@ function renderResourceItem(link, showCalculatorIcon = false) {
         ? ` <span class="home-link-note">${labelMarkup({ label: link.note })}</span>` : ''}</li>`;
 }
 
-function renderKillFasterGoal(card) {
+function renderDetailedGoal(card) {
     return `<article class="home-goal home-goal-pilot ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
         <header class="home-goal-heading">
             ${renderIcon(card.icon)}
@@ -83,15 +83,15 @@ function renderKillFasterGoal(card) {
         </header>
         ${labelMarkup({ label: card.description }, 'p')}
         <button type="button" class="home-detail-trigger home-text-link ui-button-text" data-home-detail="${card.detail}"
-            aria-haspopup="dialog" aria-expanded="false" data-i18n="home.pilot.details"
-            data-i18n-aria-label="home.pilot.killDetails"></button>
+            aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
+            ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></button>
         <div class="home-goal-pilot-divider" aria-hidden="true"></div>
         ${renderResourceLink(card.links[0], true)}
     </article>`;
 }
 
 function renderGoal(card, index, definitions) {
-    if (card.detail === 'kill-faster') return renderKillFasterGoal(card);
+    if (card.detail) return renderDetailedGoal(card);
     const stats = card.stats?.length
         ? `<ul class="home-goal-stats" role="list" data-home-goal-stats="${index}">${renderStatLinks(card, definitions)}</ul>`
         : '';
@@ -206,6 +206,8 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 
 const detailSprites = {
     attack: '/items/images/gear/act1/copper_sword.png',
+    loot: '/items/images/gold.png',
+    cards: '/items/images/cards/hard/act1_hard_card.png',
     time: '/items/images/usables/1_hour_hourglass.png',
     armor: '/bonuses/images/hourglass/phys_defence.png',
     afk: '/bonuses/images/hourglass/combat_offline_gains.png'
@@ -231,13 +233,17 @@ function renderDetailHeading(label, icon) {
     return `<h3 class="home-detail-heading">${icon ? renderDetailIcon(icon) : ''}${labelMarkup({ label })}</h3>`;
 }
 
+function renderDetailPanel(content) {
+    return `<section class="home-detail-mode ui-surface-panel ui-surface-radius-sm">${content}</section>`;
+}
+
 function renderDetailComparison(panels) {
-    return `<div class="home-detail-pair">${panels.map(({ heading, paragraph, icon, checks }) => `
-        <section class="home-detail-mode ui-surface-panel ui-surface-radius-sm">
+    return `<div class="home-detail-pair">${panels.map(({ heading, paragraph, icon, checks }) =>
+        renderDetailPanel(`
             ${renderDetailHeading(heading, icon)}
             ${labelMarkup({ label: paragraph }, 'p')}
             ${checks ? renderDetailChecks(checks) : ''}
-        </section>`).join('')}</div>`;
+        `)).join('')}</div>`;
 }
 
 function renderDetailStat(id, definitions) {
@@ -258,9 +264,35 @@ function renderDetailInline({ before, link, stat, after, punctuation = '' }, def
         : renderDetailStat(stat, definitions)}${after ? labelMarkup({ label: after }) : ''}${punctuation}</p>`;
 }
 
+function renderDropFrequencies(rows) {
+    const max = rows.at(-1)[1];
+    return `<div class="home-detail-frequencies">
+        <div class="home-detail-frequency-label">
+            ${labelMarkup({ label: 'stat:drop_quantity' })} / ${labelMarkup({ label: 'home.loot.frequency' })}
+        </div>
+        ${rows.map(([quantity, frequency]) => `<div class="home-detail-frequency-row">
+            <span>${quantity}</span>
+            <div class="home-detail-frequency-bar" aria-hidden="true" style="width: ${frequency / max * 100}%"></div>
+            <span>×${frequency}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderStackedDetailPanels(panels, definitions) {
+    return `<div class="home-detail-stack">${panels.map(({ heading, entries, frequencies }) =>
+        renderDetailPanel(`
+            ${heading ? renderDetailHeading(heading) : ''}
+            ${entries.map(({ stat, copy }) => `<div class="home-detail-panel-entry">
+                ${renderDetailStat(stat, definitions)}
+                ${labelMarkup({ label: copy }, 'p')}
+            </div>`).join('')}
+            ${frequencies ? renderDropFrequencies(frequencies) : ''}
+        `)).join('')}</div>`;
+}
+
 function renderDetailTool(tool) {
     return `<div class="home-detail-tool">
-        ${renderDetailIcon('calculator')}
+        ${renderDetailIcon(tool.icon ?? 'calculator')}
         <div>
             ${renderResourceLink(tool)}
             ${labelMarkup({ label: tool.note }, 'p')}
@@ -269,19 +301,21 @@ function renderDetailTool(tool) {
 }
 
 function renderDetailBlock(block, definitions) {
-    const { heading, paragraphs = [], inline, resource, panels, groups, stats, tool, icon, sideIcon, divided } = block;
+    const { heading, paragraphs = [], inline, resource, panels, stackedPanels, groups, stats, tool, tools, icon, sideIcon, divided } = block;
     const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
     const content = `
         ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
         ${inline ? renderDetailInline(inline, definitions) : ''}
         ${resource ? renderLink(resource, 'home-text-link') : ''}
         ${panels ? renderDetailComparison(panels) : ''}
+        ${stackedPanels ? renderStackedDetailPanels(stackedPanels, definitions) : ''}
         ${groups ? groups.map(group => `<div class="home-detail-stat-group">
             ${labelMarkup({ label: group.heading }, 'strong')}
             ${renderDetailStatGroup(group.stats, definitions)}
         </div>`).join('') : ''}
         ${stats ? renderDetailStatGroup(stats, definitions) : ''}
-        ${tool ? renderDetailTool(tool) : ''}`;
+        ${tool ? renderDetailTool(tool) : ''}
+        ${tools ? `<div class="home-detail-stack">${tools.map(renderDetailTool).join('')}</div>` : ''}`;
 
     if (sideIcon) {
         return `<section class="home-detail-section home-detail-with-icon">
@@ -299,11 +333,11 @@ export function renderHomepageDetailMarkup(detail, definitions, failed = false) 
     </article>`;
 }
 
-function setOverlayTitle(overlay, title) {
+function setOverlayTitle(overlay, title, icon) {
     const heading = overlay.panel.querySelector('.shell-popover-title');
     heading.textContent = title;
     if (overlay.panel.classList.contains('home-detail-overlay')) {
-        heading.insertAdjacentHTML('afterbegin', renderDetailIcon('attack'));
+        heading.insertAdjacentHTML('afterbegin', renderDetailIcon(icon ?? 'attack'));
     }
 }
 
@@ -313,7 +347,7 @@ export function resolveHomepageDetail(search) {
 }
 
 function translatePilotCopy(root) {
-    const nodes = root.querySelectorAll('[data-i18n^="home.pilot."], [data-i18n="home.killCopy"]');
+    const nodes = root.querySelectorAll('[data-i18n^="home.pilot."], [data-i18n="home.killCopy"], [data-i18n="home.loot.bonusesCopy"], [data-i18n="home.loot.cardsRunesCopy"]');
     if (!nodes.length) return;
     const terms = {
         attack: gameTerm('stat', 'attack'),
@@ -324,7 +358,9 @@ function translatePilotCopy(root) {
         defence: gameTerm('stat', 'phys_defence'),
         offlineGains: gameTerm('stat', 'combat_offline_gains'),
         autoFight: gameTerm('combatUi', 'auto_fight'),
-        skills: gameTerm('combatUi', 'skills')
+        skills: gameTerm('combatUi', 'skills'),
+        combatMultiloot: gameTerm('stat', 'combat_multiloot'),
+        dropQuantity: gameTerm('stat', 'drop_quantity')
     };
     for (const node of nodes) node.textContent = t(node.dataset.i18n, terms);
 }
@@ -367,7 +403,7 @@ export function bindAboutSection(mount) {
         const { overlay } = active;
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
-        setOverlayTitle(overlay, title);
+        setOverlayTitle(overlay, title, active.icon);
         overlay.panel.querySelector('.ui-overlay-close').setAttribute('aria-label', t('catalog.close'));
         for (const node of overlay.body.querySelectorAll('[data-home-display]')) {
             node.textContent = translateLabel(node.dataset.homeDisplay);
@@ -406,9 +442,9 @@ export function bindAboutSection(mount) {
         if (entry.detail) {
             overlay.panel.classList.add('home-detail-overlay');
             overlay.body.classList.add('home-detail-content');
-            setOverlayTitle(overlay, title());
+            setOverlayTitle(overlay, title(), entry.detail.icon);
         }
-        active = { overlay, title };
+        active = { overlay, title, icon: entry.detail?.icon };
         renderOverlayBody(overlay, entry, statDefinitions, failed);
         if ((entry.detail || entry.card?.stats?.length) && !statDefinitions.length && !failed) {
             loadStats.then(() => {
