@@ -166,6 +166,9 @@ export class BonusUrlState {
     }
 
     resolveItemSectionId(id) {
+        if (this.app.itemSubfilterMode === 'slot') {
+            return this.app.data.slot_types?.find(slot => slot.key === id)?.id ?? id;
+        }
         if (this.app.itemSubfilterMode !== 'category') return id;
         if (id === DEFAULT_ITEM_CATEGORY_KEY) return DEFAULT_ITEM_CATEGORY_ID;
         return this.app.data.categories?.find(category => category.key === id)?.id;

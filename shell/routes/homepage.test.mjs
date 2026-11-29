@@ -34,9 +34,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.equal(homepageGoals.length, 9);
     assert.equal(mechanicsCards.length, 11);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 13);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 14);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 9);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 7);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 6);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -48,10 +48,11 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.match(goals, /href="\/bonuses\?b=sgs"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 2);
+    assert.equal((goals.match(/<button/g) ?? []).length, 3);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
-        ['kill-faster', 'monster-loot']);
+        ['kill-faster', 'monster-loot', 'mine-more-ore']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
+    assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup, /id="home-search-slot"/);
     assert.doesNotMatch(markup, /<input|home\.(guides|questions|database|tools)"/);
     assert.equal(homepageGuides.length, 0);
@@ -115,15 +116,17 @@ test('pilot articles keep the reference structure, localized copy, and exact des
                 assert.ok(markup.includes(`<p data-i18n="${paragraph}"`), paragraph);
             }
         }
-        assert.ok(markup.lastIndexOf('home.pilot.tools') > markup.lastIndexOf('home-detail-stat-links'));
-        assert.match(markup, /class="home-detail-tool"[\s\S]*?href="\/tools\?x=a"/);
+        if (['combat', 'kill-faster', 'monster-loot'].includes(id)) {
+            assert.ok(markup.lastIndexOf('home.pilot.tools') > markup.lastIndexOf('home-detail-stat-links'));
+            assert.match(markup, /class="home-detail-tool"[\s\S]*?href="\/tools\?x=a"/);
+        }
     }
     assert.equal(resolveHomepageDetail('?detail=constructor'), null);
-    assert.equal(resolveHomepageDetail('?detail=mining'), null);
+    assert.equal(resolveHomepageDetail('?detail=mining'), 'mining');
     assert.equal(resolveHomepageDetail(''), null);
 
     const combat = renderHomepageDetailMarkup(homepageDetails.combat, definitions);
-    assert.match(combat, /href="\/cards"[^>]*><span data-i18n="home.pilot.monsters"/);
+    assert.match(combat, /href="\/cards\?f=mo"[^>]*><span data-i18n="home.pilot.monsters"/);
     assert.equal((combat.match(/class="home-detail-pair"/g) ?? []).length, 2);
     assert.equal((combat.match(/class="home-detail-mode ui-surface-panel ui-surface-radius-sm"/g) ?? []).length, 4);
     assert.equal((combat.match(/class="home-detail-checks"/g) ?? []).length, 2);
@@ -202,13 +205,62 @@ test('homepage sprite IDs exist and all custom copy has matching locale entries'
 });
 
 
+test('Mining details keep the template order, example, and direct destinations', () => {
+    const mining = renderHomepageDetailMarkup(homepageDetails.mining, definitions);
+    const guide = renderHomepageDetailMarkup(homepageDetails['mine-more-ore'], definitions);
+    const assertOrder = (markup, entries) => {
+        let previous = -1;
+        for (const entry of entries) {
+            const current = markup.indexOf(entry, previous + 1);
+            assert.ok(current > previous, entry);
+            previous = current;
+        }
+    };
+    const pickaxes = '/bonuses?v=i&amp;iy=g&amp;is=px';
+    assertOrder(mining, [
+        'home.mining.intro', '/cards?f=or', 'home.mining.toolCopy', pickaxes, 'home-detail-pair',
+        'home.mining.initialAfk', 'detail=mine-more-ore', 'm=sm', 'home.mining.efficiency',
+        'home.mining.rewards', 'stat:mining_experience'
+    ]);
+    assertOrder(guide, [
+        'home.mining.morePower', 'home.mining.moreSpeed', 'home.mining.moreLoot',
+        'home.mining.baseLoot', 'stat:mining_multiloot', 'home.mining.extraLoot', 'stat:drop_quantity',
+        'home.mining.moreAfk', '/cards?f=or', pickaxes
+    ]);
+    assert.match(guide, /80 \+ 25% × 80 = 100/);
+    assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" d="([^"]+)"/g)].map(([, path]) => path),
+        ['M5 50H315', 'M5 20H315']);
+    assert.equal((guide.match(/class="is-sufficient"/g) ?? []).length, 5);
+    assert.doesNotMatch(mining + guide, /href="\/tools/);
+    for (const locale of [en, ru]) {
+        for (const [, label] of guide.matchAll(/data-i18n-aria-label="([^"]+)"/g)) {
+            assert.ok(locale[label]?.includes('100'), label);
+        }
+    }
+});
+
+test('homepage cards links apply their URL without restoring the last cards filter', () => {
+    const markup = [
+        renderAboutSectionMarkup(definitions),
+        ...['combat', 'monster-loot', 'mining', 'mine-more-ore'].map(id =>
+            renderHomepageDetailMarkup(homepageDetails[id], definitions))
+    ].join('');
+    const links = [...markup.matchAll(/<a\b[^>]*href="(\/cards\?f=(?:mo|or))"[^>]*>/g)];
+    assert.equal(links.filter(([, href]) => href === '/cards?f=mo').length, 3);
+    assert.equal(links.filter(([, href]) => href === '/cards?f=or').length, 3);
+    for (const [tag] of links) {
+        assert.match(tag, /data-shell-link/);
+        assert.doesNotMatch(tag, /data-shell-route/);
+    }
+});
+
 test('monster loot reuses the compact guide card with a direct cards link', () => {
     const markup = renderAboutSectionMarkup(definitions);
     const card = [...markup.matchAll(/<article class="home-goal home-goal-pilot[^"]*">([\s\S]*?)<\/article>/g)]
         .map(([, content]) => content)
         .find(content => content.includes('data-home-detail="monster-loot"'));
     assert.ok(card);
-    assert.match(card, /data-i18n="home.loot"[\s\S]*data-i18n="home.lootCopy"[\s\S]*data-i18n="home.loot.details"[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards"/);
+    assert.match(card, /data-i18n="home.loot"[\s\S]*data-i18n="home.lootCopy"[\s\S]*data-i18n="home.loot.details"[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards\?f=mo"/);
     assert.doesNotMatch(card, /href="\/tools|home-goal-stats/);
     assert.equal(resolveHomepageDetail('?detail=monster-loot'), 'monster-loot');
 });
@@ -216,7 +268,7 @@ test('monster loot reuses the compact guide card with a direct cards link', () =
 test('monster loot links localized stats and shows four proportional drop-frequency bars', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails['monster-loot'], definitions);
     assert.match(markup, /href="\/\?detail=kill-faster"/);
-    assert.match(markup, /href="\/cards"/);
+    assert.match(markup, /href="\/cards\?f=mo"/);
     assert.match(markup, /href="\/tools\?x=a"/);
     const stats = [...markup.matchAll(/<a class="home-text-link home-stat-link" href="\/bonuses\?b=(\w+)"[^>]*><span data-i18n="stat:(\w+)"/g)]
         .map(([, key, stat]) => [key, stat]);

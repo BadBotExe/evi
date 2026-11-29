@@ -1,3 +1,8 @@
+export const cardFilterCategories = [
+    { id: 'monsters', key: 'mo', label: 'cards.filterMonsters', mechanics: ['zone', 'boss'] },
+    { id: 'ore', key: 'or', label: 'catalog.type.ore', mechanics: ['vein'] }
+];
+
 export function normalizeCardSearchQuery(rawQuery) {
     return String(rawQuery ?? '').toLowerCase().trim();
 }
@@ -10,7 +15,11 @@ export function matchesCardSearchQuery(card, query) {
 
 export function cardMatchesBrowserFilters(card, activeFilters, query) {
     if (card.placeholder) return false;
-    if (activeFilters.size > 0 && !activeFilters.has(card.bonus_type)) return false;
+    const categories = cardFilterCategories.filter(category => activeFilters.has(category.id));
+    const hasBonusFilter = activeFilters.size > categories.length;
+    if (categories.length && !categories.some(({ mechanics }) =>
+        card.sourceMechanics?.some(mechanic => mechanics.includes(mechanic)))) return false;
+    if (hasBonusFilter && !activeFilters.has(card.bonus_type)) return false;
     return matchesCardSearchQuery(card, query);
 }
 

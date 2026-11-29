@@ -17,7 +17,7 @@ export function catalogFilterTypes(items) {
     return [...types].filter(type => !typeFamilies.some(family => type.startsWith(family + '_')));
 }
 
-function sourceMechanics(source, sourcesById, visited = new Set()) {
+export function sourceMechanics(source, sourcesById, visited = new Set()) {
     if (!source || visited.has(source.id)) return [];
     visited.add(source.id);
     if (source.type === 'source_group') {

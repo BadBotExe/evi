@@ -23,7 +23,11 @@ function ensureRouteStyleLink(doc) {
     const link = doc.createElement('link');
     link.id = ROUTE_STYLE_LINK_ID;
     link.rel = 'stylesheet';
-    doc.head?.appendChild?.(link);
+    const shellStyle = doc.head?.querySelector?.(
+        'link[rel="stylesheet"][href="/shell/style.css"], link[rel="stylesheet"][href^="/shell/style.css?"]'
+    );
+    if (shellStyle) shellStyle.after(link);
+    else doc.head?.appendChild?.(link);
     return link;
 }
 

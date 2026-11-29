@@ -134,4 +134,13 @@ assert.equal(
     ''
 );
 
+{
+    const data = { bonus_types: [{ id: 'mining_power', key: 'mp' }] };
+    for (const search of ['?f=mo-or-mp', '?f=monsters-ore-mp']) {
+        const state = decodeCardsRouteState(resolveCardsRouteState(search), { data });
+        assert.equal(state.filter, 'monsters,ore,mining_power');
+        assert.equal(serializeCardsRouteState(state, { data }).get('f'), 'mo-or-mp');
+    }
+}
+
 console.log('cards/app/urlState.test.mjs passed');

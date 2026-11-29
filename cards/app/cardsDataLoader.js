@@ -1,3 +1,4 @@
+import { sourceMechanics } from '../../items/catalog.js';
 import { t, translateLabel } from '../../i18n/locale.js?v=d4fa2391a3';
 function mapItemAssetPath(assetPath) {
     if (typeof assetPath !== 'string') return null;
@@ -195,7 +196,9 @@ function mergeCard(card, bonusDefinition, bonusTypesById, itemsById) {
     };
 }
 
-export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, rawItems) {
+export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, rawItems, itemSources) {
+    const sourcesById = new Map(itemSources?.sources?.map(source => [source.id, source]));
+    const sourceRefsByItem = new Map(rawItems?.map(item => [item.id, item.source_refs ?? []]));
     const bonusDefinitions = buildBonusDefinitions(rawBonusData);
     const itemsById = buildItemsById(rawItems, rawCardsData?.drop_items);
     const bonusTypesById = new Map(
@@ -219,6 +222,11 @@ export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, ra
                 }
                 usedBonusIds.add(bonusDefinition.bonusId);
                 const merged = mergeCard(card, bonusDefinition, bonusTypesById, itemsById);
+                if (itemSources) {
+                    const refs = sourceRefsByItem.get(card.item_id) ?? [];
+                    merged.sourceMechanics = [...new Set(refs.flatMap(ref =>
+                        sourceMechanics(sourcesById.get(typeof ref === 'string' ? ref : ref.ref), sourcesById)))];
+                }
                 const pond = rawCardsData.fishing?.ponds?.[card.id];
                 if (pond && card.modes?.normal) {
                     const actModes = modesByCategory.get(`act${pond.act}`);
@@ -265,24 +273,28 @@ export async function loadCardsData({
     fetchImpl = fetch,
     moduleUrl = import.meta.url
 } = {}) {
-    const [cardsResponse, cardBonusesResponse, bonusesCatalogResponse, itemsResponse] = await Promise.all([
+    const itemSourcesUrl = new URL('../items/item-sources.json', moduleUrl).toString();
+    const [cardsResponse, cardBonusesResponse, bonusesCatalogResponse, itemsResponse, itemSourcesResponse] = await Promise.all([
         fetchImpl(resolveCardsDataUrl(moduleUrl)),
         fetchImpl(resolveCardsBonusDataUrl(moduleUrl)),
         fetchImpl(resolveBonusesCatalogUrl(moduleUrl)),
-        fetchImpl(resolveItemsDataUrl(moduleUrl))
+        fetchImpl(resolveItemsDataUrl(moduleUrl)),
+        fetchImpl(itemSourcesUrl)
     ]);
+    if (itemSourcesResponse.ok === false) throw new Error('Could not load item sources');
 
-    const [rawCardsData, rawBonusData, rawBonusesCatalog, rawItems] = await Promise.all([
+    const [rawCardsData, rawBonusData, rawBonusesCatalog, rawItems, rawItemSources] = await Promise.all([
         cardsResponse.json(),
         cardBonusesResponse.json(),
         bonusesCatalogResponse.json(),
-        itemsResponse.json()
+        itemsResponse.json(),
+        itemSourcesResponse.json()
     ]);
 
     const sources = { cards: rawCardsData, bonuses: rawBonusData, catalog: rawBonusesCatalog, items: rawItems };
     const rebuild = (transform = source => source) => {
         const { cards, bonuses, catalog, items } = transform(structuredClone(sources));
-        return buildCardsData(cards, bonuses, catalog, items);
+        return buildCardsData(cards, bonuses, catalog, items, rawItemSources);
     };
     return Object.defineProperty(rebuild(), 'rebuild', { value: rebuild });
 }

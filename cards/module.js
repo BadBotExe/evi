@@ -25,6 +25,8 @@ import {
 import {
     buildDesktopBrowserSections,
     buildMobileBrowserSections,
+    cardFilterCategories,
+    cardMatchesBrowserFilters,
     normalizeCardSearchQuery
 } from './app/browserModel.js?v=6970d60152';
 import {
@@ -44,7 +46,7 @@ const TEMPLATE = `
             <div class="filter-wrap" id="filter-wrap">
                 <button class="filter-trigger" id="filter-trigger">
                     <div class="filter-trigger-left">
-                        <span data-i18n="cards.filter">Filter by Bonus</span>
+                        <span data-i18n="cards.filter">Filters</span>
                         <span class="filter-count-badge" id="filter-count-badge"></span>
                     </div>
                     <div class="filter-trigger-right">
@@ -165,7 +167,7 @@ const TEMPLATE = `
             <div class="m-panel m-browse-tab active" data-panel="browse">
                 <div class="browse-search-bar">
                     <div class="icon-btn-wrap" id="m-filter-btn-wrap">
-                        <button class="icon-btn" id="m-filter-btn" title="Filter by Bonus" data-i18n-title="cards.filter">&#9879;</button>
+                        <button class="icon-btn" id="m-filter-btn" title="Filters" data-i18n-title="cards.filter">&#9879;</button>
                         <span class="filter-badge-dot" id="m-filter-badge"></span>
                     </div>
                     <input
@@ -666,8 +668,7 @@ function initAppNav() {
 }
 
 function cardPassesFilter(card) {
-    if (!activeFilters.size) return true;
-    return activeFilters.has(card.bonus_type);
+    return cardMatchesBrowserFilters(card, activeFilters);
 }
 
 function countForBonus(bonusId) {
@@ -680,35 +681,48 @@ function firstForMode(modeId) {
 
 function buildFilterOptions(container) {
     container.innerHTML = '';
-    DATA.bonus_types.sort((a, b) => a.id.localeCompare(b.id));
-    for (const bt of DATA.bonus_types) {
-        const count = countForBonus(bt.id);
-        if (!count) continue;
-
-        const opt = document.createElement('label');
-        opt.className = 'filter-option';
-
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.value = bt.id;
-        cb.checked = activeFilters.has(bt.id);
-        cb.addEventListener('change', () => {
-            if (cb.checked) activeFilters.add(bt.id);
-            else activeFilters.delete(bt.id);
-            onFilterChange();
-        });
-
-        const lbl = document.createElement('span');
-        lbl.className = 'filter-option-label';
-        lbl.textContent = bt.label;
-
-        const cnt = document.createElement('span');
-        cnt.className = 'filter-option-count';
-        cnt.textContent = count;
-
-        opt.append(cb, lbl, cnt);
-        container.appendChild(opt);
+    const categoryOptions = cardFilterCategories.map(({ id, label }) => {
+        const selection = new Set([id]);
+        const count = DATA.categories.flatMap(category => category.cards)
+            .filter(card => cardMatchesBrowserFilters(card, selection)).length;
+        return { id, label: t(label), count };
+    });
+    const bonusOptions = [...DATA.bonus_types].sort((a, b) => a.id.localeCompare(b.id))
+        .map(bonus => ({ ...bonus, count: countForBonus(bonus.id) })).filter(({ count }) => count);
+    for (const [label, options] of [['cards.filterCategories', categoryOptions], ['cards.filterBonuses', bonusOptions]]) {
+        const group = document.createElement('div');
+        group.className = 'cards-filter-group';
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', t(label));
+        for (const option of options) group.append(createFilterOption(option));
+        container.append(group);
     }
+}
+
+function createFilterOption({ id, label, count }) {
+    const opt = document.createElement('label');
+    opt.className = 'filter-option';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = id;
+    cb.checked = activeFilters.has(id);
+    cb.addEventListener('change', () => {
+        if (cb.checked) activeFilters.add(id);
+        else activeFilters.delete(id);
+        onFilterChange();
+    });
+
+    const lbl = document.createElement('span');
+    lbl.className = 'filter-option-label';
+    lbl.textContent = label;
+
+    const cnt = document.createElement('span');
+    cnt.className = 'filter-option-count';
+    cnt.textContent = count;
+
+    opt.append(cb, lbl, cnt);
+    return opt;
 }
 
 function buildDesktopFilterUI() {
@@ -1597,6 +1611,14 @@ function syncMobileChrome() {
     }
 }
 
+function routeCardId(requestedCard, modeId) {
+    const id = resolveSelectedCardId(DATA, cardIndex, requestedCard);
+    if (!requestedCard && cardFilterCategories.some(({ id }) => activeFilters.has(id))) {
+        return firstForMode(modeId)?.id;
+    }
+    return id;
+}
+
 function applyRouteState(state) {
     hostApi.initialRouteState = normalizeCardsRouteState(state);
     if (!DATA) return;
@@ -1604,7 +1626,7 @@ function applyRouteState(state) {
     const params = getParams();
     activeFilters = new Set(params.filter);
     const modeId = resolveActiveModeId(DATA, params.mode);
-    const nextSelected = resolveSelectedCardId(DATA, cardIndex, params.card);
+    const nextSelected = routeCardId(params.card, modeId);
 
     currentStars = params.stars;
     renderBrowser();
@@ -1616,6 +1638,8 @@ function applyRouteState(state) {
         clearCard();
     }
     switchTab(resolveMobileTab(params.tab));
+    syncFilterCheckboxes(document.getElementById('filter-options'));
+    syncFilterCheckboxes(document.getElementById('m-filter-options'));
     updateFilterBadge();
     syncMobileChrome();
 }
@@ -1729,7 +1753,7 @@ async function init() {
 
             syncMobileChrome();
 
-            const startCard = resolveSelectedCardId(DATA, cardIndex, params.card);
+            const startCard = routeCardId(params.card, startMode);
 
             if (startCard) {
                 currentStars = params.stars;

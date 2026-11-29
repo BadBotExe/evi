@@ -1,12 +1,14 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
+import { serializeCardsRouteState } from '../../cards/app/urlState.js';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
 const tool = (label, key) => ({ ...link(label, `/tools?x=${key}`), displayLabel: true });
 
 const items = route('catalog', 'nav.catalog');
-const cards = route('cards', 'nav:cards');
-const monsterLoot = { ...cards, label: 'home.loot.monsters' };
+const cardsLink = (label, filter) =>
+    link(label, `${resolveShellRoute('cards').href}?${serializeCardsRouteState({ filter })}`);
+const monsterLoot = cardsLink('home.loot.monsters', 'monsters');
 const smith = route('smith', 'nav:smith');
 const allTools = route('tools', 'home.allTools');
 const afk = tool('AFK Combat Calculator', 'a');
@@ -20,15 +22,15 @@ const combat = ['attack', 'attack_speed', 'crit_chance', 'crit_damage', 'movemen
 const loot = ['drop_quantity', 'combat_multiloot', 'card_drop_chance', 'rune_drop_chance'];
 const smelting = ['smeltery_speed', 'smeltery_capacity', 'smeltery_multicraft'];
 
+const miningIcon = ['⛏', 'copper_pickaxe'];
+const deposits = cardsLink('home.mining.deposits', 'ore');
+const pickaxes = link('home.mining.pickaxes', '/bonuses?v=i&iy=g&is=px');
+const mineGuide = link('home.mining.guide', '/?detail=mine-more-ore');
+const miningPower = ['mining_power', 'mining_crit_chance', 'mining_crit_damage'];
+const miningSpeed = 'mining_speed';
+const miningAfk = 'mining_offline_gains';
+
 const gathering = {
-    mining: {
-        icon: ['◆', 'copper_ore'],
-        primary: link('home.miningResources', '/items?m=vn'),
-        related: [link('catalog.type.ore', '/items?m=vn&t=or')],
-        stats: ['mining_power', 'mining_speed', 'mining_crit_chance', 'mining_crit_damage',
-            'mining_multiloot', 'mining_offline_gains'],
-        experience: 'mining_experience'
-    },
     woodcutting: {
         icon: ['♧', 'goak_log'],
         primary: link('home.woodResources', '/items?m=tr'),
@@ -69,8 +71,8 @@ export const homepageGoals = [
         trigger: 'home.pilot.details', triggerLabel: 'home.pilot.killDetails', links: [afk] },
     { label: 'home.loot', description: 'home.lootCopy', icon: ['✦', 'gold'], detail: 'monster-loot',
         trigger: 'home.loot.details', links: [{ ...monsterLoot, label: 'home.loot.monstersLink' }] },
-    { label: 'home.mine', description: 'home.mineCopy', icon: gathering.mining.icon,
-        stats: gathering.mining.stats, links: [gathering.mining.primary, ...gathering.mining.related] },
+    { label: 'home.mine', description: 'home.mineCopy', icon: miningIcon, detail: 'mine-more-ore',
+        trigger: mineGuide.label, links: [deposits] },
     { label: 'home.chop', description: 'home.chopCopy', icon: gathering.woodcutting.icon,
         stats: gathering.woodcutting.stats, links: [gathering.woodcutting.primary, ...gathering.woodcutting.related] },
     { label: 'home.fish', description: 'home.fishCopy', icon: gathering.fishing.icon,
@@ -91,7 +93,7 @@ export const homepageSections = [
         id: 'mechanics',
         cards: [
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
-            gatheringMechanic('catalog.mechanic.vein', gathering.mining),
+            { label: 'display:Mining', icon: miningIcon, detail: 'mining' },
             gatheringMechanic('catalog.mechanic.tree', gathering.woodcutting),
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'home.smithing', icon: smithIcon, primary: smith, stats: smelting,
@@ -131,10 +133,73 @@ const pilotTools = note => ({
 });
 
 export const homepageDetails = {
+    mining: {
+        title: 'display:Mining',
+        icon: 'pickaxe',
+        blocks: [
+            { paragraphs: ['home.mining.intro'], resource: deposits },
+            {
+                heading: 'home.mining.tool', icon: 'pickaxe', divided: true,
+                paragraphs: ['home.mining.toolCopy'], resource: pickaxes
+            },
+            {
+                heading: 'home.mining.modes', divided: true,
+                panels: [
+                    { heading: 'home.mining.online', paragraph: 'home.mining.onlineCopy', icon: 'pickaxe' },
+                    { heading: 'home.mining.offline', paragraph: 'home.mining.offlineCopy', icon: 'miningAfk' }
+                ],
+                afterPanels: ['home.mining.initialAfk'],
+                resource: mineGuide
+            },
+            {
+                heading: 'home.mining.processing', icon: 'smeltery', divided: true,
+                paragraphs: ['home.mining.processingCopy'], resource: link('home.mining.smeltery', '/items?m=sm')
+            },
+            {
+                heading: 'home.mining.relatedStats', divided: true,
+                groups: [
+                    { heading: 'home.mining.efficiency', stats: ['mining_power', miningSpeed, ...miningPower.slice(1)] },
+                    { heading: 'home.mining.rewards', stats: [
+                        'mining_multiloot', 'drop_quantity', miningAfk, 'mining_experience'
+                    ] }
+                ]
+            }
+        ]
+    },
+    'mine-more-ore': {
+        title: 'home.mine',
+        icon: 'pickaxe',
+        blocks: [
+            { paragraphs: ['home.mineCopy'] },
+            {
+                heading: 'home.mining.morePower', icon: 'pickaxe', divided: true,
+                paragraphs: ['home.mining.oneHit', 'home.mining.cap', 'home.mining.afterCap'],
+                hitExample: { required: 100, base: 80, critChance: 25, critical: 160 },
+                stats: miningPower
+            },
+            {
+                heading: 'home.mining.moreSpeed', icon: 'miningSpeed', divided: true,
+                paragraphs: ['home.mining.speedCopy'], stats: [miningSpeed]
+            },
+            {
+                heading: 'home.mining.moreLoot', icon: 'miningLoot', divided: true,
+                stackedPanels: [
+                    { heading: 'home.mining.baseLoot', entries: [{ stat: 'mining_multiloot', copy: 'home.mining.baseLootCopy' }] },
+                    { heading: 'home.mining.extraLoot', entries: [{ stat: 'drop_quantity', copy: 'home.mining.extraLootCopy' }] }
+                ]
+            },
+            {
+                heading: 'home.mining.moreAfk', icon: 'miningAfk', divided: true,
+                paragraphs: ['home.mining.afkCopy'], stats: [miningAfk]
+            },
+            { heading: 'home.related', divided: true, resources: [deposits, pickaxes] }
+        ]
+    },
+
     combat: {
         title: 'catalog.mechanic.zone',
         blocks: [
-            { paragraphs: ['home.pilot.combatIntro'], resource: { ...cards, label: 'home.pilot.monsters' } },
+            { paragraphs: ['home.pilot.combatIntro'], resource: { ...monsterLoot, label: 'home.pilot.monsters' } },
             {
                 panels: [
                     combatMode('online', 'onlineIntro', 'attack', [

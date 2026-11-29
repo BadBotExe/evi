@@ -1,3 +1,5 @@
+import { cardFilterCategories } from './browserModel.js';
+
 const SHORT_PARAM_KEYS = {
     card: 'c',
     mode: 'm',
@@ -76,13 +78,13 @@ function buildRouteValueMaps(data = null, cardIndex = null) {
         tabKeyById.set(id, key);
     });
 
-    const bonusIdByKey = new Map();
-    const bonusKeyById = new Map();
-    (data?.bonus_types ?? []).forEach(entry => {
+    const filterIdByKey = new Map();
+    const filterKeyById = new Map();
+    [...cardFilterCategories, ...(data?.bonus_types ?? [])].forEach(entry => {
         if (!entry?.id) return;
         const key = entry.key ?? entry.id;
-        bonusIdByKey.set(key, entry.id);
-        bonusKeyById.set(entry.id, key);
+        filterIdByKey.set(key, entry.id);
+        filterKeyById.set(entry.id, key);
     });
 
     const cardIdByKey = new Map();
@@ -102,20 +104,20 @@ function buildRouteValueMaps(data = null, cardIndex = null) {
         modeKeyById,
         tabIdByKey,
         tabKeyById,
-        bonusIdByKey,
-        bonusKeyById,
+        filterIdByKey,
+        filterKeyById,
         cardIdByKey,
         cardKeyById
     };
 }
 
-function decodeFilterValue(rawValue, bonusIdByKey) {
+function decodeFilterValue(rawValue, filterIdByKey) {
     if (!rawValue) return '';
     return String(rawValue)
         .split(/[,-]/)
         .map(part => part.trim())
         .filter(Boolean)
-        .map(part => bonusIdByKey.get(part) ?? part)
+        .map(part => filterIdByKey.get(part) ?? part)
         .join(',');
 }
 
@@ -138,7 +140,7 @@ export function decodeCardsRouteState(state = {}, { data = null, cardIndex = nul
         card: maps.cardIdByKey.get(normalized.card) ?? normalized.card,
         mode: maps.modeIdByKey.get(normalized.mode) ?? normalized.mode,
         stars: normalized.stars,
-        filter: decodeFilterValue(normalized.filter, maps.bonusIdByKey),
+        filter: decodeFilterValue(normalized.filter, maps.filterIdByKey),
         tab: maps.tabIdByKey.get(normalized.tab) ?? normalized.tab
     };
 }
@@ -156,7 +158,7 @@ export function serializeCardsRouteState(state = {}, { data = null, cardIndex = 
             .split(',')
             .map(part => part.trim())
             .filter(Boolean)
-            .map(part => maps.bonusKeyById.get(part) ?? part)
+            .map(part => maps.filterKeyById.get(part) ?? part)
             .join('-');
         if (filterValue) params.set(SHORT_PARAM_KEYS.filter, filterValue);
     }

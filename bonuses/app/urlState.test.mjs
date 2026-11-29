@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { BonusUrlState, createRouteSyncBuffer, resolveSelectedClassId } from './urlState.js';
+import { actionsMethods } from './actions.js';
 
 {
     const classes = [
@@ -196,6 +197,23 @@ assert.throws(() => createRouteSyncBuffer(null), /applyRouteState function/);
     state.apply('?t=l');
 
     assert.equal(app.mobileTab, 'avail', 'removed all mobile tab URL state falls back to available max tab');
+}
+
+{
+    const app = {
+        data: { types: { gear: { key: 'g' } }, slot_types: [{ id: 'pickaxe', key: 'px' }] },
+        itemTypeEntries: [{ type: 'gear' }],
+        itemSubfilterMode: 'slot',
+        itemSubfilterEntries: [{ id: 'pickaxe' }, { id: 'weapon' }],
+        normalizeHiddenItemSections: sections => sections
+    };
+    const urlState = new BonusUrlState(app);
+    for (const key of ['px', 'pickaxe']) {
+        urlState.applyItemViewState(new URLSearchParams({ iy: 'g', is: key }));
+        assert.equal(app.itemType, 'gear');
+        assert.deepEqual([...app.hiddenItemSections], ['weapon']);
+        assert.equal(actionsMethods._buildItemViewParams.call(app).toString(), 'v=i&iy=g&is=px');
+    }
 }
 
 console.log('bonuses/app/urlState.test.mjs passed');

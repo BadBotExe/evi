@@ -346,6 +346,12 @@
   padding: 4px 6px 6px;
 }
 
+.cards-filter-group + .cards-filter-group {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
 .filter-action-btn {
   background: none;
   border: 1px solid var(--border);

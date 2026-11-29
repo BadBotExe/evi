@@ -394,6 +394,9 @@ export const actionsMethods = {
         if (!this.itemSectionAllMode && visibleItemSections.length) {
             const selectedItemSectionKey = (() => {
                 const id = visibleItemSections[0];
+                if (this.itemSubfilterMode === 'slot') {
+                    return this.data.slot_types?.find(slot => slot.id === id)?.key ?? id;
+                }
                 if (this.itemSubfilterMode !== 'category') return id;
                 if (id === DEFAULT_ITEM_CATEGORY_ID) return DEFAULT_ITEM_CATEGORY_KEY;
                 return this.data.categories?.find(category => category.id === id)?.key;

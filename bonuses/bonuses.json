@@ -140,7 +140,7 @@
     { "id": "ring",        "label": "Ring",         "max": 2, "color": "#60a060" },
     { "id": "belt",        "label": "Belt",         "max": 1, "color": "#60a060" },
     { "id": "necklace",    "label": "Necklace",     "max": 1, "color": "#60a060" },
-    { "id": "pickaxe",     "label": "Pickaxe",      "max": 1, "color": "#60a060" },
+    { "id": "pickaxe",     "label": "Pickaxe",      "max": 1, "color": "#60a060", "key": "px" },
     { "id": "axe",         "label": "Axe",          "max": 1, "color": "#60a060" },
     { "id": "fishing_rod", "label": "Fishing Rod",  "max": 1, "color": "#60a060" },
     { "id": "curio",       "label": "Curio",        "max": 5, "color": "#c0a030" },

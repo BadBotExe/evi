@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { buildCardsData } from './cardsDataLoader.js';
+import { decodeCardsRouteState, resolveCardsRouteState } from './urlState.js';
 
 import {
     buildDesktopBrowserSections,
@@ -68,5 +72,29 @@ const noResults = buildMobileBrowserSections(categories, {
 });
 assert.equal(noResults.sections.length, 0);
 assert.equal(noResults.showEmptyMessage, true);
+
+test('card category filters use catalog sources and combine with bonus filters', () => {
+    const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+    const data = buildCardsData(read('../cards.json'), read('../../bonuses/sources/cards.json'),
+        read('../../bonuses/bonuses.json'), read('../../items/items.json'), read('../../items/item-sources.json'));
+    const stateFor = search => {
+        const { filter } = decodeCardsRouteState(resolveCardsRouteState(search), { data });
+        return { activeFilters: new Set(filter.split(',')), query: '', selectedId: null };
+    };
+    const expectedOre = ['copper_vein', 'tin_vein', 'iron_vein', 'thorium_vein', 'sunstone_vein'];
+    for (const buildSections of [buildDesktopBrowserSections, buildMobileBrowserSections]) {
+        const ids = search => buildSections(data.categories, stateFor(search)).sections
+            .flatMap(section => section.entries.map(entry => entry.card.id));
+        assert.deepEqual(ids('?f=ore'), expectedOre);
+        const monsters = ids('?f=monsters');
+        assert.ok(monsters.includes('boar') && monsters.includes('the_crab'));
+        assert.ok(monsters.every(id => !expectedOre.includes(id)));
+        assert.deepEqual(ids('?f=monsters-ore').sort(), [...monsters, ...expectedOre].sort());
+        assert.deepEqual(ids('?f=ore-mp'), ['copper_vein', 'thorium_vein']);
+    }
+    assert.equal(cardMatchesBrowserFilters({ id: 'unrelated_vein' }, new Set(['ore']), ''), false);
+    assert.equal(cardMatchesBrowserFilters({ id: 'unnamed_deposit', sourceMechanics: ['vein'] },
+        new Set(['ore']), ''), true);
+});
 
 console.log('cards/app/browserModel.test.mjs passed');

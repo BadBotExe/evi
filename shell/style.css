@@ -1060,6 +1060,72 @@
     gap: 12px;
 }
 
+.home-detail-hit-example dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin: 0;
+}
+
+.home-detail-hit-example dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.home-detail-hit-example dt,
+.home-detail-threshold-legend {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.home-detail-hit-chart {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+}
+
+.home-detail-hit-chart text {
+    fill: currentColor;
+    font-size: 12px;
+}
+
+.home-detail-hit-chart rect {
+    fill: var(--hint);
+}
+
+.home-detail-hit-chart rect.is-sufficient {
+    fill: #86d3a0;
+}
+
+.home-detail-threshold {
+    stroke: var(--gold-lt);
+    stroke-dasharray: 5 4;
+}
+
+.home-detail-threshold-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-detail-threshold-legend::before {
+    content: '';
+    width: 24px;
+    border-top: 1px dashed var(--gold-lt);
+}
+
+@media (max-width: 480px) {
+    .home-detail-mining .home-detail-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .home-detail-hit-chart text {
+        font-size: 15px;
+    }
+}
+
 .home-detail-panel-entry + .home-detail-panel-entry,
 .home-detail-frequencies {
     border-top: 1px solid var(--home-detail-line);
@@ -1101,7 +1167,7 @@
     min-width: 0;
     padding: 14px;
     --surface-radius-sm: 10px;
-    --surface-background: #303849;
+    --surface-background: var(--bg-comparison-panel);
 }
 
 .home-detail-mode :is(h3, p) {

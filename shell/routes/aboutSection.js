@@ -210,7 +210,12 @@ const detailSprites = {
     cards: '/items/images/cards/hard/act1_hard_card.png',
     time: '/items/images/usables/1_hour_hourglass.png',
     armor: '/bonuses/images/hourglass/phys_defence.png',
-    afk: '/bonuses/images/hourglass/combat_offline_gains.png'
+    afk: '/bonuses/images/hourglass/combat_offline_gains.png',
+    pickaxe: '/items/images/gear/act1/copper_pickaxe.png',
+    smeltery: '/items/images/smeltery/copper_bar.png',
+    miningSpeed: '/bonuses/images/progression/mining_speed.png',
+    miningLoot: '/bonuses/images/progression/mining_multiloot.png',
+    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png'
 };
 
 function renderDetailIcon(icon) {
@@ -290,6 +295,45 @@ function renderStackedDetailPanels(panels, definitions) {
         `)).join('')}</div>`;
 }
 
+function renderHitChart(hits, required, mode) {
+    const online = mode === 'online';
+    const baseline = online ? 100 : 70;
+    const height = online ? 126 : 90;
+    const threshold = baseline - required / 2;
+    return `<svg class="home-detail-hit-chart" viewBox="0 0 320 ${height}" role="img"
+        data-i18n-aria-label="home.mining.${mode}Chart">
+        ${hits.map((power, index) => `<rect x="${20 + index * 78}" y="${baseline - power / 2}"
+            width="46" height="${power / 2}" rx="3" class="${power >= required ? 'is-sufficient' : ''}"/>`).join('')}
+        <path class="home-detail-threshold" d="M5 ${threshold}H315"/>
+        <g text-anchor="middle">${hits.map((power, index) => {
+            const x = 43 + index * 78;
+            const label = index === 2 ? 'criticalHit' : 'normalHit';
+            return `<text x="${x}" y="${baseline - power / 2 - 6}">${power}</text>
+                ${online ? `<text x="${x}" y="117" data-i18n="home.mining.${label}"></text>` : ''}`;
+        }).join('')}</g>
+    </svg>`;
+}
+
+function renderHitExample({ required, base, critChance, critical }) {
+    const extra = critical - base;
+    const average = base + critChance * extra / 100;
+    const hits = [base, base, critical, base];
+    const labels = { required, base, critChance: `${critChance}%`, critical };
+    const copy = (key, tag) => labelMarkup({ label: `home.mining.${key}` }, tag);
+    return `<div class="home-detail-hit-example">${renderDetailPanel(`
+        ${copy('example', 'strong')}
+        <dl>${Object.entries(labels).map(([key, value]) => `<div>${copy(key, 'dt')}<dd>${value}</dd></div>`).join('')}</dl>
+        ${copy('online', 'strong')}
+        ${renderHitChart(hits, required, 'online')}
+        ${copy('onlineExample', 'p')}
+        ${copy('offline', 'strong')}
+        ${renderHitChart(hits.map(() => average), required, 'offline')}
+        <p>${copy('average')} ${base} + ${critChance}% × ${extra} = ${average}.</p>
+        ${copy('offlineExample', 'p')}
+        <div class="home-detail-threshold-legend">${copy('threshold')}</div>
+    `)}</div>`;
+}
+
 function renderDetailTool(tool) {
     return `<div class="home-detail-tool">
         ${renderDetailIcon(tool.icon ?? 'calculator')}
@@ -301,13 +345,19 @@ function renderDetailTool(tool) {
 }
 
 function renderDetailBlock(block, definitions) {
-    const { heading, paragraphs = [], inline, resource, panels, stackedPanels, groups, stats, tool, tools, icon, sideIcon, divided } = block;
+    const {
+        heading, paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
+        stackedPanels, groups, stats, tool, tools, icon, sideIcon, divided
+    } = block;
     const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
     const content = `
         ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
         ${inline ? renderDetailInline(inline, definitions) : ''}
-        ${resource ? renderLink(resource, 'home-text-link') : ''}
         ${panels ? renderDetailComparison(panels) : ''}
+        ${afterPanels.map(label => labelMarkup({ label }, 'p')).join('')}
+        ${resource ? renderLink(resource, 'home-text-link') : ''}
+        ${resources ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
+        ${hitExample ? renderHitExample(hitExample) : ''}
         ${stackedPanels ? renderStackedDetailPanels(stackedPanels, definitions) : ''}
         ${groups ? groups.map(group => `<div class="home-detail-stat-group">
             ${labelMarkup({ label: group.heading }, 'strong')}
@@ -327,7 +377,7 @@ function renderDetailBlock(block, definitions) {
 }
 
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
-    return `<article class="home-detail-article">
+    return `<article class="home-detail-article${detail.title === 'display:Mining' ? ' home-detail-mining' : ''}">
         ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, 'home-text-link') : ''}
         ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
     </article>`;
@@ -347,6 +397,17 @@ export function resolveHomepageDetail(search) {
 }
 
 function translatePilotCopy(root) {
+    const mining = root.querySelectorAll('[data-i18n^="home.mining."]');
+    if (mining.length) {
+        const terms = {
+            miningAfk: gameTerm('stat', 'mining_offline_gains'),
+            miningSpeed: gameTerm('stat', 'mining_speed'),
+            miningMultiloot: gameTerm('stat', 'mining_multiloot'),
+            dropQuantity: gameTerm('stat', 'drop_quantity'),
+            smeltery: gameTerm('display', 'Smeltery')
+        };
+        for (const node of mining) node.textContent = t(node.dataset.i18n, terms);
+    }
     const nodes = root.querySelectorAll('[data-i18n^="home.pilot."], [data-i18n="home.killCopy"], [data-i18n="home.loot.bonusesCopy"], [data-i18n="home.loot.cardsRunesCopy"]');
     if (!nodes.length) return;
     const terms = {
@@ -422,7 +483,11 @@ export function bindAboutSection(mount) {
     }
 
     function showEntry(trigger, entry) {
-        const title = entry.detail ? () => t(entry.detail.title) : () => trigger.querySelector('strong').textContent;
+        const title = () => {
+            if (!entry.detail) return trigger.querySelector('strong').textContent;
+            const [key, term] = entry.detail.title.split(':');
+            return term ? gameTerm(key, term) : t(key);
+        };
         const navigation = entry.detail && mount.ownerDocument.getElementById('shell-shared-header');
         const overlay = openOverlay(trigger, {
             title: title(),

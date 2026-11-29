@@ -105,4 +105,29 @@ const bonusesHref = getShellRouteStyleHref('bonuses');
     assert.equal(doc.head.children.length, 0);
 }
 
+{
+    const doc = createFakeDocument();
+    const base = doc.createElement('link');
+    base.rel = 'stylesheet';
+    base.setAttribute('href', '/shell/style.css?v=test');
+    doc.head.appendChild(base);
+    base.after = node => {
+        doc.head.appendChild(node);
+        doc.head.children.pop();
+        doc.head.children.splice(doc.head.children.indexOf(base) + 1, 0, node);
+    };
+    doc.head.querySelector = () => base;
+
+    const first = syncShellRouteStyles('cards', doc);
+    const dynamic = { id: 'cards-dynamic-styles' };
+    doc.head.appendChild(dynamic);
+    assert.deepEqual(doc.head.children, [base, first, dynamic]);
+
+    syncShellRouteStyles('about', doc);
+    assert.deepEqual(doc.head.children, [base, dynamic]);
+    const second = syncShellRouteStyles('cards', doc);
+    assert.equal(second.getAttribute('href'), cardsHref);
+    assert.deepEqual(doc.head.children, [base, second, dynamic]);
+}
+
 console.log('shell/loading/routeStyles.test.mjs passed');
