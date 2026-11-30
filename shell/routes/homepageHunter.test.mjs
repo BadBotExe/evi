@@ -52,7 +52,7 @@ test('Hunter uses the homepage detail route and links to the exact bonus destina
 
 test('Hunter places each section icon before its label inside the shared heading', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
-    const headings = [...markup.matchAll(/<h3 class="home-detail-heading"><img class="home-detail-icon" src="([^"]+)" alt=""><span data-i18n="home\.hunter\.([^"]+)"/g)];
+    const headings = [...markup.matchAll(/<h3 class="ui-guide-heading"><img class="home-detail-icon" src="([^"]+)" alt=""(?: data-guide-art style="[^"]+")?><span data-i18n="home\.hunter\.([^"]+)"/g)];
     assert.deepEqual(headings.map(([, icon, heading]) => [heading, icon]), [
         ['upgrading', '/shell/images/mechanics/hunter.png'],
         ['reducingCosts', '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png'],
@@ -64,7 +64,7 @@ test('Hunter places each section icon before its label inside the shared heading
 test('Hunter places the resource refund section between the two discount sections', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
     const refundKey = definitions.find(stat => stat.id === 'hunter_upgrade_refund').key;
-    const sections = [...markup.matchAll(/<section class="home-detail-section">[\s\S]*?<\/section>/g)]
+    const sections = [...markup.matchAll(/<section class="ui-guide-section ui-guide-divider ui-guide-divider-before">[\s\S]*?<\/section>/g)]
         .map(([section]) => section);
     const refundIndex = sections.findIndex(section => section.includes('data-i18n="home.hunter.resourceRefund"'));
     assert.ok(refundIndex > 0);
@@ -72,15 +72,15 @@ test('Hunter places the resource refund section between the two discount section
     assert.match(sections[refundIndex + 1], /data-i18n="home.hunter.accumulatingDiscount"/);
     const refund = sections[refundIndex];
     assert.ok(refund.includes('data-i18n="home.hunter.resourceRefundCopy"'));
-    assert.ok(refund.includes(`class="home-text-link ui-contextual-link" href="/bonuses?b=${refundKey}"`));
+    assert.ok(refund.includes(`class="ui-contextual-link" href="/bonuses?b=${refundKey}"`));
     assert.ok(refund.includes('data-i18n="home.hunter.refundSources"'));
 });
 
 test('Hunter uses the Drop Quantity chart structure and places the warning before the calculator paragraph', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
     const loot = renderHomepageDetailMarkup(homepageDetails['monster-loot'], definitions);
-    assert.match(loot, /<span>300<\/span>\s*<div class="home-detail-frequency-bar" aria-hidden="true" style="width: 100%"><\/div>\s*<span>×4<\/span>/);
-    const rows = [...markup.matchAll(/class="home-detail-frequency-row">\s*<span data-home-hunter-day="(\d+)"><\/span>\s*<div class="home-detail-frequency-bar" aria-hidden="true" style="width: (\d+)%"><\/div>\s*<span>(\d+)%<\/span>/g)];
+    assert.match(loot, /<span>300<\/span>\s*<div class="ui-bar" aria-hidden="true" style="width: 100%"><\/div>\s*<span>×4<\/span>/);
+    const rows = [...markup.matchAll(/class="home-detail-frequency-row">\s*<span data-home-hunter-day="(\d+)"><\/span>\s*<div class="ui-bar" aria-hidden="true" style="width: (\d+)%"><\/div>\s*<span>(\d+)%<\/span>/g)];
     const costs = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 1];
     assert.deepEqual(rows.map(([, day, width, value]) => [Number(day), Number(width), Number(value)]),
         costs.map((cost, day) => [day, cost, cost]));
@@ -96,7 +96,7 @@ test('Hunter uses the Drop Quantity chart structure and places the warning befor
         assert.ok(position > previous, section);
         previous = position;
     }
-    assert.match(markup, /<\/section><section class="home-detail-mode ui-surface-panel ui-surface-radius-sm"><p>\s*<span[^>]*>⚠<\/span>\s*<strong data-i18n="home.hunter.warning"/);
+    assert.match(markup, /<\/section><section class="ui-guide-panel ui-guide-panel-flow"><p>\s*<span[^>]*>⚠<\/span>\s*<strong data-i18n="home.hunter.warning"/);
 });
 
 test('Hunter copy uses the game terminology in both languages', () => {

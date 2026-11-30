@@ -27,8 +27,8 @@ test('Camp opens from its mechanics card and preserves the template section and 
         reference, ...buildings.map(id => reference + '&is=' + id), reference,
         '/bonuses?v=b&b=ccat&c=w', reference, reference, reference + '&is=cpstore', '/tools?x=c'
     ]);
-    assert.equal((markup.match(/class="home-text-link ui-contextual-link ui-contextual-link-plain"/g) ?? []).length, 14);
-    assert.match(markup, /home-calculator-link ui-link-arrow/);
+    assert.equal((markup.match(/class="ui-contextual-link"/g) ?? []).length, 14);
+    assert.match(markup, /class="ui-calculator-link" href="\/tools\?x=c" data-shell-link><svg\b/);
 });
 
 test('Camp diagrams keep the independent constraints, valid sprites, and unlocked slot counts in both locales', () => {
@@ -60,7 +60,6 @@ test('Camp diagrams keep the independent constraints, valid sprites, and unlocke
             const headings = [...markup.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map(([, heading]) => heading);
             assert.ok(headings.every(heading => !heading.includes('ui-guide-sprite-diagram')));
             assert.ok(markup.includes('ui-guide-sprite-diagram'));
-            assert.equal((markup.match(/class="ui-guide-divider home-camp-effect"/g) ?? []).length, 5);
             assert.doesNotMatch(markup, /camp_active_cat\.png/);
             const fish = section('fish');
             assert.deepEqual([...fish.matchAll(/ui-guide-divider home-camp-fish">([\s\S]*?)(?=ui-guide-divider home-camp-fish"|fishDetails)/g)]
@@ -85,4 +84,54 @@ test('Camp applies enlarged typography only to explicit diagram labels', () => {
     ]);
     assert.equal((markup.match(/ui-diagram-text/g) ?? []).length, labels.length);
     assert.match(markup, /<p class="ui-guide-accent"><span aria-hidden="true">⚠<\/span>\s*<span data-i18n="home\.camp\.fullWarning"/);
+});
+
+
+test('Camp building effects use the optimization guide arrows and text spacing in both locales', () => {
+    for (const locale of ['en', 'ru']) {
+        setLocale(locale);
+        try {
+            const guide = renderHomepageDetailMarkup(homepageDetails['optimize-camp'], []);
+            const marker = guide.match(/<svg\b[^>]*data-arrow="up"[^>]*>[\s\S]*?<\/svg>(?=<span data-i18n="home\.optimizeCamp\.buildingLevel")/)?.[0];
+            assert.ok(marker);
+
+            const table = render().match(/<table class="ui-comparison-table ui-comparison-table-mobile-compact home-camp-effect">([\s\S]*?)<\/table>/)?.[1];
+            assert.ok(table);
+            const rows = [...table.matchAll(/<tr><th>([\s\S]*?)<\/th><td>([\s\S]*?)<\/td><\/tr>/g)];
+            const buildings = ['Town Hall', 'Tavern', 'Storehouse', 'Housing', null];
+            const effects = ['hall', 'tavern', 'store', 'house', 'hunt'];
+            assert.equal(rows.length, buildings.length);
+            rows.forEach(([, heading, effect], index) => {
+                const building = buildings[index];
+                assert.ok(heading.includes(building ? gameTerm('display', building) : 'data-i18n="home.camp.production"'));
+                assert.ok(heading.includes('ui-guide-info-row'));
+                assert.ok(effect.startsWith(marker + '<span data-i18n="home.camp.' + effects[index] + 'Effect">'));
+            });
+        } finally {
+            setLocale('en');
+        }
+    }
+});
+
+
+test('Camp flow and assignment arrows reuse the optimization guide arrow in both locales', () => {
+    for (const locale of ['en', 'ru']) {
+        setLocale(locale);
+        try {
+            const guide = renderHomepageDetailMarkup(homepageDetails['optimize-camp'], []);
+            const rightArrowPattern = /<svg\b[^>]*data-arrow="right"[^>]*><path[^>]*\/><\/svg>/g;
+            const rightArrow = guide.match(rightArrowPattern)?.[0];
+            assert.ok(rightArrow);
+            const downArrow = rightArrow
+                .replace('ui-diagram-arrow-right', 'ui-diagram-arrow-down')
+                .replace('data-arrow="right"', 'data-arrow="down"')
+                .replace('/></svg>', ' transform="rotate(90 6 5)"/></svg>');
+            const markup = render();
+            assert.deepEqual(markup.match(rightArrowPattern), Array(4).fill(rightArrow));
+            const assignments = [...markup.matchAll(/camp-cat-[a-z]+\.png"[^>]*>(<svg\b[^>]*data-arrow="down"[^>]*><path[^>]*\/><\/svg>)<img[^>]*materials\/act1\//g)];
+            assert.deepEqual(assignments.map(([, arrow]) => arrow), Array(6).fill(downArrow));
+        } finally {
+            setLocale('en');
+        }
+    }
 });

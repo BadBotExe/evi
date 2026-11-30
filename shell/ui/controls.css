@@ -38,7 +38,7 @@
 .ui-field-label,
 .engineering-field-label {
     color: var(--hint);
-    font-size: 0.78rem;
+    font-size: var(--ui-min-text-size);
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -52,7 +52,7 @@
     cursor: pointer;
     color: var(--gold-lt);
     background: rgba(200, 160, 32, 0.08);
-    font-size: 0.76rem;
+    font-size: var(--ui-min-text-size);
     font-weight: 800;
     text-transform: uppercase;
     font-family: inherit;
@@ -186,20 +186,46 @@ select.tools-input-filled option {
     cursor: pointer;
 }
 
-a.ui-contextual-link-plain,
-.ui-guide a.ui-contextual-link {
+:is(a, button):is(.ui-contextual-link, .ui-stat-link, .ui-calculator-link) {
     color: var(--link-accent);
     text-decoration: none;
+    text-underline-offset: 0.18em;
 }
 
-a.ui-contextual-link-plain:is(:hover, :focus-visible),
-.ui-guide a.ui-contextual-link:is(:hover, :focus-visible) {
+:is(a, button).ui-calculator-link {
+    color: var(--tool-link-accent);
+}
+
+:is(a, button):is(.ui-contextual-link, .ui-stat-link, .ui-calculator-link):is(:hover, :focus-visible) {
     text-decoration: underline;
 }
 
-.ui-link-arrow::after,
+:is(a, button):is(.ui-contextual-link, .ui-stat-link, .ui-calculator-link):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 .ui-contextual-link::after {
     content: "\00a0\2192" / "";
+}
+
+.ui-calculator-link {
+    display: inline-grid;
+    grid-template-columns: var(--guide-inline-icon-size) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--guide-inline-icon-gap);
+}
+
+.ui-calculator-link > svg {
+    inline-size: var(--guide-inline-icon-size);
+    block-size: var(--guide-inline-icon-size);
+    align-self: start;
+    margin-block-start: 0.125rem;
+}
+
+.ui-calculator-link:is(:hover, :focus-visible) > span {
+    text-decoration: underline;
 }
 
 .ui-button-text {

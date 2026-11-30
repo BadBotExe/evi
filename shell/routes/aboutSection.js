@@ -2,6 +2,7 @@ import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
+import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js';
 import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
@@ -63,8 +64,10 @@ function linkAttributes(destination, shellNavigation = true) {
     return `href="${escapeMarkup(destination.href)}" data-shell-link${route}`;
 }
 
-function renderLink(destination, classes, shellNavigation, icon = '') {
-    return `<a class="${classes}" ${linkAttributes(destination, shellNavigation)}>${icon}${labelMarkup(destination)}</a>`;
+function renderLink(destination, classes, {
+    shellNavigation, content = labelMarkup(destination), icon = '', attributes = ''
+} = {}) {
+    return `<a class="${classes}" ${linkAttributes(destination, shellNavigation)}${attributes}>${icon}${content}</a>`;
 }
 
 export function hasHomepageOverlay(card) {
@@ -84,7 +87,7 @@ function renderCard(card, sectionIndex, cardIndex) {
     const attributes = hasOverlay
         ? `type="button" aria-haspopup="dialog" aria-expanded="false" data-home-card="${sectionIndex}:${cardIndex}"${card.detail ? ` data-home-detail="${card.detail}"` : ''}`
         : linkAttributes(card.primary);
-    return `<${tag} class="home-card ui-surface-link ui-surface-radius-sm" ${attributes}>
+    return `<${tag} class="home-card ui-surface-link ui-surface-radius-sm${hasOverlay ? '' : ' ui-contextual-link'}" ${attributes}>
         ${renderIcon(card.icon)}
         <span class="home-card-text">
             ${labelMarkup(card, 'strong')}
@@ -98,31 +101,34 @@ function renderStatLinks(card, definitions, failed = false) {
     const links = failed
         ? [{ label: 'home.statsUnavailable', href: '/bonuses' }]
         : card.stats.map(id => bonusDestination(id, definitions)).filter(Boolean);
-    return renderTextLinks(links, 'home-text-link home-stat-link');
+    return links.map(link => `<li>${renderLink(link, 'ui-stat-link')}</li>`).join('');
 }
 
-function renderTextLinks(links, classes) {
-    return links.map(link => `<li>${renderLink(link, classes)}</li>`).join('');
+function isCalculatorLink({ href }) {
+    return href.startsWith('/tools?');
 }
 
-const contextualLink = 'home-text-link ui-contextual-link';
-
-function renderResourceLink(link, showCalculatorIcon = false, trailingArrow = false) {
-    if (!link.href.startsWith('/tools?')) {
-        return renderLink(link, link.plain ? contextualLink + ' ui-contextual-link-plain' : contextualLink);
-    }
-    const icon = showCalculatorIcon ? '<span class="home-calculator-icon" aria-hidden="true">🧮</span>' : '';
-    const classes = trailingArrow ? 'home-text-link home-calculator-link ui-link-arrow' : 'home-text-link home-calculator-link';
-    return renderLink(link, classes, true, icon);
+function renderCalculatorLink(link, options) {
+    return renderLink(link, 'ui-calculator-link', { ...options, icon: renderCalculatorIcon() });
 }
 
-function renderResourceItem(link, showCalculatorIcon = false) {
-    return `<li>${renderResourceLink(link, showCalculatorIcon)}${link.note
+function renderResourceLink(link, options) {
+    return isCalculatorLink(link)
+        ? renderCalculatorLink(link, options)
+        : renderLink(link, 'ui-contextual-link', options);
+}
+
+function renderDetailResource(link) {
+    return `<div class="home-detail-resource">${renderGuideDestination(link)}</div>`;
+}
+
+function renderResourceItem(link) {
+    return `<li>${renderResourceLink(link)}${link.note
         ? ` <span class="home-link-note">${labelMarkup({ label: link.note })}</span>` : ''}</li>`;
 }
 
 function renderGoalDetailTrigger(card) {
-    return `<button type="button" class="home-detail-trigger ${contextualLink} ui-button-text" data-home-detail="${card.detail}"
+    return `<button type="button" class="home-detail-trigger ui-contextual-link ui-button-text" data-home-detail="${card.detail}"
         aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
         ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></button>`;
 }
@@ -136,7 +142,7 @@ function renderDetailedGoal(card) {
         ${labelMarkup({ label: card.description }, 'p')}
         ${renderGoalDetailTrigger(card)}
         <div class="home-goal-pilot-divider" aria-hidden="true"></div>
-        ${renderResourceLink(card.links[0], true)}
+        ${renderResourceLink(card.links[0])}
     </article>`;
 }
 
@@ -153,7 +159,7 @@ function renderGoal(card, index, definitions) {
         ${labelMarkup({ label: card.description }, 'p')}
         ${stats}
         <ul class="home-goal-links">
-            ${card.links.map(link => renderResourceItem(link, true)).join('')}
+            ${card.links.map(renderResourceItem).join('')}
         </ul>
     </article>`;
 }
@@ -163,7 +169,7 @@ const compactLink = 'home-compact-link ui-button-surface ui-button-action';
 function renderLinkSection({ id, links, shellNavigation }) {
     return `<section class="ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
         <h2 data-i18n="home.${id}"></h2>
-        <div class="home-link-grid">${links.map(link => renderLink(link, compactLink, shellNavigation)).join('')}</div>
+        <div class="home-link-grid">${links.map(link => renderLink(link, `${compactLink} ui-contextual-link`, { shellNavigation })).join('')}</div>
     </section>`;
 }
 
@@ -236,21 +242,21 @@ async function enhanceHomepageIcons(mount) {
     }));
 }
 
-function renderOverlayGroup(label, listClass, links) {
+function renderOverlayGroup(label, listClass, links, divided = false) {
     if (!links) return '';
-    return `<section>
-        <h4 data-i18n="${label}"></h4>
+    return `<section${divided ? ' class="ui-guide-divider ui-guide-divider-before"' : ''}>
+        ${renderDetailHeading(label, null, { tag: 'h4' })}
         <ul class="${listClass}" role="list">${links}</ul>
     </section>`;
 }
 
 export function renderMechanicsOverlayMarkup(card, definitions, failed = false) {
     const destinations = [card.primary, ...(card.related ?? [])].filter(Boolean);
-    const tools = destinations.map(link => `<li>${renderResourceLink(link)}</li>`).join('');
+    const tools = destinations.map(link => `<li>${renderGuideDestination(link)}</li>`).join('');
     const stats = card.stats?.length ? renderStatLinks(card, definitions, failed) : '';
     return `
         ${renderOverlayGroup('home.stats', 'home-overlay-stats', stats)}
-        ${renderOverlayGroup('home.related', 'home-overlay-links', tools)}
+        ${renderOverlayGroup('home.related', 'home-overlay-links', tools, Boolean(stats))}
     `;
 }
 
@@ -291,47 +297,118 @@ const detailSprites = {
     woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png'
 };
 
+function renderCalculatorIcon(attributes = '') {
+    return renderGuideVector('calculator', attributes);
+}
+
 function renderDetailIcon(icon) {
-    if (icon === 'classGuide') {
-        return '<span aria-hidden="true">⚔</span>';
-    }
-    if (icon === 'calculator') {
-        return '<svg class="home-detail-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/></svg>';
-    }
-    return `<img class="home-detail-icon" src="${detailSprites[icon]}" alt="">`;
+    if (icon === 'calculator') return renderCalculatorIcon(' class="home-detail-icon"');
+    const src = detailSprites[icon];
+    return `<img class="home-detail-icon" src="${src}" alt=""${guideArtAttributes(src)}>`;
 }
 
 function renderDetailChecks(checks) {
-    return `<div class="home-detail-checks">${checks.map(([label, positive]) => `
-        <div>
-            <svg class="home-detail-mark ${positive ? 'is-positive' : 'is-negative'}" viewBox="0 0 16 16" aria-hidden="true"
+    return `<div class="home-detail-checks">${checks.map(([label, positive], index) => `
+        <div${index === 0 ? ' class="ui-guide-divider ui-guide-divider-before"' : ''}>
+            <svg class="ui-guide-inline-icon ${positive ? 'ui-guide-positive' : 'ui-guide-critical'}" viewBox="0 0 16 16" aria-hidden="true"
                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${positive ? 'M3 8l3 3 7-7' : 'M4 4l8 8m0-8-8 8'}"/></svg>
             ${labelMarkup({ label })}
         </div>`).join('')}</div>`;
 }
 
+function guideArtAttributes(src) {
+    const fit = getGuideSpriteFit(src);
+    if (!fit || (fit.scale === 1 && fit.x === 0 && fit.y === 0)) return '';
+    return guideArtStyle(fit);
+}
+
+function guideArtStyle({ scale, x, y }, suffix = '') {
+    return ` data-guide-art style="--guide-art-scale:${scale.toFixed(6)};--guide-art-x:${x.toFixed(6)}%;--guide-art-y:${y.toFixed(6)}%${suffix}"`;
+}
+
 function renderGuideSprite(src, variant, alt = '') {
-    const sizeClass = variant === 'diagram' ? ' ui-guide-sprite-diagram' : '';
-    return `<img class="ui-guide-sprite${sizeClass}" src="${escapeMarkup(src)}" alt="${escapeMarkup(alt)}">`;
+    const sizeClass = variant ? ` ui-guide-sprite-${variant}` : '';
+    return `<img class="ui-guide-sprite${sizeClass}" src="${escapeMarkup(src)}" alt="${escapeMarkup(alt)}"${guideArtAttributes(src)}>`;
 }
 
-function renderDetailHeading(label, icon, { image, localized = false, variant = 'home-detail-heading' } = {}) {
-    const graphic = image ?? (icon ? renderDetailIcon(icon) : '');
-    return `<h3 class="${variant}">${graphic}${labelMarkup({ label, localized })}</h3>`;
+const diagramArrowGraphics = {
+    guide: {
+        width: 12, height: 10,
+        paths: { up: 'M6 8V2m-3 3 3-3 3 3', right: 'M2 5h8M7 2l3 3-3 3', rising: 'm3 8 6-6M5 2h4v4' }
+    },
+    rune: { width: 14, height: 12, paths: { right: 'M1 6h11m-4-4 4 4-4 4' } }
+};
+
+const diagramArrowFits = {
+    guide: { up: [1.5, 0], right: [12 / 9.5, 0], rising: [1.5, 0] },
+    rune: { right: [14 / 12.5, 50 / 14] }
+};
+
+function renderDiagramArrow(direction, { graphic = 'guide', color, spaced = false, position } = {}) {
+    const { width, height, paths } = diagramArrowGraphics[graphic];
+    const shape = direction === 'down' ? 'right' : direction;
+    const [scale, offset] = diagramArrowFits[graphic][shape];
+    const rotation = direction === 'down' ? ` transform="rotate(90 ${width / 2} ${height / 2})"` : '';
+    const spacing = spaced ? ';margin-inline-end: 4.125px' : '';
+    const placement = position
+        ? ` x="${position.x - width / 2}" y="${position.y - height / 2}"`
+        : ` class="ui-diagram-arrow ui-diagram-arrow-${direction}"`;
+    const fit = position ? '' : guideArtStyle({ scale, x: offset, y: 0 }, spacing);
+    const strokeColor = color ?? (shape === 'right' ? 'var(--tool-link-accent)' : 'var(--guide-positive)');
+    const strokeWidth = shape === 'right' ? '1.5' : '2';
+    return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${placement} aria-hidden="true" focusable="false" data-arrow="${direction}"${fit} fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[shape]}"${rotation}/></svg>`;
 }
 
-function renderDetailPanel(content) {
-    return `<section class="home-detail-mode ui-surface-panel ui-surface-radius-sm">${content}</section>`;
+function renderDiagramFlow(steps, { classes = '', separator = '' } = {}) {
+    return `<div class="ui-diagram-flow${classes ? ' ' + classes : ''}">${steps.join(separator)}</div>`;
 }
 
-function renderDetailComparison(panels, definitions) {
-    return `<div class="home-detail-pair">${panels.map(({ heading, paragraph, inline, icon, checks, emphasis, emphasisCopy, resources = [] }) =>
+function renderDiagramStep(content, classes = '') {
+    return `<div class="ui-diagram-step${classes ? ' ' + classes : ''}">${content}</div>`;
+}
+
+function renderDetailHeading(label, icon, {
+    tag = 'h3', image, vector, localized = false,
+    content = labelMarkup({ label, localized }), subheading = false, inline = false
+} = {}) {
+    const graphic = image ?? (vector
+        ? `<span class="ui-guide-heading-symbol" aria-hidden="true">${renderGuideVector(vector)}</span>`
+        : icon ? renderDetailIcon(icon) : '');
+    const body = inline ? `<span>${graphic}${graphic ? ' ' : ''}${content}</span>` : graphic + content;
+    return `<${tag} class="ui-guide-heading${subheading ? ' ui-guide-subheading' : ''}">${body}</${tag}>`;
+}
+
+function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel-flow', definitions, failed } = {}) {
+    if (typeof content === 'string') {
+        return `<${tag} class="ui-guide-panel ${classes}">${content}</${tag}>`;
+    }
+
+    const detail = content;
+    const context = {
+        sectionStack: detail.sectionStack,
+        stackComparisonOnMobile: detail.title === 'display:Mining' || detail.stackComparisonOnMobile,
+        visuals: guideVisuals
+    };
+    if (detail.visuals) {
+        context.visuals = detail.visuals({
+            labelMarkup, renderGuideSprite, renderDiagramArrow, renderDiagramFlow, renderDiagramStep, renderDiagramCanvas, escapeMarkup
+        });
+    }
+    const unavailable = failed && detail.showStatsUnavailable !== false
+        ? renderResourceLink({ label: 'home.statsUnavailable', href: '/bonuses' })
+        : '';
+    const blocks = detail.blocks.map(block => renderDetailBlock(block, definitions, context)).join('');
+    return `<article class="${detail.articleClasses ?? 'home-detail-article'}">${unavailable}${blocks}</article>`;
+}
+
+function renderDetailComparison(panels, definitions, stackOnMobile) {
+    return `<div class="ui-guide-pair ui-guide-pair-spaced${stackOnMobile ? ' ui-guide-pair-collapse' : ''}">${panels.map(({ heading, paragraph, inline, icon, checks, emphasis, emphasisCopy, resources = [] }) =>
         renderDetailPanel(`
             ${renderDetailHeading(heading, icon)}
             ${inline ? renderDetailInline(inline, definitions) : labelMarkup({ label: paragraph }, 'p')}
             ${emphasis ? `<p>${labelMarkup({ label: emphasis }, 'strong')}${emphasisCopy ? ` ${labelMarkup({ label: emphasisCopy })}` : ''}</p>` : ''}
             ${checks ? renderDetailChecks(checks) : ''}
-            ${resources.map(link => renderResourceLink(link)).join('')}
+            ${resources.map(link => renderGuideDestination(link)).join('')}
         `)).join('')}</div>`;
 }
 
@@ -339,7 +416,7 @@ function renderDetailStat(id, definitions) {
     const label = `stat:${id}`;
     const destination = bonusDestination(id, definitions);
     return destination
-        ? renderLink({ ...destination, label, displayLabel: false }, 'home-text-link home-stat-link')
+        ? renderLink({ ...destination, label, displayLabel: false }, 'ui-stat-link')
         : labelMarkup({ label });
 }
 
@@ -347,14 +424,15 @@ function renderDetailStatGroup(stats, definitions) {
     return `<div class="home-detail-stat-links">${stats.map(id => renderDetailStat(id, definitions)).join('')}</div>`;
 }
 
-function renderDetailInline({ before, link, stat, after, punctuation = '', parts }, definitions) {
+function renderDetailInline({ before, link, linkOnly, stat, after, punctuation = '', parts }, definitions) {
     if (parts) {
         return `<p>${parts.map(part => typeof part === 'string'
             ? labelMarkup({ label: part })
-            : renderLink(part, 'home-text-link')).join('')}</p>`;
+            : renderGuideDestination(part, { inline: true })).join('')}</p>`;
     }
+    const renderInlineLink = linkOnly ? renderResourceLink : renderGuideDestination;
     return `<p>${before ? labelMarkup({ label: before }) : ''}${link
-        ? renderResourceLink(link)
+        ? renderInlineLink(link, { inline: true })
         : renderDetailStat(stat, definitions)}${after ? labelMarkup({ label: after }) : ''}${punctuation}</p>`;
 }
 
@@ -364,25 +442,25 @@ function renderDropFrequencies(rows, {
     rowValue = frequency => `×${frequency}`
 } = {}) {
     const max = Math.max(...rows.map(([, frequency]) => frequency));
-    return `<div class="home-detail-frequencies">
+    return `<div class="home-detail-frequencies ui-guide-divider ui-guide-divider-before">
         <div class="home-detail-frequency-label">
             ${labels.map(label => labelMarkup({ label })).join(' / ')}
         </div>
         ${rows.map(([quantity, frequency]) => `<div class="home-detail-frequency-row">
             ${rowLabel(quantity)}
-            <div class="home-detail-frequency-bar" aria-hidden="true" style="width: ${frequency / max * 100}%"></div>
+            <div class="ui-bar" aria-hidden="true" style="width: ${frequency / max * 100}%"></div>
             <span>${rowValue(frequency)}</span>
         </div>`).join('')}
     </div>`;
 }
 
 function renderStackedDetailPanels(panels, definitions) {
-    return `<div class="home-detail-stack">${panels.map(({ heading, icon, entries = [], frequencies, paragraphs = [], resources = [] }) =>
+    return `<div class="ui-guide-stack">${panels.map(({ heading, icon, entries = [], frequencies, paragraphs = [], resources = [] }) =>
         renderDetailPanel(`
             ${heading ? renderDetailHeading(heading, icon) : ''}
             ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
-            ${resources.length ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
-            ${entries.map(({ stat, copy }) => `<div class="home-detail-panel-entry">
+            ${resources.length ? `<div class="ui-guide-stack">${resources.map(link => renderGuideDestination(link)).join('')}</div>` : ''}
+            ${entries.map(({ stat, copy }, index) => `<div class="home-detail-panel-entry${index ? ' ui-guide-divider ui-guide-divider-before' : ''}">
                 ${renderDetailStat(stat, definitions)}
                 ${labelMarkup({ label: copy }, 'p')}
             </div>`).join('')}
@@ -390,23 +468,34 @@ function renderStackedDetailPanels(panels, definitions) {
         `)).join('')}</div>`;
 }
 
+function renderDiagramCanvas(graphic, labels = '', classes = '') {
+    return `<div class="ui-diagram-scroll"><div class="ui-diagram-canvas${classes ? ' ' + classes : ''}">${graphic}${
+        labels ? `<div aria-hidden="true">${labels}</div>` : ''
+    }</div></div>`;
+}
+
+function renderDiagramLabel(content, x, y, classes = '') {
+    return `<span class="ui-diagram-label${classes ? ' ' + classes : ''}" style="--diagram-x:${x}%;--diagram-y:${y}%">${content}</span>`;
+}
+
 function renderHitChart(hits, required, mode, copyPrefix) {
     const online = mode === 'online';
     const baseline = online ? 100 : 70;
     const height = online ? 126 : 90;
     const threshold = baseline - required / 2;
-    return `<svg class="home-detail-hit-chart" viewBox="0 0 320 ${height}" role="img"
-        data-i18n-aria-label="${copyPrefix}.${mode}Chart">
-        ${hits.map((power, index) => `<rect x="${20 + index * 78}" y="${baseline - power / 2}"
-            width="46" height="${power / 2}" rx="3" class="${power >= required ? 'is-sufficient' : ''}"/>`).join('')}
-        <path class="home-detail-threshold" d="M5 ${threshold}H315"/>
-        <g text-anchor="middle">${hits.map((power, index) => {
-            const x = 43 + index * 78;
-            const label = index === 2 ? 'criticalHit' : 'normalHit';
-            return `<text x="${x}" y="${baseline - power / 2 - 6}">${power}</text>
-                ${online ? `<text x="${x}" y="117" data-i18n="home.mining.${label}"></text>` : ''}`;
-        }).join('')}</g>
-    </svg>`;
+    const labels = hits.map((power, index) => {
+        const x = (43 + index * 78) / 320 * 100;
+        const name = index === 2 ? 'criticalHit' : 'normalHit';
+        return renderDiagramLabel(power, x, (baseline - power / 2 - 6) / height * 100) +
+            (online ? renderDiagramLabel(labelMarkup({ label: `home.mining.${name}` }), x, 117 / height * 100,
+                'ui-diagram-label-caption') : '');
+    }).join('');
+    return renderDiagramCanvas(`<svg class="home-detail-hit-chart" viewBox="0 0 320 ${height}" role="img"
+            data-i18n-aria-label="${copyPrefix}.${mode}Chart">
+            ${hits.map((power, index) => `<rect x="${20 + index * 78}" y="${baseline - power / 2}"
+                width="46" height="${power / 2}" rx="3" class="${power >= required ? 'is-sufficient' : ''}"/>`).join('')}
+            <path class="home-detail-threshold" d="M5 ${threshold}H315"/>
+        </svg>`, labels, 'home-detail-hit-figure');
 }
 
 function renderHitExample({ required, base, critChance, critical, labels: copyPrefix = 'home.mining' }) {
@@ -430,20 +519,21 @@ function renderHitExample({ required, base, critChance, critical, labels: copyPr
     `)}</div>`;
 }
 
-function renderDetailTool(tool) {
-    if (tool.iconInLink) {
-        return `<div class="home-detail-tool-inline">
-            ${renderResourceLink(tool, true)}
-            ${tool.note ? labelMarkup({ label: tool.note }, 'p') : ''}
-        </div>`;
-    }
-    return `<div class="home-detail-tool">
-        ${renderDetailIcon(tool.icon ?? 'calculator')}
-        <div>
-            ${renderResourceLink(tool)}
-            ${tool.note ? labelMarkup({ label: tool.note }, 'p') : ''}
-        </div>
-    </div>`;
+function renderDetailTool(tool, { inline = false } = {}) {
+    const description = tool.note ?? tool.toolDescription;
+    if (!description) throw new Error('Guide tool needs a localized description: ' + tool.href);
+    const note = labelMarkup({ label: description, localized: true });
+    const shape = inline ? 'span' : 'div';
+    const classes = ['ui-guide-tool'];
+    if (inline) classes.push('ui-guide-tool-inline');
+    if (isCalculatorLink(tool)) classes.push('ui-guide-tool-calculator');
+    else if (tool.icon) classes.push('ui-guide-tool-with-icon');
+    const icon = !isCalculatorLink(tool) && tool.icon ? renderDetailIcon(tool.icon) : '';
+    return `<${shape} class="${classes.join(' ')}">${icon}${renderResourceLink(tool)}<span class="ui-guide-tool-description">${note}</span></${shape}>`;
+}
+
+function renderGuideDestination(link, options) {
+    return isCalculatorLink(link) ? renderDetailTool(link, options) : renderResourceLink(link);
 }
 
 function renderHunterDiscount({ rows, calculator }, definitions) {
@@ -453,7 +543,7 @@ function renderHunterDiscount({ rows, calculator }, definitions) {
         rowValue: cost => `${cost}%`
     });
     const warning = renderDetailWarning(['home.hunter.warning', 'home.hunter.reset']);
-    return `<div class="home-detail-stack home-detail-hunter-discount">${renderDetailPanel(chart)}${warning}
+    return `<div class="ui-guide-stack home-detail-hunter-discount">${renderDetailPanel(chart)}${warning}
         ${renderDetailInline(calculator, definitions)}
     </div>`;
 }
@@ -462,17 +552,19 @@ function renderDetailWarning([heading, description], separateIcon = false) {
     const icon = '<span aria-hidden="true" style="color: var(--gold-lt)">⚠</span>';
     const copy = `${labelMarkup({ label: heading }, 'strong')} ${labelMarkup({ label: description })}`;
     return renderDetailPanel(separateIcon
-        ? `<div class="ui-panel-with-icon">${icon}<p>${copy}</p></div>`
-        : `<p>${icon} ${copy}</p>`);
+        ? `<div class="ui-panel-with-icon ui-guide-info-row">${icon}<p>${copy}</p></div>`
+        : `<p>${icon} ${copy}</p>`, {
+        classes: separateIcon ? 'ui-guide-panel-flow ui-guide-panel-inset' : 'ui-guide-panel-flow'
+    });
 }
 
 function renderResourceChain(resources) {
     return renderDetailPanel(`<ol class="ui-resource-chain" role="list">
         ${resources.map(id => `<li class="ui-surface-row ui-surface-radius-sm">
-            ${renderIcon(['', null, `/items/images/engineer/${id}.png`])}
+            ${renderGuideSprite(`/items/images/engineer/${id}.png`, 'diagram')}
             ${labelMarkup({ label: `item:${id}` })}
         </li>`).join('')}
-    </ol>`);
+    </ol>`, { classes: 'ui-guide-panel-flow ui-guide-panel-inset' });
 }
 
 function renderBalanceExample({ heading, production, spent }) {
@@ -485,32 +577,106 @@ function renderBalanceExample({ heading, production, spent }) {
                 const copy = total ? t('home.engineering.hourly', { value }) : value;
                 return `<div${total ? ' class="ui-numeric-total"' : ''}>
                     ${labelMarkup({ label: `home.engineering.${label}` }, 'dt')}
-                    <dd class="${amount < 0 ? 'is-negative' : 'is-positive'}"${total ? ` data-home-hourly-value="${value}"` : ''}>${escapeMarkup(copy)}</dd>
+                    <dd class="${amount < 0 ? 'ui-guide-critical' : 'ui-guide-positive'}"${total ? ` data-home-hourly-value="${value}"` : ''}>${escapeMarkup(copy)}</dd>
                 </div>`;
             }).join('')}
-        </dl>`);
+        </dl>`, { classes: 'ui-guide-panel-flow ui-guide-panel-inset' });
 }
 
-function renderDetailBlock(block, definitions) {
+function renderGuideTerm([family, id, fallback]) {
+    return gameTerm(family, id, fallback ? translateLabel(fallback) : undefined);
+}
+
+function renderGuideText(label, params = {}) {
+    const terms = Object.fromEntries(Object.entries(params).map(([key, term]) => [key, renderGuideTerm(term)]));
+    return escapeMarkup(t(label, terms));
+}
+
+function wrapGuideContent(content, { tag, classes, style }) {
+    if (!tag) return content;
+    return `<${tag}${classes ? ` class="${classes}"` : ''}${style ? ` style="${style}"` : ''}>${content}</${tag}>`;
+}
+
+function renderDetailLeaf(block, definitions, context) {
+    if (typeof block === 'string') return block;
+    if (block.text) {
+        return block.plain
+            ? wrapGuideContent(renderGuideText(block.text, block.params), block)
+            : labelMarkup({ label: block.text, localized: block.localized }, block.tag);
+    }
+    if (block.translated) return wrapGuideContent(escapeMarkup(translateLabel(block.translated)), block);
+    if (block.term) return wrapGuideContent(escapeMarkup(renderGuideTerm(block.term)), block);
+    if (block.symbol) {
+        const classes = block.classes ? ` class="${block.classes}"` : '';
+        return `<span${classes} aria-hidden="true">${block.symbol}</span>`;
+    }
+    if (block.sprite) return renderGuideSprite(block.sprite.src, block.sprite.variant);
+    if (block.visual) return context.visuals[block.visual](block.data, definitions);
+    if (block.divider) return `<hr class="ui-guide-divider"${block.style ? ` style="${block.style}"` : ''}>`;
+    if (block.resourceBox) {
+        const resource = block.resourceBox;
+        const href = resource.stat
+            ? `/bonuses?v=b&${bonusDestination(resource.stat, definitions)?.href.split('?')[1] ?? `b=${resource.fallback}`}&c=w`
+            : resource.href;
+        return renderDetailResource({ ...resource, href });
+    }
+
+    return undefined;
+}
+
+function renderDetailBlock(block, definitions, context) {
+    const leaf = renderDetailLeaf(block, definitions, context);
+    if (leaf !== undefined) return leaf;
+
+    const content = block.parts
+        ? block.parts.map(part => renderDetailBlock(part, definitions, context)).join('')
+        : renderDetailBlockContent(block, definitions, context);
+    if (block.parts && block.resource) return renderResourceLink(block.resource, { content });
+
+    const { heading, sideIcon, icon, opening, divided, panel, group } = block;
+    const headingMarkup = typeof heading === 'object'
+        ? renderDetailHeading(heading.label, heading.icon, {
+            tag: heading.tag, vector: heading.vector, localized: heading.localized,
+            subheading: heading.subheading, inline: heading.inline,
+            image: heading.image ? renderDetailBlock(heading.image, definitions, context) : undefined,
+            content: heading.plain ? renderGuideText(heading.label) : undefined
+        })
+        : heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
+    const body = headingMarkup + content;
+    if (panel) return renderDetailPanel(body, panel);
+    if (group) return wrapGuideContent(body, group);
+    if (sideIcon) {
+        return `<section class="ui-guide-section home-detail-with-icon ui-guide-divider ui-guide-divider-before">
+            ${headingMarkup}
+            <div class="home-detail-section-copy">${content}</div>
+        </section>`;
+    }
+    if (!divided) {
+        if (heading && icon) return `<section class="ui-guide-section ui-guide-section-opening">${body}</section>`;
+        return opening ? `<section>${body}</section>` : body;
+    }
+    const stack = context.sectionStack ? ' ui-guide-stack ui-guide-stack-tight' : '';
+    return `<section class="ui-guide-section${stack} ui-guide-divider ui-guide-divider-before">${body}</section>`;
+}
+
+function renderDetailBlockContent(block, definitions, context) {
     const {
-        heading, paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
-        stackedPanels, groups, stats, statLinks, tool, tools, icon, sideIcon, divided, hunterDiscount,
-        opening, chain, warning, balance, list, overlayLink
+        paragraphs = [], inline, resource, resources, panels, afterPanels = [], hitExample,
+        stackedPanels, groups, stats, statLinks, tool, tools, hunterDiscount, chain, warning, balance, list, overlayLink
     } = block;
-    const headingMarkup = heading ? renderDetailHeading(heading, sideIcon ?? icon) : '';
-    const content = `
+    return `
         ${paragraphs.map(label => labelMarkup({ label }, 'p')).join('')}
         ${inline ? renderDetailInline(inline, definitions) : ''}
-        ${panels ? renderDetailComparison(panels, definitions) : ''}
+        ${panels ? renderDetailComparison(panels, definitions, context.stackComparisonOnMobile) : ''}
         ${chain ? renderResourceChain(chain) : ''}
         ${balance ? renderBalanceExample(balance) : ''}
         ${afterPanels.map(label => labelMarkup({ label }, 'p')).join('')}
         ${warning ? renderDetailWarning(warning, true) : ''}
         ${list ? `<ul class="ui-bulleted-list">${list.map(label => labelMarkup({ label }, 'li')).join('')}</ul>` : ''}
         ${hunterDiscount ? renderHunterDiscount(hunterDiscount, definitions) : ''}
-        ${resource ? renderResourceLink(resource) : ''}
+        ${resource ? renderGuideDestination(resource) : ''}
         ${overlayLink ? renderDetailOverlayLink(overlayLink) : ''}
-        ${resources ? `<div class="home-detail-stack">${resources.map(link => renderResourceLink(link)).join('')}</div>` : ''}
+        ${resources ? `<div class="ui-guide-stack">${resources.map(link => renderGuideDestination(link)).join('')}</div>` : ''}
         ${hitExample ? renderHitExample(hitExample) : ''}
         ${stackedPanels ? renderStackedDetailPanels(stackedPanels, definitions) : ''}
         ${groups ? groups.map(group => `<div class="home-detail-stat-group">
@@ -519,18 +685,9 @@ function renderDetailBlock(block, definitions) {
         </div>`).join('') : ''}
         ${stats ? renderDetailStatGroup(stats, definitions) : ''}
         ${statLinks ? `<div class="home-detail-stat-links">${statLinks.map(link =>
-            renderLink(link, 'home-text-link home-stat-link')).join('')}</div>` : ''}
+            renderLink(link, 'ui-stat-link')).join('')}</div>` : ''}
         ${tool ? renderDetailTool(tool) : ''}
-        ${tools ? `<div class="home-detail-stack">${tools.map(renderDetailTool).join('')}</div>` : ''}`;
-
-    if (sideIcon) {
-        return `<section class="home-detail-section home-detail-with-icon">
-            ${headingMarkup}
-            <div class="home-detail-section-copy">${content}</div>
-        </section>`;
-    }
-    if (opening) return `<section>${headingMarkup}${content}</section>`;
-    return divided ? `<section class="home-detail-section">${headingMarkup}${content}</section>` : headingMarkup + content;
+        ${tools ? `<div class="ui-guide-stack">${tools.map(renderDetailTool).join('')}</div>` : ''}`;
 }
 
 const curioRarities = [
@@ -545,7 +702,7 @@ function renderCurioPedestals() {
     return `<div class="home-curio-pedestals">${curioRarities.map(([, sprite], index) => `
         <div class="home-curio-pedestal ui-surface-panel ui-surface-radius-sm">
             <svg viewBox="0 0 48 54" aria-hidden="true">
-                <path d="M24 3L36 15 24 29 12 15Z" fill="#E6C888" fill-opacity=".25" stroke="#E6C888"/>
+                <path d="M24 3L36 15 24 29 12 15Z" fill="var(--tool-link-accent)" fill-opacity=".25" stroke="var(--tool-link-accent)"/>
                 <image href="/items/images/curio/${sprite}.png" x="14" y="5" width="20" height="20"/>
                 <path d="M8 33H40V38H33V46H40V51H8V46H15V38H8Z" fill="#697386" stroke="#A5ADBA"/>
             </svg>
@@ -553,120 +710,55 @@ function renderCurioPedestals() {
         </div>`).join('')}</div>`;
 }
 
-function renderCurioDetail(definitions) {
-    const copy = (key, params) => escapeMarkup(t(`home.curio.${key}`, params));
-    const paragraph = key => `<p>${copy(key)}</p>`;
-    const heading = (tag, key, icon) => `<${tag} class="home-detail-heading"><span class="home-curio-icon" aria-hidden="true">${icon}</span>${copy(key)}</${tag}>`;
-    const section = (key, icon, content) => `<section class="home-detail-section">${heading('h2', key, icon)}${content}</section>`;
-    const panel = (key, icon, content) => renderDetailPanel(heading('h3', key, icon) + content);
-    const resource = (key, href) => renderResourceLink({ label: `home.curio.${key}`, href });
-    const curios = () => resource('catalog', '/bonuses?v=i&iy=cu');
-    const statLink = (key, id, fallback) => {
-        const destination = bonusDestination(id, definitions);
-        const bonusQuery = destination?.href.split('?')[1] ?? `b=${fallback}`;
-        return resource(key, `/bonuses?v=b&${bonusQuery}&c=w`);
-    };
-
-    const fateSpiral = gameTerm('item', 'fate_spiral', translateLabel('Fate Spiral'));
-    const intro = `<p>${copy('introStart', { curios: gameTerm('display', 'Curios') })}<a class="home-text-link" ${linkAttributes({ href: '/items?i=fs' })}>${copy('fateSpirals', { fateSpiral })}</a>${copy('introEnd')}</p>`;
-    const rarity = renderDetailPanel(`<div class="home-curio-rarity">${curioRarities.map(([key]) => `
-        <div class="home-curio-rarity-${key}"><span aria-hidden="true">◇</span>${copy(key)}</div>`).join('')}</div>`);
-
-    const content = {
-        rarity: paragraph('rarityCopy') + rarity + curios(),
-        pedestals: paragraph('pedestalsCopy') + renderCurioPedestals(),
-        upgrading: paragraph('upgradingCopy') + `<div class="home-detail-pair">
-            ${panel('ascension', '▱', paragraph('ascensionCopy') + paragraph('ascensionRarity'))}
-            ${panel('leveling', '◉', paragraph('levelingCopy') + paragraph('levelingCost'))}
-        </div>` + paragraph('upgradesCatalog') + curios(),
-        production: paragraph('productionCopy') + statLink('production', 'curio_coins', 'ca') +
-            panel('capacity', '⚠', paragraph('capacityCopy') + statLink('capacitySources', 'curio_coin_capacity', 'cs')),
-        dismantling: paragraph('dismantlingCopy') + curios() + panel('essence', '♧', paragraph('essenceCopy'))
-    };
-
-    return `<article class="home-detail-article home-curio-detail ui-guide">
-        ${intro}
-        ${homepageDetails.curio.blocks.map(({ heading, icon }) => section(heading, icon, content[heading])).join('')}
-    </article>`;
-}
-
 const petDiagramSprite = '/items/images/pets/basic_bat.png';
 
-function renderPetTierProgression(tier, copy, sprite) {
+const petCopy = key => renderGuideText('home.pets.' + key);
+const petTier = () => escapeMarkup(gameTerm('petUi', 'pet_tier', t('home.pets.tier')));
+const petLevel = () => escapeMarkup(gameTerm('petUi', 'pet_level', t('home.pets.level')));
+const petSprite = src => renderGuideSprite(src, 'pixelated');
+
+function renderPetTierProgression() {
+    const tier = petTier();
     const cells = Array.from({ length: 6 }, (_, index) =>
-        `<div class="home-pets-tier">${sprite(petDiagramSprite)}${tier} ${index + 1}</div>`);
-    return renderDetailPanel(`
+        `<div class="ui-guide-cell ui-guide-cell-slim ui-diagram-centered ui-diagram-text home-pets-tier">${petSprite(petDiagramSprite)}${tier} ${index + 1}</div>`);
+    return `
         <div class="home-pets-tiers">${cells.join('')}</div>
         <svg viewBox="0 0 300 18" width="100%" aria-hidden="true">
             <path d="M5 5H288L298 9 288 13H5Z" fill="currentColor"/>
         </svg>
-        <div class="home-pets-ends"><span>${copy('minimum')}</span><span>${copy('maximum')}</span></div>
-    `);
+        <div class="home-pets-ends"><span>${petCopy('minimum')}</span><span>${petCopy('maximum')}</span></div>
+    `;
 }
 
-function renderPetUpgradeCycle(tier, level) {
+function renderPetUpgradeCycle() {
+    const tier = petTier();
+    const level = petLevel();
     const states = [[1, 1], [1, 50], [2, 1]];
-    return `<svg class="home-pets-cycle" viewBox="0 0 320 68" role="img"
-        aria-label="${states.map(([rank, xpLevel]) => `${tier} ${rank}, ${level} ${xpLevel}`).join('; ')}">
-        ${states.map(([rank, xpLevel], index) => `<g transform="translate(${112 * index})">
-            <rect x="1" y="4" width="94" height="60" rx="6"/>
-            <text class="home-pets-cycle-tier" x="48" y="27">${tier} ${rank}</text>
-            <text x="48" y="46">${level} ${xpLevel}</text>
-        </g>`).join('')}
-        <path d="M99 34h10 l-4 -4 m4 4 l-4 4 M211 34h10 l-4 -4 m4 4 l-4 4"/>
-    </svg>`;
+    const labels = states.map(([rank, xpLevel], index) => {
+        const x = (48 + 112 * index) / 320 * 100;
+        return renderDiagramLabel(`${tier} ${rank}`, x, 27 / 68 * 100, 'ui-diagram-label-accent ui-diagram-label-wide') +
+            renderDiagramLabel(`${level} ${xpLevel}`, x, 46 / 68 * 100, 'ui-diagram-label-wide');
+    }).join('');
+    return renderDiagramCanvas(`<svg class="home-pets-cycle" viewBox="0 0 320 68" role="img"
+            aria-label="${states.map(([rank, xpLevel]) => `${tier} ${rank}, ${level} ${xpLevel}`).join('; ')}">
+            ${states.map((_, index) => `<g transform="translate(${112 * index})">
+                <rect x="1" y="4" width="94" height="60" rx="6"/>
+            </g>`).join('')}
+            ${states.slice(1).map((_, index) =>
+                renderDiagramArrow('right', { position: { x: 104 + 112 * index, y: 34 } })).join('')}
+        </svg>`, labels, 'home-pets-cycle-figure');
 }
 
-function renderPetsDetail() {
-    const message = key => t(`home.pets.${key}`);
-    const copy = key => escapeMarkup(message(key));
-    const term = (group, id, fallback) => escapeMarkup(gameTerm(group, id, fallback));
-    const tier = term('petUi', 'pet_tier', message('tier'));
-    const level = term('petUi', 'pet_level', message('level'));
-    const knowledge = term('item', 'canned_knowledge', translateLabel('Canned Knowledge'));
-    const sprite = src => `<img class="home-pets-sprite" src="${src}" alt="">`;
-    const icon = symbol => `<span class="home-pets-icon" aria-hidden="true">${symbol}</span>`;
-    const heading = (tag, key, symbol) =>
-        `<${tag} class="home-detail-heading">${icon(symbol)}${copy(key)}</${tag}>`;
-    const paragraph = key => `<p>${copy(key)}</p>`;
-    const section = (key, symbol, content) =>
-        `<section class="home-detail-section">${heading('h2', key, symbol)}${content}</section>`;
-    const panel = (key, symbol, content) => renderDetailPanel(heading('h3', key, symbol) + content);
-    const [stats, acquisition] = homepageDetails.pets.blocks;
-    const statsLink = () => renderResourceLink(stats.resource);
-    const flyoutItem = `<a class="home-text-link" ${linkAttributes({ href: '/items?i=ck' })}>${knowledge}</a>`;
-    const upgrades = `<div class="home-detail-pair">
-        ${panel('levelUp', '↑', paragraph('levelCopy'))}
-        ${panel('tierUp', '▱', paragraph('tierCopy'))}
-    </div>`;
-    const arrow = '<svg class="home-pets-icon" width="15" height="12" viewBox="0 0 15 12" aria-hidden="true">' +
-        '<path d="M1 6h12m-4-4 4 4-4 4" fill="none" stroke="currentColor"/></svg>';
-    const flow = renderDetailPanel(`<div class="home-pets-flow">
-        <div>${sprite('/shell/images/mechanics/pet-egg.png')}${copy('egg')}</div>
-        ${arrow}
-        <div>${sprite('/items/images/pets/slyme.png')}${term('petUi', 'slyme', message('slyme'))}</div>
-        ${arrow}
-        <div>${sprite(petDiagramSprite)}${copy('tierUp')}</div>
-    </div>`);
-    const services = renderDetailPanel([
-        ['serviceTier', '▱'], ['reroll', '⤨'], ['skin', '◈']
-    ].map(([key, symbol]) => `<div class="home-pets-service">
-        ${icon(symbol)}<div><strong>${copy(key)}</strong>${paragraph(`${key}Copy`)}</div>
-    </div>`).join(''));
-
-    return `<article class="home-detail-article home-pets-detail ui-guide">
-        ${paragraph('intro')}${statsLink()}
-        ${section('acquisition', '◉', paragraph('acquisitionCopy') + renderResourceLink(acquisition.resource))}
-        ${section('stats', '▱', paragraph('statsCopy') + renderPetTierProgression(tier, copy, sprite))}
-        ${section('upgrades', '↗', upgrades +
-            panel('cycle', '↻', renderPetUpgradeCycle(tier, level) + paragraph('cycleCopy')) +
-            paragraph('reference') + statsLink() + panel('protection', '♢', paragraph('protectionCopy')))}
-        ${section('instant', 'ϟ', `<p>${copy('instantBefore')}${flyoutItem}${copy('instantAfter')}</p>`)}
-        ${section('slymes', '◉', paragraph('eggCopy') + paragraph('slymeCopy') + flow)}
-        ${section('management', '♙', paragraph('managementCopy') + services)}
-    </article>`;
+function renderPetFlow() {
+    return renderDiagramFlow([
+        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png') + petCopy('egg')),
+        renderDiagramStep(petSprite('/items/images/pets/slyme.png') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme')))),
+        renderDiagramStep(petSprite(petDiagramSprite) + petCopy('tierUp'))
+    ], {
+        classes: 'ui-diagram-flow-centered ui-diagram-flow-wide',
+        separator: renderDiagramArrow('right')
+    });
 }
-
 
 const runeRarities = [
     ['common', 'rys'],
@@ -686,77 +778,59 @@ const runeWordExample = {
     bonuses: [['hp', 200, 'flat'], ['portal_kills', 1, 'flat'], ['all_experience', 10, 'percent']]
 };
 
-function renderRuneSprite(id) {
-    return '<img class="home-runes-sprite" src="/items/images/runes/' + id + '.png" alt="">';
+function renderRuneSprite(id, variant) {
+    return renderGuideSprite(`/items/images/runes/${id}.png`, variant);
 }
 
-function renderRuneProgression(copy) {
-    const arrow = '<svg class="home-runes-arrow" width="14" height="12" viewBox="0 0 14 12" aria-hidden="true">' +
-        '<path d="M1 6h11m-4-4 4 4-4 4" fill="none" stroke="currentColor"/></svg>';
-    const quantity = count => '<strong class="home-runes-quantity">' + count + arrow + '1</strong>';
-    const progression = runeRarities.map(([rarity, id]) =>
-        '<div class="home-runes-rarity is-' + rarity + '">' + renderRuneSprite(id) + copy(rarity) + '</div>');
-    const fusion = runeRarities.slice(0, -1).map(([rarity, id], index) => {
+const runeCopy = key => renderGuideText('home.runes.' + key);
+const runeArrow = renderDiagramArrow('right', { graphic: 'rune', color: 'var(--diagram-muted)' });
+
+function renderRuneRarities() {
+    const steps = runeRarities.map(([rarity, id]) =>
+        renderDiagramStep(renderRuneSprite(id, 'standard') + runeCopy(rarity), `ui-rarity-${rarity}`));
+    return renderDiagramFlow(steps, {
+        classes: 'ui-diagram-flow-mobile-tight ui-diagram-flow-captioned', separator: runeArrow
+    });
+}
+
+function renderRuneFusion() {
+    const quantity = count => '<strong class="home-runes-quantity">' + count + runeArrow + '1</strong>';
+    return runeRarities.slice(0, -1).map(([rarity, id], index) => {
         const [nextRarity, nextId] = runeRarities[index + 1];
-        return '<div class="home-runes-fusion">' +
-            '<div class="home-runes-transition"><span class="is-' + rarity + '" aria-label="' + copy(rarity) + '">' +
-            renderRuneSprite(id) + '</span>' + arrow +
-            '<span class="is-' + nextRarity + '" aria-label="' + copy(nextRarity) + '">' + renderRuneSprite(nextId) + '</span></div>' +
+        const transition = renderDiagramFlow([
+            `<span class="ui-rarity-${rarity}" aria-label="${runeCopy(rarity)}">${renderRuneSprite(id, 'compact')}</span>`,
+            `<span class="ui-rarity-${nextRarity}" aria-label="${runeCopy(nextRarity)}">${renderRuneSprite(nextId, 'compact')}</span>`
+        ], { classes: 'ui-diagram-flow-centered ui-diagram-flow-mobile-tight', separator: runeArrow });
+        return `<div class="home-runes-fusion${index ? ' ui-guide-divider ui-guide-divider-before' : ''}">${transition}` +
             '<div>' + quantity(3) + '<div class="home-runes-chance">' + (index === 0 ? '50%' : '33%') + '</div></div>' +
             '<div>' + quantity(index === 0 ? 6 : 9) + '<div class="home-runes-sure">100%</div></div></div>';
-    });
-    return [
-        renderDetailPanel('<div class="home-runes-progression">' + progression.join(arrow) + '</div>'),
-        renderDetailPanel(fusion.join(''))
-    ];
+    }).join('');
 }
 
-function renderRuneComparison(copy, definitions) {
+function renderRuneWordSprites(word) {
+    const sprites = runeWordExample.runes.map(([id]) => renderRuneSprite(id, 'fitted'));
+    return renderDiagramFlow(sprites, { classes: 'ui-diagram-flow-centered home-runes-examples' + (word ? ' is-word' : '') });
+}
+
+function renderRuneWordBonuses(word, definitions) {
     const statLabels = { portal_kills: 'Portal Kills', all_experience: 'All Experience' };
     const bonuses = entries => entries.map(([id, value, type]) =>
         '<div>' + escapeMarkup(formatVal(value, unitFor(definitions, id, type), type)) + ' ' +
         escapeMarkup(statLabels[id] ? gameTerm('display', statLabels[id]) : gameTerm('stat', id)) + '</div>').join('');
-    const sprites = runeWordExample.runes.map(([id]) => renderRuneSprite(id)).join('');
-    const individual = runeWordExample.runes.map(([id, entries]) =>
+    if (word) return '<strong>' + escapeMarkup(gameTerm('display', runeWordExample.name)) + '</strong>' + bonuses(runeWordExample.bonuses);
+    return runeWordExample.runes.map(([id, entries]) =>
         '<div><strong>' + escapeMarkup(gameTerm('item', 'rune_' + id)) + '</strong>' + bonuses(entries) + '</div>').join('');
-    const word = '<strong>' + escapeMarkup(gameTerm('display', runeWordExample.name)) + '</strong>' + bonuses(runeWordExample.bonuses);
-    const panel = (key, example, wordClass = '') => renderDetailPanel(
-        '<strong>' + copy(key) + '</strong><div class="home-runes-examples' + wordClass + '">' + sprites + '</div>' +
-        '<div>' + copy(key + 'Copy') + '</div><div class="home-runes-bonuses">' + example + '</div>');
-    return '<div class="home-runes-comparison">' + panel('individual', individual) + panel('word', word, ' is-word') + '</div>';
 }
-
-function renderRunesDetail(definitions) {
-    const copy = (key, params) => escapeMarkup(t('home.runes.' + key, params));
-    const paragraph = (key, params) => '<p>' + copy(key, params) + '</p>';
-    const [itemsLink, runeBonuses, unlockLink] = homepageDetails.runes.blocks.map(({ resource }) => renderResourceLink(resource));
-    const section = (key, icon, body) => '<section class="home-detail-section">' +
-        '<h2 class="home-detail-heading"><span class="home-runes-heading-icon" aria-hidden="true">' + icon + '</span>' +
-        copy(key) + '</h2>' + body + '</section>';
-    const [rarities, fusion] = renderRuneProgression(copy);
-    return '<article class="home-detail-article home-runes-detail ui-guide">' +
-        paragraph('intro', { runes: gameTerm('display', 'Runes'), act: gameTerm('display', 'Act 2') }) +
-        itemsLink + runeBonuses +
-        section('rarity', '▱', paragraph('rarityCopy') + rarities) +
-        section('fusion', '⊕', paragraph('fusionCopy') + fusion) +
-        section('words', '◇', paragraph('wordsCopy') + renderRuneComparison(copy, definitions) + runeBonuses) +
-        section('sockets', '▦', paragraph('socketsCopy') + paragraph('unlockCopy', { gemShop: gameTerm('mechanic', 'gem_shop') }) +
-            paragraph('socketLimitsCopy') +
-            unlockLink) + '</article>';
-}
-
-const advancedClasses = [
-    { id: 'warrior', name: 'Warrior', attribute: 'strength', tree: 'pwa', platforms: [[8, 64, 104, 5]] },
-    { id: 'rogue', name: 'Rogue', attribute: 'dexterity', tree: 'pr', platforms: [[8, 64, 104, 5], [30, 34, 60, 5]] },
-    { id: 'mage', name: 'Mage', attribute: 'intelligence', tree: 'pm', platforms: [[8, 64, 104, 5], [30, 39, 60, 5], [8, 14, 35, 5], [77, 14, 35, 5]] }
-];
 
 function renderDetailOverlayLink({ label, detail }) {
-    return `<a class="${contextualLink}" href="/?detail=${detail}" data-home-overlay-detail="${detail}" aria-haspopup="dialog">${labelMarkup({ label })}</a>`;
+    return renderResourceLink({ label, href: `/?detail=${detail}` }, {
+        shellNavigation: false,
+        attributes: ` data-home-overlay-detail="${detail}" aria-haspopup="dialog"`
+    });
 }
 
 function renderClassSprite(id) {
-    return `<img class="home-class-sprite" src="${classGuideSprites[id]}" alt="">`;
+    return renderGuideSprite(classGuideSprites[id], 'portrait');
 }
 
 function renderClassLocation(platforms) {
@@ -768,52 +842,10 @@ function renderClassLocation(platforms) {
     }).join('')}</svg>`;
 }
 
-function renderClassesDetail() {
-    const copy = (key, tag) => labelMarkup({ label: `home.classes.${key}` }, tag);
-    const name = (key, tag = 'span') => {
-        const [group, id] = key.split(':');
-        return group === 'classGuide'
-            ? `<${tag}>${escapeMarkup(gameTerm(group, id))}</${tag}>`
-            : labelMarkup({ label: key }, tag);
-    };
-    const panel = 'ui-surface-row ui-surface-radius-sm ui-surface-pad-sm home-class-panel';
-    const tile = content => `<div class="${panel} home-class-tile">${content}</div>`;
-    const row = render => `<div class="home-class-grid">${advancedClasses.map(render).join('')}</div>`;
-    const tree = code => renderResourceLink({ label: 'home.classes.tree', href: `/bonuses?v=i&iy=pr&is=${code}` });
-    const section = (key, symbol, content) => `<section class="home-detail-section">
-        <h2 class="home-detail-heading"><span class="home-class-section-icon" aria-hidden="true">${symbol}</span>${copy(key)}</h2>
-        ${content}
-    </section>`;
-
-    return `<article class="home-detail-article home-classes-detail ui-guide">
-        ${copy('intro', 'p')}
-        ${tile(renderClassSprite('beginner') + name('classGuide:beginner', 'strong') + tree('pn'))}
-        <svg class="home-class-branch" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
+function renderClassBranch() {
+    return `<svg class="home-class-branch" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
             <path d="M150 0V10H50V25 M150 10V25 M150 10H250V25 M46 21L50 27L54 21 M146 21L150 27L154 21 M246 21L250 27L254 21" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-        </svg>
-        ${row(entry => tile(`
-            ${renderClassSprite(entry.id)}${name(`display:${entry.name}`, 'strong')}
-            <small>${copy('primaryAttribute')}</small>
-            <span class="home-class-attribute home-class-${entry.id}">${name(`classGuide:${entry.attribute}`)}</span>
-            <hr><small>${copy('focus')}</small>${copy(`${entry.id}.focus`)}
-            ${tree(entry.tree)}
-        `))}
-        ${section('attributes', '▥', copy('attack', 'p') + copy('weapons', 'p'))}
-        ${section('characterProgression', '⑂', copy('points', 'p') + copy('passives', 'p'))}
-        ${section('choose', '⚖', `<div class="${panel}">${advancedClasses.map(entry => `
-            <div class="home-class-entry">
-                ${renderClassSprite(entry.id)}
-                <div>
-                    <strong>${name(`display:${entry.name}`)} - ${copy(`${entry.id}.stage`)}</strong>
-                    ${copy(`${entry.id}.description`, 'p')}
-                    ${entry.id === 'warrior' ? copy('warrior.penalty', 'p') : ''}
-                </div>
-            </div>`).join('')}</div>`)}
-        ${section('activeSkills', 'ϟ', copy('online', 'p') + row(entry => tile(
-            renderClassSprite(entry.id) + name(`display:${entry.name}`, 'strong') +
-            renderClassLocation(entry.platforms) + copy(`${entry.id}.location`)
-        )) + `<p>${renderDetailOverlayLink({ label: 'home.classes.combatLink', detail: 'combat' })}</p>`)}
-    </article>`;
+        </svg>`;
 }
 
 const difficultyMultipliers = [
@@ -822,17 +854,15 @@ const difficultyMultipliers = [
     ['nightmare', 64]
 ];
 
-function renderDifficultiesDetail({ links }) {
+function difficultyName(mode) {
+    return escapeMarkup(gameTerm('difficulty', mode));
+}
+
+function renderDifficultyMatrix() {
     const key = part => `home.difficulties.${part}`;
-    const copy = (part, tag = 'p') => labelMarkup({ label: key(part) }, tag);
-    const name = mode => escapeMarkup(gameTerm('difficulty', mode));
-    const panel = content => `<div class="home-difficulties-panel ui-surface-panel ui-surface-pad-sm">${content}</div>`;
-    const section = (part, icon, content) => `<section class="home-detail-section">
-        ${renderDetailHeading(key(part), icon)}${content}
-    </section>`;
-    const matrix = `<table class="ui-comparison-table" aria-label="${escapeMarkup(t(key('availability')))}">
-        <thead><tr><th scope="col">${copy('act', 'span')}</th>${difficultyMultipliers.map(([mode]) =>
-            `<th scope="col">${name(mode)}</th>`).join('')}</tr></thead>
+    return  `<table class="ui-comparison-table ui-comparison-table-mobile-compact" aria-label="${escapeMarkup(t(key('availability')))}">
+        <thead><tr><th scope="col">${labelMarkup({ label: key('act') })}</th>${difficultyMultipliers.map(([mode]) =>
+            `<th scope="col">${difficultyName(mode)}</th>`).join('')}</tr></thead>
         <tbody>${[1, 2, 3].map(act => `<tr>
             <th scope="row">${escapeMarkup(gameTerm('display', `Act ${act}`))}</th>
             ${difficultyMultipliers.map(([mode]) => {
@@ -843,45 +873,42 @@ function renderDifficultiesDetail({ links }) {
             }).join('')}
         </tr>`).join('')}</tbody>
     </table>`;
+}
+
+function renderDifficultyBars() {
     const maxMultiplier = difficultyMultipliers.at(-1)[1];
-    const chart = `${copy('multiplier', 'small')}
-        ${difficultyMultipliers.map(([mode, multiplier]) => `<div class="home-difficulty-multiplier is-${mode}">
-            <div class="home-difficulty-label"><span>${name(mode)}</span><strong>×${multiplier}</strong></div>
+    return `${difficultyMultipliers.map(([mode, multiplier]) => `<div class="home-difficulty-multiplier is-${mode}">
+            <div class="home-difficulty-label"><span>${difficultyName(mode)}</span><strong>×${multiplier}</strong></div>
             <div class="home-difficulty-track ui-bar-track" aria-hidden="true">
                 <div class="home-difficulty-bar ui-bar" style="width:${100 * multiplier / maxMultiplier}%"></div>
             </div>
-        </div>`).join('')}
-        <small>${escapeMarkup(t(key('comparison'), {
-            nightmare: gameTerm('difficulty', 'nightmare'),
-            hard: gameTerm('difficulty', 'hard')
-        }))}</small>`;
-    return `<article class="home-detail-article home-difficulties-detail ui-guide">
-        ${copy('intro')}${panel(matrix)}
-        ${section('quantity', 'loot', copy('quantityCopy') + panel(chart) + copy('otherLoot'))}
-        ${section('unique', 'difficulties', copy('uniqueCopy') + copy('bossLoot'))}
-        ${section('selection', 'armor', copy('selectionCopy') + links.map(link => renderResourceLink(link, true, true)).join(''))}
-    </article>`;
+        </div>`).join('')}`;
 }
 
+const guideVisuals = {
+    curioPedestals: renderCurioPedestals,
+    petTiers: renderPetTierProgression,
+    petCycle: renderPetUpgradeCycle,
+    petFlow: renderPetFlow,
+    runeRarity: renderRuneRarities,
+    runeFusion: renderRuneFusion,
+    runeWordSprites: renderRuneWordSprites,
+    runeWordBonuses: renderRuneWordBonuses,
+    classBranch: renderClassBranch,
+    classLocation: renderClassLocation,
+    classSprite: renderClassSprite,
+    difficultyMatrix: renderDifficultyMatrix,
+    difficultyBars: renderDifficultyBars
+};
+
 export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
-    if (detail.render) return detail.render({ labelMarkup, renderResourceLink, renderDetailTool, renderDetailHeading, renderGuideSprite, escapeMarkup });
-    if (detail === homepageDetails.difficulties) return renderDifficultiesDetail(detail);
-    if (detail === homepageDetails.curio) return renderCurioDetail(definitions);
-    if (detail === homepageDetails.pets) return renderPetsDetail();
-    if (detail === homepageDetails.runes) return renderRunesDetail(definitions);
-    if (detail === homepageDetails['classes-talents']) return renderClassesDetail();
-    return `<article class="home-detail-article${(detail.title === 'display:Mining' || detail.stackComparisonOnMobile) ? ' home-detail-mining' : ''}">
-        ${failed ? renderLink({ label: 'home.statsUnavailable', href: '/bonuses' }, contextualLink) : ''}
-        ${detail.blocks.map(block => renderDetailBlock(block, definitions)).join('')}
-    </article>`;
+    return renderDetailPanel(detail, { definitions, failed });
 }
 
 function setOverlayTitle(overlay, title, icon) {
     const heading = overlay.panel.querySelector('.shell-popover-title');
     heading.textContent = title;
-    if (overlay.panel.classList.contains('home-detail-overlay')) {
-        heading.insertAdjacentHTML('afterbegin', renderDetailIcon(icon ?? 'attack'));
-    }
+    heading.insertAdjacentHTML('afterbegin', `<span class="ui-guide-overlay-icon" aria-hidden="true">${icon}</span>`);
 }
 
 export function resolveHomepageDetail(search) {
@@ -961,12 +988,19 @@ function translatePilotCopy(root) {
     for (const node of nodes) node.textContent = t(node.dataset.i18n, terms);
 }
 
+function localizeHomepageMarkup(root) {
+    for (const node of root.querySelectorAll('[data-home-display]')) {
+        node.textContent = translateLabel(node.dataset.homeDisplay);
+    }
+    translateMarkup(root);
+    translatePilotCopy(root);
+}
+
 function renderOverlayBody(overlay, entry, definitions, failed) {
     overlay.body.innerHTML = entry.detail
         ? renderHomepageDetailMarkup(entry.detail, definitions, failed)
         : renderMechanicsOverlayMarkup(entry.card, definitions, failed);
-    translateMarkup(overlay.body);
-    translatePilotCopy(overlay.body);
+    localizeHomepageMarkup(overlay.body);
     overlay.position();
 }
 
@@ -1030,28 +1064,19 @@ export function bindAboutSection(mount) {
     translatePilotCopy(mount);
 
     function refreshLanguage() {
-        translatePilotCopy(mount);
-        for (const node of mount.querySelectorAll('[data-home-display]')) {
-            node.textContent = translateLabel(node.dataset.homeDisplay);
-        }
+        localizeHomepageMarkup(mount);
         if (!active) return;
-        const { overlay } = active;
-        if (active.detail?.render) overlay.body.innerHTML = renderHomepageDetailMarkup(active.detail, statDefinitions, failed);
-        if (active.id === 'curio') overlay.body.innerHTML = renderCurioDetail(statDefinitions);
-        if (active.id === 'pets') overlay.body.innerHTML = renderPetsDetail();
-        if (active.id === 'runes') overlay.body.innerHTML = renderRunesDetail(statDefinitions);
-        if (active.id === 'classes-talents') overlay.body.innerHTML = renderClassesDetail();
-        if (active.id === 'difficulties') overlay.body.innerHTML = renderDifficultiesDetail(homepageDetails.difficulties);
+        const { overlay, entry, icon } = active;
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
-        setOverlayTitle(overlay, title, active.icon);
+        setOverlayTitle(overlay, title, icon);
         overlay.panel.querySelector('.ui-overlay-close').setAttribute('aria-label', t('catalog.close'));
-        for (const node of overlay.body.querySelectorAll('[data-home-display]')) {
-            node.textContent = translateLabel(node.dataset.homeDisplay);
-        }
-        translateMarkup(overlay.body);
-        translatePilotCopy(overlay.body);
-        overlay.position();
+        const { scrollTop } = overlay.body;
+        const focused = overlay.body.ownerDocument.activeElement;
+        const linkIndex = Array.from(overlay.body.querySelectorAll('a[href]')).indexOf(focused);
+        renderOverlayBody(overlay, entry, statDefinitions, failed);
+        overlay.body.scrollTop = scrollTop;
+        if (linkIndex >= 0) overlay.body.querySelectorAll('a[href]')[linkIndex]?.focus({ preventScroll: true });
     }
 
     function updateDetailUrl(id) {
@@ -1072,7 +1097,7 @@ export function bindAboutSection(mount) {
         const overlay = openOverlay(trigger, {
             title: title(),
             closeLabel: t('catalog.close'),
-            panelClass: 'home-overlay',
+            panelClass: 'ui-guide-overlay',
             bodyClass: 'home-overlay-content',
             desktopVerticalBounds: navigation ? { topBoundary: navigation, inset: 16 } : undefined,
             mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
@@ -1084,13 +1109,10 @@ export function bindAboutSection(mount) {
             }
         });
         overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
-        if (entry.detail) {
-            overlay.panel.classList.add('home-detail-overlay');
-            if (entry.detail.panelVariant) overlay.panel.classList.add(entry.detail.panelVariant);
-            overlay.body.classList.add('home-detail-content');
-            setOverlayTitle(overlay, title(), entry.detail.icon);
-        }
-        active = { overlay, title, icon: entry.detail?.icon, id: entry.id, detail: entry.detail };
+        const iconSource = getGuideCardIconSource(entry.card.icon);
+        const icon = iconSource ? renderGuideSprite(iconSource, 'heading') : '';
+        setOverlayTitle(overlay, title(), icon);
+        active = { overlay, title, icon, entry };
         renderOverlayBody(overlay, entry, statDefinitions, failed);
         overlay.body.addEventListener('click', event => {
             const link = event.target.closest('[data-home-overlay-detail]');
@@ -1110,9 +1132,12 @@ export function bindAboutSection(mount) {
         }
     }
 
+    const guideCards = new Map([...homepageSections.flatMap(section => section.cards), ...homepageGoals]
+        .filter(card => card.detail).map(card => [card.detail, card]));
+
     function openDetail(trigger, id) {
         if (active?.overlay.trigger === trigger) return;
-        showEntry(trigger, { id, detail: homepageDetails[id] });
+        showEntry(trigger, { id, detail: homepageDetails[id], card: guideCards.get(id) });
     }
 
     function syncDetail(search) {

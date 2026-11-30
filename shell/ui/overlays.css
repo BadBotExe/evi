@@ -31,10 +31,6 @@
     }
 }
 
-.ui-guide-overlay {
-    --popover-background: var(--bg-guide);
-}
-
 .ui-overlay-anchored,
 .shell-text-popover {
     display: grid;
@@ -255,4 +251,82 @@
         padding-inline-end: max(16px, env(safe-area-inset-right));
     }
 
+}
+
+.ui-guide-overlay {
+    --popover-background: var(--bg-guide);
+    --guide-overlay-gutter: 20px;
+}
+
+.ui-guide-overlay > :is(.popover-header, .mobile-drawer-header) {
+    background-color: var(--bg-guide);
+    border-bottom: 1px solid var(--guide-divider);
+}
+
+.ui-guide-overlay :is(small, sub, sup) {
+    font-size: var(--ui-min-text-size);
+}
+
+.ui-guide-overlay .shell-popover-title {
+    display: flex;
+    align-items: start;
+    gap: var(--guide-heading-gap);
+    font: var(--ui-guide-title);
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.ui-guide-overlay-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--guide-heading-icon-size);
+    inline-size: var(--guide-heading-icon-size);
+    block-size: var(--guide-heading-icon-size);
+    margin-block-start: calc((1lh - var(--guide-heading-icon-size)) / 2);
+    color: var(--tool-link-accent);
+}
+
+.ui-guide-overlay-icon > :is(img, svg, span) {
+    inline-size: var(--guide-heading-icon-size);
+    block-size: var(--guide-heading-icon-size);
+    object-fit: contain;
+}
+
+.ui-guide-overlay > :is(.shell-text-popover-body, .mobile-drawer-body) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    padding: var(--guide-overlay-gutter);
+    font: var(--ui-guide-body);
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 901px) {
+    .ui-guide-overlay.ui-overlay-anchored {
+        width: 760px;
+    }
+
+    .ui-guide-overlay > .popover-header {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 900px) {
+    .ui-guide-overlay > .mobile-drawer-body {
+        padding-left: max(var(--guide-overlay-gutter), env(safe-area-inset-left));
+        padding-right: max(var(--guide-overlay-gutter), env(safe-area-inset-right));
+        padding-bottom: max(var(--guide-overlay-gutter), env(safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 480px) {
+    .ui-guide-overlay {
+        --guide-overlay-gutter: 12px;
+    }
 }

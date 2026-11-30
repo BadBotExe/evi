@@ -1,10 +1,13 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js';
-import { renderCampDetail, renderOptimizeCampDetail } from './homepageCamp.js';
+import { CAMP } from '../../tools/lib/campData.js';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
-const tool = (label, key) => ({ ...link(label, `/tools?x=${key}`), displayLabel: true });
+const tool = (label, key) => ({
+    ...link(label, `/tools?x=${key}`), displayLabel: true, toolDescription: `home.tool.${key}`
+});
 
 const items = route('catalog', 'nav.catalog');
 const cardsLink = (label, filter) =>
@@ -21,7 +24,9 @@ const afk = tool('AFK Combat Calculator', 'a');
 const recipes = tool('Craft Planner', 's');
 const camp = tool('Camp Calculator', 'c');
 const hourglass = tool('Hourglass Rebirth Calculator', 'h');
-const productionCalculator = { ...link('home.engineering.calculator', '/tools?x=e&em=c'), iconInLink: true };
+const productionCalculator = {
+    ...link('home.engineering.calculator', '/tools?x=e&em=c'), toolDescription: 'home.engineering.calculatorNote'
+};
 const productionUpgrades = link('home.engineering.productionUpgrades', '/bonuses?v=i&iy=ep');
 const engineerUpgrades = link('home.engineering.upgrades', '/bonuses?v=i&iy=e');
 
@@ -149,39 +154,297 @@ const pilotTools = note => ({
 const hunterUpgrades = link('home.hunter.bonuses', '/bonuses?v=i&iy=h');
 const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
-export const homepageDetails = {
-    'optimize-camp': {
-        title: 'home.optimizeCamp.title', icon: 'camp', panelVariant: 'ui-guide-overlay',
-        render: renderOptimizeCampDetail, blocks: []
+
+const campCatalog = '/bonuses?v=i&iy=cp';
+const campCat = '/shell/images/mechanics/camp-cat-greya.png';
+const campBuilding = id => '/bonuses/images/camp/' + id + '.png';
+const simpleCampPanel = { tag: 'div', classes: 'ui-surface-pad-sm' };
+const campPanel = { tag: 'div', classes: 'ui-surface-pad-sm ui-guide-stack ui-guide-stack-tight' };
+const compactPanel = { classes: 'ui-guide-panel-block ui-guide-panel-compact' };
+const petPanel = { classes: 'ui-guide-panel-block ui-guide-panel-compact ui-guide-panel-mobile-snug' };
+const offsetPetPanel = { classes: petPanel.classes + ' ui-guide-panel-offset' };
+const runePanel = { classes: 'ui-guide-panel-flow ui-guide-panel-compact ui-guide-panel-offset' };
+const difficultyPanel = { tag: 'div', classes: 'ui-surface-pad-sm home-difficulties-panel' };
+const classPanel = { tag: 'div', classes: 'ui-surface-pad-sm' };
+const classTile = { tag: 'div', classes: classPanel.classes + ' home-class-tile' };
+
+const text = (label, tag = 'p', options) => ({ text: label, tag, ...options });
+const image = (src, variant) => ({ sprite: { src, variant } });
+const artwork = visual => ({ visual });
+const box = (classes, parts, tag = 'div') => ({ group: { tag, classes }, parts });
+const panelBlock = (panel, parts, heading) => ({ panel, parts, heading });
+const section = (heading, parts) => ({ divided: true, heading, parts });
+const resourceBox = resource => ({ resourceBox: resource });
+const term = (family, id, tag, classes) => ({ term: [family, id], tag, classes });
+const prefix = (name, options = {}) => (key, tag) => text(name + key, tag, options);
+const guideHeading = (name, tag, options = {}) => (key, decoration) => ({
+    label: name + key, tag, ...options, ...decoration
+});
+
+const curioText = prefix('home.curio.', { plain: true });
+const curioHeading = guideHeading('home.curio.', 'h2', { plain: true });
+const curioCatalog = resourceBox(link('home.curio.catalog', '/bonuses?v=i&iy=cu'));
+const curioStat = (label, stat, fallback) => resourceBox({
+    label: 'home.curio.' + label, stat, fallback
+});
+const curioPanel = (key, vector, ...parts) => panelBlock(compactPanel, parts,
+    { ...curioHeading(key, { vector }), tag: 'h3', subheading: true });
+
+const petText = prefix('home.pets.', { plain: true });
+const petHeading = guideHeading('home.pets.', 'h2', { plain: true });
+const petStats = resourceBox(link('home.pets.statsLink', '/bonuses?v=i&iy=p'));
+const petNamedPanel = (key, vector, panel, ...parts) => panelBlock(panel, parts,
+    { ...petHeading(key, { vector }), tag: 'h3', subheading: true });
+
+const runeText = prefix('home.runes.', { plain: true });
+const runeHeading = guideHeading('home.runes.', 'h2', { plain: true });
+const runeStats = resourceBox(link('home.runes.statsLink', '/bonuses?v=i&iy=ru'));
+const runeWordPanel = (key, word) => panelBlock({ classes: runePanel.classes + ' ui-guide-panel-mobile-compact' }, [
+    runeText(key, 'strong'), { visual: 'runeWordSprites', data: word }, runeText(key + 'Copy', 'div'),
+    box('home-runes-bonuses ui-diagram-text', [{ visual: 'runeWordBonuses', data: word }])
+]);
+
+const campText = prefix('home.camp.', { localized: true });
+const campHeading = guideHeading('home.camp.', 'h3', { localized: true });
+const optimizeText = prefix('home.optimizeCamp.', { localized: true });
+const optimizeHeading = guideHeading('home.optimizeCamp.', 'h3', { localized: true, inline: true });
+const campLink = (name, key, href = campCatalog) => ({ label: name + key, href, localized: true });
+const campResource = (key, href) => ({ resource: campLink('home.camp.', key, href) });
+const optimizeResource = (key, href) => ({ resource: campLink('home.optimizeCamp.', key, href) });
+const campCalculatorLink = {
+    resource: campLink('home.camp.', 'calculator', '/tools?x=c'),
+    parts: [campText('calculator', 'span')]
+};
+const campFactorPanel = (sprite, title, keys) => panelBlock(simpleCampPanel, [
+    { group: { tag: 'b' }, parts: [sprite, ' ', optimizeText(title, 'span')] },
+    { divider: true, style: 'margin-block: .5em' },
+    ...keys.map(key => ({ group: { tag: 'p', style: 'margin-block: 1em' }, parts: [
+        artwork('factorMarker'), optimizeText(key, 'span')
+    ] }))
+]);
+const campComparisonPanel = (id, count, label) => panelBlock(campPanel, [
+    { translated: CAMP.perkNames[id], tag: 'b' }, { visual: 'catComparison', data: count },
+    optimizeText(label, 'span')
+]);
+const campWorkerRows = [
+    ['housing', campBuilding('house'), optimizeResource('housingLink', campCatalog + '&is=cphouse')],
+    ['jobs', campBuilding('hunt')],
+    ['activeCats', campCat, optimizeResource('activeSources', '/bonuses?v=b&b=ccat&c=w')]
+].map(([key, sprite, resource], index, rows) => ({
+    group: {
+        tag: 'div', classes: 'ui-panel-with-icon ui-guide-info-row ui-guide-info-row-roomy' + (index < rows.length - 1 ? ' ui-guide-divider' : '')
     },
-    camp: { title: 'home.camp', icon: 'camp', panelVariant: 'ui-guide-overlay', render: renderCampDetail, blocks: [] },
-    runes: {
-        title: 'display:Runes', icon: 'runes',
+    parts: [image(sprite, 'mini'), box('', [
+        optimizeText(key, 'b'), '<br>', optimizeText(key + 'Copy', 'span'), ...(resource ? ['<br>', resource] : [])
+    ])]
+}));
+
+const campCoreBuildings = [
+    ['hall', 'Town Hall', 'cphall'], ['tavern', 'Tavern', 'cptavern'],
+    ['store', 'Storehouse', 'cpstore'], ['house', 'Housing', 'cphouse']
+];
+const campProductionBuildings = [
+    ['hunt', 'Hunting Lodge', 'cphunt'], ['pier', 'Pier', 'cppier'],
+    ['lumber', 'Nursery', 'cplumber'], ['mine', 'Mine', 'cpmine']
+];
+const campBuildingTiles = buildings => box('ui-guide-pair ui-guide-pair-tight', buildings.map(([id, name, filter]) =>
+    panelBlock(campPanel, [
+        { group: { tag: 'b' }, parts: [image(campBuilding(id)), ' ', term('display', name)] },
+        campText(id + 'Copy'), campResource('upgradesLink', campCatalog + '&is=' + filter)
+    ])));
+
+const campConstraints = [
+    ['housing', campBuilding('house')], ['jobs', campBuilding('mine')], ['activeCats', campCat]
+].map(([key, sprite]) => box('ui-guide-divider ui-panel-with-icon ui-guide-info-row', [
+    image(sprite), box('', [campText(key, 'b'), '<br>', campText(key + 'Copy', 'span')])
+]));
+const campEffects = box('ui-comparison-table ui-comparison-table-mobile-compact home-camp-effect', [
+    box('', [...campCoreBuildings, ['hunt']].map(([id, name]) =>
+        box('', [
+            box('', [
+                box('ui-panel-with-icon ui-guide-info-row', [
+                    image(campBuilding(id)),
+                    box('', [name ? term('display', name) : campText('production', 'span')], 'b')
+                ])
+            ], 'th'),
+            box('', [artwork('upArrow'), campText(id + 'Effect', 'span')], 'td')
+        ], 'tr')
+    ), 'tbody')
+], 'table');
+
+const advancedClasses = [
+    { id: 'warrior', name: 'Warrior', attribute: 'strength', tree: 'pwa', platforms: [[8, 64, 104, 5]] },
+    { id: 'rogue', name: 'Rogue', attribute: 'dexterity', tree: 'pr', platforms: [[8, 64, 104, 5], [30, 34, 60, 5]] },
+    { id: 'mage', name: 'Mage', attribute: 'intelligence', tree: 'pm', platforms: [[8, 64, 104, 5], [30, 39, 60, 5], [8, 14, 35, 5], [77, 14, 35, 5]] }
+];
+const classText = prefix('home.classes.');
+const classHeading = guideHeading('home.classes.', 'h2');
+const classSprite = id => ({ visual: 'classSprite', data: id });
+const className = name => text('display:' + name, 'strong');
+const classTree = code => ({ resource: link('home.classes.tree', '/bonuses?v=i&iy=pr&is=' + code) });
+const difficultyText = prefix('home.difficulties.');
+const difficultyHeading = guideHeading('home.difficulties.', 'h3');
+
+export const homepageDetails = {
+
+    'optimize-camp': {
+        title: 'home.optimizeCamp.title', showStatsUnavailable: false, articleClasses: 'ui-guide-stack ui-guide-stack-tight ui-guide',
+        sectionStack: true, visuals: createOptimizeCampVisuals,
         blocks: [
-            { resource: { label: 'home.runes.itemsLink', href: '/items?t=rn' } },
-            { resource: { label: 'home.runes.statsLink', href: '/bonuses?v=i&iy=ru' } },
-            { resource: { label: 'home.runes.unlockLink', href: '/bonuses?v=b&b=rs&c=w' } }
+            optimizeText('intro'),
+            section(optimizeHeading('performance', { image: artwork('performanceArrow') }), [
+                box('ui-guide-pair ui-guide-pair-tight', [
+                    campFactorPanel(image(campBuilding('house'), 'mini'), 'building', ['buildingLevel', 'fishUpgrades', 'assignedCats']),
+                    campFactorPanel(image(campCat, 'mini'), 'cats', ['catRarity', 'catLevel', 'catBonuses'])
+                ]), optimizeResource('reference')
+            ]),
+            section(optimizeHeading('recruitment', { image: image(campCat, 'mini') }), [
+                optimizeText('rarityCopy'), optimizeText('tavernCopy'), optimizeText('hallCopy'),
+                panelBlock(campPanel, [artwork('recruitment')]),
+                optimizeResource('hallLink', campCatalog + '&is=cphall'),
+                optimizeResource('tavernLink', campCatalog + '&is=cptavern')
+            ]),
+            section(optimizeHeading('characteristics'), [
+                optimizeText('characteristicsCopy'), box('ui-guide-pair ui-guide-pair-tight', [
+                    campComparisonPanel('jack', 1, 'personalPowerCopy'), campComparisonPanel('lead', 3, 'groupPowerCopy')
+                ]), optimizeText('recommended', 'b'), optimizeText('huntingExample'),
+                panelBlock(simpleCampPanel, [artwork('recommendations')]), optimizeText('otherBuildings'), optimizeResource('reference')
+            ]),
+            section(optimizeHeading('workers'), [optimizeText('workersCopy'), panelBlock(simpleCampPanel, campWorkerRows)]),
+            section(optimizeHeading('storage'), [
+                optimizeText('storageCopy'), panelBlock(campPanel, [
+                    optimizeText('collectionInterval', 'span'), optimizeText('eightHours'), artwork('idleStorage'),
+                    optimizeText('day'), artwork('continuousStorage'),
+                    box('home-camp-meter-label', [optimizeText('startTime', 'span'), optimizeText('endTime', 'span')])
+                ]), optimizeText('storageAdvice'), optimizeResource('storageLink', campCatalog + '&is=cpstore')
+            ]),
+            section(optimizeHeading('planning'), [optimizeText('planningCopy'), campCalculatorLink])
+        ]
+    },
+    camp: {
+        title: 'home.camp', showStatsUnavailable: false, articleClasses: 'ui-guide-stack ui-guide-stack-tight',
+        sectionStack: true, visuals: createCampVisuals,
+        blocks: [
+            campText('intro'), campText('shared'), { parts: [campResource('reference')] },
+            section(campHeading('core', { image: image(campBuilding('hall')) }), [campBuildingTiles(campCoreBuildings)]),
+            section(campHeading('production', { image: image(campBuilding('hunt')) }), [campBuildingTiles(campProductionBuildings)]),
+            section(campHeading('recruitment', { image: image(campCat) }), [
+                campText('recruitmentCopy'), panelBlock(campPanel, [artwork('rarity')]), campText('experience'),
+                panelBlock(campPanel, [artwork('training')]), campText('rarityCopy'), campResource('reference')
+            ]),
+            section(campHeading('assignment', { image: image(campCat) }), [
+                campText('assignmentCopy'), panelBlock(campPanel, [artwork('assignment')]), campText('constraints'),
+                panelBlock(campPanel, [...campConstraints, campResource('activeSources', '/bonuses?v=b&b=ccat&c=w')])
+            ]),
+            section(campHeading('upgrades', { vector: 'up' }), [
+                campText('upgradesCopy'), panelBlock(campPanel, [campEffects]), campText('newSlot'),
+                panelBlock(campPanel, [campText('mineProgression', 'span'), artwork('progression')]), campResource('reference')
+            ]),
+            section(campHeading('fish', { image: image('/items/images/materials/fishing/orange_snapper.png') }), [
+                campText('fishCopy'), panelBlock(campPanel, [artwork('fish')]), campText('fishDetails'), campResource('reference')
+            ]),
+            section(campHeading('storage', { image: image(campBuilding('store')) }), [
+                campText('storageCopy'), panelBlock(campPanel, [
+                    artwork('storage'), box('ui-guide-accent', [
+                        { symbol: '⚠' }, ' ', campText('fullWarning', 'span')
+                    ], 'p')
+                ]),
+                campResource('storageLink', campCatalog + '&is=cpstore')
+            ]),
+            section(campHeading('planning', { vector: 'calculator' }), [
+                campText('planningCopy'),
+                campCalculatorLink
+            ])
+        ]
+    },
+    runes: {
+        title: 'display:Runes', showStatsUnavailable: false, articleClasses: 'home-detail-article home-runes-detail ui-guide',
+        blocks: [
+            { ...runeText('intro'), params: { runes: ['display', 'Runes'], act: ['display', 'Act 2'] } },
+            resourceBox(link('home.runes.itemsLink', '/items?t=rn')), runeStats,
+            section(runeHeading('rarity', { vector: 'tiers' }), [
+                runeText('rarityCopy'), panelBlock(runePanel, [artwork('runeRarity')])
+            ]),
+            section(runeHeading('fusion', { vector: 'combine' }), [
+                runeText('fusionCopy'), panelBlock({ classes: runePanel.classes + ' ui-guide-panel-flush' }, [artwork('runeFusion')])
+            ]),
+            section(runeHeading('words', { vector: 'diamond' }), [
+                runeText('wordsCopy'), box('ui-guide-pair ui-guide-pair-tight', [
+                    runeWordPanel('individual', false), runeWordPanel('word', true)
+                ]), runeStats
+            ]),
+            section(runeHeading('sockets', { vector: 'grid' }), [
+                runeText('socketsCopy'),
+                { ...runeText('unlockCopy'), params: { gemShop: ['mechanic', 'gem_shop'] } },
+                runeText('socketLimitsCopy'), resourceBox(link('home.runes.unlockLink', '/bonuses?v=b&b=rs&c=w'))
+            ])
         ]
     },
     pets: {
-        title: 'catalog.type.pet', icon: 'pets',
+        title: 'catalog.type.pet', showStatsUnavailable: false, articleClasses: 'home-detail-article home-pets-detail ui-guide',
         blocks: [
-            { resource: { label: 'home.pets.statsLink', href: '/bonuses?v=i&iy=p' } },
-            { resource: { label: 'home.pets.acquisitionLink', href: '/items?t=pt' } }
+            petText('intro'), petStats,
+            section(petHeading('acquisition', { vector: 'focus' }), [
+                petText('acquisitionCopy'), resourceBox(link('home.pets.acquisitionLink', '/items?t=pt'))
+            ]),
+            section(petHeading('stats', { vector: 'tiers' }), [petText('statsCopy'), panelBlock(offsetPetPanel, [artwork('petTiers')])]),
+            section(petHeading('upgrades', { vector: 'trend' }), [
+                box('ui-guide-pair ui-guide-pair-tight ui-guide-pair-mobile-tight', [
+                    petNamedPanel('levelUp', 'up', petPanel, petText('levelCopy')),
+                    petNamedPanel('tierUp', 'tiers', petPanel, petText('tierCopy'))
+                ]),
+                petNamedPanel('cycle', 'rotate', offsetPetPanel, artwork('petCycle'), petText('cycleCopy')),
+                petText('reference'), petStats,
+                petNamedPanel('protection', 'shield', offsetPetPanel, petText('protectionCopy'))
+            ]),
+            section(petHeading('instant', { vector: 'bolt' }), [{ group: { tag: 'p' }, parts: [
+                petText('instantBefore', ''), { resource: { href: '/items?i=ck' }, parts: [
+                    { term: ['item', 'canned_knowledge', 'Canned Knowledge'] }
+                ] }, petText('instantAfter', '')
+            ] }]),
+            section(petHeading('slymes', { vector: 'focus' }), [
+                petText('eggCopy'), petText('slymeCopy'), panelBlock(offsetPetPanel, [artwork('petFlow')])
+            ]),
+            section(petHeading('management', { vector: 'person' }), [petText('managementCopy'),
+                panelBlock(offsetPetPanel, [['serviceTier', '▱'], ['reroll', '⤨'], ['skin', '◈']].map(([key, symbol], index) =>
+                    box('home-pets-service ui-panel-with-icon ui-guide-info-row' + (index ? ' ui-guide-divider ui-guide-divider-before' : ''), [
+                        { symbol, classes: 'home-pets-icon' }, box('', [petText(key, 'strong'), petText(key + 'Copy')])
+                    ])))
+            ])
         ]
     },
     curio: {
-        title: 'display:Curios', icon: 'curio',
+        title: 'display:Curios', showStatsUnavailable: false, articleClasses: 'home-detail-article home-curio-detail ui-guide',
         blocks: [
-            { heading: 'rarity', icon: '◇' },
-            { heading: 'pedestals', icon: '▦' },
-            { heading: 'upgrading', icon: '↗' },
-            { heading: 'production', icon: '◉' },
-            { heading: 'dismantling', icon: '⚒' }
+            { group: { tag: 'p' }, parts: [
+                { ...curioText('introStart', ''), params: { curios: ['display', 'Curios'] } },
+                { resource: { href: '/items?i=fs' }, parts: [
+                    { ...curioText('fateSpirals', ''), params: { fateSpiral: ['item', 'fate_spiral', 'Fate Spiral'] } }
+                ] }, curioText('introEnd', '')
+            ] },
+            section(curioHeading('rarity', { vector: 'diamond' }), [
+                curioText('rarityCopy'), panelBlock(compactPanel, [box('home-curio-rarity',
+                    ['common', 'uncommon', 'rare', 'epic', 'legendary'].map(key =>
+                        box('ui-rarity-' + key, [{ symbol: '◇' }, curioText(key, '')])))]), curioCatalog
+            ]),
+            section(curioHeading('pedestals', { vector: 'grid' }), [curioText('pedestalsCopy'), artwork('curioPedestals')]),
+            section(curioHeading('upgrading', { vector: 'trend' }), [
+                curioText('upgradingCopy'), box('ui-guide-pair ui-guide-pair-tight ui-guide-pair-captioned ui-guide-pair-collapse', [
+                    curioPanel('ascension', 'tiers', curioText('ascensionCopy'), curioText('ascensionRarity')),
+                    curioPanel('leveling', 'focus', curioText('levelingCopy'), curioText('levelingCost'))
+                ]), curioText('upgradesCatalog'), curioCatalog
+            ]),
+            section(curioHeading('production', { vector: 'focus' }), [
+                curioText('productionCopy'), curioStat('production', 'curio_coins', 'ca'),
+                curioPanel('capacity', 'warning', curioText('capacityCopy'), curioStat('capacitySources', 'curio_coin_capacity', 'cs'))
+            ]),
+            section(curioHeading('dismantling', { vector: 'hammer' }), [
+                curioText('dismantlingCopy'), curioCatalog, curioPanel('essence', 'spark', curioText('essenceCopy'))
+            ])
         ]
     },
     engineer: {
-        title: 'display:Engineer', icon: 'engineer',
+        title: 'display:Engineer',
         blocks: [
             { paragraphs: ['home.engineering.intro'], resource: engineerUpgrades, opening: true },
             { heading: 'home.engineering.production', icon: 'engineer', divided: true,
@@ -201,7 +464,7 @@ export const homepageDetails = {
         ]
     },
     'improve-engineering': {
-        title: 'home.engineeringGoal', icon: 'engineer',
+        title: 'home.engineeringGoal',
         blocks: [
             { heading: 'home.engineering.speed', icon: 'engineeringSpeed', opening: true,
                 paragraphs: ['home.engineering.improveProductionCopy'], resource: productionUpgrades },
@@ -209,14 +472,15 @@ export const homepageDetails = {
                 paragraphs: ['home.engineering.consumption', 'home.engineering.balanceCopy'],
                 balance: { heading: 'home.engineering.example', production: 100, spent: 120 },
                 afterPanels: ['home.engineering.exampleCopy'] },
-            { heading: 'home.engineering.planning', icon: 'calculator', divided: true,
-                paragraphs: ['home.engineering.planningCopy'], tool: productionCalculator },
+            { heading: 'home.engineering.planning', icon: 'calculator', divided: true, parts: [
+                text('home.engineering.planningCopy', 'p'),
+                { resource: productionCalculator, parts: [text(productionCalculator.label, 'span')] }
+            ] },
             { heading: 'home.engineering.related', divided: true, resources: [productionUpgrades, engineerUpgrades] }
         ]
     },
     bonfire: {
         title: 'mechanic:bonfire',
-        icon: 'bonfire',
         stackComparisonOnMobile: true,
         blocks: [
             {
@@ -281,7 +545,6 @@ export const homepageDetails = {
     },
     hunter: {
         title: 'mechanic:hunter',
-        icon: 'hunter',
         blocks: [
             {
                 paragraphs: ['home.hunter.intro'],
@@ -327,7 +590,6 @@ export const homepageDetails = {
     },
     smithing: {
         title: 'nav:smith',
-        icon: 'anvil',
         blocks: [
             { paragraphs: ['home.smith.intro'], resource: smithRecipes },
             {
@@ -353,7 +615,6 @@ export const homepageDetails = {
     },
     craft: {
         title: 'home.craft',
-        icon: 'attack',
         blocks: [
             {
                 heading: smithMulticraft.label,
@@ -370,7 +631,6 @@ export const homepageDetails = {
     },
     mining: {
         title: 'display:Mining',
-        icon: 'pickaxe',
         blocks: [
             { paragraphs: ['home.mining.intro'], resource: deposits },
             {
@@ -409,7 +669,6 @@ export const homepageDetails = {
     },
     'mine-more-ore': {
         title: 'home.mine',
-        icon: 'pickaxe',
         blocks: [
             { paragraphs: ['home.mineCopy'] },
             {
@@ -439,7 +698,6 @@ export const homepageDetails = {
 
     woodcutting: {
         title: 'display:Woodcutting',
-        icon: 'axe',
         stackComparisonOnMobile: true,
         blocks: [
             { paragraphs: ['home.woodcutting.intro'], resource: trees },
@@ -477,7 +735,6 @@ export const homepageDetails = {
     },
     'gather-more-wood': {
         title: 'home.chop',
-        icon: 'axe',
         blocks: [
             { paragraphs: ['home.chopCopy'] },
             {
@@ -505,12 +762,51 @@ export const homepageDetails = {
         ]
     },
 
-    'classes-talents': { title: 'home.classes.title', icon: 'classGuide', blocks: [] },
+
+    'classes-talents': {
+        title: 'home.classes.title', showStatsUnavailable: false, articleClasses: 'home-detail-article home-classes-detail ui-guide',
+        blocks: [
+            classText('intro'), panelBlock(classTile, [classSprite('beginner'), term('classGuide', 'beginner', 'strong'), classTree('pn')]),
+            artwork('classBranch'),
+            box('home-class-grid', advancedClasses.map(entry => panelBlock(classTile, [
+                classSprite(entry.id), className(entry.name), { group: { tag: 'small' }, parts: [classText('primaryAttribute', 'span')] },
+                box('home-class-attribute home-class-' + entry.id, [term('classGuide', entry.attribute, 'span')], 'span'),
+                { divider: true }, { group: { tag: 'small' }, parts: [classText('focus', 'span')] }, classText(entry.id + '.focus', 'span'), classTree(entry.tree)
+            ]))),
+            section(classHeading('attributes', { vector: 'columns' }), [classText('attack'), classText('weapons')]),
+            section(classHeading('characterProgression', { vector: 'branch' }), [classText('points'), classText('passives')]),
+            section(classHeading('choose', { vector: 'scales' }), [panelBlock(classPanel, advancedClasses.map((entry, index) =>
+                box('home-class-entry ui-panel-with-icon ui-guide-info-row' + (index ? ' ui-guide-divider ui-guide-divider-before' : ''), [
+                    classSprite(entry.id), box('', [
+                        { group: { tag: 'strong' }, parts: [
+                            text('display:' + entry.name, 'span'), ' - ', classText(entry.id + '.stage', 'span')
+                        ] }, classText(entry.id + '.description'), ...(entry.id === 'warrior' ? [classText('warrior.penalty')] : [])
+                    ])
+                ])))]),
+            section(classHeading('activeSkills', { vector: 'bolt' }), [
+                classText('online'), box('home-class-grid', advancedClasses.map(entry => panelBlock(classTile, [
+                    classSprite(entry.id), className(entry.name), { visual: 'classLocation', data: entry.platforms },
+                    classText(entry.id + '.location', 'span')
+                ]))), { group: { tag: 'p' }, parts: [{ overlayLink: { label: 'home.classes.combatLink', detail: 'combat' } }] }
+            ])
+        ]
+    },
     difficulties: {
-        title: 'home.difficulties.title',
-        icon: 'difficulties',
-        links: [route('cards', 'home.difficulties.monsters'), afk],
-        blocks: []
+        title: 'home.difficulties.title', showStatsUnavailable: false, articleClasses: 'home-detail-article home-difficulties-detail ui-guide',
+        blocks: [
+            difficultyText('intro'), panelBlock(difficultyPanel, [artwork('difficultyMatrix')]),
+            section(difficultyHeading('quantity', { icon: 'loot' }), [
+                difficultyText('quantityCopy'), panelBlock(difficultyPanel, [
+                    difficultyText('multiplier', 'small'), artwork('difficultyBars'),
+                    { ...difficultyText('comparison', 'small'), plain: true,
+                        params: { nightmare: ['difficulty', 'nightmare'], hard: ['difficulty', 'hard'] } }
+                ]), difficultyText('otherLoot')
+            ]),
+            section(difficultyHeading('unique', { icon: 'difficulties' }), [difficultyText('uniqueCopy'), difficultyText('bossLoot')]),
+            section(difficultyHeading('selection', { icon: 'armor' }), [
+                difficultyText('selectionCopy'), resourceBox(route('cards', 'home.difficulties.monsters')), resourceBox(afk)
+            ])
+        ]
     },
     combat: {
         title: 'catalog.mechanic.zone',
@@ -561,6 +857,7 @@ export const homepageDetails = {
                 inline: {
                     before: 'home.pilot.damageCheck',
                     link: afk,
+                    linkOnly: true,
                     punctuation: '.'
                 },
                 stats: damageStats
@@ -573,7 +870,6 @@ export const homepageDetails = {
     },
     'monster-loot': {
         title: 'home.loot',
-        icon: 'loot',
         blocks: [
             {
                 heading: 'home.loot.kills', icon: 'attack',

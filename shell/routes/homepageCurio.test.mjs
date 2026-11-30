@@ -42,7 +42,7 @@ test('Curio detail uses distinct catalog and stat link targets in template order
         `/bonuses?v=b&b=${key('curio_coins')}&c=w`,
         `/bonuses?v=b&b=${key('curio_coin_capacity')}&c=w`, catalog
     ]);
-    assert.equal(links[0][1], 'home-text-link');
+    assert.equal(links[0][1], 'ui-contextual-link');
     assert.ok(links.slice(1).every(match => match[1].includes('ui-contextual-link')));
 });
 

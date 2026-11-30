@@ -46,7 +46,7 @@ Set `--section-color` on an accented surface to override its leading border colo
 <button type="button" class="ui-button-surface ui-button-action">Apply</button>
 ```
 
-Use `ui-contextual-link` on links to related destinations and on text buttons that open detail popovers. The shared `::after` rule adds a decorative trailing arrow. Keep the label in markup and translations free of the arrow. Inline stat links and calculator links use their existing link styles.
+Use `.ui-contextual-link` for related destinations and text buttons that open guide popovers. Its trailing arrow comes from CSS. Use `.ui-stat-link` for stat references and `.ui-calculator-link` for calculator destinations. The shared calculator renderer adds the leading decorative icon. All three share hover and keyboard focus behavior.
 
 ## Surfaces
 
@@ -69,6 +69,33 @@ Compose fill, border, radius, and padding as needed. Set layout through the owni
 </section>
 <a class="ui-surface-link" href="/items">Browse the item catalog</a>
 ```
+
+## Homepage guides
+
+| Primitive | Use |
+| --- | --- |
+| `.ui-guide-overlay` | Shared desktop and mobile guide chrome through `openOverlay` |
+| `.ui-guide-heading`, `.ui-guide-sprite`, `.ui-guide-divider` | Headings, sprite variants and dividers |
+| `.ui-guide-panel`, `.ui-guide-pair`, `.ui-guide-stack`, `.ui-guide-section` | Panel, comparison, stack and section layout |
+| `.ui-guide-cell`, `.ui-diagram-flow`, `.ui-diagram-step` | Diagram cells, flows and steps |
+| `.ui-diagram-arrow-*`, `.ui-diagram-text`, `.ui-diagram-symbol` | Shared arrows, diagram labels and symbols |
+| `.ui-bar-track`, `.ui-bar`, `.ui-comparison-table` | Bars and comparison tables |
+| `.ui-resource-chain`, `.ui-numeric-rows` | Resource chains and numerical breakdowns |
+| `.ui-rarity-*`, `.ui-guide-positive`, `.ui-guide-critical` | Semantic colors backed by theme tokens |
+
+Put mechanic and goal guides in the `homepageDetails` definitions in [homepageContent.js](../routes/homepageContent.js). Each definition supplies a non-empty `blocks` array. The shared entry point in [aboutSection.js](../routes/aboutSection.js) uses `renderDetailPanel` for the article and `renderDetailBlock` for every declared block. Initial rendering and locale refresh use the same overlay body renderer.
+
+Use named visual fragments within blocks for specialized diagrams. Render headings, sprites, links, panels and sections through the shared rendering path. Visual fragments supply their SVG coordinates and feature layout while using shared diagram primitives and theme colors. Keep independent article wrappers, overlay controllers and guide-specific overrides out of feature renderers.
+
+Run `npm test` when changing either the homepage or the shared UI library. [The homepage architecture test](homepageArchitecture.test.mjs) checks stylesheets, JavaScript templates, generated guide markup in both locales, and the actual guide rendering path. Failures report the source or generated fragment, line, column, rule and expected implementation. Use `rem` typography tokens and theme variables or shared semantic classes for semantic colors. Pixel spacing, sprite dimensions and specialized SVG geometry are supported.
+
+### Homepage popover presentation
+
+- Use `.ui-guide-tool` for a tool link and its localized purpose. The shared component aligns the description beneath the link text. Use compact links on homepage cards.
+- Section and panel contents start at the containing block edge, and dividers span the section. The title, section and panel components center visible heading artwork on the first line. Popover titles inherit the icon from their homepage card or chip. Use shared SVG icons or game sprites for decoration and preserve meaningful mathematical and gameplay symbols.
+- The icon tokens in `app-theme.css` size inline icons at 16 px, heading icons at 20 px, informational row icons at 24 px, and diagram and comparison icons at 36 px. Use `.ui-guide-info-row` to align informational graphics to the first line. These sizes apply to the longest visible artwork dimension. Shared rendering uses measured alpha bounds in `guideIcons.js` to center padded sprites and preserve their aspect ratio.
+- Visible text has a 0.95rem minimum. Ordinary diagram text uses 1rem. The architecture checks follow font shorthands, properties, token references, calculations, responsive declarations, generated HTML and SVG, and reject text shrinkage through relative units or scaling.
+- Use `.ui-diagram-scroll` and `.ui-diagram-canvas` when the diagram needs room for unscaled text. Keep label placement in `.ui-diagram-label` and responsive SVG geometry in its own layer. Narrow popovers can scroll the diagram without shrinking its labels.
 
 ## Overlays
 

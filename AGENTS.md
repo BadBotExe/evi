@@ -122,10 +122,25 @@ The library must provide:
 - Do not create duplicate components, CSS rules, layout primitives, or styling systems. Do not copy shared styles into feature-specific classes or use temporary local styles in place of shared implementations.
 - Use page-specific CSS for page-specific layouts.
 
+### Automated architecture checks
+
+- Homepage and shared UI changes must pass the architecture checks in `shell/ui/homepageArchitecture.test.mjs` through `npm test`.
+- Follow the canonical primitives and rendering contract in [shell/ui/README.md](shell/ui/README.md). Homepage mechanic and goal guides must enter `renderDetailPanel` and render their declarative blocks through `renderDetailBlock`. Use shared overlay chrome and apply theme tokens or shared classes for semantic colors.
+- Keep obsolete classes and rendering helpers out of the migrated UI. Put shared primitive variants in the UI library and keep diagram geometry and feature layout with the owning content.
+- When an architecture check fails, fix the implementation identified by the reported file, location and rule. If extending the checks, include negative cases and preserve valid pixel spacing, sprite dimensions and SVG coordinates.
+
 ### Typography
 
 - All CSS font sizes must use `rem` units or existing typography tokens that resolve to `rem`. Pixel-based font sizes are prohibited.
 - Apply this rule to stylesheets, inline styles, dynamically generated CSS, and responsive overrides. Convert pixel-based typography from provided HTML templates to compliant values before using it in production.
+
+### Homepage popover visual standards
+
+- The minimum visible text size is `0.95rem`. Ordinary diagram text uses `1rem`. Keep the minimum through typography tokens, responsive rules, relative units, calculations and SVG labels. Do not reduce displayed text with transforms, zoom or viewport scaling.
+- Use shared visual roles for icons. Inline icons use `16px`, heading icons `20px`, informational row icons `24px`, and diagram and comparison icons `36px`. Apply these dimensions to visible artwork using shared sprite bounds and preserve aspect ratios.
+- Center visible heading and informational row icons on the first line. Keep section and panel contents flush with their containing block and keep dividers full width. Derive popover title icons from the originating homepage card or mechanic chip. Use shared SVG icons or game sprites for decoration and preserve meaningful gameplay and mathematical symbols.
+- Every calculator and tool in a homepage popover needs a concise localized description of its practical purpose, aligned to the link text. Keep tool descriptions out of homepage cards.
+- Use consistent shared arrows for equivalent diagram types. Keep geometry and scales in the visualization, and keep responsive SVG labels in an unscaled text layer.
 
 ### Existing functionality and migration
 

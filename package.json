@@ -12,5 +12,10 @@
   },
   "dependencies": {
     "sharp": "^0.34.2"
+  },
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "css-tree": "3.2.1",
+    "parse5": "8.1.1"
   }
 }

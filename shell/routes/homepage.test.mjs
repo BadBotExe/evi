@@ -66,7 +66,7 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     const goalsWithStats = homepageGoals.filter(card => !card.detail && card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
     statLists.forEach(([, markup], index) => {
-        assert.equal((markup.match(/<li><a class="home-text-link home-stat-link"/g) ?? []).length,
+        assert.equal((markup.match(/<li><a class="ui-stat-link"/g) ?? []).length,
             goalsWithStats[index].stats.length);
         assert.doesNotMatch(markup, /<\/li>\s*,|<button/);
     });
@@ -89,7 +89,7 @@ test('Kill faster keeps the compact reference order and separate detail and calc
     const markup = renderAboutSectionMarkup(definitions);
     const card = markup.match(/<article class="home-goal home-goal-pilot[^"]*">([\s\S]*?)<\/article>/)?.[1].trim();
     assert.ok(card);
-    assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy"><\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="home-text-link home-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
+    assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy"><\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="ui-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
     assert.doesNotMatch(card, /<ul|<li|home-goal-links/);
     assert.equal(en['home.pilot.details'], 'How to improve efficiency');
     assert.equal(ru['home.pilot.details'], 'Как повысить эффективность');
@@ -100,25 +100,25 @@ test('all mechanics overlays render their destinations as compact text links', (
         const markup = renderMechanicsOverlayMarkup(card, definitions);
         const expectedStats = card.stats.map(id => bonusDestination(id, definitions));
         const expectedTools = [card.primary, ...(card.related ?? [])].filter(Boolean);
-        const links = Array.from(markup.matchAll(/<li><a class="([^"]+)" href="([^"]+)"/g),
+        const links = Array.from(markup.matchAll(/<li>(?:<div class="ui-guide-tool ui-guide-tool-calculator">)?<a class="([^"]+)" href="([^"]+)"/g),
             ([, classes, href]) => [classes, href.replaceAll('&amp;', '&')]);
         assert.deepEqual(links, [
-            ...expectedStats.map(link => ['home-text-link home-stat-link', link.href]),
+            ...expectedStats.map(link => ['ui-stat-link', link.href]),
             ...expectedTools.map(link => [
-                link.href.startsWith('/tools?') ? 'home-text-link home-calculator-link' : 'home-text-link ui-contextual-link',
+                link.href.startsWith('/tools?') ? 'ui-calculator-link' : 'ui-contextual-link',
                 link.href
             ])
         ], card.label);
         assert.equal(markup.includes('class="home-overlay-links"'), expectedTools.length > 0, card.label);
         assert.match(markup, /class="home-overlay-stats"/, card.label);
-        assert.doesNotMatch(markup, /<p|<button|ui-button|overlaySummary/, card.label);
+        assert.doesNotMatch(markup, /<p\b|<button|ui-button|overlaySummary/, card.label);
     }
     const unavailable = renderMechanicsOverlayMarkup(mechanicsCards.find(card => !card.detail), [], true);
     assert.match(unavailable, /href="\/bonuses" data-shell-link><span data-i18n="home.statsUnavailable"/);
 });
 
 test('homepage contextual links share a decorative arrow and preserve distinct link types', () => {
-    const contextualClass = 'home-text-link ui-contextual-link';
+    const contextualClass = 'ui-contextual-link';
     const controls = readFileSync(new URL('../ui/controls.css', import.meta.url), 'utf8');
     assert.match(controls, /\.ui-contextual-link::after\s*\{\s*content: "\\00a0\\2192" \/ "";/);
 
@@ -127,7 +127,7 @@ test('homepage contextual links share a decorative arrow and preserve distinct l
     for (const [id, detail] of Object.entries(homepageDetails)) {
         const markup = renderHomepageDetailMarkup(detail, definitions);
         assert.doesNotMatch(markup, /\u2192|&rarr;|&#(?:8594|x2192);/i, id);
-        assert.doesNotMatch(markup, /class="[^"]*(?:home-stat-link|home-calculator-link)[^"]*ui-contextual-link/, id);
+        assert.doesNotMatch(markup, /class="[^"]*(?:ui-stat-link|ui-calculator-link)[^"]*ui-contextual-link/, id);
         for (const block of detail.blocks) {
             for (const resource of [block.resource, ...(block.resources ?? [])].filter(Boolean)) {
                 if (resource.href.startsWith('/tools?')) continue;
@@ -138,8 +138,8 @@ test('homepage contextual links share a decorative arrow and preserve distinct l
     }
 
     const hunter = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
-    assert.equal((hunter.match(/class="home-text-link ui-contextual-link"/g) ?? []).length, 4);
-    assert.match(hunter, /class="home-text-link" href="\/bonuses\?v=i&amp;iy=h"[^>]*><span data-i18n="home.hunter.calculatorUpgrades"/);
+    assert.equal((hunter.match(/class="ui-contextual-link"/g) ?? []).length, 7);
+    assert.match(hunter, /class="ui-contextual-link" href="\/bonuses\?v=i&amp;iy=h"[^>]*><span data-i18n="home.hunter.calculatorUpgrades"/);
 
     for (const dictionary of [en, ru]) {
         for (const [key, label] of Object.entries(dictionary).filter(([key]) => key.startsWith('home.'))) {
@@ -176,7 +176,7 @@ test('pilot articles keep the reference structure, localized copy, and exact des
         }
         if (['combat', 'kill-faster', 'monster-loot'].includes(id)) {
             assert.ok(markup.lastIndexOf('home.pilot.tools') > markup.lastIndexOf('home-detail-stat-links'));
-            assert.match(markup, /class="home-detail-tool"[\s\S]*?href="\/tools\?x=a"/);
+            assert.match(markup, /class="ui-guide-tool ui-guide-tool-calculator"[\s\S]*?class="ui-calculator-link" href="\/tools\?x=a"/);
         }
     }
     assert.equal(resolveHomepageDetail('?detail=constructor'), null);
@@ -185,17 +185,17 @@ test('pilot articles keep the reference structure, localized copy, and exact des
 
     const combat = renderHomepageDetailMarkup(homepageDetails.combat, definitions);
     assert.match(combat, /href="\/cards\?f=mo"[^>]*><span data-i18n="home.pilot.monsters"/);
-    assert.equal((combat.match(/class="home-detail-pair"/g) ?? []).length, 2);
-    assert.equal((combat.match(/class="home-detail-mode ui-surface-panel ui-surface-radius-sm"/g) ?? []).length, 4);
+    assert.equal((combat.match(/class="ui-guide-pair ui-guide-pair-spaced"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="ui-guide-panel ui-guide-panel-flow"/g) ?? []).length, 4);
     assert.equal((combat.match(/class="home-detail-checks"/g) ?? []).length, 2);
-    assert.equal((combat.match(/class="home-detail-mark is-positive"/g) ?? []).length, 2);
-    assert.equal((combat.match(/class="home-detail-mark is-negative"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="ui-guide-inline-icon ui-guide-positive"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="ui-guide-inline-icon ui-guide-critical"/g) ?? []).length, 2);
     assert.match(combat, /<p><a [^>]*href="\/bonuses\?b=caf"[^>]*>[\s\S]*?home.pilot.afkRoleCopy/);
 
     const kill = renderHomepageDetailMarkup(homepageDetails['kill-faster'], definitions);
-    assert.equal((kill.match(/class="home-detail-section home-detail-with-icon"/g) ?? []).length, 4);
+    assert.equal((kill.match(/class="ui-guide-section home-detail-with-icon ui-guide-divider ui-guide-divider-before"/g) ?? []).length, 4);
     const headingsWithIcons = markup => [...markup.matchAll(
-        /<h3 class="home-detail-heading"><img class="home-detail-icon"[^>]*><span data-i18n="([^"]+)"/g
+        /<h3 class="ui-guide-heading"><img class="home-detail-icon"[^>]*><span data-i18n="([^"]+)"/g
     )].map(([, label]) => label);
     assert.deepEqual(headingsWithIcons(combat), [
         'home.pilot.online', 'home.pilot.offline', 'home.timeSkip',
@@ -204,9 +204,9 @@ test('pilot articles keep the reference structure, localized copy, and exact des
     assert.deepEqual(headingsWithIcons(kill), [
         'home.pilot.moreDamage', 'home.pilot.lessDowntime', 'home.pilot.improveSurvival', 'home.pilot.moreAfk'
     ]);
-    assert.match(combat, /<h3 class="home-detail-heading"><span data-i18n="home.pilot.afkRole"><\/span><\/h3>/);
+    assert.match(combat, /<h3 class="ui-guide-heading"><span data-i18n="home.pilot.afkRole"><\/span><\/h3>/);
     assert.equal((kill.match(/href="\/tools\?x=a"/g) ?? []).length, 2);
-    assert.match(kill, /<p><span data-i18n="home.pilot.damageCheck"><\/span><a [^>]*href="\/tools\?x=a"/);
+    assert.match(kill, /<p><span data-i18n="home.pilot.damageCheck"><\/span><a class="ui-calculator-link" href="\/tools\?x=a"[^>]*>[\s\S]*?<\/a>\.<\/p>/);
 });
 
 test('homepage stat references resolve to exact bonus definitions, including duplicate compact keys', () => {
@@ -283,7 +283,7 @@ test('Mining details keep the template order, example, and direct destinations',
     };
     const pickaxes = '/bonuses?v=i&amp;iy=g&amp;is=px';
     assertOrder(mining, [
-        'home.mining.intro', '/cards?f=or', 'home.mining.toolCopy', pickaxes, 'home-detail-pair',
+        'home.mining.intro', '/cards?f=or', 'home.mining.toolCopy', pickaxes, 'ui-guide-pair',
         'home.mining.initialAfk', 'detail=mine-more-ore', 'm=sm', 'home.mining.efficiency',
         'home.mining.rewards', 'stat:mining_experience'
     ]);
@@ -312,7 +312,7 @@ test('Woodcutting entries keep the template order, sprites, charts, and filtered
     )?.[0];
     assert.ok(compact);
     assert.match(compact, /data-home-sprite="copper_axe"[\s\S]*home.chopCopy[\s\S]*home.woodcutting.guide[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards\?f=tr" data-shell-link/);
-    assert.match(mechanic, /home.woodcutting.intro[\s\S]*\/cards\?f=tr[\s\S]*home.woodcutting.toolCopy[\s\S]*is=axe[\s\S]*home-detail-pair[\s\S]*home.woodcutting.initialAfk[\s\S]*detail=gather-more-wood[\s\S]*home.woodcutting.processingCopy[\s\S]*\/items\?m=sm[\s\S]*home.woodcutting.efficiency[\s\S]*home.woodcutting.rewards[\s\S]*stat:woodcutting_experience/);
+    assert.match(mechanic, /home.woodcutting.intro[\s\S]*\/cards\?f=tr[\s\S]*home.woodcutting.toolCopy[\s\S]*is=axe[\s\S]*ui-guide-pair[\s\S]*home.woodcutting.initialAfk[\s\S]*detail=gather-more-wood[\s\S]*home.woodcutting.processingCopy[\s\S]*\/items\?m=sm[\s\S]*home.woodcutting.efficiency[\s\S]*home.woodcutting.rewards[\s\S]*stat:woodcutting_experience/);
     assert.match(guide, /home.woodcutting.morePower[\s\S]*home.woodcutting.moreSpeed[\s\S]*stat:woodcutting_multiloot[\s\S]*stat:drop_quantity[\s\S]*home.woodcutting.moreAfk[\s\S]*\/cards\?f=tr[\s\S]*is=axe/);
     assert.match(guide, /80 \+ 25% × 80 = 100/);
     assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" d="([^"]+)"/g)].map(([, path]) => path),
@@ -371,7 +371,7 @@ test('monster loot links localized stats and shows four proportional drop-freque
     assert.match(markup, /href="\/\?detail=kill-faster"/);
     assert.match(markup, /href="\/cards\?f=mo"/);
     assert.match(markup, /href="\/tools\?x=a"/);
-    const stats = [...markup.matchAll(/<a class="home-text-link home-stat-link" href="\/bonuses\?b=(\w+)"[^>]*><span data-i18n="stat:(\w+)"/g)]
+    const stats = [...markup.matchAll(/<a class="ui-stat-link" href="\/bonuses\?b=(\w+)"[^>]*><span data-i18n="stat:(\w+)"/g)]
         .map(([, key, stat]) => [key, stat]);
     assert.deepEqual(stats, [
         ['cm', 'combat_multiloot'],
@@ -384,8 +384,8 @@ test('monster loot links localized stats and shows four proportional drop-freque
         assert.ok(gameRu.stat[stat]);
         assert.notEqual(gameRu.stat[stat], gameEn.stat[stat]);
     }
-    assert.equal((markup.match(/class="home-detail-mode ui-surface-panel ui-surface-radius-sm"/g) ?? []).length, 3);
-    const rows = [...markup.matchAll(/<div class="home-detail-frequency-row">\s+<span>(\d+)<\/span>\s+<div class="home-detail-frequency-bar" aria-hidden="true" style="width: (\d+)%"><\/div>\s+<span>×(\d+)<\/span>/g)]
+    assert.equal((markup.match(/class="ui-guide-panel ui-guide-panel-flow"/g) ?? []).length, 3);
+    const rows = [...markup.matchAll(/<div class="home-detail-frequency-row">\s+<span>(\d+)<\/span>\s+<div class="ui-bar" aria-hidden="true" style="width: (\d+)%"><\/div>\s+<span>×(\d+)<\/span>/g)]
         .map(([, quantity, width, frequency]) => [Number(quantity), Number(width), Number(frequency)]);
     assert.deepEqual(rows, [[0, 25, 1], [100, 50, 2], [200, 75, 3], [300, 100, 4]]);
 });
@@ -398,12 +398,12 @@ test('mechanic time skip sections use shared markup and link to the consumables'
         ['woodcutting', '1hh,8hh,24hh', '/items/images/usables/1_hour_hourglass.png']
     ]) {
         const markup = renderHomepageDetailMarkup(homepageDetails[mechanic], definitions);
-        const section = [...markup.matchAll(/<section class="home-detail-section">([\s\S]*?)<\/section>/g)]
+        const section = [...markup.matchAll(/<section class="ui-guide-section ui-guide-divider ui-guide-divider-before">([\s\S]*?)<\/section>/g)]
             .find(([, body]) => body.includes('data-i18n="home.timeSkip"'))?.[1];
         assert.ok(section, mechanic);
-        assert.ok(section.includes('<h3 class="home-detail-heading">'), mechanic);
+        assert.ok(section.includes('<h3 class="ui-guide-heading">'), mechanic);
         assert.ok(section.includes(`src="${sprite}"`), mechanic);
-        assert.ok(section.includes(`class="home-text-link" href="/items?i=${query}"`), mechanic);
+        assert.ok(section.includes(`class="ui-contextual-link" href="/items?i=${query}"`), mechanic);
         assert.ok(section.includes(`data-i18n="home.timeSkip.${mechanic}"`), mechanic);
         assert.ok(en[`home.timeSkip.${mechanic}`]);
         assert.ok(ru[`home.timeSkip.${mechanic}`]);

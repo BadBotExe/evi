@@ -14,22 +14,26 @@ test('Bonfire chip opens a direct detail route with the existing section and pan
     assert.match(renderAboutSectionMarkup(data.bonus_types), /data-home-detail="bonfire"/);
     assert.equal(resolveHomepageDetail('?detail=bonfire'), 'bonfire');
     const markup = render();
-    const headings = [...markup.matchAll(/<h3 class="home-detail-heading">(?:<img[^>]+>)?<span data-i18n="([^"]+)"/g)]
+    const headings = [...markup.matchAll(/<h3 class="ui-guide-heading">(?:<img[^>]+>)?<span data-i18n="([^"]+)"/g)]
         .map(([, label]) => label.replace('home.bonfire.', ''));
     assert.deepEqual(headings, [
         'acquisition', 'burning', 'kills', 'heatedZones', 'branches', 'display:Ash', 'sacrifice', 'refund'
     ]);
-    assert.match(markup, /home-detail-mining/);
-    assert.match(markup, /home-detail-pair/);
-    assert.match(markup, /home-detail-stack[^>]*>\s*<section class="home-detail-mode /);
-    assert.match(markup, /home-detail-heading"><img class="home-detail-icon"[^>]+><span data-i18n="home.bonfire.heatedZones"/);
+    assert.match(markup, /ui-guide-pair ui-guide-pair-spaced ui-guide-pair-collapse/);
+    assert.match(markup, /ui-guide-pair/);
+    assert.match(markup, /ui-guide-stack[^>]*>\s*<section class="ui-guide-panel /);
+    assert.match(markup, /ui-guide-heading"><img class="home-detail-icon"[^>]+><span data-i18n="home.bonfire.heatedZones"/);
     assert.match(markup, /<strong data-i18n="home.bonfire.optimalHeat">[^<]*25%/);
 });
 
 test('Bonfire contextual links resolve to the intended categories, stats, and heated-zone condition', () => {
-    const urls = [...render().matchAll(/<a class="home-text-link ui-contextual-link" href="([^"]+)"/g)]
+    const links = [...render().matchAll(/<a class="ui-contextual-link" href="([^"]+)"/g)]
         .map(([, href]) => new URL(href.replaceAll('&amp;', '&'), 'https://evitania.local'));
-    assert.deepEqual(urls.map(url => url.pathname), Array(9).fill('/bonuses'));
+    assert.deepEqual(links.map(url => url.pathname), [
+        '/bonuses', '/bonuses', '/bonuses', '/items', '/items',
+        '/bonuses', '/bonuses', '/bonuses', '/bonuses', '/bonuses', '/bonuses'
+    ]);
+    const urls = links.filter(url => url.pathname === '/bonuses');
     const app = {
         data,
         parameters: [],

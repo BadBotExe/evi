@@ -36,7 +36,7 @@ test('the localized matrix and chart share the same difficulty order', () => {
 
 test('the popover keeps the template section order and ends with both contextual links', () => {
     const markup = render();
-    const sections = [...markup.matchAll(/<section class="home-detail-section">(.*?)<\/section>/gs)].map(match => match[1]);
+    const sections = [...markup.matchAll(/<section class="ui-guide-section ui-guide-divider ui-guide-divider-before">(.*?)<\/section>/gs)].map(match => match[1]);
     assert.deepEqual(sections.map(section => section.match(/data-i18n="home\.difficulties\.(\w+)"/)[1]),
         ['quantity', 'unique', 'selection']);
     assert.match(sections[0], /quantityCopy[\s\S]*?home-difficulty-bar[\s\S]*?otherLoot/);
