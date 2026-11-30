@@ -68,6 +68,13 @@ test('shared sprite fitting sizes and centers actual artwork across guide bodies
     }
 });
 
+test('Guild uses the castle sprite referenced by the game menu', async () => {
+    const guild = homepageSections.flatMap(section => section.cards).find(card => card.detail === 'guild');
+    const source = getGuideCardIconSource(guild.icon);
+    const { width, height } = await sharp(fileURLToPath(new URL(source.slice(1), root))).metadata();
+    assert.deepEqual([width, height], [512, 512]);
+});
+
 test('Optimize Camp progression uses the same visible artwork role as the class comparison', () => {
     const images = guideImages('optimize-camp');
     const steps = images.filter(({ class: names, src }) => names.includes('ui-guide-sprite-diagram') &&

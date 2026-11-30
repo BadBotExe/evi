@@ -886,6 +886,7 @@ function renderDifficultyBars() {
 }
 
 const guideVisuals = {
+    rightArrow: () => renderDiagramArrow('right'),
     curioPedestals: renderCurioPedestals,
     petTiers: renderPetTierProgression,
     petCycle: renderPetUpgradeCycle,

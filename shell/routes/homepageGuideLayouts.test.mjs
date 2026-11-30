@@ -11,7 +11,7 @@ const obsolete = /\b(?:home-detail-(?:pair|stack|mode|section|mining)|home-camp-
 
 test('guide popovers preserve panel and comparison counts with canonical containers', () => {
     const counts = {
-        'optimize-camp': [8, 2], camp: [16, 3], runes: [4, 1], pets: [7, 1], curio: [5, 1],
+        'optimize-camp': [8, 2], camp: [16, 3], runes: [4, 1], pets: [7, 1], curio: [5, 1], guild: [8, 2],
         engineer: [2, 0], 'improve-engineering': [1, 0], bonfire: [4, 1], hunter: [2, 0],
         smithing: [0, 0], craft: [0, 0], mining: [2, 1], 'mine-more-ore': [3, 0],
         woodcutting: [2, 1], 'gather-more-wood': [3, 0], 'classes-talents': [8, 0],

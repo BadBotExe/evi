@@ -86,6 +86,8 @@ const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png'];
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
 const campLimits = ['camp_rp_cap', 'camp_squad_size'];
 const engineeringIcon = ['⚙', null, '/shell/images/mechanics/engineer.png'];
+const guildSprite = id => '/shell/images/mechanics/guild/' + id + '.png';
+const guildIcon = ['?', null, guildSprite('guild')];
 const campIcon = ['⌂', null, '/shell/images/mechanics/camp.png'];
 const hourglassIcon = ['⌛', null, '/shell/images/mechanics/hourglass.png'];
 
@@ -128,6 +130,7 @@ export const homepageSections = [
             { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png'], detail: 'runes' },
             { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png'], detail: 'curio' },
             { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png'], detail: 'pets' },
+            { label: 'home.guild.title', icon: guildIcon, detail: 'guild' },
             { label: 'home.camp', icon: campIcon, detail: 'camp', primary: camp,
                 stats: [...campProduction, ...campLimits] },
             { label: 'home.hourglass', icon: hourglassIcon, primary: hourglass,
@@ -285,6 +288,39 @@ const classTree = code => ({ resource: link('home.classes.tree', '/bonuses?v=i&i
 const difficultyText = prefix('home.difficulties.');
 const difficultyHeading = guideHeading('home.difficulties.', 'h3');
 
+const guildText = prefix('home.guild.', { plain: true });
+const guildHeading = guideHeading('home.guild.', 'h2', { plain: true });
+const guildArrow = artwork('rightArrow');
+const guildDiagram = steps => panelBlock(compactPanel, [
+    box('ui-diagram-flow ui-diagram-flow-captioned ui-diagram-flow-tight ui-diagram-centered',
+        steps.flatMap(([label, sprite], index) => [
+            ...(index ? [guildArrow] : []),
+            box('ui-diagram-step ui-diagram-step-wrap', [image(guildSprite(sprite), 'diagram'), '<br>', guildText(label, 'span')])
+        ]))
+]);
+const guildActions = (heading, actions) => panelBlock(compactPanel, [{
+    list: actions.map(action => 'home.guild.' + action)
+}], { ...guildHeading(heading), tag: 'h3', subheading: true });
+const guildRewards = ['funds', 'xp', 'seals'].map((key, index) =>
+    box('ui-panel-with-icon ui-guide-info-row ui-guide-info-row-roomy' +
+        (index ? ' ui-guide-divider ui-guide-divider-before' : ''), [
+        image(guildSprite(key), 'mini'), box('', [guildText(key, 'strong'), '<br>', guildText(key + 'Copy', 'span')])
+    ]));
+const guildResearch = [
+    ['heights', 'heights', 'heightsCopy'],
+    ['growth', 'growth', 'growthCopy'],
+    ['stock', 'stock', 'stockEffect'],
+    ['sealRewards', 'seal-rewards', 'sealRewardsCopy'],
+    ['contribution', 'contribution', 'contributionCopy'],
+    ['efficiency', 'efficiency', 'efficiencyCopy']
+].map(([key, sprite, effect]) => box('', [
+    { group: { tag: 'th' }, parts: [
+        box('ui-panel-with-icon ui-guide-info-row', [image(guildSprite(sprite), 'mini'), guildText(key, 'strong')])
+    ] },
+    box('', [guildArrow], 'td'),
+    { group: { tag: 'td', style: 'text-align: start' }, parts: [guildText(effect, 'span')] }
+], 'tr'));
+
 export const homepageDetails = {
 
     'optimize-camp': {
@@ -410,6 +446,38 @@ export const homepageDetails = {
                     box('home-pets-service ui-panel-with-icon ui-guide-info-row' + (index ? ' ui-guide-divider ui-guide-divider-before' : ''), [
                         { symbol, classes: 'home-pets-icon' }, box('', [petText(key, 'strong'), petText(key + 'Copy')])
                     ])))
+            ])
+        ]
+    },
+    guild: {
+        title: 'home.guild.title', showStatsUnavailable: false,
+        articleClasses: 'ui-guide-stack ui-guide-stack-tight', sectionStack: true,
+        blocks: [
+            guildText('intro'),
+            section(guildHeading('benefit', { image: image(guildSprite('stock'), 'heading') }), [
+                guildText('benefitCopy'), guildDiagram([['activity', 'activity'], ['seals', 'seals'], ['items', 'stock']]),
+                guildText('stockCopy')
+            ]),
+            section(guildHeading('stayActive', { image: image(guildSprite('activity'), 'heading') }), [
+                box('ui-guide-pair ui-guide-pair-tight', ['personalBenefit', 'collectiveBenefit'].map(key =>
+                    panelBlock(compactPanel, [guildText(key + 'Copy')],
+                        { ...guildHeading(key), tag: 'h3', subheading: true })))
+            ]),
+            section(guildHeading('memberActivity', { image: image(guildSprite('calendar'), 'heading') }), [
+                box('ui-guide-pair ui-guide-pair-tight', [
+                    guildActions('daily', ['login', 'donate', 'support']),
+                    guildActions('weekly', ['kill', 'boss', 'mine', 'wood'])
+                ]), guildText('activityCopy'), guildText('counting')
+            ]),
+            section(guildHeading('weeklyChest', { image: image(guildSprite('chest'), 'heading') }), [
+                guildText('chestCopy'), guildDiagram([['members', 'guild'], ['total', 'activity'], ['chest', 'chest']]),
+                panelBlock(compactPanel, guildRewards), guildText('limit')
+            ]),
+            section(guildHeading('research', { image: image(guildSprite('research'), 'heading') }), [
+                guildText('researchCopy'),
+                panelBlock(compactPanel, [box('ui-comparison-table ui-comparison-table-mobile-compact', [
+                    box('', guildResearch, 'tbody')
+                ], 'table')])
             ])
         ]
     },

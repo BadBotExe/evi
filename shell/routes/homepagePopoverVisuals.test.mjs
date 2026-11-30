@@ -124,3 +124,55 @@ test('chart labels are unscaled and their original graphics keep their coordinat
     assert.match(styles, /\.ui-diagram-scroll\s*\{[^}]*overflow-x: auto/);
     assert.match(styles, /\.ui-diagram-canvas\s*\{[^}]*min-inline-size: 20rem/);
 });
+
+test('Guild preserves the localized activity panels, reward rows, diagrams and research table', () => {
+    for (const [locale, messages] of [['en', en], ['ru', ru]]) {
+        setLocale(locale);
+        try {
+            const markup = render('guild');
+            const guide = parseFragment(markup);
+            const label = key => messages['home.guild.' + key];
+            if (locale === 'ru') {
+                for (const [key, copy] of Object.entries(messages).filter(([key]) => key.startsWith('home.guild.'))) {
+                    assert.match(copy, /\p{Script=Cyrillic}/u, key);
+                    assert.doesNotMatch(copy, /\?(?!$)/u, key);
+                }
+                assert.doesNotMatch(text(guide), /\?{2,}/u);
+            }
+            const find = (root, tag) => descendants(root, node => node.tagName === tag);
+            const byClass = (root, name) => descendants(root, node => hasClass(node, name));
+            assert.deepEqual(find(guide, 'h2').map(text), ['benefit', 'stayActive', 'memberActivity', 'weeklyChest', 'research'].map(label));
+            const lists = find(guide, 'ul');
+            assert.deepEqual(find(guide, 'h3').map(text), ['personalBenefit', 'collectiveBenefit', 'daily', 'weekly'].map(label));
+            const comparison = byClass(guide, 'ui-guide-pair')[0];
+            const panels = byClass(comparison, 'ui-guide-panel');
+            assert.deepEqual(panels.map(panel => [text(find(panel, 'h3')[0]), text(find(panel, 'p')[0])]), [
+                ['personalBenefit', 'personalBenefitCopy'].map(label),
+                ['collectiveBenefit', 'collectiveBenefitCopy'].map(label)
+            ]);
+            assert.deepEqual(lists.map(list => find(list, 'li').map(item => messages[attr(item, 'data-i18n')])), [
+                ['login', 'donate', 'support'].map(label),
+                ['kill', 'boss', 'mine', 'wood'].map(label)
+            ]);
+            const diagrams = byClass(guide, 'ui-diagram-flow');
+            assert.deepEqual(diagrams.map(diagram => byClass(diagram, 'ui-diagram-step').map(text)), [
+                ['activity', 'seals', 'items'].map(label), ['members', 'total', 'chest'].map(label)
+            ]);
+            assert.deepEqual(diagrams.map(diagram => byClass(diagram, 'ui-diagram-arrow-right').length), [2, 2]);
+            assert.deepEqual(find(guide, 'strong').slice(0, 3).map(text), ['funds', 'xp', 'seals'].map(label));
+            const rows = find(find(guide, 'table')[0], 'tr');
+            assert.deepEqual(rows.map(row => text(find(row, 'th')[0])),
+                ['heights', 'growth', 'stock', 'sealRewards', 'contribution', 'efficiency'].map(label));
+            for (const row of rows) {
+                const name = byClass(row, 'ui-guide-info-row')[0];
+                assert.equal(name.childNodes[0].tagName, 'img');
+                assert.equal(name.childNodes[1].tagName, 'strong');
+                assert.equal(byClass(row, 'ui-diagram-arrow-right').length, 1);
+            }
+            assert.equal(new Set(rows.map(row => attr(find(row, 'img')[0], 'src'))).size, 6);
+            assert.doesNotMatch(markup, /\u2014|&m[d]ash;|\u2192/u);
+        } finally {
+            setLocale('en');
+        }
+    }
+});

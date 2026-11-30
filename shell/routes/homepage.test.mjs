@@ -41,6 +41,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
         'runes.png',
         'curios.png',
         'pets.png',
+        'guild/guild.png',
         'camp.png',
         'hourglass.png',
         'smithing.png',
@@ -57,9 +58,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 15);
+    assert.equal(mechanicsCards.length, 16);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 22);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 23);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
     assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 1);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
@@ -79,6 +80,7 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="difficulties"/);
+    assert.match(markup.slice(mechanics, gameplay), /data-home-detail="guild"/);
     assert.match(goals, /href="\/tools\?x=c"/);
     assert.match(markup, /id="home-search-slot"/);
     assert.doesNotMatch(markup, /<input|home\.(guides|questions|database|tools)"/);
