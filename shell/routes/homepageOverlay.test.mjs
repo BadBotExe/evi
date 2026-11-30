@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { parseFragment } from 'parse5';
 import { bindAboutSection, hasHomepageOverlay } from './aboutSection.js';
 import { getGuideCardIconSource } from '../ui/guideIcons.js';
 import { homepageDetails, homepageGoals, homepageSections } from './homepageContent.js';
@@ -17,7 +18,13 @@ class Element extends EventTarget {
         this.ownerDocument = doc;
         this.classList = {
             add: (...classes) => { this.className = [this.className, ...classes].filter(Boolean).join(' '); },
-            contains: name => this.className.split(' ').includes(name)
+            contains: name => this.className.split(' ').includes(name),
+            toggle: (name, enabled) => {
+                const classes = new Set(this.className.split(' ').filter(Boolean));
+                if (enabled) classes.add(name);
+                else classes.delete(name);
+                this.className = [...classes].join(' ');
+            }
         };
     }
 
@@ -26,6 +33,10 @@ class Element extends EventTarget {
 
     set innerHTML(html) {
         this.markup = html;
+        if (html.includes('class="ui-guide-overlay-section-controls"')) {
+            this.append(...this.parseChildren(parseFragment(html)));
+            return;
+        }
         if (!html.startsWith('<div class="popover-header">') && !html.startsWith('<div class="mobile-drawer-header">')) return;
         const [header, title, close] = Array.from({ length: 3 }, () => new Element(this.ownerDocument));
         header.className = html.match(/class="([^"]+)"/)[1];
@@ -35,6 +46,18 @@ class Element extends EventTarget {
         header.close = close;
         header.append(title, close);
         this.append(header);
+    }
+
+    parseChildren(node) {
+        return node.childNodes.filter(child => child.tagName).map(child => {
+            const element = this.ownerDocument.createElement();
+            for (const { name, value } of child.attrs) {
+                if (name === 'class') element.className = value;
+                else element.setAttribute(name, value);
+            }
+            element.append(...this.parseChildren(child));
+            return element;
+        });
     }
 
     append(...children) {
@@ -55,7 +78,14 @@ class Element extends EventTarget {
             ?? this.children.map(child => child.querySelector(selector)).find(Boolean);
     }
 
-    querySelectorAll() { return []; }
+    querySelectorAll(selector) {
+        const attribute = /^\[(data-guide-(?:section|step))\]$/.exec(selector)?.[1];
+        if (!attribute) return [];
+        return this.children.flatMap(child => [
+            ...(child.attributes.has(attribute) ? [child] : []),
+            ...child.querySelectorAll(selector)
+        ]);
+    }
     closest() { return this; }
     getBoundingClientRect() { return { left: 32, bottom: 96, height: 60 }; }
     setAttribute(name, value) { this.attributes.set(name, value); }

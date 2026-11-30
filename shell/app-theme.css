@@ -10,6 +10,14 @@
     --guide-divider: #50596a;
     --guide-critical: #e89a89;
     --guide-positive: #86d3a0;
+    --guide-caption: #b4b9c2;
+    --guide-choice-active: #47566d;
+    --knowledge-rarity-common: #e8e8e8;
+    --knowledge-rarity-uncommon: #4fd14f;
+    --knowledge-rarity-rare: #4a9eff;
+    --knowledge-rarity-epic: #b05af0;
+    --knowledge-rarity-legendary: #ff9a3c;
+    --knowledge-rarity-diamond: #9ff3ff;
     --rarity-common: #d0d4dc;
     --rarity-uncommon: #67b37a;
     --rarity-rare: #5f8fe0;

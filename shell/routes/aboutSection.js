@@ -3,7 +3,7 @@ import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
 import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
 
@@ -391,7 +391,7 @@ function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel
     };
     if (detail.visuals) {
         context.visuals = detail.visuals({
-            labelMarkup, renderGuideSprite, renderDiagramArrow, renderDiagramFlow, renderDiagramStep, renderDiagramCanvas, escapeMarkup
+            labelMarkup, renderGuideSprite, renderDiagramArrow, renderDiagramFlow, renderDiagramStep, renderDiagramCanvas, renderDiagramLabel, renderGuideVector, escapeMarkup
         });
     }
     const unavailable = failed && detail.showStatsUnavailable !== false
@@ -529,7 +529,12 @@ function renderDetailTool(tool, { inline = false } = {}) {
     if (isCalculatorLink(tool)) classes.push('ui-guide-tool-calculator');
     else if (tool.icon) classes.push('ui-guide-tool-with-icon');
     const icon = !isCalculatorLink(tool) && tool.icon ? renderDetailIcon(tool.icon) : '';
-    return `<${shape} class="${classes.join(' ')}">${icon}${renderResourceLink(tool)}<span class="ui-guide-tool-description">${note}</span></${shape}>`;
+    const link = renderResourceLink(tool);
+    const descriptionMarkup = tool.descriptionBefore
+        ? `<p>${note}</p>`
+        : `<span class="ui-guide-tool-description">${note}</span>`;
+    return `<${shape} class="${classes.join(' ')}">${icon}${tool.descriptionBefore
+        ? descriptionMarkup + link : link + descriptionMarkup}</${shape}>`;
 }
 
 function renderGuideDestination(link, options) {
@@ -550,7 +555,8 @@ function renderHunterDiscount({ rows, calculator }, definitions) {
 
 function renderDetailWarning([heading, description], separateIcon = false) {
     const icon = '<span aria-hidden="true" style="color: var(--gold-lt)">⚠</span>';
-    const copy = `${labelMarkup({ label: heading }, 'strong')} ${labelMarkup({ label: description })}`;
+    const title = heading ? labelMarkup({ label: heading }, 'strong') + ' ' : '';
+    const copy = title + labelMarkup({ label: description });
     return renderDetailPanel(separateIcon
         ? `<div class="ui-panel-with-icon ui-guide-info-row">${icon}<p>${copy}</p></div>`
         : `<p>${icon} ${copy}</p>`, {
@@ -599,6 +605,15 @@ function wrapGuideContent(content, { tag, classes, style }) {
 
 function renderDetailLeaf(block, definitions, context) {
     if (typeof block === 'string') return block;
+    if (block.sectionReferences) {
+        const content = t(block.sectionReferences).split(/(\{section:\d+:[^{}]+\})/g).map(part => {
+            const reference = /^\{section:(\d+):([^{}]+)\}$/.exec(part);
+            return reference
+                ? `<button type="button" class="ui-guide-section-reference" data-guide-reference="${reference[1]}">${escapeMarkup(reference[2])}</button>`
+                : escapeMarkup(part);
+        }).join('');
+        return wrapGuideContent(content, block);
+    }
     if (block.text) {
         return block.plain
             ? wrapGuideContent(renderGuideText(block.text, block.params), block)
@@ -997,12 +1012,92 @@ function localizeHomepageMarkup(root) {
     translatePilotCopy(root);
 }
 
-function renderOverlayBody(overlay, entry, definitions, failed) {
-    overlay.body.innerHTML = entry.detail
+function renderOverlayBody(overlay, entry, definitions, failed, options = {}) {
+    const { target = overlay.body, controls, position = true } = options;
+    target.innerHTML = controls ?? (entry.detail
         ? renderHomepageDetailMarkup(entry.detail, definitions, failed)
-        : renderMechanicsOverlayMarkup(entry.card, definitions, failed);
+        : renderMechanicsOverlayMarkup(entry.card, definitions, failed));
     localizeHomepageMarkup(overlay.body);
-    overlay.position();
+    if (position) overlay.position();
+}
+
+function guideTitle(key) {
+    const [group, id] = key.split(':');
+    return id ? gameTerm(group, id) : t(key);
+}
+
+function bindGuideSections(overlay, sections) {
+    const { body, panel } = overlay;
+    let index = 0;
+    panel.classList.add('ui-guide-overlay-sectioned');
+    const overviewLabel = overlay.mobile ? renderGuideVector('home', ' width="16" height="16"') : '';
+    const controls = `
+        <div class="ui-guide-overlay-section-controls">
+            <nav class="ui-guide-overlay-section-nav" data-i18n-aria-label="home.hourglassGuide.navigation">
+                ${sections.map(({ title }, section) => `<button type="button"
+                    class="ui-button-choice ui-guide-overlay-section-button" data-guide-section="${section}"
+                    data-i18n-aria-label="${escapeMarkup(title)}">${section || overviewLabel || `<span data-i18n="${escapeMarkup(title)}"></span>`}</button>`).join('')}
+            </nav>
+            <div class="ui-guide-overlay-section-switch">
+                <button type="button" class="ui-button-surface ui-guide-overlay-section-button" data-guide-step="-1"
+                    data-i18n-aria-label="home.hourglassGuide.previous"><span aria-hidden="true">‹</span></button>
+                <h2 class="ui-guide-overlay-section-title" aria-live="polite"></h2>
+                <button type="button" class="ui-button-surface ui-guide-overlay-section-button" data-guide-step="1"
+                    data-i18n-aria-label="home.hourglassGuide.next"><span aria-hidden="true">›</span></button>
+            </div>
+        </div>
+        <div class="ui-guide-overlay-section-scroll" tabindex="0"></div>`;
+    renderOverlayBody(overlay, {}, [], false, { controls, position: false });
+    const content = body.querySelector('.ui-guide-overlay-section-scroll');
+    const heading = body.querySelector('.ui-guide-overlay-section-title');
+    const buttons = Array.from(body.querySelectorAll('[data-guide-section]'));
+    const [previous, next] = body.querySelectorAll('[data-guide-step]');
+    if (overlay.mobile) {
+        const header = panel.querySelector('.mobile-drawer-header');
+        const close = header.querySelector('.ui-overlay-close');
+        const restoreCloseFocus = body.ownerDocument.activeElement === close;
+        const sectionBar = body.querySelector('.ui-guide-overlay-section-switch');
+        const navigation = body.querySelector('.ui-guide-overlay-section-controls');
+        sectionBar.remove();
+        header.append(sectionBar);
+        close.remove();
+        sectionBar.append(close);
+        navigation.remove();
+        body.append(navigation);
+        const row = navigation.querySelector('.ui-guide-overlay-section-nav');
+        row.addEventListener('wheel', event => {
+            const { deltaMode, deltaX, deltaY } = event;
+            if (event.defaultPrevented || event.ctrlKey || event.shiftKey || deltaX || !deltaY ||
+                row.scrollWidth <= row.clientWidth) return;
+            event.preventDefault();
+            const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(row).fontSize)
+                : deltaMode === WheelEvent.DOM_DELTA_PAGE ? row.clientWidth : 1;
+            row.scrollLeft += deltaY * unit;
+        }, { passive: false });
+        if (restoreCloseFocus) close.focus({ preventScroll: true });
+    }
+
+    function render(definitions, failed, target = index) {
+        const { scrollTop } = content;
+        const focusedLink = Array.from(content.querySelectorAll('a[href]')).indexOf(body.ownerDocument.activeElement);
+        const changed = index !== target;
+        index = target;
+        const section = sections[index];
+        heading.textContent = (index ? index + '. ' : '') + guideTitle(section.title);
+        if (section.icon) heading.insertAdjacentHTML('afterbegin', renderGuideSprite(section.icon, 'heading'));
+        buttons.forEach((button, sectionIndex) => {
+            button.classList.toggle('active', sectionIndex === index);
+            button.setAttribute('aria-current', String(sectionIndex === index));
+        });
+        previous.disabled = index === 0;
+        next.disabled = index === sections.length - 1;
+        renderOverlayBody(overlay, { detail: section }, definitions, failed, { target: content, position: false });
+        content.scrollTop = changed ? 0 : scrollTop;
+        if (overlay.mobile && changed) buttons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (!changed && focusedLink >= 0) content.querySelectorAll('a[href]')[focusedLink]?.focus({ preventScroll: true });
+    }
+
+    return { render, buttons, previous, next, get index() { return index; } };
 }
 
 export function getHomepageGoalPositions(heights, columns, gap) {
@@ -1067,11 +1162,15 @@ export function bindAboutSection(mount) {
     function refreshLanguage() {
         localizeHomepageMarkup(mount);
         if (!active) return;
-        const { overlay, entry, icon } = active;
+        const { overlay, entry, icon, sections } = active;
         const title = active.title();
         overlay.panel.setAttribute('aria-label', title);
         setOverlayTitle(overlay, title, icon);
         overlay.panel.querySelector('.ui-overlay-close').setAttribute('aria-label', t('catalog.close'));
+        if (sections) {
+            sections.render(statDefinitions, failed);
+            return;
+        }
         const { scrollTop } = overlay.body;
         const focused = overlay.body.ownerDocument.activeElement;
         const linkIndex = Array.from(overlay.body.querySelectorAll('a[href]')).indexOf(focused);
@@ -1091,8 +1190,7 @@ export function bindAboutSection(mount) {
     function showEntry(trigger, entry) {
         const title = () => {
             if (!entry.detail) return trigger.querySelector('strong').textContent;
-            const [key, term] = entry.detail.title.split(':');
-            return term ? gameTerm(key, term) : t(key);
+            return guideTitle(entry.detail.title);
         };
         const navigation = entry.detail && mount.ownerDocument.getElementById('shell-shared-header');
         const overlay = openOverlay(trigger, {
@@ -1109,13 +1207,38 @@ export function bindAboutSection(mount) {
                 }
             }
         });
+        if (entry.detail) overlay.panel.classList.add('ui-guide-document');
         overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
         const iconSource = getGuideCardIconSource(entry.card.icon);
         const icon = iconSource ? renderGuideSprite(iconSource, 'heading') : '';
         setOverlayTitle(overlay, title(), icon);
-        active = { overlay, title, icon, entry };
-        renderOverlayBody(overlay, entry, statDefinitions, failed);
+        const sections = entry.sections && bindGuideSections(overlay, entry.sections);
+        active = { overlay, title, icon, entry, sections };
+        if (sections) {
+            sections.render(statDefinitions, failed);
+            overlay.position();
+            sections.buttons.forEach((button, index) => {
+                button.addEventListener('click', () => sections.render(statDefinitions, failed, index));
+            });
+            sections.previous.addEventListener('click', () => {
+                sections.render(statDefinitions, failed, sections.index - 1);
+                if (sections.previous.disabled) sections.next.focus({ preventScroll: true });
+            });
+            sections.next.addEventListener('click', () => {
+                sections.render(statDefinitions, failed, sections.index + 1);
+                if (sections.next.disabled) sections.previous.focus({ preventScroll: true });
+            });
+        } else {
+            renderOverlayBody(overlay, entry, statDefinitions, failed);
+        }
         overlay.body.addEventListener('click', event => {
+            const reference = event.target.closest('[data-guide-reference]');
+            if (reference && sections) {
+                const index = Number(reference.dataset.guideReference);
+                sections.render(statDefinitions, failed, index);
+                sections.buttons[index].focus({ preventScroll: true });
+                return;
+            }
             const link = event.target.closest('[data-home-overlay-detail]');
             if (!link || event.defaultPrevented || event.button !== 0 ||
                 event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -1128,7 +1251,9 @@ export function bindAboutSection(mount) {
         });
         if ((entry.detail || entry.card?.stats?.length) && !statDefinitions.length && !failed) {
             loadStats.then(() => {
-                if (active?.overlay === overlay) renderOverlayBody(overlay, entry, statDefinitions, failed);
+                if (active?.overlay !== overlay) return;
+                if (sections) sections.render(statDefinitions, failed);
+                else renderOverlayBody(overlay, entry, statDefinitions, failed);
             });
         }
     }
@@ -1138,7 +1263,7 @@ export function bindAboutSection(mount) {
 
     function openDetail(trigger, id) {
         if (active?.overlay.trigger === trigger) return;
-        showEntry(trigger, { id, detail: homepageDetails[id], card: guideCards.get(id) });
+        showEntry(trigger, { id, detail: homepageDetails[id], sections: homepageGuideSections[id], card: guideCards.get(id) });
     }
 
     function syncDetail(search) {

@@ -2,6 +2,7 @@ import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js';
 import { CAMP } from '../../tools/lib/campData.js';
 import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
@@ -133,7 +134,7 @@ export const homepageSections = [
             { label: 'home.guild.title', icon: guildIcon, detail: 'guild' },
             { label: 'home.camp', icon: campIcon, detail: 'camp', primary: camp,
                 stats: [...campProduction, ...campLimits] },
-            { label: 'home.hourglass', icon: hourglassIcon, primary: hourglass,
+            { label: 'home.hourglass', icon: hourglassIcon, primary: hourglass, detail: 'hourglass',
                 stats: ['hourglass_echo_milestones', 'rift_worker'] }
         ]
     }
@@ -321,7 +322,16 @@ const guildResearch = [
     { group: { tag: 'td', style: 'text-align: start' }, parts: [guildText(effect, 'span')] }
 ], 'tr'));
 
+export const homepageGuideSections = { hourglass: hourglassSections };
+
 export const homepageDetails = {
+    hourglass: {
+        title: 'hourglassUi:title',
+        blocks: [...hourglassSections[0].blocks],
+        visuals: createHourglassVisuals,
+        showStatsUnavailable: false,
+        articleClasses: 'home-detail-article home-hourglass-guide ui-guide'
+    },
 
     'optimize-camp': {
         title: 'home.optimizeCamp.title', showStatsUnavailable: false, articleClasses: 'ui-guide-stack ui-guide-stack-tight ui-guide',

@@ -330,3 +330,157 @@
         --guide-overlay-gutter: 12px;
     }
 }
+
+.ui-guide-overlay-sectioned {
+    --guide-section-button-height: 36px;
+    --guide-section-button-width: 40px;
+}
+
+.ui-guide-overlay-sectioned.ui-overlay-anchored {
+    block-size: calc(100dvh - 24px);
+}
+
+.ui-guide-overlay.ui-guide-overlay-sectioned > :is(.shell-text-popover-body, .mobile-drawer-body) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
+}
+
+.ui-guide-overlay-section-controls,
+.ui-guide-overlay-section-scroll {
+    padding-inline: var(--guide-overlay-gutter);
+}
+
+.ui-guide-overlay-section-controls {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--guide-divider);
+}
+
+.ui-guide-overlay-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.ui-guide-overlay-section-button:is(.ui-button-choice, .ui-button-surface) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: var(--guide-section-button-width);
+    block-size: var(--guide-section-button-height);
+    padding: 0 8px;
+    line-height: 1;
+    border: 1px solid transparent;
+    border-radius: var(--control-compact-radius);
+    background-color: var(--bg-comparison-panel);
+    color: var(--text);
+}
+
+.ui-guide-overlay-section-nav .ui-guide-overlay-section-button:is(:hover, .active) {
+    border-color: var(--link-accent);
+}
+
+.ui-guide-overlay-section-nav .ui-guide-overlay-section-button.active {
+    background-color: var(--guide-choice-active);
+}
+
+.ui-guide-overlay-section-button:focus-visible {
+    outline: 2px solid var(--link-accent);
+    outline-offset: 2px;
+}
+
+.ui-guide-overlay-section-button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.ui-guide-overlay-section-switch {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 8px;
+}
+
+.ui-guide-overlay-section-title {
+    min-block-size: 2lh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--guide-heading-gap);
+    font: var(--ui-guide-heading);
+    text-align: center;
+}
+
+.ui-guide-overlay-section-switch .ui-guide-overlay-section-button {
+    font-size: 1.25rem;
+}
+
+.ui-guide-overlay-section-scroll {
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    padding-block: var(--guide-overlay-gutter);
+}
+
+@media (max-width: 900px) {
+    .ui-guide-overlay-section-controls,
+    .ui-guide-overlay-section-scroll {
+        padding-left: max(var(--guide-overlay-gutter), env(safe-area-inset-left));
+        padding-right: max(var(--guide-overlay-gutter), env(safe-area-inset-right));
+    }
+
+    .ui-guide-overlay-section-scroll {
+        padding-bottom: max(var(--guide-overlay-gutter), env(safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 900px) {
+    .ui-guide-overlay-sectioned.ui-overlay-fullscreen > .mobile-drawer-header {
+        padding-inline: max(var(--guide-overlay-gutter), env(safe-area-inset-left))
+            max(var(--guide-overlay-gutter), env(safe-area-inset-right));
+        padding-bottom: 8px;
+    }
+
+    .ui-guide-overlay-sectioned > .mobile-drawer-header > :is(.mobile-drawer-handle, .mobile-drawer-title) {
+        display: none;
+    }
+
+    .ui-guide-overlay-sectioned .ui-guide-overlay-section-switch {
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        margin-block-start: 0;
+    }
+
+    .ui-guide-overlay-sectioned .ui-guide-overlay-section-switch > .mobile-drawer-close {
+        position: static;
+    }
+
+    .ui-guide-overlay.ui-guide-overlay-sectioned > .mobile-drawer-body {
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .ui-guide-overlay-sectioned .ui-guide-overlay-section-controls {
+        padding-inline: 0;
+        padding-block: 0 max(10px, env(safe-area-inset-bottom));
+        border-bottom: 0;
+        border-top: 1px solid var(--guide-divider);
+    }
+
+    .ui-guide-overlay-sectioned .ui-guide-overlay-section-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        padding: 8px max(var(--guide-overlay-gutter), env(safe-area-inset-right))
+            8px max(var(--guide-overlay-gutter), env(safe-area-inset-left));
+        scroll-padding-inline: max(var(--guide-overlay-gutter), env(safe-area-inset-left))
+            max(var(--guide-overlay-gutter), env(safe-area-inset-right));
+    }
+
+    .ui-guide-overlay-sectioned .ui-guide-overlay-section-scroll {
+        padding-bottom: var(--guide-overlay-gutter);
+    }
+}
