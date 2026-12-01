@@ -1161,7 +1161,7 @@
 }
 
 .home-class-branch,
-.home-class-tile svg {
+.home-class-tile svg:not(.ui-guide-sprite) {
     display: block;
     width: 100%;
     height: auto;
@@ -1172,11 +1172,11 @@
     color: var(--diagram-muted);
 }
 
-.home-class-tile svg rect {
+.home-class-tile svg:not(.ui-guide-sprite) rect {
     fill: #8b95a8;
 }
 
-.home-class-tile svg circle {
+.home-class-tile svg:not(.ui-guide-sprite) circle {
     fill: var(--guide-critical);
 }
 

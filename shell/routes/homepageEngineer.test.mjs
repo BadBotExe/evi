@@ -27,9 +27,11 @@ test('Engineer keeps the template sections, sprite chain, warning, and upgrade d
     const ids = ['idea', 'blueprint', 'runic_blueprint', 'sun_scroll'];
     const chain = markup.match(/<ol class="ui-resource-chain"[^>]*>(.*?)<\/ol>/s)[1];
     assert.deepEqual(Array.from(chain.matchAll(/data-i18n="item:([^"]+)"/g), ([, id]) => id), ids);
+    const sources = [...chain.matchAll(/src="([^"]+)"/g)]
+        .map(([, src]) => src.split('?')[0]);
     for (const id of ids) {
         const sprite = items.find(item => item.id === id).icon.split('?')[0];
-        assert.ok(chain.includes(`src="/items/${sprite}"`));
+        assert.ok(sources.includes(`/items/${sprite}`), id);
     }
     assert.match(markup, /ui-resource-chain[\s\S]*home\.engineering\.consumption[\s\S]*ui-panel-with-icon[\s\S]*home\.engineering\.warningCopy/);
     assert.equal((markup.match(/<li data-i18n="home\.engineering\./g) ?? []).length, 4);

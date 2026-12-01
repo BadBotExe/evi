@@ -58,6 +58,16 @@ async function visitHomepageGuides() {
             if (!close) throw new Error('Overlay did not open for ' + id);
             const panel = close.closest('[role="dialog"]');
             await checkArtwork(panel, id);
+            if (id === 'classes-talents') {
+                const portraits = panel.querySelectorAll('.home-class-tile .ui-guide-sprite-portrait[data-home-atlas]');
+                if (portraits.length !== 7) throw new Error('Expected all seven class portraits in the atlas');
+                for (const portrait of portraits) {
+                    const { width, height } = getComputedStyle(portrait);
+                    if (width !== '36px' || height !== '36px') {
+                        throw new Error('Expected a 36px class portrait, got ' + width + ' by ' + height);
+                    }
+                }
+            }
             const technical = panel.querySelector('[data-guide-reference="1"]');
             if (technical) {
                 technical.click();

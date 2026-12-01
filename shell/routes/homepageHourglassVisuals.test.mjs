@@ -52,7 +52,7 @@ test('Hourglass diagrams preserve artwork, equal cells, and distinct panels', ()
     assert.equal(select(section(6), node => attrs(node).src?.startsWith('/bonuses/images/hourglass/')).length, 3);
     const dragonPairs = select(section(8), hasClass('ui-guide-pair'));
     assert.ok(dragonPairs.every(pair => ['red', 'blue', 'green'].every(color =>
-        select(pair, node => attrs(node).src?.endsWith('/' + color + '.png')).length === 1)));
+        select(pair, node => attrs(node).src?.split('?')[0].endsWith('/' + color + '.png')).length === 1)));
     assert.equal(select(section(9), hasClass('ui-guide-rarity-tile')).length, 6);
     assert.equal(select(section(9), hasClass('ui-guide-bonus-slot')).length, 6);
     const merges = select(section(10), hasClass('home-hourglass-merge'));

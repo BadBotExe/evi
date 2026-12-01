@@ -128,7 +128,7 @@ test('Camp flow and assignment arrows reuse the optimization guide arrow in both
                 .replace('/></svg>', ' transform="rotate(90 6 5)"/></svg>');
             const markup = render();
             assert.deepEqual(markup.match(rightArrowPattern), Array(4).fill(rightArrow));
-            const assignments = [...markup.matchAll(/camp-cat-[a-z]+\.png"[^>]*>(<svg\b[^>]*data-arrow="down"[^>]*><path[^>]*\/><\/svg>)<img[^>]*materials\/act1\//g)];
+            const assignments = [...markup.matchAll(/camp-cat-[a-z]+\.png(?:\?v=[a-f0-9]+)?"[^>]*>(<svg\b[^>]*data-arrow="down"[^>]*><path[^>]*\/><\/svg>)<img[^>]*materials\/act1\//g)];
             assert.deepEqual(assignments.map(([, arrow]) => arrow), Array(6).fill(downArrow));
         } finally {
             setLocale('en');

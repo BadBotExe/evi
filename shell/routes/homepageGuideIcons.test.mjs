@@ -78,8 +78,8 @@ test('Guild uses the castle sprite referenced by the game menu', async () => {
 test('Optimize Camp progression uses the same visible artwork role as the class comparison', () => {
     const images = guideImages('optimize-camp');
     const steps = images.filter(({ class: names, src }) => names.includes('ui-guide-sprite-diagram') &&
-        /\/(?:hall|tavern|camp-cat-greya)\.png$/.test(src));
-    assert.deepEqual(steps.slice(0, 3).map(({ src }) => src.split('/').at(-1)),
+        /\/(?:hall|tavern|camp-cat-greya)\.png$/.test(new URL(src, root).pathname));
+    assert.deepEqual(steps.slice(0, 3).map(({ src }) => new URL(src, root).pathname.split('/').at(-1)),
         ['hall.png', 'tavern.png', 'camp-cat-greya.png']);
     for (const image of steps.slice(0, 3)) {
         const { scale, x, y } = getGuideSpriteFit(image.src);
