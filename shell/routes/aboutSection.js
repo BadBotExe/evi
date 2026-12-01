@@ -1,9 +1,9 @@
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=a7f69be5b3';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=dc6073636b';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=cb138a904c';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=d86dccc1c3';
 import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js?v=e923f7917b';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=5776bea92b';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=04647895e7';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=620a651819', import.meta.url);
 
@@ -266,7 +266,7 @@ function createHomepageAtlasResources() {
     }
     return Promise.all([
         readHomepageData(atlasUrl).catch(() => null),
-        import('../../smith/module.js?v=3273710592').catch(() => ({}))
+        import('../../smith/module.js?v=9fa8fad7d3').catch(() => ({}))
     ]).then(([manifest, { createAssetNode }]) => ({
         manifest: createAssetNode ? manifest : null, createAssetNode, preload
     }));

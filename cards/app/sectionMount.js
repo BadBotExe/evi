@@ -1,4 +1,4 @@
-import { mountCardsApp } from '../module.js?v=61cd9acdfe';
+import { mountCardsApp } from '../module.js?v=9ad190abb8';
 import { resolveCardsRouteState } from './urlState.js?v=758d231aeb';
 
 export { resolveCardsRouteState };

@@ -1,4 +1,4 @@
-import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=a7f69be5b3';
+import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=dc6073636b';
 
 import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
 import { campHiringGuide } from '../../tools/lib/campCalculator.js?v=43fb503695';

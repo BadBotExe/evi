@@ -1,4 +1,4 @@
-import { gameTerm, t } from '../../i18n/locale.js?v=a7f69be5b3';
+import { gameTerm, t } from '../../i18n/locale.js?v=dc6073636b';
 
 const productionLabel = 'home.hourglassGuide.0.the-two-production-systems-reinforce';
 const productionLabels = [

@@ -1,7 +1,7 @@
 import { clampPopover, formatFixedNumber, makeDraggable, observePopoverResize, positionPopover } from '../bonuses/lib/utils.js?v=cb138a904c';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=a7f69be5b3';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=dc6073636b';
 import { loadSmithData } from '../smith/app/dataLoader.js?v=073df314d7';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=3273710592';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=9fa8fad7d3';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=59821b0f37';

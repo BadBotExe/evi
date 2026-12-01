@@ -1,7 +1,7 @@
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=a7f69be5b3';
-import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=32ac510abc';
-import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=06427a5940';
-import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=87b2b15c56';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=dc6073636b';
+import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=31265ad9c5';
+import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=1dcbaf3746';
+import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=1e4b10a9a8';
 import {
     createShellLoaderController,
     installGlobalShellLoader,
@@ -179,7 +179,7 @@ function ensureAboutSection() {
 async function ensureBonusesSection() {
     if (sectionCache.bonuses) return sectionCache.bonuses;
     bonusesMountPromise ??= (async () => {
-        const { mountBonusesSection } = await import('/bonuses/app.js?v=4ee971e1e2');
+        const { mountBonusesSection } = await import('/bonuses/app.js?v=38d11948c5');
         const mount = createSectionMount();
         const section = { mount, handle: null };
         ensureMountAttached(section);
@@ -198,7 +198,7 @@ async function ensureBonusesSection() {
 async function ensureCatalogSection() {
     if (sectionCache.catalog) return sectionCache.catalog;
     catalogMountPromise ??= (async () => {
-        const { mountCatalog } = await import('/items/app.js?v=64675e270c');
+        const { mountCatalog } = await import('/items/app.js?v=43d9f67284');
         const mount = createSectionMount('item-catalog');
         const handle = await mountCatalog(mount, async () => {
             const { handle } = await ensureBonusesSection();
@@ -218,7 +218,7 @@ async function ensureToolsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.tools = section;
     ensureMountAttached(section);
-    const { mountToolsSection } = await import('/tools/app.js?v=6955fd2c66');
+    const { mountToolsSection } = await import('/tools/app.js?v=dbc4937c03');
     section.handle = await mountToolsSection({
         container: mount,
         initialRouteState: search
@@ -232,7 +232,7 @@ async function ensureCardsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.cards = section;
     ensureMountAttached(section);
-    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=fa897691eb');
+    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=fcbc69dc21');
     section.handle = await mountCardsSection({
         container: mount,
         initialRouteState: resolveCardsRouteState(search)
@@ -247,7 +247,7 @@ async function ensureSmithSection(search = window.location.search) {
         const section = { mount, handle: null };
         ensureMountAttached(section);
         try {
-            const { mountSmithSection, resolveSmithRouteState } = await import('/smith/app.js?v=367c5dd3dc');
+            const { mountSmithSection, resolveSmithRouteState } = await import('/smith/app.js?v=9169532449');
             section.handle = await mountSmithSection({
                 container: mount,
                 initialRouteState: resolveSmithRouteState(search)
@@ -325,7 +325,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveCardsRouteState } = await import('/cards/app.js?v=fa897691eb');
+                const { resolveCardsRouteState } = await import('/cards/app.js?v=fcbc69dc21');
                 section.handle.updateRouteState?.(resolveCardsRouteState(search));
             }
             section.handle.refresh?.();
@@ -340,7 +340,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveSmithRouteState } = await import('/smith/app.js?v=367c5dd3dc');
+                const { resolveSmithRouteState } = await import('/smith/app.js?v=9169532449');
                 section.handle.updateRouteState?.(resolveSmithRouteState(search));
             }
             section.handle.refresh?.();

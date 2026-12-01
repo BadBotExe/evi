@@ -1,6 +1,6 @@
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=a7f69be5b3';
-import { bindStaticLabels } from '../i18n/staticLocale.js?v=a89e83017e';
+import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=dc6073636b';
+import { bindStaticLabels } from '../i18n/staticLocale.js?v=28e0462b61';
 import {
     buildSmithGridEntries,
     buildSmithMobileBrowseSections,
