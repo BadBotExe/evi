@@ -4,19 +4,19 @@ import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
 import { campHiringGuide } from '../../tools/lib/campCalculator.js?v=43fb503695';
 
 const catPortraits = [
-    '/shell/images/mechanics/camp-cat-greya.png',
-    '/shell/images/mechanics/camp-cat-goldy.png',
-    '/shell/images/mechanics/camp-cat-tabi.png',
+    '/shell/images/mechanics/camp-cat-greya.png?v=9c996a08e2',
+    '/shell/images/mechanics/camp-cat-goldy.png?v=498ae6bf17',
+    '/shell/images/mechanics/camp-cat-tabi.png?v=4ef031966d',
 ];
 const ores = [
-    ['copper_ore', '/items/images/materials/act1/copper_ore.png'],
-    ['tin_ore', '/items/images/materials/act1/tin_ore.png'],
-    ['iron_ore', '/items/images/materials/act1/iron_ore.png'],
+    ['copper_ore', '/items/images/materials/act1/copper_ore.png?v=74a0a85972'],
+    ['tin_ore', '/items/images/materials/act1/tin_ore.png?v=40295ec77d'],
+    ['iron_ore', '/items/images/materials/act1/iron_ore.png?v=eceb35aaa5'],
 ];
 const fish = [
-    ['orange_snapper', '/items/images/materials/fishing/orange_snapper.png'],
-    ['tube_zander', '/items/images/materials/fishing/tube_zander.png'],
-    ['horned_snapper', '/items/images/materials/fishing/horned_snapper.png'],
+    ['orange_snapper', '/items/images/materials/fishing/orange_snapper.png?v=de3461023a'],
+    ['tube_zander', '/items/images/materials/fishing/tube_zander.png?v=cda0f09bc4'],
+    ['horned_snapper', '/items/images/materials/fishing/horned_snapper.png?v=b8410e138b'],
 ];
 const rarities = ['Common', 'Uncommon', 'Rare', 'Epic'];
 const stars = [1, 2, 3];
@@ -69,13 +69,13 @@ export function createCampVisuals({
             cats[index] + renderDiagramArrow('down') + resource(id)
         )))).join('');
         return `<div class="ui-diagram-centered">
-            ${sprite('/bonuses/images/camp/mine.png')} ${diagramLabel(copy('assignmentExample'))}
+            ${sprite('/bonuses/images/camp/mine.png?v=8d0eeb4af1')} ${diagramLabel(copy('assignmentExample'))}
         </div><div class="ui-guide-pair ui-guide-pair-tight">${assignmentComparison}</div>`;
     };
 
     const progression = () => flow(stars.map(count => {
         const portraits = cats.slice(0, count).map(image => `<span class="home-camp-worker">${image}</span>`).join('');
-        return cell(`${starLabel(count)}<br>${sprite('/bonuses/images/camp/mine.png')}<br>
+        return cell(`${starLabel(count)}<br>${sprite('/bonuses/images/camp/mine.png?v=8d0eeb4af1')}<br>
             <span class="home-camp-workers">${portraits}</span><br>${diagramLabel(copy('cats' + count))}`);
     }), renderDiagramArrow('right'));
 
@@ -111,8 +111,8 @@ export function createOptimizeCampVisuals({
     const perk = id => escapeMarkup(translateLabel(CAMP.perkNames[id]));
     const factorMarker = renderDiagramArrow('up', { spaced: true });
     const recruitment = () => flow([
-        `${renderGuideSprite('/bonuses/images/camp/hall.png', 'diagram')}<br><b>${building('Town Hall')}</b><br>${copy('hallStep')}`,
-        `${renderGuideSprite('/bonuses/images/camp/tavern.png', 'diagram')}<br><b>${building('Tavern')}</b><br>${copy('tavernStep')}`,
+        `${renderGuideSprite('/bonuses/images/camp/hall.png?v=c53d891ad8', 'diagram')}<br><b>${building('Town Hall')}</b><br>${copy('hallStep')}`,
+        `${renderGuideSprite('/bonuses/images/camp/tavern.png?v=7745531f8c', 'diagram')}<br><b>${building('Tavern')}</b><br>${copy('tavernStep')}`,
         `${cats[0]}<br><b>${copy('cats')}</b><br>${copy('catsStep')}`
     ], renderDiagramArrow('right'));
 

@@ -2,8 +2,8 @@ import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=cb138a904c';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=d86dccc1c3';
-import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js?v=14118232c0';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=51a863a90a';
+import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js?v=e923f7917b';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=5776bea92b';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=620a651819', import.meta.url);
 
@@ -809,19 +809,19 @@ function renderPetFlow() {
 }
 
 const runeRarities = [
-    ['common', '/items/images/runes/rys.png'],
-    ['rare', '/items/images/runes/lum.png'],
-    ['epic', '/items/images/runes/ort.png'],
-    ['legendary', '/items/images/runes/vex.png']
+    ['common', '/items/images/runes/rys.png?v=ae81b87414'],
+    ['rare', '/items/images/runes/lum.png?v=5f76ee3563'],
+    ['epic', '/items/images/runes/ort.png?v=d92a08a044'],
+    ['legendary', '/items/images/runes/vex.png?v=881d016025']
 ];
 
 // The example follows runes_rune_word_1 in bonuses/sources/runes.json.
 const runeWordExample = {
     name: 'GOR + MU + HAS',
     runes: [
-        ['gor', '/items/images/runes/gor.png', [['hp', 22, 'flat']]],
-        ['mu', '/items/images/runes/mu.png', [['gold_multiplier', 1, 'percent']]],
-        ['has', '/items/images/runes/has.png', [['all_experience', 1, 'percent']]]
+        ['gor', '/items/images/runes/gor.png?v=c73b96728f', [['hp', 22, 'flat']]],
+        ['mu', '/items/images/runes/mu.png?v=6de6fb3470', [['gold_multiplier', 1, 'percent']]],
+        ['has', '/items/images/runes/has.png?v=933ee2f87a', [['all_experience', 1, 'percent']]]
     ],
     bonuses: [['hp', 200, 'flat'], ['portal_kills', 1, 'flat'], ['all_experience', 10, 'percent']]
 };

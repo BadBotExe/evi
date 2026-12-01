@@ -1,7 +1,7 @@
 import { gameTerm, translateLabel } from '../../i18n/locale.js?v=a7f69be5b3';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { fishingCopy } from './homepageFishingCopy.js?v=a03cbbf296';
-import { fishingTemplate } from './homepageFishingTemplate.js?v=67e254a7df';
+import { fishingTemplate } from './homepageFishingTemplate.js?v=fc5493be94';
 import { prepareFishingGuide } from './homepageFishingCalculators.js?v=cab1180788';
 
 const key = name => 'home.fishingGuide.' + name;

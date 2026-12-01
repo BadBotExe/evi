@@ -1,6 +1,6 @@
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=a7f69be5b3';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=32ac510abc';
-import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=50adedca05';
+import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=06427a5940';
 import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=87b2b15c56';
 import {
     createShellLoaderController,
