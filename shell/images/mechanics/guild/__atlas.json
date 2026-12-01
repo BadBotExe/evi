@@ -1,0 +1,175 @@
+{
+  "id": "shell:mechanics:guild",
+  "width": 552,
+  "height": 832,
+  "entries": {
+    "shell:mechanics:guild:activity": {
+      "x": 272,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "activity",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:calendar": {
+      "x": 8,
+      "y": 528,
+      "width": 256,
+      "height": 256,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "calendar",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:chest": {
+      "x": 312,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "chest",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:contribution": {
+      "x": 352,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "contribution",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:efficiency": {
+      "x": 392,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "efficiency",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:funds": {
+      "x": 432,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "funds",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:growth": {
+      "x": 472,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "growth",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:guild": {
+      "x": 8,
+      "y": 8,
+      "width": 512,
+      "height": 512,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "guild",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:heights": {
+      "x": 512,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "heights",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:research": {
+      "x": 8,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "research",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:seal-rewards": {
+      "x": 48,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "seal-rewards",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:seals": {
+      "x": 88,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "seals",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:stock": {
+      "x": 128,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "stock",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:xp": {
+      "x": 168,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "xp",
+        "extension": "png"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
-import { renderLanguageSelect } from '../lib/siteLanguage.js?v=cb98f2305c';
-import { renderDrawerHeader } from '../ui/overlays.js';
+import { renderLanguageSelect } from '../lib/siteLanguage.js?v=32ac510abc';
+import { renderDrawerHeader } from '../ui/overlays.js?v=d86dccc1c3';
 
-export { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../ui/overlays.js';
+export { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../ui/overlays.js?v=d86dccc1c3';
 
 export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
     return `

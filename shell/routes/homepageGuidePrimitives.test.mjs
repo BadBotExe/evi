@@ -77,9 +77,9 @@ test('sprite variants use the canonical icon sizes and retain their paths', () =
         const marker = 'ui-guide-sprite-' + variant + '" src="/items/images/runes/';
         assert.ok(runes.includes(marker), variant);
     }
-    assert.match(render('classes-talents'), /class="ui-guide-sprite ui-guide-sprite-portrait" src="[^"]+\.png" alt=""/);
-    assert.match(render('pets'), /class="ui-guide-sprite ui-guide-sprite-pixelated" src="\/items\/images\/pets\/basic_bat\.png" alt=""/);
-    assert.match(render('optimize-camp'), /class="ui-guide-sprite ui-guide-sprite-mini" src="[^"]*camp-cat-[^"]+\.png" alt=""/);
+    assert.match(render('classes-talents'), /class="ui-guide-sprite ui-guide-sprite-portrait" src="[^"]+\.png(?:\?v=[a-f0-9]+)?" alt=""/);
+    assert.match(render('pets'), /class="ui-guide-sprite ui-guide-sprite-pixelated" src="\/items\/images\/pets\/basic_bat\.png(?:\?v=[a-f0-9]+)?" alt=""/);
+    assert.match(render('optimize-camp'), /class="ui-guide-sprite ui-guide-sprite-mini" src="[^"]*camp-cat-[^"]+\.png(?:\?v=[a-f0-9]+)?" alt=""/);
 });
 
 test('guide content delegates presentation to shared primitives', () => {

@@ -1,7 +1,7 @@
-@import url('/shell/app-theme.css?v=a3ac7c8570');
-@import url('/shell/ui/controls.css');
-@import url('/shell/ui/surfaces.css');
-@import url('/shell/ui/overlays.css');
+@import url('/shell/app-theme.css?v=f0ee6cc68f');
+@import url('/shell/ui/controls.css?v=cacb49208a');
+@import url('/shell/ui/surfaces.css?v=22097fb115');
+@import url('/shell/ui/overlays.css?v=86d306876d');
 
 :root {
     --sidebar-w: 360px;

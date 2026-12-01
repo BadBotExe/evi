@@ -328,7 +328,7 @@
     { "id": "lone_wolf", "label": "Lone Wolf", "key": "l" }
   ],
   "source_files": [
-    "sources/base_stats.json?v=0ce9f386dd",
+    "sources/base_stats.json?v=b1374bbe5d",
     "sources/hunter_upgrades.json?v=7fd69aadc9",
     "sources/cards.json?v=9ca0eb013c",
     "sources/progression.json?v=8461ee2099",

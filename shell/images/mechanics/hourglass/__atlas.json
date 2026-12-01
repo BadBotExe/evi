@@ -1,0 +1,211 @@
+{
+  "id": "shell:mechanics:hourglass",
+  "width": 206,
+  "height": 408,
+  "entries": {
+    "shell:mechanics:hourglass:black": {
+      "x": 46,
+      "y": 334,
+      "width": 32,
+      "height": 30,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "black",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:blue": {
+      "x": 134,
+      "y": 154,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "blue",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:engine": {
+      "x": 43,
+      "y": 373,
+      "width": 25,
+      "height": 26,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "engine",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:gold": {
+      "x": 8,
+      "y": 294,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "gold",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:green": {
+      "x": 168,
+      "y": 294,
+      "width": 30,
+      "height": 31,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "green",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:locked": {
+      "x": 8,
+      "y": 8,
+      "width": 97,
+      "height": 138,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "locked",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:red": {
+      "x": 48,
+      "y": 294,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "red",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:reroll": {
+      "x": 8,
+      "y": 154,
+      "width": 118,
+      "height": 132,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "reroll",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:sand": {
+      "x": 76,
+      "y": 373,
+      "width": 26,
+      "height": 21,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "sand",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-awakening": {
+      "x": 8,
+      "y": 334,
+      "width": 30,
+      "height": 31,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-awakening",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-dragons": {
+      "x": 88,
+      "y": 294,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-dragons",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-knowledge": {
+      "x": 110,
+      "y": 373,
+      "width": 30,
+      "height": 20,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-knowledge",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-rebirth": {
+      "x": 86,
+      "y": 334,
+      "width": 32,
+      "height": 30,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-rebirth",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-restoration": {
+      "x": 8,
+      "y": 373,
+      "width": 27,
+      "height": 27,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-restoration",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-rifts": {
+      "x": 166,
+      "y": 334,
+      "width": 27,
+      "height": 29,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-rifts",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-shop": {
+      "x": 126,
+      "y": 334,
+      "width": 32,
+      "height": 30,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-shop",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-upgrades": {
+      "x": 128,
+      "y": 294,
+      "width": 32,
+      "height": 31,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-upgrades",
+        "extension": "png"
+      }
+    }
+  }
+}

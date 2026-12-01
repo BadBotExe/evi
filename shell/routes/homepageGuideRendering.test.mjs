@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const definitions = JSON.parse(read('../../bonuses/bonuses.json')).bonus_types;
 
 // Approved English and Russian markup with the shared popover visual standards.
-// Only whitespace between elements and indentation before class attributes is normalized.
+// Normalize formatting whitespace and generated image cache versions.
 const approved = {
     'optimize-camp': [
         '0f2463c328c260aecf0865e267420d1537a7ae37e7559f2b41353f2b4d8a1e8e',
@@ -50,7 +50,11 @@ test('migrated definitions preserve the approved markup in both locales', () => 
                 const definition = homepageDetails[id];
                 const copy = { ...definition, blocks: structuredClone(definition.blocks) };
                 const markup = renderHomepageDetailMarkup(copy, definitions);
-                const normalized = markup.replace(/>\s+</g, '><').replace(/<div\s+class=/g, '<div class=').trim();
+                const normalized = markup
+                    .replace(/>\s+</g, '><')
+                    .replace(/<div\s+class=/g, '<div class=')
+                    .replace(/((?:src|href)="[^"]+\.png)\?v=[a-f0-9]+"/g, '$1"')
+                    .trim();
                 assert.equal(createHash('sha256').update(normalized).digest('hex'), hashes[index], id + ' ' + locale);
             }
         }

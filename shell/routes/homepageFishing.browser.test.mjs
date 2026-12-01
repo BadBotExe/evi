@@ -9,6 +9,7 @@ import { extname, join, relative, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const types = new Map([
@@ -190,10 +191,31 @@ async function verifyTableAlignment(send, scope = '.home-fishing-guide') {
     assert.deepEqual(misaligned, []);
 }
 
+const atlasManifestUrl = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
+const atlasManifest = JSON.parse(await readFile(atlasManifestUrl, 'utf8'));
+
+function expectedAtlasArtwork(source) {
+    const asset = atlasSourcePathToImageAsset(atlasManifest, source);
+    const url = new URL(asset.url, new URL('/generated/', 'https://homepage.test'));
+    assert.match(url.search, /^\?v=[a-f0-9]+$/);
+    return [url.pathname + url.search, String(-asset.x), String(-asset.y),
+        `0 0 ${asset.width} ${asset.height}`];
+}
+
+function atlasArtwork(svg) {
+    const image = svg.querySelector('image');
+    const url = new URL(image.getAttribute('href'), location.href);
+    return [url.pathname + url.search, image.getAttribute('x'), image.getAttribute('y'), svg.getAttribute('viewBox')];
+}
+
 async function verifyOverview(send, lang) {
     await verifyTableAlignment(send);
     await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-guide .ui-stat-link").length === 10'),
         'related fishing stat links');
+    await until(() => evaluate(send, `document
+        .querySelector('.home-fishing-guide [data-home-overlay-detail="catch-more-fish"]')
+        ?.closest('section').querySelectorAll('.ui-guide-pair svg[data-home-atlas]').length >= 2`),
+        'fishing mode atlas icons');
     const resources = await evaluate(send, `(() => {
         const article = document.querySelector('.home-fishing-guide');
         const backlink = article.querySelector('[data-home-overlay-detail="catch-more-fish"]');
@@ -205,7 +227,7 @@ async function verifyOverview(send, lang) {
             backlink: backlink.getAttribute('href'),
             lastHeadings: guideSections.slice(-5, -1).map(details),
             formulasLast: Boolean(guideSections.at(-1)?.querySelector('[data-guide-reference="1"]')),
-            modeIcons: [...modes.querySelectorAll('.ui-guide-pair img')].map(icon => icon.getAttribute('src')),
+            modeIcons: [...modes.querySelectorAll('.ui-guide-pair svg[data-home-atlas]')].map(${atlasArtwork}),
             modeHeadings: [...modes.querySelectorAll('.ui-guide-pair h3')].map(heading => heading.textContent.trim()),
             moreFish: backlink.textContent.trim(),
             groups: [...article.querySelectorAll('.home-detail-stat-group')].map(group => [
@@ -228,7 +250,7 @@ async function verifyOverview(send, lang) {
     assert.deepEqual(resources.modeHeadings, lang === 'ru' ? ['Онлайн', 'Офлайн'] : ['Online', 'Offline']);
     assert.deepEqual(resources.modeIcons, [
         '/items/images/gear/act1/ash_fishing_rod.png', '/bonuses/images/progression/fishing_offline.png'
-    ]);
+    ].map(expectedAtlasArtwork));
     assert.equal(resources.moreFish, lang === 'ru' ? 'Как поймать больше рыбы' : 'How to catch more fish');
     assert.deepEqual(resources.groups, lang === 'ru' ? [
         ['Эффективность рыбалки', 'Сила рыбалки', 'Скорость рыбалки'],
@@ -591,6 +613,8 @@ async function testFishingGoal(send, url, mobile) {
             document.querySelector('.ui-guide-overlay').getAttribute('aria-label') === ${encodeProtocol(title)} &&
             ${element(goalGuide)}.querySelectorAll('a[href]').length === ${goalLinks.length}`), 'localized goal and resolved links');
 
+        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay-icon svg[data-home-atlas]'))"),
+            'fishing goal atlas title icon');
         const guide = await evaluate(send, `(() => {
             const article = ${element(goalGuide)};
             const panel = article.closest('[role="dialog"]');
@@ -604,7 +628,7 @@ async function testFishingGoal(send, url, mobile) {
                 trophies: [...article.querySelectorAll('.home-fish-goal-trophy strong')].map(node => node.textContent),
                 shares: [...article.querySelectorAll('.home-fish-goal-distribution span')].map(node => node.textContent),
                 bonuses: [...article.querySelectorAll('.home-fish-goal-amount')].map(node => node.textContent),
-                titleIcon: panel.querySelector('.ui-guide-overlay-icon img').getAttribute('src'),
+                titleIcon: ${atlasArtwork}(panel.querySelector('.ui-guide-overlay-icon svg[data-home-atlas]')),
                 fullscreen: panel.classList.contains('ui-overlay-fullscreen'),
                 anchored: panel.classList.contains('ui-overlay-anchored'),
                 columns: [
@@ -628,7 +652,7 @@ async function testFishingGoal(send, url, mobile) {
         assert.deepEqual(guide.trophies, ['+0%', '+40%', '+460%', '+1500%']);
         assert.deepEqual(guide.shares, ['90%', '9%', '73.9%', '22.8%']);
         assert.deepEqual(guide.bonuses, ['+120%', '+2%', '+40%']);
-        assert.equal(guide.titleIcon, '/items/images/materials/fishing/swordfish.png');
+        assert.deepEqual(guide.titleIcon, expectedAtlasArtwork('/items/images/materials/fishing/swordfish.png'));
         assert.equal(guide.fullscreen, mobile);
         assert.equal(guide.anchored, !mobile);
         assert.deepEqual(guide.columns, [mobile ? 1 : 2, 2, 2]);

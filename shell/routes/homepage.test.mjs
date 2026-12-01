@@ -30,7 +30,7 @@ const destinations = [
 test('homepage mechanics and related goals use the game menu icons', () => {
     const markup = renderAboutSectionMarkup(definitions);
     const icons = [...markup.matchAll(/<img class="home-sprite" src="\/shell\/images\/mechanics\/([^"]+)" alt="">/g)]
-        .map(([, filename]) => filename);
+        .map(([, filename]) => filename.replace(/\?v=[a-f0-9]+$/, ''));
     assert.deepEqual(icons, [
         'class-warrior.png',
         'difficulties.png',
@@ -419,7 +419,8 @@ test('mechanic time skip sections use shared markup and link to the consumables'
             .find(([, body]) => body.includes('data-i18n="home.timeSkip"'))?.[1];
         assert.ok(section, mechanic);
         assert.ok(section.includes('<h3 class="ui-guide-heading">'), mechanic);
-        assert.ok(section.includes(`src="${sprite}"`), mechanic);
+        const images = [...section.matchAll(/src="([^"]+)"/g)];
+        assert.ok(images.some(([, src]) => src.replace(/\?v=[a-f0-9]+$/, '') === sprite), mechanic);
         assert.ok(section.includes(`class="ui-contextual-link" href="/items?i=${query}"`), mechanic);
         assert.ok(section.includes(`data-i18n="home.timeSkip.${mechanic}"`), mechanic);
         assert.ok(en[`home.timeSkip.${mechanic}`]);

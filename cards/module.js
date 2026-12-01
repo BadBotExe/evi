@@ -1,8 +1,8 @@
-import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=83ec9bcd2a';
-import { createLocalizedCardsData } from './app/localizedCardsData.js?v=77e530e1f2';
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=d4fa2391a3';
-import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=755c0f29bf';
-import { appendFishingDrops } from './app/fishingDrops.js?v=43e1ed4c02';
+import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=87b2b15c56';
+import { createLocalizedCardsData } from './app/localizedCardsData.js?v=bdc5a7ef1b';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=a7f69be5b3';
+import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=f3ed22f5c2';
+import { appendFishingDrops } from './app/fishingDrops.js?v=d42a07a0fb';
 import {
     buildCardIndex,
     buildFooterItems,
@@ -16,19 +16,19 @@ import {
 } from './app/cardDataModel.js?v=528bdb6394';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=ac06f6def0';
+} from './app/cardsDataLoader.js?v=c360bf2f85';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,
     serializeCardsRouteState
-} from './app/urlState.js?v=f4fe60aea6';
+} from './app/urlState.js?v=758d231aeb';
 import {
     buildDesktopBrowserSections,
     buildMobileBrowserSections,
     cardFilterCategories,
     cardMatchesBrowserFilters,
     normalizeCardSearchQuery
-} from './app/browserModel.js?v=6970d60152';
+} from './app/browserModel.js?v=a2a719d391';
 import {
     atlasSourcePathToImageAsset,
     isAtlasImageAsset,
@@ -213,7 +213,7 @@ function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
 }
 
 function resolveCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return new URL('../generated/image-atlas-manifest.json?v=157a3d99e6', moduleUrl).toString();
+    return new URL('../generated/image-atlas-manifest.json?v=620a651819', moduleUrl).toString();
 }
 
 function resolveLegacyCardsAtlasManifestUrl(moduleUrl = import.meta.url) {

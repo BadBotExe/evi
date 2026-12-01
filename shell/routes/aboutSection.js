@@ -1,11 +1,11 @@
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=d4fa2391a3';
-import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=a7f69be5b3';
+import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=cb138a904c';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { openOverlay } from '../ui/overlays.js';
-import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { openOverlay } from '../ui/overlays.js?v=d86dccc1c3';
+import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js?v=14118232c0';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=51a863a90a';
 
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=620a651819', import.meta.url);
 
 function escapeMarkup(value) {
     return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -75,11 +75,14 @@ export function hasHomepageOverlay(card) {
     return Boolean(card.detail || card.stats?.length || card.related?.length);
 }
 
-function renderIcon([fallback, sprite, image]) {
-    if (image) {
-        return `<span class="home-icon" aria-hidden="true"><img class="home-sprite" src="${escapeMarkup(image)}" alt=""></span>`;
-    }
-    return `<span class="home-icon" aria-hidden="true"${sprite ? ` data-home-sprite="${sprite}"` : ''}>${fallback}</span>`;
+function renderIcon(icon) {
+    const [fallback, itemId] = icon;
+    const image = getGuideCardIconSource(icon);
+    const artwork = image
+        ? `<img class="home-sprite" src="${escapeMarkup(image)}" alt="">`
+        : fallback;
+    const item = itemId ? ` data-home-sprite="${itemId}"` : '';
+    return `<span class="home-icon" aria-hidden="true"${item}>${artwork}</span>`;
 }
 
 function renderCard(card, sectionIndex, cardIndex) {
@@ -204,13 +207,6 @@ async function readHomepageData(url) {
     return response.json();
 }
 
-function atlasForItem(item, manifest) {
-    const path = item?.icon ?? item?.image;
-    if (!path) return null;
-    const original = new URL(path, new URL('/items/', atlasUrl));
-    return homepageAtlasAsset(manifest, original.pathname) ?? original.href;
-}
-
 function homepageAtlasAsset(manifest, path) {
     return atlasSourcePathToImageAsset(manifest, path, value => new URL(value, atlasUrl).href);
 }
@@ -224,23 +220,36 @@ function loadSprite(url) {
     });
 }
 
-export async function enhanceHomepageAtlasImages(root, { manifest, createAssetNode, preload }) {
-    if (!manifest) return;
-    const images = root.querySelectorAll('img[src^="/shell/images/"]');
-    await Promise.all(Array.from(images, async image => {
-        const asset = homepageAtlasAsset(manifest, image.getAttribute('src'));
-        if (!asset) return;
+// Keep the source URL inert until the manifest and sheet have been checked.
+export function stageHomepageImages(markup) {
+    return markup.replace(/(<img\b[^<>]*?\s)src="/g, '$1data-home-src="')
+        .replace(/(<image\b[^<>]*?\s)href="/g, '$1data-home-src="');
+}
 
-        try {
-            await preload(asset.url);
-        } catch {
+export async function enhanceHomepageAtlasImages(root, { manifest, createAssetNode, preload }, { staged = false } = {}) {
+    if (!manifest && !staged) return;
+    const images = root.querySelectorAll(staged ? '[data-home-src]' : 'img[src^="/shell/images/"]');
+    await Promise.all(Array.from(images, async image => {
+        const source = image.getAttribute(staged ? 'data-home-src' : 'src');
+        const asset = homepageAtlasAsset(manifest, source);
+        const embedded = image.localName === 'image';
+
+        if (staged) image.removeAttribute('data-home-src');
+        if (!asset || !await preload(asset.url).then(() => true, () => false)) {
+            if (staged) image.setAttribute(embedded ? 'href' : 'src', source);
             return;
         }
         if (!image.parentNode) return;
 
-        const sprite = createAssetNode(asset, image.alt, image.className);
+        const alt = image.alt ?? '';
+        const sprite = createAssetNode(asset, alt, embedded ? '' : image.className);
         sprite.setAttribute('data-home-atlas', '');
-        if (!image.alt) sprite.setAttribute('aria-hidden', 'true');
+        if (!alt) sprite.setAttribute('aria-hidden', 'true');
+        if (embedded) {
+            for (const attribute of ['x', 'y', 'width', 'height']) {
+                sprite.setAttribute(attribute, image.getAttribute(attribute));
+            }
+        }
         if (image.hasAttribute('data-guide-art')) {
             sprite.setAttribute('data-guide-art', '');
             sprite.setAttribute('style', image.getAttribute('style'));
@@ -257,25 +266,9 @@ function createHomepageAtlasResources() {
     }
     return Promise.all([
         readHomepageData(atlasUrl).catch(() => null),
-        import('../../smith/module.js?v=2e57e78974')
-    ]).then(([manifest, { createAssetNode }]) => ({ manifest, createAssetNode, preload }));
-}
-
-async function enhanceHomepageIcons(mount, atlasResources) {
-    const [items, { manifest, createAssetNode, preload }] = await Promise.all([
-        readHomepageData('/items/items.json'),
-        atlasResources
-    ]);
-    const itemsById = new Map(items.map(item => [item.id, item]));
-    await Promise.all([...mount.querySelectorAll('[data-home-sprite]')].map(async slot => {
-        const asset = atlasForItem(itemsById.get(slot.dataset.homeSprite), manifest);
-        if (!asset) return;
-        try {
-            await preload(asset.url ?? asset);
-            slot.replaceChildren(createAssetNode(asset, '', 'home-sprite'));
-        } catch {
-            // The fixed-size slot already contains the approved fallback icon.
-        }
+        import('../../smith/module.js?v=3273710592').catch(() => ({}))
+    ]).then(([manifest, { createAssetNode }]) => ({
+        manifest: createAssetNode ? manifest : null, createAssetNode, preload
     }));
 }
 
@@ -298,42 +291,42 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
-    camp: '/shell/images/mechanics/camp.png',
+    camp: '/shell/images/mechanics/camp.png?v=c53d891ad8',
     difficulties: difficultiesSprite,
-    engineer: '/shell/images/mechanics/engineer.png',
-    engineeringSpeed: '/items/images/engineer/blueprint.png',
-    engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png',
-    engineeringBalance: '/items/images/engineer/idea.png',
-    bonfire: '/shell/images/mechanics/bonfire.png',
-    curio: '/shell/images/mechanics/curios.png',
-    pets: '/shell/images/mechanics/pets.png',
-    runes: '/shell/images/mechanics/runes.png',
+    engineer: '/shell/images/mechanics/engineer.png?v=9fdd456e5e',
+    engineeringSpeed: '/items/images/engineer/blueprint.png?v=bd6dace299',
+    engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png?v=7f3ee62ec2',
+    engineeringBalance: '/items/images/engineer/idea.png?v=aabed75749',
+    bonfire: '/shell/images/mechanics/bonfire.png?v=a5f843a585',
+    curio: '/shell/images/mechanics/curios.png?v=24edd58f5f',
+    pets: '/shell/images/mechanics/pets.png?v=c97029d64e',
+    runes: '/shell/images/mechanics/runes.png?v=f515672ddb',
 
-    sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
-    anvil: '/shell/images/mechanics/smithing.png',
-    hunter: '/shell/images/mechanics/hunter.png',
-    hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png',
-    hunterRefund: '/bonuses/images/engineer_upgrades/hunter_tax_returns.png',
-    hunterCostCruncher: '/bonuses/images/gem_shop/hunter_cost_cruncher.png',
-    attack: '/items/images/gear/act1/copper_sword.png',
-    loot: '/items/images/gold.png',
-    cards: '/items/images/cards/hard/act1_hard_card.png',
-    time: '/items/images/usables/1_hour_hourglass.png',
-    fuel: '/items/images/materials/act1/solid_fuel.png',
-    armor: '/bonuses/images/hourglass/phys_defence.png',
-    afk: '/bonuses/images/hourglass/combat_offline_gains.png',
-    pickaxe: '/items/images/gear/act1/copper_pickaxe.png',
-    smeltery: '/items/images/smeltery/copper_bar.png',
-    miningSpeed: '/bonuses/images/progression/mining_speed.png',
-    miningLoot: '/bonuses/images/progression/mining_multiloot.png',
-    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png',
-    axe: '/items/images/gear/act1/copper_axe.png',
-    charcoal: '/items/images/smeltery/charcoal.png',
-    woodSpeed: '/bonuses/images/progression/woodcutting_speed.png',
-    woodLoot: '/bonuses/images/progression/woodcutting_multiloot.png',
-    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png',
-    fishingRod: '/items/images/gear/act1/ash_fishing_rod.png',
-    fishingAfk: '/bonuses/images/progression/fishing_offline.png'
+    sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png?v=74431d7d4c',
+    anvil: '/shell/images/mechanics/smithing.png?v=d7251243d6',
+    hunter: '/shell/images/mechanics/hunter.png?v=f86f6857cf',
+    hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png?v=71d00bc467',
+    hunterRefund: '/bonuses/images/engineer_upgrades/hunter_tax_returns.png?v=2c952e64b1',
+    hunterCostCruncher: '/bonuses/images/gem_shop/hunter_cost_cruncher.png?v=e492690721',
+    attack: '/items/images/gear/act1/copper_sword.png?v=09f867792a',
+    loot: '/items/images/gold.png?v=68c77ec774',
+    cards: '/items/images/cards/hard/act1_hard_card.png?v=6c30c996dd',
+    time: '/items/images/usables/1_hour_hourglass.png?v=d6840536f9',
+    fuel: '/items/images/materials/act1/solid_fuel.png?v=c6508299d4',
+    armor: '/bonuses/images/hourglass/phys_defence.png?v=a80cf45e7f',
+    afk: '/bonuses/images/hourglass/combat_offline_gains.png?v=d69529b3a5',
+    pickaxe: '/items/images/gear/act1/copper_pickaxe.png?v=70d0b2c4f4',
+    smeltery: '/items/images/smeltery/copper_bar.png?v=ed80dc7d62',
+    miningSpeed: '/bonuses/images/progression/mining_speed.png?v=bc9381d8cf',
+    miningLoot: '/bonuses/images/progression/mining_multiloot.png?v=c1e138d2fc',
+    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png?v=e9e48213a2',
+    axe: '/items/images/gear/act1/copper_axe.png?v=c03dfe69fc',
+    charcoal: '/items/images/smeltery/charcoal.png?v=80e376486f',
+    woodSpeed: '/bonuses/images/progression/woodcutting_speed.png?v=0b4b0da516',
+    woodLoot: '/bonuses/images/progression/woodcutting_multiloot.png?v=5b1e663cf6',
+    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png?v=078fc06fa5',
+    fishingRod: '/items/images/gear/act1/ash_fishing_rod.png?v=5b6670d50b',
+    fishingAfk: '/bonuses/images/progression/fishing_offline.png?v=05acbdb3f2'
 };
 
 function renderCalculatorIcon(attributes = '') {
@@ -606,8 +599,8 @@ function renderDetailWarning([heading, description], separateIcon = false) {
 
 function renderResourceChain(resources) {
     return renderDetailPanel(`<ol class="ui-resource-chain" role="list">
-        ${resources.map(id => `<li class="ui-surface-row ui-surface-radius-sm">
-            ${renderGuideSprite(`/items/images/engineer/${id}.png`, 'diagram')}
+        ${resources.map(([id, source]) => `<li class="ui-surface-row ui-surface-radius-sm">
+            ${renderGuideSprite(source, 'diagram')}
             ${labelMarkup({ label: `item:${id}` })}
         </li>`).join('')}
     </ol>`, { classes: 'ui-guide-panel-flow ui-guide-panel-inset' });
@@ -746,11 +739,11 @@ function renderDetailBlockContent(block, definitions, context) {
 }
 
 const curioRarities = [
-    ['common', '/items/images/curio/elden_monolith.png'],
-    ['uncommon', '/items/images/curio/urn_flask.png'],
-    ['rare', '/items/images/curio/century_tome.png'],
-    ['epic', '/items/images/curio/crystal_cranium.png'],
-    ['legendary', '/items/images/curio/ever_eclipsed_sun.png']
+    ['common', '/items/images/curio/elden_monolith.png?v=7142dfaa2a'],
+    ['uncommon', '/items/images/curio/urn_flask.png?v=e06e6f1cd4'],
+    ['rare', '/items/images/curio/century_tome.png?v=f510141e18'],
+    ['epic', '/items/images/curio/crystal_cranium.png?v=62f1bb51df'],
+    ['legendary', '/items/images/curio/ever_eclipsed_sun.png?v=b3b39e0b52']
 ];
 
 function renderCurioPedestals() {
@@ -765,7 +758,7 @@ function renderCurioPedestals() {
         </div>`).join('')}</div>`;
 }
 
-const petDiagramSprite = '/items/images/pets/basic_bat.png';
+const petDiagramSprite = '/items/images/pets/basic_bat.png?v=4b0ffd915c';
 
 const petCopy = key => renderGuideText('home.pets.' + key);
 const petTier = () => escapeMarkup(gameTerm('petUi', 'pet_tier', t('home.pets.tier')));
@@ -806,8 +799,8 @@ function renderPetUpgradeCycle() {
 
 function renderPetFlow() {
     return renderDiagramFlow([
-        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png') + petCopy('egg')),
-        renderDiagramStep(petSprite('/items/images/pets/slyme.png') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme')))),
+        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png?v=07b6429238') + petCopy('egg')),
+        renderDiagramStep(petSprite('/items/images/pets/slyme.png?v=7550b11e17') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme')))),
         renderDiagramStep(petSprite(petDiagramSprite) + petCopy('tierUp'))
     ], {
         classes: 'ui-diagram-flow-centered ui-diagram-flow-wide',
@@ -816,25 +809,25 @@ function renderPetFlow() {
 }
 
 const runeRarities = [
-    ['common', 'rys'],
-    ['rare', 'lum'],
-    ['epic', 'ort'],
-    ['legendary', 'vex']
+    ['common', '/items/images/runes/rys.png'],
+    ['rare', '/items/images/runes/lum.png'],
+    ['epic', '/items/images/runes/ort.png'],
+    ['legendary', '/items/images/runes/vex.png']
 ];
 
 // The example follows runes_rune_word_1 in bonuses/sources/runes.json.
 const runeWordExample = {
     name: 'GOR + MU + HAS',
     runes: [
-        ['gor', [['hp', 22, 'flat']]],
-        ['mu', [['gold_multiplier', 1, 'percent']]],
-        ['has', [['all_experience', 1, 'percent']]]
+        ['gor', '/items/images/runes/gor.png', [['hp', 22, 'flat']]],
+        ['mu', '/items/images/runes/mu.png', [['gold_multiplier', 1, 'percent']]],
+        ['has', '/items/images/runes/has.png', [['all_experience', 1, 'percent']]]
     ],
     bonuses: [['hp', 200, 'flat'], ['portal_kills', 1, 'flat'], ['all_experience', 10, 'percent']]
 };
 
-function renderRuneSprite(id, variant) {
-    return renderGuideSprite(`/items/images/runes/${id}.png`, variant);
+function renderRuneSprite(source, variant) {
+    return renderGuideSprite(source, variant);
 }
 
 const runeCopy = key => renderGuideText('home.runes.' + key);
@@ -863,7 +856,7 @@ function renderRuneFusion() {
 }
 
 function renderRuneWordSprites(word) {
-    const sprites = runeWordExample.runes.map(([id]) => renderRuneSprite(id, 'fitted'));
+    const sprites = runeWordExample.runes.map(([, source]) => renderRuneSprite(source, 'fitted'));
     return renderDiagramFlow(sprites, { classes: 'ui-diagram-flow-centered home-runes-examples' + (word ? ' is-word' : '') });
 }
 
@@ -873,7 +866,7 @@ function renderRuneWordBonuses(word, definitions) {
         '<div>' + escapeMarkup(formatVal(value, unitFor(definitions, id, type), type)) + ' ' +
         escapeMarkup(statLabels[id] ? gameTerm('display', statLabels[id]) : gameTerm('stat', id)) + '</div>').join('');
     if (word) return '<strong>' + escapeMarkup(gameTerm('display', runeWordExample.name)) + '</strong>' + bonuses(runeWordExample.bonuses);
-    return runeWordExample.runes.map(([id, entries]) =>
+    return runeWordExample.runes.map(([id, , entries]) =>
         '<div><strong>' + escapeMarkup(gameTerm('item', 'rune_' + id)) + '</strong>' + bonuses(entries) + '</div>').join('');
 }
 
@@ -967,7 +960,7 @@ export function renderHomepageDetailMarkup(detail, definitions, failed = false) 
 function setOverlayTitle(overlay, title, icon) {
     const heading = overlay.panel.querySelector('.shell-popover-title');
     heading.textContent = title;
-    heading.insertAdjacentHTML('afterbegin', `<span class="ui-guide-overlay-icon" aria-hidden="true">${icon}</span>`);
+    heading.insertAdjacentHTML('afterbegin', stageHomepageImages(`<span class="ui-guide-overlay-icon" aria-hidden="true">${icon}</span>`));
 }
 
 function resolveHomepageAnchor(hash, search = '') {
@@ -1070,9 +1063,9 @@ function localizeHomepageMarkup(root) {
 
 function renderOverlayBody(overlay, entry, definitions, failed, options = {}) {
     const { target = overlay.body, controls, position = true } = options;
-    target.innerHTML = controls ?? (entry.detail
+    target.innerHTML = stageHomepageImages(controls ?? (entry.detail
         ? renderHomepageDetailMarkup(entry.detail, definitions, failed)
-        : renderMechanicsOverlayMarkup(entry.card, definitions, failed));
+        : renderMechanicsOverlayMarkup(entry.card, definitions, failed)));
     localizeHomepageMarkup(overlay.body);
     if (position) overlay.position();
 }
@@ -1149,7 +1142,7 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
         }
         const section = sections[index];
         heading.textContent = (index ? index + '. ' : '') + guideTitle(section.title);
-        if (section.icon) heading.insertAdjacentHTML('afterbegin', renderGuideSprite(section.icon, 'heading'));
+        if (section.icon) heading.insertAdjacentHTML('afterbegin', stageHomepageImages(renderGuideSprite(section.icon, 'heading')));
         buttons.forEach((button, sectionIndex) => {
             button.classList.toggle('active', sectionIndex === index);
             button.setAttribute('aria-current', String(sectionIndex === index));
@@ -1215,10 +1208,10 @@ export function bindAboutSection(mount) {
 
     const atlasResources = createHomepageAtlasResources();
     function enhanceAtlasImages(root) {
-        atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources)).catch(() => {});
+        atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources, { staged: true })).catch(() => {});
     }
 
-    const loadStats = readHomepageData('/bonuses/bonuses.json')
+    const loadStats = readHomepageData('/bonuses/bonuses.json?v=4d794093b4')
         .then(data => { statDefinitions = data.bonus_types; })
         .catch(() => { failed = true; })
         .then(() => {
@@ -1383,7 +1376,6 @@ export function bindAboutSection(mount) {
 
     observeHomepageGoals(mount.querySelector('.home-goal-grid'), view);
     enhanceAtlasImages(mount);
-    enhanceHomepageIcons(mount, atlasResources).catch(() => {});
     return {
         close() {
             routeClosing = true;

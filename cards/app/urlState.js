@@ -1,4 +1,4 @@
-import { cardFilterCategories } from './browserModel.js';
+import { cardFilterCategories } from './browserModel.js?v=a2a719d391';
 
 const SHORT_PARAM_KEYS = {
     card: 'c',

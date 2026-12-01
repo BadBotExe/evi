@@ -93,7 +93,7 @@ function key(target, name, shiftKey = false) {
 test('shell loads overlay chrome after controls and surfaces', async () => {
     const read = name => readFile(new URL(name, import.meta.url), 'utf8');
     const shell = await read('../style.css');
-    assert.match(shell, /@import url\('\/shell\/ui\/surfaces\.css'\);\s*@import url\('\/shell\/ui\/overlays\.css'\);/);
+    assert.match(shell, /@import url\('\/shell\/ui\/surfaces\.css(?:\?v=[a-f0-9]+)?'\);\s*@import url\('\/shell\/ui\/overlays\.css(?:\?v=[a-f0-9]+)?'\);/);
     const css = await read('./overlays.css');
     assert.match(css, /\.ui-overlay-anchored,\s*\.shell-text-popover\s*\{/);
     assert.match(css, /\.ui-overlay-close,\s*\.popover-close,\s*\.mobile-drawer-close\s*\{/);

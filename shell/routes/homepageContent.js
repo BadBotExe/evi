@@ -1,11 +1,11 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
-import { serializeCardsRouteState } from '../../cards/app/urlState.js';
-import { CAMP } from '../../tools/lib/campData.js';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js';
-import { trophyWeightBonus } from './homepageFishingMath.js';
-import { formatFixedNumber } from '../../bonuses/lib/utils.js';
+import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=758d231aeb';
+import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=c87dbf5219';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=c2aec10892';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=4451e51e39';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=987227dad1';
+import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
@@ -59,7 +59,7 @@ function hourglassTimeSkip(copy) {
     };
 }
 
-const miningIcon = ['⛏', 'copper_pickaxe'];
+const miningIcon = ['⛏', 'copper_pickaxe', '/items/images/gear/act1/copper_pickaxe.png'];
 const deposits = cardsLink('home.mining.deposits', 'ore');
 const pickaxes = link('home.mining.pickaxes', '/bonuses?v=i&iy=g&is=px');
 const mineGuide = detailLink('home.mining.guide', 'mine-more-ore');
@@ -67,7 +67,7 @@ const miningPower = ['mining_power', 'mining_crit_chance', 'mining_crit_damage']
 const miningSpeed = 'mining_speed';
 const miningAfk = 'mining_offline_gains';
 
-const woodIcon = ['🪓', 'copper_axe'];
+const woodIcon = ['🪓', 'copper_axe', '/items/images/gear/act1/copper_axe.png'];
 const trees = cardsLink('home.woodcutting.trees', 'trees');
 const axes = link('home.woodcutting.axes', '/bonuses?v=i&iy=g&is=axe');
 const woodGuide = detailLink('home.woodcutting.guide', 'gather-more-wood');
@@ -82,7 +82,7 @@ const fishingTree = link('home.fishGoal.skills', '/bonuses?v=i&iy=pr&is=pfi');
 
 const gathering = {
     fishing: {
-        icon: ['≈', 'swordfish'], detail: 'fishing',
+        icon: ['≈', 'swordfish', '/items/images/materials/fishing/swordfish.png'], detail: 'fishing',
         primary: link('home.fishingResources', '/items?m=fi'),
         related: [link('catalog.type.fish', '/items?m=fi&t=fi')],
         stats: ['fishing_power', 'fishing_speed', 'fishing_weight', 'fishing_multiloot',
@@ -95,31 +95,30 @@ function gatheringMechanic(label, activity) {
     return { ...activity, label, stats: [...activity.stats, activity.experience] };
 }
 
-const combatIcon = ['⚔', 'copper_sword'];
+const combatIcon = ['⚔', 'copper_sword', '/items/images/gear/act1/copper_sword.png'];
 export const classGuideSprites = {
-    beginner: '/shell/images/mechanics/class-beginner.png',
-    warrior: '/shell/images/mechanics/class-warrior.png',
-    rogue: '/shell/images/mechanics/class-rogue.png',
-    mage: '/shell/images/mechanics/class-mage.png'
+    beginner: '/shell/images/mechanics/class-beginner.png?v=27411effd9',
+    warrior: '/shell/images/mechanics/class-warrior.png?v=c720c87151',
+    rogue: '/shell/images/mechanics/class-rogue.png?v=6830bd3dfd',
+    mage: '/shell/images/mechanics/class-mage.png?v=6f494998d1'
 };
 const classesIcon = ['⚔', null, classGuideSprites.warrior];
-export const difficultiesSprite = '/shell/images/mechanics/difficulties.png';
-const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png'];
+export const difficultiesSprite = '/shell/images/mechanics/difficulties.png?v=068ba0cfac';
+const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png?v=d7251243d6'];
 
 const campProduction = ['camp_ore_production', 'camp_wood_production', 'camp_fish_production'];
 const campLimits = ['camp_rp_cap', 'camp_squad_size'];
-const engineeringIcon = ['⚙', null, '/shell/images/mechanics/engineer.png'];
-const guildSprite = id => '/shell/images/mechanics/guild/' + id + '.png';
-const guildIcon = ['?', null, guildSprite('guild')];
-const campIcon = ['⌂', null, '/shell/images/mechanics/camp.png'];
-const hourglassIcon = ['⌛', null, '/shell/images/mechanics/hourglass.png'];
+const engineeringIcon = ['⚙', null, '/shell/images/mechanics/engineer.png?v=9fdd456e5e'];
+const guildIcon = ['?', null, '/shell/images/mechanics/guild/guild.png'];
+const campIcon = ['⌂', null, '/shell/images/mechanics/camp.png?v=c53d891ad8'];
+const hourglassIcon = ['⌛', null, '/shell/images/mechanics/hourglass.png?v=ba8ea853ab'];
 
 const annotated = (destination, note) => ({ ...destination, note });
 
 export const homepageGoals = [
     { label: 'home.kill', description: 'home.killCopy', icon: combatIcon, detail: 'kill-faster',
         trigger: 'home.pilot.details', triggerLabel: 'home.pilot.killDetails', links: [afk] },
-    { label: 'home.loot', description: 'home.lootCopy', icon: ['✦', 'gold'], detail: 'monster-loot',
+    { label: 'home.loot', description: 'home.lootCopy', icon: ['✦', 'gold', '/items/images/gold.png'], detail: 'monster-loot',
         trigger: 'home.loot.details', links: [{ ...monsterLoot, label: 'home.loot.monstersLink' }] },
     { label: 'home.mine', description: 'home.mineCopy', icon: miningIcon, detail: 'mine-more-ore',
         trigger: mineGuide.label, links: [deposits] },
@@ -147,12 +146,12 @@ export const homepageSections = [
             { label: 'display:Woodcutting', icon: woodIcon, detail: 'woodcutting' },
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
-            { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png'], detail: 'hunter' },
-            { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png'], detail: 'bonfire' },
+            { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png?v=f86f6857cf'], detail: 'hunter' },
+            { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png?v=a5f843a585'], detail: 'bonfire' },
             { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
-            { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png'], detail: 'runes' },
-            { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png'], detail: 'curio' },
-            { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png'], detail: 'pets' },
+            { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png?v=f515672ddb'], detail: 'runes' },
+            { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png?v=24edd58f5f'], detail: 'curio' },
+            { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png?v=c97029d64e'], detail: 'pets' },
             { label: 'home.guild.title', icon: guildIcon, detail: 'guild' },
             { label: 'home.camp', icon: campIcon, detail: 'camp', primary: camp,
                 stats: [...campProduction, ...campLimits] },
@@ -182,8 +181,7 @@ const hunterCostSources = link('home.hunter.costSources', '/bonuses?b=cr');
 
 
 const campCatalog = '/bonuses?v=i&iy=cp';
-const campCat = '/shell/images/mechanics/camp-cat-greya.png';
-const campBuilding = id => '/bonuses/images/camp/' + id + '.png';
+const campCat = '/shell/images/mechanics/camp-cat-greya.png?v=9c996a08e2';
 const simpleCampPanel = { tag: 'div', classes: 'ui-surface-pad-sm' };
 const campPanel = { tag: 'div', classes: 'ui-surface-pad-sm ui-guide-stack ui-guide-stack-tight' };
 const compactPanel = { classes: 'ui-guide-panel-block ui-guide-panel-compact' };
@@ -253,8 +251,8 @@ const campComparisonPanel = (id, count, label) => panelBlock(campPanel, [
     optimizeText(label, 'span')
 ]);
 const campWorkerRows = [
-    ['housing', campBuilding('house'), optimizeResource('housingLink', campCatalog + '&is=cphouse')],
-    ['jobs', campBuilding('hunt')],
+    ['housing', '/bonuses/images/camp/house.png', optimizeResource('housingLink', campCatalog + '&is=cphouse')],
+    ['jobs', '/bonuses/images/camp/hunt.png'],
     ['activeCats', campCat, optimizeResource('activeSources', '/bonuses?v=b&b=ccat&c=w')]
 ].map(([key, sprite, resource], index, rows) => ({
     group: {
@@ -266,30 +264,30 @@ const campWorkerRows = [
 }));
 
 const campCoreBuildings = [
-    ['hall', 'Town Hall', 'cphall'], ['tavern', 'Tavern', 'cptavern'],
-    ['store', 'Storehouse', 'cpstore'], ['house', 'Housing', 'cphouse']
+    ['hall', 'Town Hall', 'cphall', '/bonuses/images/camp/hall.png'], ['tavern', 'Tavern', 'cptavern', '/bonuses/images/camp/tavern.png'],
+    ['store', 'Storehouse', 'cpstore', '/bonuses/images/camp/store.png'], ['house', 'Housing', 'cphouse', '/bonuses/images/camp/house.png']
 ];
 const campProductionBuildings = [
-    ['hunt', 'Hunting Lodge', 'cphunt'], ['pier', 'Pier', 'cppier'],
-    ['lumber', 'Nursery', 'cplumber'], ['mine', 'Mine', 'cpmine']
+    ['hunt', 'Hunting Lodge', 'cphunt', '/bonuses/images/camp/hunt.png'], ['pier', 'Pier', 'cppier', '/bonuses/images/camp/pier.png'],
+    ['lumber', 'Nursery', 'cplumber', '/bonuses/images/camp/lumber.png'], ['mine', 'Mine', 'cpmine', '/bonuses/images/camp/mine.png']
 ];
-const campBuildingTiles = buildings => box('ui-guide-pair ui-guide-pair-tight', buildings.map(([id, name, filter]) =>
+const campBuildingTiles = buildings => box('ui-guide-pair ui-guide-pair-tight', buildings.map(([id, name, filter, sprite]) =>
     panelBlock(campPanel, [
-        { group: { tag: 'b' }, parts: [image(campBuilding(id)), ' ', term('display', name)] },
+        { group: { tag: 'b' }, parts: [image(sprite), ' ', term('display', name)] },
         campText(id + 'Copy'), campResource('upgradesLink', campCatalog + '&is=' + filter)
     ])));
 
 const campConstraints = [
-    ['housing', campBuilding('house')], ['jobs', campBuilding('mine')], ['activeCats', campCat]
+    ['housing', '/bonuses/images/camp/house.png'], ['jobs', '/bonuses/images/camp/mine.png'], ['activeCats', campCat]
 ].map(([key, sprite]) => box('ui-guide-divider ui-panel-with-icon ui-guide-info-row', [
     image(sprite), box('', [campText(key, 'b'), '<br>', campText(key + 'Copy', 'span')])
 ]));
 const campEffects = box('ui-comparison-table ui-comparison-table-mobile-compact home-camp-effect', [
-    box('', [...campCoreBuildings, ['hunt']].map(([id, name]) =>
+    box('', [...campCoreBuildings, ['hunt', null, null, '/bonuses/images/camp/hunt.png']].map(([id, name, , sprite]) =>
         box('', [
             box('', [
                 box('ui-panel-with-icon ui-guide-info-row', [
-                    image(campBuilding(id)),
+                    image(sprite),
                     box('', [name ? term('display', name) : campText('production', 'span')], 'b')
                 ])
             ], 'th'),
@@ -318,27 +316,31 @@ const guildDiagram = steps => panelBlock(compactPanel, [
     box('ui-diagram-flow ui-diagram-flow-captioned ui-diagram-flow-tight ui-diagram-centered',
         steps.flatMap(([label, sprite], index) => [
             ...(index ? [guildArrow] : []),
-            box('ui-diagram-step ui-diagram-step-wrap', [image(guildSprite(sprite), 'diagram'), '<br>', guildText(label, 'span')])
+            box('ui-diagram-step ui-diagram-step-wrap', [image(sprite, 'diagram'), '<br>', guildText(label, 'span')])
         ]))
 ]);
 const guildActions = (heading, actions) => panelBlock(compactPanel, [{
     list: actions.map(action => 'home.guild.' + action)
 }], { ...guildHeading(heading), tag: 'h3', subheading: true });
-const guildRewards = ['funds', 'xp', 'seals'].map((key, index) =>
+const guildRewards = [
+    ['funds', '/shell/images/mechanics/guild/funds.png'],
+    ['xp', '/shell/images/mechanics/guild/xp.png'],
+    ['seals', '/shell/images/mechanics/guild/seals.png']
+].map(([key, sprite], index) =>
     box('ui-panel-with-icon ui-guide-info-row ui-guide-info-row-roomy' +
         (index ? ' ui-guide-divider ui-guide-divider-before' : ''), [
-        image(guildSprite(key), 'mini'), box('', [guildText(key, 'strong'), '<br>', guildText(key + 'Copy', 'span')])
+        image(sprite, 'mini'), box('', [guildText(key, 'strong'), '<br>', guildText(key + 'Copy', 'span')])
     ]));
 const guildResearch = [
-    ['heights', 'heights', 'heightsCopy'],
-    ['growth', 'growth', 'growthCopy'],
-    ['stock', 'stock', 'stockEffect'],
-    ['sealRewards', 'seal-rewards', 'sealRewardsCopy'],
-    ['contribution', 'contribution', 'contributionCopy'],
-    ['efficiency', 'efficiency', 'efficiencyCopy']
+    ['heights', '/shell/images/mechanics/guild/heights.png', 'heightsCopy'],
+    ['growth', '/shell/images/mechanics/guild/growth.png', 'growthCopy'],
+    ['stock', '/shell/images/mechanics/guild/stock.png', 'stockEffect'],
+    ['sealRewards', '/shell/images/mechanics/guild/seal-rewards.png', 'sealRewardsCopy'],
+    ['contribution', '/shell/images/mechanics/guild/contribution.png', 'contributionCopy'],
+    ['efficiency', '/shell/images/mechanics/guild/efficiency.png', 'efficiencyCopy']
 ].map(([key, sprite, effect]) => box('', [
     { group: { tag: 'th' }, parts: [
-        box('ui-panel-with-icon ui-guide-info-row', [image(guildSprite(sprite), 'mini'), guildText(key, 'strong')])
+        box('ui-panel-with-icon ui-guide-info-row', [image(sprite, 'mini'), guildText(key, 'strong')])
     ] },
     box('', [guildArrow], 'td'),
     { group: { tag: 'td', style: 'text-align: start' }, parts: [guildText(effect, 'span')] }
@@ -382,7 +384,7 @@ const fishingSections = createFishingSections({
 const fishGoalText = prefix('home.fishGoal.');
 const fishGoalHeading = guideHeading('home.fishGoal.', 'h3');
 const fishGoalPanel = parts => panelBlock({ classes: 'ui-guide-panel-block ui-guide-stack' }, parts);
-const fishGoalSprite = variant => image('/items/images/materials/fishing/swordfish.png', variant);
+const fishGoalSprite = variant => image('/items/images/materials/fishing/swordfish.png?v=224418a2f0', variant);
 const fishGoalCaption = key => box('ui-guide-caption', [fishGoalText(key, 'span')]);
 const fishGoalStat = id => ({ stats: [{ id, label: 'home.fishGoal.stat.' + id }] });
 const fishGoalWeight = kg => fishGoalText('kg' + kg, 'span');
@@ -449,7 +451,7 @@ export const homepageDetails = {
             optimizeText('intro'),
             section(optimizeHeading('performance', { image: artwork('performanceArrow') }), [
                 box('ui-guide-pair ui-guide-pair-tight', [
-                    campFactorPanel(image(campBuilding('house'), 'mini'), 'building', ['buildingLevel', 'fishUpgrades', 'assignedCats']),
+                    campFactorPanel(image('/bonuses/images/camp/house.png', 'mini'), 'building', ['buildingLevel', 'fishUpgrades', 'assignedCats']),
                     campFactorPanel(image(campCat, 'mini'), 'cats', ['catRarity', 'catLevel', 'catBonuses'])
                 ]), optimizeResource('reference')
             ]),
@@ -481,8 +483,8 @@ export const homepageDetails = {
         sectionStack: true, visuals: createCampVisuals,
         blocks: [
             campText('intro'), campText('shared'), { parts: [campResource('reference')] },
-            section(campHeading('core', { image: image(campBuilding('hall')) }), [campBuildingTiles(campCoreBuildings)]),
-            section(campHeading('production', { image: image(campBuilding('hunt')) }), [campBuildingTiles(campProductionBuildings)]),
+            section(campHeading('core', { image: image('/bonuses/images/camp/hall.png') }), [campBuildingTiles(campCoreBuildings)]),
+            section(campHeading('production', { image: image('/bonuses/images/camp/hunt.png') }), [campBuildingTiles(campProductionBuildings)]),
             section(campHeading('recruitment', { image: image(campCat) }), [
                 campText('recruitmentCopy'), panelBlock(campPanel, [artwork('rarity')]), campText('experience'),
                 panelBlock(campPanel, [artwork('training')]), campText('rarityCopy'), campResource('reference')
@@ -495,10 +497,10 @@ export const homepageDetails = {
                 campText('upgradesCopy'), panelBlock(campPanel, [campEffects]), campText('newSlot'),
                 panelBlock(campPanel, [campText('mineProgression', 'span'), artwork('progression')]), campResource('reference')
             ]),
-            section(campHeading('fish', { image: image('/items/images/materials/fishing/orange_snapper.png') }), [
+            section(campHeading('fish', { image: image('/items/images/materials/fishing/orange_snapper.png?v=de3461023a') }), [
                 campText('fishCopy'), panelBlock(campPanel, [artwork('fish')]), campText('fishDetails'), campResource('reference')
             ]),
-            section(campHeading('storage', { image: image(campBuilding('store')) }), [
+            section(campHeading('storage', { image: image('/bonuses/images/camp/store.png') }), [
                 campText('storageCopy'), panelBlock(campPanel, [
                     artwork('storage'), box('ui-guide-accent', [
                         { symbol: '⚠' }, ' ', campText('fullWarning', 'span')
@@ -573,26 +575,26 @@ export const homepageDetails = {
         articleClasses: 'ui-guide-stack ui-guide-stack-tight', sectionStack: true,
         blocks: [
             guildText('intro'),
-            section(guildHeading('benefit', { image: image(guildSprite('stock'), 'heading') }), [
-                guildText('benefitCopy'), guildDiagram([['activity', 'activity'], ['seals', 'seals'], ['items', 'stock']]),
+            section(guildHeading('benefit', { image: image('/shell/images/mechanics/guild/stock.png', 'heading') }), [
+                guildText('benefitCopy'), guildDiagram([['activity', '/shell/images/mechanics/guild/activity.png'], ['seals', '/shell/images/mechanics/guild/seals.png'], ['items', '/shell/images/mechanics/guild/stock.png']]),
                 guildText('stockCopy')
             ]),
-            section(guildHeading('stayActive', { image: image(guildSprite('activity'), 'heading') }), [
+            section(guildHeading('stayActive', { image: image('/shell/images/mechanics/guild/activity.png', 'heading') }), [
                 box('ui-guide-pair ui-guide-pair-tight', ['personalBenefit', 'collectiveBenefit'].map(key =>
                     panelBlock(compactPanel, [guildText(key + 'Copy')],
                         { ...guildHeading(key), tag: 'h3', subheading: true })))
             ]),
-            section(guildHeading('memberActivity', { image: image(guildSprite('calendar'), 'heading') }), [
+            section(guildHeading('memberActivity', { image: image('/shell/images/mechanics/guild/calendar.png', 'heading') }), [
                 box('ui-guide-pair ui-guide-pair-tight', [
                     guildActions('daily', ['login', 'donate', 'support']),
                     guildActions('weekly', ['kill', 'boss', 'mine', 'wood'])
                 ]), guildText('activityCopy'), guildText('counting')
             ]),
-            section(guildHeading('weeklyChest', { image: image(guildSprite('chest'), 'heading') }), [
-                guildText('chestCopy'), guildDiagram([['members', 'guild'], ['total', 'activity'], ['chest', 'chest']]),
+            section(guildHeading('weeklyChest', { image: image('/shell/images/mechanics/guild/chest.png', 'heading') }), [
+                guildText('chestCopy'), guildDiagram([['members', '/shell/images/mechanics/guild/guild.png'], ['total', '/shell/images/mechanics/guild/activity.png'], ['chest', '/shell/images/mechanics/guild/chest.png']]),
                 panelBlock(compactPanel, guildRewards), guildText('limit')
             ]),
-            section(guildHeading('research', { image: image(guildSprite('research'), 'heading') }), [
+            section(guildHeading('research', { image: image('/shell/images/mechanics/guild/research.png', 'heading') }), [
                 guildText('researchCopy'),
                 panelBlock(compactPanel, [box('ui-comparison-table ui-comparison-table-mobile-compact', [
                     box('', guildResearch, 'tbody')
@@ -636,7 +638,12 @@ export const homepageDetails = {
             { paragraphs: ['home.engineering.intro'], resource: engineerUpgrades, opening: true },
             { heading: 'home.engineering.production', icon: 'engineer', divided: true,
                 paragraphs: ['home.engineering.productionCopy'],
-                chain: ['idea', 'blueprint', 'runic_blueprint', 'sun_scroll'],
+                chain: [
+                    ['idea', '/items/images/engineer/idea.png'],
+                    ['blueprint', '/items/images/engineer/blueprint.png'],
+                    ['runic_blueprint', '/items/images/engineer/runic_blueprint.png'],
+                    ['sun_scroll', '/items/images/engineer/sun_scroll.png']
+                ],
                 afterPanels: ['home.engineering.consumption'],
                 warning: ['home.engineering.warning', 'home.engineering.warningCopy'] },
             { heading: 'home.engineering.speed', icon: 'engineeringSpeed', divided: true,
@@ -960,7 +967,7 @@ export const homepageDetails = {
                 box('home-fish-goal-after-visual', [fishGoalText('powerAdvice')]), fishGoalStat('fishing_power')
             ]),
             section(fishGoalHeading('speed', {
-                image: image('/bonuses/images/progression/fishing_speed.png', 'heading')
+                image: image('/bonuses/images/progression/fishing_speed.png?v=30d69d1c21', 'heading')
             }), [fishGoalText('speedCopy'), fishGoalStat('fishing_speed')]),
             section(fishGoalHeading('loot', { vector: 'grid' }), [
                 box('ui-guide-pair ui-guide-pair-collapse', [

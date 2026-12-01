@@ -42,7 +42,7 @@ test('Pets detail preserves paired upgrades, diagrams, service rows, and link pl
     assert.match(markup, /Upgrade cycle/);
     assert.match(markup, /Protecting valuable pets/);
     const flow = markup.match(/class="ui-diagram-flow ui-diagram-flow-centered ui-diagram-flow-wide">([\s\S]*?)<\/section>/)[1];
-    const sprites = [...flow.matchAll(/src="([^"]+)"/g)].map(match => match[1]);
+    const sprites = [...flow.matchAll(/src="([^"]+)"/g)].map(match => match[1].replace(/\?v=[a-f0-9]+$/, ''));
     assert.deepEqual(sprites, ['/shell/images/mechanics/pet-egg.png', '/items/images/pets/slyme.png',
         '/items/images/pets/basic_bat.png']);
     for (const src of sprites) assert.match(readFileSync(new URL(`../..${src}`, import.meta.url), 'base64'), /^iVBOR/);

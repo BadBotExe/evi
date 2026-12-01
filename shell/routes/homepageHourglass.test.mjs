@@ -42,8 +42,8 @@ test('the Hourglass guide preserves all eleven localized sections and their visu
             assert.equal(markup[10].match(/class="ui-guide-cell home-hourglass-field-cell/g)?.length, 25);
             assert.equal(markup[10].match(/home-hourglass-empty/g)?.length, 10);
             assert.match(markup[10], /href="\/tools\?x=h"/);
-            assert.equal(markup.join('').match(/src="\/items\/images\/gem\.png"/g)?.length, 9);
-            const sprites = new Set(markup.join('').matchAll(/src="(\/shell\/images\/mechanics\/hourglass\/[a-z]+\.png)"/g).map(match => match[1]));
+            assert.equal(markup.join('').match(/src="\/items\/images\/gem\.png(?:\?v=[a-f0-9]+)?"/g)?.length, 9);
+            const sprites = new Set(markup.join('').matchAll(/src="(\/shell\/images\/mechanics\/hourglass\/[a-z]+\.png)(?:\?v=[a-f0-9]+)?"/g).map(match => match[1]));
             assert.equal(sprites.size, 9);
             for (const sprite of sprites) assert.ok(existsSync(new URL('../..' + sprite, import.meta.url)), sprite);
         } finally {

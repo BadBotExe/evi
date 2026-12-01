@@ -1,8 +1,8 @@
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=d4fa2391a3';
+import { gameTerm, translateLabel } from '../../i18n/locale.js?v=a7f69be5b3';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { fishingCopy } from './homepageFishingCopy.js';
-import { fishingTemplate } from './homepageFishingTemplate.js';
-import { prepareFishingGuide } from './homepageFishingCalculators.js';
+import { fishingCopy } from './homepageFishingCopy.js?v=a03cbbf296';
+import { fishingTemplate } from './homepageFishingTemplate.js?v=67e254a7df';
+import { prepareFishingGuide } from './homepageFishingCalculators.js?v=cab1180788';
 
 const key = name => 'home.fishingGuide.' + name;
 const math = (tex, display = false) => {
@@ -96,16 +96,16 @@ function renderFragment(fragment, ui, technical) {
         const rod = content.includes('🎣');
         const plain = content.replace(/[🐟🎣]/gu, '');
         const sprite = fish
-            ? '/items/images/materials/fishing/swordfish.png'
-            : rod ? '/items/images/gear/act1/ash_fishing_rod.png' : null;
+            ? '/items/images/materials/fishing/swordfish.png?v=224418a2f0'
+            : rod ? '/items/images/gear/act1/ash_fishing_rod.png?v=5b6670d50b' : null;
         const text = plain.trim().startsWith('\\[') ? plain.trim() : localizeText(plain);
         const copy = technical ? localizeMath(text) : text;
         return '>' + (sprite ? ui.renderGuideSprite(sprite, 'diagram') : '') + copy + '<';
     });
     return result.replace(/>\s*→\s*</g, () => '>' + ui.renderDiagramArrow('right') + '<')
         .replace(/<svg\b[^]*?<\/svg>/g, svg => renderChart(svg, ui))
-        .replace(/<span data-fishing-sprite="([a-z_]+)"><\/span>/g, (_, id) =>
-            ui.renderGuideSprite('/items/images/materials/fishing/' + id + '.png', 'diagram'));
+        .replace(/<span data-fishing-sprite="([^"]+)"><\/span>/g, (_, src) =>
+            ui.renderGuideSprite(src, 'diagram'));
 }
 
 function overviewBlocks(fragments, { modes, resources }) {

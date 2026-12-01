@@ -17,7 +17,7 @@ test('shell loads the shared controls after the canonical theme', async () => {
     const css = await readCss('../style.css');
     const imports = [...css.matchAll(/^@import url\('([^']+)'\);/gm)].map(match => match[1]);
     assert.match(imports[0], /^\/shell\/app-theme\.css(?:\?|$)/);
-    assert.equal(imports[1], '/shell/ui/controls.css');
+    assert.match(imports[1], /^\/shell\/ui\/controls\.css(?:\?v=[a-f0-9]+)?$/);
 });
 
 test('shared controls keep neutral classes and compatibility aliases in the same rules', async () => {

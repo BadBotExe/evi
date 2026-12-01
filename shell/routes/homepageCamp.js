@@ -1,17 +1,27 @@
-import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=d4fa2391a3';
+import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=a7f69be5b3';
 
-import { CAMP } from '../../tools/lib/campData.js';
-import { campHiringGuide } from '../../tools/lib/campCalculator.js';
+import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
+import { campHiringGuide } from '../../tools/lib/campCalculator.js?v=43fb503695';
 
-const catPortraits = ['greya', 'goldy', 'tabi'].map(name => '/shell/images/mechanics/camp-cat-' + name + '.png');
-const ores = ['copper_ore', 'tin_ore', 'iron_ore'];
-const fish = ['orange_snapper', 'tube_zander', 'horned_snapper'];
+const catPortraits = [
+    '/shell/images/mechanics/camp-cat-greya.png',
+    '/shell/images/mechanics/camp-cat-goldy.png',
+    '/shell/images/mechanics/camp-cat-tabi.png',
+];
+const ores = [
+    ['copper_ore', '/items/images/materials/act1/copper_ore.png'],
+    ['tin_ore', '/items/images/materials/act1/tin_ore.png'],
+    ['iron_ore', '/items/images/materials/act1/iron_ore.png'],
+];
+const fish = [
+    ['orange_snapper', '/items/images/materials/fishing/orange_snapper.png'],
+    ['tube_zander', '/items/images/materials/fishing/tube_zander.png'],
+    ['horned_snapper', '/items/images/materials/fishing/horned_snapper.png'],
+];
 const rarities = ['Common', 'Uncommon', 'Rare', 'Epic'];
 const stars = [1, 2, 3];
 
 const message = key => 'home.camp.' + key;
-const buildingPath = id => '/bonuses/images/camp/' + id + '.png';
-const itemPath = (folder, id) => '/items/images/materials/' + folder + '/' + id + '.png';
 
 function cell(content) {
     return `<div class="ui-guide-cell ui-diagram-centered">${content}</div>`;
@@ -39,8 +49,7 @@ export function createCampVisuals({
     const flow = (steps, separator) => renderCampFlow(renderDiagramFlow, renderDiagramStep, steps, separator);
     const icon = src => renderGuideSprite(src);
     const sprite = (src, alt) => renderGuideSprite(src, 'diagram', alt);
-    const resource = (folder, id) => sprite(itemPath(folder, id), gameTerm('item', id));
-    const buildingIcon = id => icon(buildingPath(id));
+    const resource = ([id, src]) => sprite(src, gameTerm('item', id));
     const catIcon = icon(catPortraits[0]);
     const cats = catPortraits.map(src => sprite(src));
     const rarity = () => flow(rarities.map(tier =>
@@ -49,7 +58,7 @@ export function createCampVisuals({
     const training = () => flow([
         [cats[0], 'work'],
         ['<span class="ui-diagram-symbol ui-diagram-symbol-large" aria-hidden="true">⬆</span>', 'levelGrowth'],
-        [sprite('/items/images/camp_rp.png'), 'outputGrowth']
+        [sprite('/items/images/camp_rp.png?v=d129d591e1'), 'outputGrowth']
     ].map(([image, key]) => `${image}<br>${diagramLabel(copy(key))}`), renderDiagramArrow('right'));
 
     const assignment = () => {
@@ -57,22 +66,22 @@ export function createCampVisuals({
             ['sameResources', ores.map(() => ores[0])],
             ['differentResources', ores]
         ].map(([key, resources]) => cell(diagramLabel(copy(key)) + flow(resources.map((id, index) =>
-            cats[index] + renderDiagramArrow('down') + resource('act1', id)
+            cats[index] + renderDiagramArrow('down') + resource(id)
         )))).join('');
         return `<div class="ui-diagram-centered">
-            ${sprite(buildingPath('mine'))} ${diagramLabel(copy('assignmentExample'))}
+            ${sprite('/bonuses/images/camp/mine.png')} ${diagramLabel(copy('assignmentExample'))}
         </div><div class="ui-guide-pair ui-guide-pair-tight">${assignmentComparison}</div>`;
     };
 
     const progression = () => flow(stars.map(count => {
         const portraits = cats.slice(0, count).map(image => `<span class="home-camp-worker">${image}</span>`).join('');
-        return cell(`${starLabel(count)}<br>${sprite(buildingPath('mine'))}<br>
+        return cell(`${starLabel(count)}<br>${sprite('/bonuses/images/camp/mine.png')}<br>
             <span class="home-camp-workers">${portraits}</span><br>${diagramLabel(copy('cats' + count))}`);
     }), renderDiagramArrow('right'));
 
     const locked = `<span class="ui-diagram-symbol" role="img" aria-label="${escapeMarkup(t(message('locked')))}">🔒</span>`;
     const fishRows = () => stars.map(count => `<div class="ui-guide-divider home-camp-fish">
-        ${starLabel(count)}${fish.map((id, index) => cell(index < count ? resource('fishing', id) : locked)).join('')}
+        ${starLabel(count)}${fish.map((id, index) => cell(index < count ? resource(id) : locked)).join('')}
     </div>`).join('');
 
     const storage = () => `<div class="home-camp-meter-label" id="camp-storage-capacity">
@@ -102,8 +111,8 @@ export function createOptimizeCampVisuals({
     const perk = id => escapeMarkup(translateLabel(CAMP.perkNames[id]));
     const factorMarker = renderDiagramArrow('up', { spaced: true });
     const recruitment = () => flow([
-        `${renderGuideSprite(buildingPath('hall'), 'diagram')}<br><b>${building('Town Hall')}</b><br>${copy('hallStep')}`,
-        `${renderGuideSprite(buildingPath('tavern'), 'diagram')}<br><b>${building('Tavern')}</b><br>${copy('tavernStep')}`,
+        `${renderGuideSprite('/bonuses/images/camp/hall.png', 'diagram')}<br><b>${building('Town Hall')}</b><br>${copy('hallStep')}`,
+        `${renderGuideSprite('/bonuses/images/camp/tavern.png', 'diagram')}<br><b>${building('Tavern')}</b><br>${copy('tavernStep')}`,
         `${cats[0]}<br><b>${copy('cats')}</b><br>${copy('catsStep')}`
     ], renderDiagramArrow('right'));
 

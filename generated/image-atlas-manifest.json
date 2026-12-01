@@ -266,6 +266,27 @@
       "width": 48,
       "height": 48,
       "count": 1
+    },
+    "shell:mechanics": {
+      "id": "shell:mechanics",
+      "path": "../shell/images/mechanics/__atlas.png?v=a0b1938a9e",
+      "width": 382,
+      "height": 590,
+      "count": 18
+    },
+    "shell:mechanics:guild": {
+      "id": "shell:mechanics:guild",
+      "path": "../shell/images/mechanics/guild/__atlas.png?v=7a0594d81b",
+      "width": 552,
+      "height": 832,
+      "count": 14
+    },
+    "shell:mechanics:hourglass": {
+      "id": "shell:mechanics:hourglass",
+      "path": "../shell/images/mechanics/hourglass/__atlas.png?v=fb82a69300",
+      "width": 206,
+      "height": 408,
+      "count": 17
     }
   },
   "entries": {
@@ -10692,6 +10713,643 @@
         "root": "cards",
         "dir": "images/items",
         "name": "exp",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:bonfire": {
+      "atlas": "shell:mechanics",
+      "x": 53,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "bonfire",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp": {
+      "atlas": "shell:mechanics",
+      "x": 93,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp-cat-goldy": {
+      "atlas": "shell:mechanics",
+      "x": 287,
+      "y": 463,
+      "width": 37,
+      "height": 35,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp-cat-goldy",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp-cat-greya": {
+      "atlas": "shell:mechanics",
+      "x": 332,
+      "y": 463,
+      "width": 38,
+      "height": 34,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp-cat-greya",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp-cat-tabi": {
+      "atlas": "shell:mechanics",
+      "x": 8,
+      "y": 548,
+      "width": 37,
+      "height": 34,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp-cat-tabi",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-beginner": {
+      "atlas": "shell:mechanics",
+      "x": 176,
+      "y": 463,
+      "width": 57,
+      "height": 64,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-beginner",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-mage": {
+      "atlas": "shell:mechanics",
+      "x": 8,
+      "y": 8,
+      "width": 147,
+      "height": 165,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-mage",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-rogue": {
+      "atlas": "shell:mechanics",
+      "x": 8,
+      "y": 181,
+      "width": 138,
+      "height": 138,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-rogue",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-warrior": {
+      "atlas": "shell:mechanics",
+      "x": 8,
+      "y": 463,
+      "width": 77,
+      "height": 77,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-warrior",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:curios": {
+      "atlas": "shell:mechanics",
+      "x": 93,
+      "y": 463,
+      "width": 75,
+      "height": 67,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "curios",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:difficulties": {
+      "atlas": "shell:mechanics",
+      "x": 280,
+      "y": 327,
+      "width": 94,
+      "height": 107,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "difficulties",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:engineer": {
+      "atlas": "shell:mechanics",
+      "x": 133,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "engineer",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass": {
+      "atlas": "shell:mechanics",
+      "x": 154,
+      "y": 181,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "hourglass",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hunter": {
+      "atlas": "shell:mechanics",
+      "x": 8,
+      "y": 327,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "hunter",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:pet-egg": {
+      "atlas": "shell:mechanics",
+      "x": 241,
+      "y": 463,
+      "width": 38,
+      "height": 42,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "pet-egg",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:pets": {
+      "atlas": "shell:mechanics",
+      "x": 163,
+      "y": 8,
+      "width": 147,
+      "height": 153,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "pets",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:runes": {
+      "atlas": "shell:mechanics",
+      "x": 173,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "runes",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:smithing": {
+      "atlas": "shell:mechanics",
+      "x": 144,
+      "y": 327,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "smithing",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:activity": {
+      "atlas": "shell:mechanics:guild",
+      "x": 272,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "activity",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:calendar": {
+      "atlas": "shell:mechanics:guild",
+      "x": 8,
+      "y": 528,
+      "width": 256,
+      "height": 256,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "calendar",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:chest": {
+      "atlas": "shell:mechanics:guild",
+      "x": 312,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "chest",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:contribution": {
+      "atlas": "shell:mechanics:guild",
+      "x": 352,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "contribution",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:efficiency": {
+      "atlas": "shell:mechanics:guild",
+      "x": 392,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "efficiency",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:funds": {
+      "atlas": "shell:mechanics:guild",
+      "x": 432,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "funds",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:growth": {
+      "atlas": "shell:mechanics:guild",
+      "x": 472,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "growth",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:guild": {
+      "atlas": "shell:mechanics:guild",
+      "x": 8,
+      "y": 8,
+      "width": 512,
+      "height": 512,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "guild",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:heights": {
+      "atlas": "shell:mechanics:guild",
+      "x": 512,
+      "y": 528,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "heights",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:research": {
+      "atlas": "shell:mechanics:guild",
+      "x": 8,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "research",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:seal-rewards": {
+      "atlas": "shell:mechanics:guild",
+      "x": 48,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "seal-rewards",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:seals": {
+      "atlas": "shell:mechanics:guild",
+      "x": 88,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "seals",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:stock": {
+      "atlas": "shell:mechanics:guild",
+      "x": 128,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "stock",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:guild:xp": {
+      "atlas": "shell:mechanics:guild",
+      "x": 168,
+      "y": 792,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/guild",
+        "name": "xp",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:black": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 46,
+      "y": 334,
+      "width": 32,
+      "height": 30,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "black",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:blue": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 134,
+      "y": 154,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "blue",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:engine": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 43,
+      "y": 373,
+      "width": 25,
+      "height": 26,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "engine",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:gold": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 8,
+      "y": 294,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "gold",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:green": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 168,
+      "y": 294,
+      "width": 30,
+      "height": 31,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "green",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:locked": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 8,
+      "y": 8,
+      "width": 97,
+      "height": 138,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "locked",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:red": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 48,
+      "y": 294,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "red",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:reroll": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 8,
+      "y": 154,
+      "width": 118,
+      "height": 132,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "reroll",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:sand": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 76,
+      "y": 373,
+      "width": 26,
+      "height": 21,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "sand",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-awakening": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 8,
+      "y": 334,
+      "width": 30,
+      "height": 31,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-awakening",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-dragons": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 88,
+      "y": 294,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-dragons",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-knowledge": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 110,
+      "y": 373,
+      "width": 30,
+      "height": 20,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-knowledge",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-rebirth": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 86,
+      "y": 334,
+      "width": 32,
+      "height": 30,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-rebirth",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-restoration": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 8,
+      "y": 373,
+      "width": 27,
+      "height": 27,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-restoration",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-rifts": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 166,
+      "y": 334,
+      "width": 27,
+      "height": 29,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-rifts",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-shop": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 126,
+      "y": 334,
+      "width": 32,
+      "height": 30,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-shop",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass:section-upgrades": {
+      "atlas": "shell:mechanics:hourglass",
+      "x": 128,
+      "y": 294,
+      "width": 32,
+      "height": 31,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics/hourglass",
+        "name": "section-upgrades",
         "extension": "png"
       }
     }

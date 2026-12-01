@@ -15,8 +15,8 @@ test('shell loads shared surfaces after the theme and controls', async () => {
     const css = await readCss('../style.css');
     const imports = [...css.matchAll(/^@import url\('([^']+)'\);/gm)].map(match => match[1]);
     assert.match(imports[0], /^\/shell\/app-theme\.css(?:\?|$)/);
-    assert.equal(imports[1], '/shell/ui/controls.css');
-    assert.equal(imports[2], '/shell/ui/surfaces.css');
+    assert.match(imports[1], /^\/shell\/ui\/controls\.css(?:\?v=[a-f0-9]+)?$/);
+    assert.match(imports[2], /^\/shell\/ui\/surfaces\.css(?:\?v=[a-f0-9]+)?$/);
 });
 
 test('surface variants share declarations with legacy selectors', async () => {

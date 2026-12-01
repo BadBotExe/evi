@@ -1,5 +1,5 @@
-import { sourceMechanics } from '../../items/catalog.js';
-import { t, translateLabel } from '../../i18n/locale.js?v=d4fa2391a3';
+import { sourceMechanics } from '../../items/catalog.js?v=e8bffb87f0';
+import { t, translateLabel } from '../../i18n/locale.js?v=a7f69be5b3';
 function mapItemAssetPath(assetPath) {
     if (typeof assetPath !== 'string') return null;
     const trimmed = assetPath.trim();
@@ -262,7 +262,7 @@ export function resolveCardsBonusDataUrl(moduleUrl = import.meta.url) {
 }
 
 export function resolveBonusesCatalogUrl(moduleUrl = import.meta.url) {
-    return new URL('../bonuses/bonuses.json?v=f1abe1dfa9', moduleUrl).toString();
+    return new URL('../bonuses/bonuses.json?v=4d794093b4', moduleUrl).toString();
 }
 
 export function resolveItemsDataUrl(moduleUrl = import.meta.url) {
@@ -273,7 +273,7 @@ export async function loadCardsData({
     fetchImpl = fetch,
     moduleUrl = import.meta.url
 } = {}) {
-    const itemSourcesUrl = new URL('../items/item-sources.json', moduleUrl).toString();
+    const itemSourcesUrl = new URL('../items/item-sources.json?v=4464cb1c03', moduleUrl).toString();
     const [cardsResponse, cardBonusesResponse, bonusesCatalogResponse, itemsResponse, itemSourcesResponse] = await Promise.all([
         fetchImpl(resolveCardsDataUrl(moduleUrl)),
         fetchImpl(resolveCardsBonusDataUrl(moduleUrl)),

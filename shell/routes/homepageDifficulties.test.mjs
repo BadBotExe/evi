@@ -7,7 +7,7 @@ import { homepageDetails } from './homepageContent.js';
 const render = () => renderHomepageDetailMarkup(homepageDetails.difficulties, []);
 
 test('the Difficulties chip uses the original column and resolves its direct URL', () => {
-    assert.match(renderAboutSectionMarkup(), /data-home-detail="difficulties"[^>]*>\s*<span[^>]*><img[^>]*src="\/shell\/images\/mechanics\/difficulties\.png"/);
+    assert.match(renderAboutSectionMarkup(), /data-home-detail="difficulties"[^>]*>\s*<span[^>]*><img[^>]*src="\/shell\/images\/mechanics\/difficulties\.png(?:\?v=[a-f0-9]+)?"/);
     assert.equal(resolveHomepageDetail('?detail=difficulties'), 'difficulties');
 });
 

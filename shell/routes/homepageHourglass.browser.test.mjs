@@ -173,6 +173,8 @@ async function click(send, selector, mobile) {
 }
 
 function inspectGuide(selectors) {
+    const { trigger, ...guideSelectors } = selectors;
+    if (!Object.values(guideSelectors).every(selector => document.querySelector(selector))) return null;
     const find = id => document.querySelector(selectors[id]);
     const box = element => {
         const { x, y, width, height } = element.getBoundingClientRect();
@@ -224,8 +226,9 @@ function inspectGuide(selectors) {
 }
 
 async function verifyOverviewDiagram(send, mobile) {
-    const diagram = await evaluate(send, '(' + function inspectProductionDiagram() {
+    const inspect = () => evaluate(send, '(' + function inspectProductionDiagram() {
         const canvas = document.querySelector('.home-hourglass-production');
+        if (!canvas) return null;
         const viewport = canvas.parentElement;
         const graphic = canvas.querySelector('.home-hourglass-production-geometry');
         const labels = Array.from(canvas.querySelectorAll('.home-hourglass-production-label'));
@@ -258,6 +261,7 @@ async function verifyOverviewDiagram(send, mobile) {
             labelsFit
         };
     } + ')()');
+    const diagram = await until(inspect, 'Hourglass overview production diagram');
     assert.equal(diagram.graphicVisible, !mobile);
     assert.equal(diagram.labelCount, 14);
     if (mobile) {
@@ -271,10 +275,17 @@ async function verifyOverviewDiagram(send, mobile) {
 
 async function waitForSection(send, index) {
     const current = await until(async () => {
-        if (!await evaluate(send, 'Boolean(document.querySelector(' + encodeProtocol(selectors.panel) + '))')) return false;
         const state = await evaluate(send, '(' + inspectGuide + ')(' + encodeProtocol(selectors) + ')');
-        return state.selected[0] === index && state;
-    }, 'section ' + index);
+        return state?.selected[0] === index && state;
+    }, 'section ' + index).catch(async error => {
+        const state = await evaluate(send, `({
+            url: location.href,
+            nodes: Object.fromEntries(Object.entries(${encodeProtocol(selectors)}).map(([id, selector]) =>
+                [id, [...document.querySelectorAll(selector)].map(node => node.className)])),
+            selected: [...document.querySelectorAll('[data-guide-section][aria-current="true"]')].map(node => node.dataset.guideSection)
+        })`);
+        throw new Error([error.message, encodeProtocol(state), ...send.diagnostics].join('\n'));
+    });
     assert.deepEqual(current.selected, [index]);
     assert.equal(current.current, 1);
     assert.equal(current.total, 1);
@@ -418,7 +429,9 @@ for (const mobile of [false, true]) {
         assert.equal(await evaluate(send, 'location.hash'), '#hh10');
         if (!mobile) {
             await click(send, '.app-nav-link[data-shell-route="cards"]', false);
-            await until(() => evaluate(send, "location.pathname === '/cards'"), 'navigate from the shell header');
+            await until(() => evaluate(send, `location.pathname === '/cards' &&
+                document.querySelector('.cards-app-section')?.getClientRects().length > 0`),
+                'Cards route displayed after shell navigation');
             await evaluate(send, 'history.back()');
             await waitForSection(send, 9);
             assert.equal(await evaluate(send, 'location.hash'), '#hh10');

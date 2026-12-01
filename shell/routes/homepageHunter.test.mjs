@@ -13,7 +13,7 @@ const { bonus_types: definitions, types } = readJson('../../bonuses/bonuses.json
 const gemShop = readJson('../../bonuses/sources/gem_shop.json');
 
 test('Hunter uses the homepage detail route and links to the exact bonus destinations', () => {
-    assert.match(renderAboutSectionMarkup(definitions), /data-home-detail="hunter"[^>]*>\s*<span class="home-icon" aria-hidden="true"><img class="home-sprite" src="\/shell\/images\/mechanics\/hunter\.png" alt="">/);
+    assert.match(renderAboutSectionMarkup(definitions), /data-home-detail="hunter"[^>]*>\s*<span class="home-icon" aria-hidden="true"><img class="home-sprite" src="\/shell\/images\/mechanics\/hunter\.png(?:\?v=[a-f0-9]+)?" alt="">/);
     assert.equal(resolveHomepageDetail('?detail=hunter'), 'hunter');
     const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
     const urls = [...markup.matchAll(/href="([^"]+)"/g)].map(([, href]) =>
@@ -53,7 +53,7 @@ test('Hunter uses the homepage detail route and links to the exact bonus destina
 test('Hunter places each section icon before its label inside the shared heading', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails.hunter, definitions);
     const headings = [...markup.matchAll(/<h3 class="ui-guide-heading"><img class="home-detail-icon" src="([^"]+)" alt=""(?: data-guide-art style="[^"]+")?><span data-i18n="home\.hunter\.([^"]+)"/g)];
-    assert.deepEqual(headings.map(([, icon, heading]) => [heading, icon]), [
+    assert.deepEqual(headings.map(([, icon, heading]) => [heading, icon.replace(/\?v=[a-f0-9]+$/, '')]), [
         ['upgrading', '/shell/images/mechanics/hunter.png'],
         ['reducingCosts', '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png'],
         ['resourceRefund', '/bonuses/images/engineer_upgrades/hunter_tax_returns.png'],

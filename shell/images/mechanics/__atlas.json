@@ -1,0 +1,223 @@
+{
+  "id": "shell:mechanics",
+  "width": 382,
+  "height": 590,
+  "entries": {
+    "shell:mechanics:bonfire": {
+      "x": 53,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "bonfire",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp": {
+      "x": 93,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp-cat-goldy": {
+      "x": 287,
+      "y": 463,
+      "width": 37,
+      "height": 35,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp-cat-goldy",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp-cat-greya": {
+      "x": 332,
+      "y": 463,
+      "width": 38,
+      "height": 34,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp-cat-greya",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:camp-cat-tabi": {
+      "x": 8,
+      "y": 548,
+      "width": 37,
+      "height": 34,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "camp-cat-tabi",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-beginner": {
+      "x": 176,
+      "y": 463,
+      "width": 57,
+      "height": 64,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-beginner",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-mage": {
+      "x": 8,
+      "y": 8,
+      "width": 147,
+      "height": 165,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-mage",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-rogue": {
+      "x": 8,
+      "y": 181,
+      "width": 138,
+      "height": 138,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-rogue",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:class-warrior": {
+      "x": 8,
+      "y": 463,
+      "width": 77,
+      "height": 77,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "class-warrior",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:curios": {
+      "x": 93,
+      "y": 463,
+      "width": 75,
+      "height": 67,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "curios",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:difficulties": {
+      "x": 280,
+      "y": 327,
+      "width": 94,
+      "height": 107,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "difficulties",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:engineer": {
+      "x": 133,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "engineer",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hourglass": {
+      "x": 154,
+      "y": 181,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "hourglass",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:hunter": {
+      "x": 8,
+      "y": 327,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "hunter",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:pet-egg": {
+      "x": 241,
+      "y": 463,
+      "width": 38,
+      "height": 42,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "pet-egg",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:pets": {
+      "x": 163,
+      "y": 8,
+      "width": 147,
+      "height": 153,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "pets",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:runes": {
+      "x": 173,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "runes",
+        "extension": "png"
+      }
+    },
+    "shell:mechanics:smithing": {
+      "x": 144,
+      "y": 327,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "smithing",
+        "extension": "png"
+      }
+    }
+  }
+}

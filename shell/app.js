@@ -1,13 +1,13 @@
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=d4fa2391a3';
-import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=cb98f2305c';
-import { bindAboutSection, renderAboutSectionMarkup } from './routes/aboutSection.js?v=3b0ede95c9';
-import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=83ec9bcd2a';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=a7f69be5b3';
+import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=32ac510abc';
+import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=50adedca05';
+import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=87b2b15c56';
 import {
     createShellLoaderController,
     installGlobalShellLoader,
     runWithGlobalShellLoader
 } from './loading/shellLoader.js?v=55923b6437';
-import { syncShellRouteStyles } from './loading/routeStyles.js?v=7d78424d54';
+import { syncShellRouteStyles } from './loading/routeStyles.js?v=5d882aac60';
 import {
     maybeNormalizeLegacyTopLevelRoute,
     resolveShellRoute,
@@ -170,7 +170,7 @@ function createSectionMount(className = '') {
 function ensureAboutSection() {
     if (sectionCache.about) return sectionCache.about;
     const mount = createSectionMount();
-    mount.innerHTML = renderAboutSectionMarkup();
+    mount.innerHTML = stageHomepageImages(renderAboutSectionMarkup());
     translateMarkup(mount);
     sectionCache.about = { mount, handle: bindAboutSection(mount) };
     return sectionCache.about;
@@ -179,7 +179,7 @@ function ensureAboutSection() {
 async function ensureBonusesSection() {
     if (sectionCache.bonuses) return sectionCache.bonuses;
     bonusesMountPromise ??= (async () => {
-        const { mountBonusesSection } = await import('/bonuses/app.js?v=ac0b2c7908');
+        const { mountBonusesSection } = await import('/bonuses/app.js?v=4ee971e1e2');
         const mount = createSectionMount();
         const section = { mount, handle: null };
         ensureMountAttached(section);
@@ -198,7 +198,7 @@ async function ensureBonusesSection() {
 async function ensureCatalogSection() {
     if (sectionCache.catalog) return sectionCache.catalog;
     catalogMountPromise ??= (async () => {
-        const { mountCatalog } = await import('/items/app.js?v=fa8c071419');
+        const { mountCatalog } = await import('/items/app.js?v=64675e270c');
         const mount = createSectionMount('item-catalog');
         const handle = await mountCatalog(mount, async () => {
             const { handle } = await ensureBonusesSection();
@@ -218,7 +218,7 @@ async function ensureToolsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.tools = section;
     ensureMountAttached(section);
-    const { mountToolsSection } = await import('/tools/app.js?v=b2e02ed5dc');
+    const { mountToolsSection } = await import('/tools/app.js?v=6955fd2c66');
     section.handle = await mountToolsSection({
         container: mount,
         initialRouteState: search
@@ -232,7 +232,7 @@ async function ensureCardsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.cards = section;
     ensureMountAttached(section);
-    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=8191d36148');
+    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=fa897691eb');
     section.handle = await mountCardsSection({
         container: mount,
         initialRouteState: resolveCardsRouteState(search)
@@ -247,7 +247,7 @@ async function ensureSmithSection(search = window.location.search) {
         const section = { mount, handle: null };
         ensureMountAttached(section);
         try {
-            const { mountSmithSection, resolveSmithRouteState } = await import('/smith/app.js?v=374fb2dce1');
+            const { mountSmithSection, resolveSmithRouteState } = await import('/smith/app.js?v=367c5dd3dc');
             section.handle = await mountSmithSection({
                 container: mount,
                 initialRouteState: resolveSmithRouteState(search)
@@ -325,7 +325,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveCardsRouteState } = await import('/cards/app.js?v=8191d36148');
+                const { resolveCardsRouteState } = await import('/cards/app.js?v=fa897691eb');
                 section.handle.updateRouteState?.(resolveCardsRouteState(search));
             }
             section.handle.refresh?.();
@@ -340,7 +340,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveSmithRouteState } = await import('/smith/app.js?v=374fb2dce1');
+                const { resolveSmithRouteState } = await import('/smith/app.js?v=367c5dd3dc');
                 section.handle.updateRouteState?.(resolveSmithRouteState(search));
             }
             section.handle.refresh?.();

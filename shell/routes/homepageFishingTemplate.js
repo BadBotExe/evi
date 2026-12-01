@@ -2,7 +2,7 @@
 import {
     FISHING_BUCKET_COUNT, FISHING_BUCKET_SECONDS, FISHING_FOCUS_INTERVAL_SECONDS,
     FISHING_FOCUS_MAX_STACKS, FISHING_MANUAL_LIMIT
-} from './homepageFishingMath.js';
+} from './homepageFishingMath.js?v=987227dad1';
 
 const focusIntervalMinutes = FISHING_FOCUS_INTERVAL_SECONDS / 60;
 
@@ -14,16 +14,16 @@ export const fishingTemplate = [
         String.raw`<p>В каждом акте есть три места ловли и четыре вида рыб. В каждом месте можно поймать два вида, причём некоторые виды встречаются сразу в двух местах.</p>`,
         String.raw`<div class="ui-guide-panel ui-guide-panel-flow ui-guide-stack ui-guide-stack-tight">
 <div class="home-fishing-row">
-<div style="flex:1">Место ловли 1</div> → <div class="ui-guide-cell home-fishing-cell" style="color:var(--muted)"><span data-fishing-sprite="grey_bream"></span><br>Рыба 1</div>
-<div class="ui-guide-cell home-fishing-cell" style="color:var(--gold-lt)"><span data-fishing-sprite="orange_snapper"></span><br>Рыба 2</div>
+<div style="flex:1">Место ловли 1</div> → <div class="ui-guide-cell home-fishing-cell" style="color:var(--muted)"><span data-fishing-sprite="/items/images/materials/fishing/grey_bream.png"></span><br>Рыба 1</div>
+<div class="ui-guide-cell home-fishing-cell" style="color:var(--gold-lt)"><span data-fishing-sprite="/items/images/materials/fishing/orange_snapper.png"></span><br>Рыба 2</div>
 </div>
 <div class="home-fishing-row">
-<div style="flex:1">Место ловли 2</div> → <div class="ui-guide-cell home-fishing-cell" style="color:var(--gold-lt)"><span data-fishing-sprite="orange_snapper"></span><br>Рыба 2</div>
-<div class="ui-guide-cell home-fishing-cell" style="color:var(--link-accent)"><span data-fishing-sprite="toot_tang"></span><br>Рыба 3</div>
+<div style="flex:1">Место ловли 2</div> → <div class="ui-guide-cell home-fishing-cell" style="color:var(--gold-lt)"><span data-fishing-sprite="/items/images/materials/fishing/orange_snapper.png"></span><br>Рыба 2</div>
+<div class="ui-guide-cell home-fishing-cell" style="color:var(--link-accent)"><span data-fishing-sprite="/items/images/materials/fishing/toot_tang.png"></span><br>Рыба 3</div>
 </div>
 <div class="home-fishing-row">
-<div style="flex:1">Место ловли 3</div> → <div class="ui-guide-cell home-fishing-cell" style="color:var(--link-accent)"><span data-fishing-sprite="toot_tang"></span><br>Рыба 3</div>
-<div class="ui-guide-cell home-fishing-cell" style="color:var(--guide-positive)"><span data-fishing-sprite="daisy_scad"></span><br>Рыба 4</div>
+<div style="flex:1">Место ловли 3</div> → <div class="ui-guide-cell home-fishing-cell" style="color:var(--link-accent)"><span data-fishing-sprite="/items/images/materials/fishing/toot_tang.png"></span><br>Рыба 3</div>
+<div class="ui-guide-cell home-fishing-cell" style="color:var(--guide-positive)"><span data-fishing-sprite="/items/images/materials/fishing/daisy_scad.png"></span><br>Рыба 4</div>
 </div>
 <div class="home-fishing-caption">Распределение видов рыб в пределах одного акта.</div>
 </div>`,

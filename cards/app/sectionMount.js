@@ -1,5 +1,5 @@
-import { mountCardsApp } from '../module.js?v=f012a3b4ac';
-import { resolveCardsRouteState } from './urlState.js?v=f4fe60aea6';
+import { mountCardsApp } from '../module.js?v=61cd9acdfe';
+import { resolveCardsRouteState } from './urlState.js?v=758d231aeb';
 
 export { resolveCardsRouteState };
 

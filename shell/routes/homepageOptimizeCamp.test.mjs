@@ -17,7 +17,7 @@ test('Optimize Camp opens from its goal and keeps sections and contextual links 
         .map(([, content]) => content.trim())
         .find(content => content.includes('data-i18n="home.campGoal"'));
     assert.ok(goal);
-    assert.match(goal, /^<header class="home-goal-heading">[\s\S]*?src="\/shell\/images\/mechanics\/camp\.png"[\s\S]*?data-i18n="home\.campGoal"[\s\S]*?<\/header>\s*<p data-i18n="home\.campGoalCopy"><\/p>\s*<button\b[^>]*data-home-detail="optimize-camp"[^>]*><\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="ui-calculator-link" href="\/tools\?x=c"[\s\S]*?<\/a>$/);
+    assert.match(goal, /^<header class="home-goal-heading">[\s\S]*?src="\/shell\/images\/mechanics\/camp\.png(?:\?v=[a-f0-9]+)?"[\s\S]*?data-i18n="home\.campGoal"[\s\S]*?<\/header>\s*<p data-i18n="home\.campGoalCopy"><\/p>\s*<button\b[^>]*data-home-detail="optimize-camp"[^>]*><\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="ui-calculator-link" href="\/tools\?x=c"[\s\S]*?<\/a>$/);
     assert.doesNotMatch(goal, /<ul|<li|home\.campNote/);
 
     const markup = render();
