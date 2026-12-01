@@ -13,6 +13,7 @@ import { SAVE_TOOL_TOGGLE_CODE } from '../bonuses/app/saveMappings.js?v=7ca4c9a8
 import { engineeringPlannerMethods } from './app/engineeringPlanner.js?v=08182a6ca9';
 import { ToolsDataLoader } from './app/dataLoader.js?v=b4683a2efc';
 import { resolveToolsRouteState, buildToolsRouteQuery } from './app/urlState.js?v=2a8f21972d';
+import { publicCalculatorEntries, saveCalculatorEntry } from './app/calculatorEntries.js';
 import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js?v=42f2a61ab0';
 import { SmithCalculatorPanel } from './components/SmithCalculatorPanel.js?v=c395975dbf';
 import { CurioGachaPanel } from './components/CurioGachaPanel.js?v=7352573252';
@@ -344,17 +345,9 @@ export function createToolsApp({
                 return this.selectedCalc ?? this.calcEntries[0]?.id ?? null;
             },
             calcEntries() {
-                const entries = [
-                    { id: 'engineering-planner', key: 'e', label: 'Engineering Planner' },
-                    { id: 'smith-calculator', key: 's', label: 'Craft Planner' },
-                    { id: 'afk-combat', key: 'a', label: 'AFK Combat Calculator' },
-                    { id: 'hourglass-rebirth', key: 'h', label: 'Hourglass Rebirth Calculator' },
-                    { id: 'camp', key: 'c', label: 'Camp Calculator' }
-                ];
-                if (this.saveToolsVisible) {
-                    entries.push({ id: 'curio-gacha', key: 'g', label: 'Curio Gacha History' });
-                }
-                return entries;
+                return this.saveToolsVisible
+                    ? [...publicCalculatorEntries, saveCalculatorEntry]
+                    : publicCalculatorEntries;
             },
             showEngineeringPlanner() {
                 return this.activeCalc === 'engineering-planner' && !!this.data?.engineeringPlanner;

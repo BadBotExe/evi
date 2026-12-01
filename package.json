@@ -7,6 +7,8 @@
     "test:scripts": "node --test --test-concurrency=1 \"scripts/**/*.test.mjs\" \"shell/lib/**/*.test.mjs\" \"i18n/**/*.test.mjs\"",
     "test": "npm run test:scripts && npm run test:apps",
     "build:image-atlases": "node scripts/build-image-atlases.js",
+    "build:search-index": "node scripts/build-search-index.js",
+    "prebuild": "npm run build:search-index",
     "build:stamp-bonuses": "node scripts/stamp-bonuses-cache.js",
     "build": "npm run build:image-atlases && npm run build:stamp-bonuses"
   },
