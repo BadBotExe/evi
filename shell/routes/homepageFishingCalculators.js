@@ -19,7 +19,7 @@ function loadFishingData() {
 }
 
 function loadFishingTalents() {
-    fishingTalents ??= new BonusDataLoader().loadFiles(['sources/progression.json'])
+    fishingTalents ??= new BonusDataLoader().loadFiles(['/bonuses/sources/progression.json'])
         .then(([source]) => fishingTalentModel(source.data)).catch(error => {
             fishingTalents = undefined;
             throw error;

@@ -745,19 +745,19 @@ function renderDetailBlockContent(block, definitions, context) {
 }
 
 const curioRarities = [
-    ['common', 'elden_monolith'],
-    ['uncommon', 'urn_flask'],
-    ['rare', 'century_tome'],
-    ['epic', 'crystal_cranium'],
-    ['legendary', 'ever_eclipsed_sun']
+    ['common', '/items/images/curio/elden_monolith.png'],
+    ['uncommon', '/items/images/curio/urn_flask.png'],
+    ['rare', '/items/images/curio/century_tome.png'],
+    ['epic', '/items/images/curio/crystal_cranium.png'],
+    ['legendary', '/items/images/curio/ever_eclipsed_sun.png']
 ];
 
 function renderCurioPedestals() {
-    return `<div class="home-curio-pedestals">${curioRarities.map(([, sprite], index) => `
+    return `<div class="home-curio-pedestals">${curioRarities.map(([, spriteUrl], index) => `
         <div class="home-curio-pedestal ui-surface-panel ui-surface-radius-sm">
             <svg viewBox="0 0 48 54" aria-hidden="true">
                 <path d="M24 3L36 15 24 29 12 15Z" fill="var(--tool-link-accent)" fill-opacity=".25" stroke="var(--tool-link-accent)"/>
-                <image href="/items/images/curio/${sprite}.png" x="14" y="5" width="20" height="20"/>
+                <image href="${spriteUrl}" x="14" y="5" width="20" height="20"/>
                 <path d="M8 33H40V38H33V46H40V51H8V46H15V38H8Z" fill="#697386" stroke="#A5ADBA"/>
             </svg>
             ${index + 1}

@@ -54,6 +54,6 @@ test('Curio detail renders the supplied SVG geometry and a Curio sprite for each
         assert.ok(svg.includes('M24 3L36 15 24 29 12 15Z'));
         assert.ok(svg.includes('M8 33H40V38H33V46H40V51H8V46H15V38H8Z'));
         const [, sprite] = svg.match(/<image href="(\/items\/images\/curio\/[^"]+)"/);
-        assert.ok(items.some(item => typeof item.category === 'string' && item.category.startsWith('curio_') && `/items/${item.icon.split('?')[0]}` === sprite));
+        assert.ok(items.some(item => typeof item.category === 'string' && item.category.startsWith('curio_') && `/items/${item.icon.split('?')[0]}` === sprite.split('?')[0]));
     }
 });
