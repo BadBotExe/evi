@@ -16,7 +16,7 @@ export function fishingTalentModel(progression) {
     };
 }
 
-export const FISHING_FOCUS_INTERVAL_SECONDS = 600;
+export const FISHING_FOCUS_INTERVAL_SECONDS = 300;
 export const FISHING_FOCUS_MAX_STACKS = 6;
 export const FISHING_MANUAL_LIMIT = 180;
 export const FISHING_BUCKET_COUNT = 6;

@@ -149,7 +149,7 @@ const next = '[data-guide-step="1"]';
 const prev = '[data-guide-step="-1"]';
 const selectors = ['[name="D"]', '[name="R"]', '[name="W"]', '[name="tier"]', '[name="FP"]',
     '[name="R"]', '[name="minutes"]', '[name="b5"]', '[name="Q"]'];
-const values = ['0', '3.8', '500', '12', '0', '250', '60', '0', '20'];
+const values = ['0', '3.8', '500', '12', '0', '250', '30', '0', '20'];
 const panelBounds = `(() => {
     const {x, y, width, height} = document.querySelector('.ui-guide-overlay-sectioned').getBoundingClientRect();
     return [x, y, width, height];
@@ -330,7 +330,7 @@ async function verifyOverview(send, lang) {
         bars: [1, 19, 38, 57, 76, 95, 114],
         multiloot: ['+0%', '+20%', '+40%', '+60%', '+80%', '+100%', '+120%'],
         weight: ['+0%', '+2%', '+2%', '+2%', '+2%', '+2%', '+2%'],
-        minutes: ['0', '10', '20', '30', '40', '50', '60'],
+        minutes: ['0', '5', '10', '15', '20', '25', '30'],
         legend: lang === 'ru' ? ['● Мульт. рыбалки', '● Вес рыбы'] : ['● Fishing Multiloot', '● Fish Weight'],
         caption: lang === 'ru' ? 'Оба навыка концентрации изучены.' : 'Both Focus talents learned.',
         readable: true
@@ -504,7 +504,7 @@ async function testFishingGuide(send, url, mobile, lang) {
                 const value = element('[data-calc="6"] .home-fishing-value') + '.textContent';
                 await change(send, '[name=minutes]', '0');
                 assert.match(await evaluate(send, value), /250%/);
-                await change(send, '[name=minutes]', '10');
+                await change(send, '[name=minutes]', '5');
                 assert.match(await evaluate(send, value), /270%/);
                 await evaluate(send, 'document.querySelector("[name=manual]").click()');
                 assert.equal(await evaluate(send, 'document.querySelector("[name=r1]").closest("label").hidden'), false);
@@ -515,9 +515,13 @@ async function testFishingGuide(send, url, mobile, lang) {
             if (page === 7) {
                 const value = element('[data-calc="7"] .home-fishing-value') + '.textContent';
                 assert.match(await evaluate(send, value), /\+120%.*\+2%/);
-                await change(send, '[data-calc="7"] [name=minutes]', '9.999');
+                const formula = element('[data-calc="7"] [data-fishing-tex]') + '.getAttribute("data-fishing-tex")';
+                assert.ok((await evaluate(send, formula)).includes('}{300}'));
+                const timeline = await evaluate(send, "[...document.querySelectorAll('[data-calc=\"7\"] .home-fishing-result > table:first-of-type > tbody > tr')].map(row => row.firstElementChild.textContent)");
+                assert.deepEqual(timeline, ['0', '5', '10', '15', '20', '25', '30']);
+                await change(send, '[data-calc="7"] [name=minutes]', '4.999');
                 assert.match(await evaluate(send, value), /\+0%.*\+0%/);
-                await change(send, '[data-calc="7"] [name=minutes]', '10');
+                await change(send, '[data-calc="7"] [name=minutes]', '5');
                 assert.match(await evaluate(send, value), /\+20%.*\+2%/);
                 await evaluate(send, element('[data-calc="7"] .home-fishing-reset') + '.click()');
                 assert.match(await evaluate(send, value), /\+60%.*\+2%/);
@@ -646,7 +650,7 @@ async function testFishingGoal(send, url, mobile) {
             'Increase Fishing Power', 'Increase Fishing Speed', 'Increase loot bonuses', 'Improve trophy records',
             'Choose the right fishing spot', 'Increase online catches', 'Increase Fishing AFK', 'Related resources'
         ]);
-        assert.match(guide.text, lang === 'ru' ? /60 минут[\s\S]*180 успешных ручных поимок/ : /60 minutes[\s\S]*180 successful manual catches/);
+        assert.match(guide.text, lang === 'ru' ? /30 минут[\s\S]*180 успешных ручных поимок/ : /30 minutes[\s\S]*180 successful manual catches/);
         assert.deepEqual(guide.links, goalLinks);
         assert.deepEqual(guide.power, ['100% ✓', '100% ✓', '100% ✓', '0% ×', '75%']);
         assert.deepEqual(guide.trophies, ['+0%', '+40%', '+460%', '+1500%']);

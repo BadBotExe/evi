@@ -46,13 +46,16 @@ test('species landing odds use the Cards tension model and stacked weight modifi
 });
 
 test('focus and minigame multiloot apply only in the relevant online conditions', () => {
-    assert.deepEqual(fishingFocus(9.999, 2, talents), { stacks: 0, multiloot: 0, weightPercent: 0 });
-    assert.deepEqual(fishingFocus(10, 2, talents), { stacks: 1, multiloot: 20, weightPercent: 2 });
-    assert.deepEqual(fishingFocus(10, 1, talents), { stacks: 1, multiloot: 10, weightPercent: 1 });
-    assert.deepEqual(fishingFocus(59.999, 2, talents), { stacks: 5, multiloot: 100, weightPercent: 2 });
+    assert.deepEqual(fishingFocus(4.999, 2, talents), { stacks: 0, multiloot: 0, weightPercent: 0 });
+    const timeline = [0, 5, 10, 15, 20, 25, 30].map(minutes => fishingFocus(minutes, 2, talents));
+    assert.deepEqual(timeline.map(step => step.stacks), [0, 1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(timeline.map(step => step.multiloot), [0, 20, 40, 60, 80, 100, 120]);
+    assert.deepEqual(timeline.map(step => step.weightPercent), [0, 2, 2, 2, 2, 2, 2]);
+    assert.deepEqual(fishingFocus(5, 1, talents), { stacks: 1, multiloot: 10, weightPercent: 1 });
+    assert.deepEqual(fishingFocus(29.999, 2, talents), { stacks: 5, multiloot: 100, weightPercent: 2 });
     assert.deepEqual(fishingFocus(90, 2, talents), { stacks: 6, multiloot: 120, weightPercent: 2 });
-    assert.deepEqual(fishingFocus(60, 2, talents), { stacks: 6, multiloot: 120, weightPercent: 2 });
-    const base = { bonus: 50, minutes: 60, talents: 2, firstRank: 4, fourthRank: 2, weight: 5 };
+    assert.deepEqual(fishingFocus(30, 2, talents), { stacks: 6, multiloot: 120, weightPercent: 2 });
+    const base = { bonus: 50, minutes: 30, talents: 2, firstRank: 4, fourthRank: 2, weight: 5 };
     assert.deepEqual(fishingMultiloot({ ...base, online: true, manual: true }, talents),
         { total: 200, guaranteed: 3, extra: 0, averageWeight: 15 });
     assert.equal(fishingMultiloot({ ...base, online: true }, talents).total, 170);

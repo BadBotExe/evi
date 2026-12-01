@@ -555,7 +555,7 @@ export default {
     'home.fishGoal.magicFindCopy': 'Увеличение Magic Find полезно для добычи второго вида рыбы, но снижает вероятность поклёвки первого.',
     'home.fishGoal.online': 'Увеличить онлайн-добычу',
     'home.fishGoal.onlineCopy': 'Изучите оба навыка концентрации рыбалки и навыки Multiloot для мини-игры.',
-    'home.fishGoal.focus': 'Концентрация за 60 минут',
+    'home.fishGoal.focus': 'Концентрация за 30 минут',
     'home.fishGoal.minigame': 'Мини-игра',
     'home.fishGoal.multiloot': 'Fishing Multiloot',
     'home.fishGoal.weight': 'Fish Weight',

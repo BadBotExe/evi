@@ -555,7 +555,7 @@ export default {
     'home.fishGoal.magicFindCopy': 'Increasing Magic Find helps you catch the second species, but makes the first species less likely to bite.',
     'home.fishGoal.online': 'Increase online catches',
     'home.fishGoal.onlineCopy': 'Learn both Fishing Focus talents and the minigame Multiloot talents.',
-    'home.fishGoal.focus': 'Focus after 60 minutes',
+    'home.fishGoal.focus': 'Focus after 30 minutes',
     'home.fishGoal.minigame': 'Minigame',
     'home.fishGoal.multiloot': 'Fishing Multiloot',
     'home.fishGoal.weight': 'Fish Weight',
