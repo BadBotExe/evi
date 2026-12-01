@@ -7,7 +7,7 @@ import {
     installGlobalShellLoader,
     runWithGlobalShellLoader
 } from './loading/shellLoader.js?v=55923b6437';
-import { syncShellRouteStyles } from './loading/routeStyles.js?v=5d882aac60';
+import { syncShellRouteStyles } from './loading/routeStyles.js?v=b0ada883b6';
 import {
     maybeNormalizeLegacyTopLevelRoute,
     resolveShellRoute,
