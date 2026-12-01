@@ -33,8 +33,8 @@ const approved = {
         '9da2c0ab72013a89b2d9f4568cce121e3653e2c5cdbaf758872f64888e7f1d3f'
     ],
     'classes-talents': [
-        '488355cc8bb7d4eecf6fffd802c583c6765818322285ce0b9ad30a6195008ac6',
-        'fc4c6a515ffba9752dedd8a0536ce9e74710500cfe0dfe195fe7ebcdb04ca92f'
+        '3598a9aabb4db4f1be297e8d74cc1ed4643c65ab2bff377ca716099aa80fb5f9',
+        '3922718b067e3477b911809f27d081f5500863021680472e85fa3f06356a9be4'
     ],
     'difficulties': [
         '73ac286b6b83de9bf9c15ad632a2c74ff1643508d7c196fd8bfd2c8692b7959b',

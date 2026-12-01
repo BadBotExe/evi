@@ -13,6 +13,21 @@ const tool = (label, key) => ({
     ...link(label, `/tools?x=${key}`), displayLabel: true, toolDescription: `home.tool.${key}`
 });
 
+export const homepageDetailKeys = {
+    'fishing': 'fi', 'hourglass': 'hh', 'optimize-camp': 'oc', 'camp': 'cp',
+    'runes': 'rn', 'pets': 'pt', 'guild': 'gu', 'curio': 'cu',
+    'engineer': 'en', 'improve-engineering': 'ie', 'bonfire': 'b', 'hunter': 'h',
+    'smithing': 'sf', 'craft': 'cr', 'mining': 'mi', 'mine-more-ore': 'mo',
+    'woodcutting': 'wc', 'gather-more-wood': 'mw', 'catch-more-fish': 'mf', 'classes-talents': 'ct',
+    'difficulties': 'df', 'combat': 'co', 'kill-faster': 'kf', 'monster-loot': 'ml'
+};
+
+export function homepageDetailHref(id, section = 0) {
+    return '/#' + homepageDetailKeys[id] + (section ? section + 1 : '');
+}
+
+const detailLink = (label, detail) => ({ ...link(label, homepageDetailHref(detail)), detail });
+
 const items = route('catalog', 'nav.catalog');
 const cardsLink = (label, filter) =>
     link(label, `${resolveShellRoute('cards').href}?${serializeCardsRouteState({ filter })}`);
@@ -20,7 +35,7 @@ const monsterLoot = cardsLink('home.loot.monsters', 'monsters');
 const smithPath = resolveShellRoute('smith').href;
 const smithRecipes = link('home.smith.recipes', `${smithPath}?a=a1`);
 const smelteryRecipes = link('home.smith.smelteryRecipes', `${smithPath}?a=sm`);
-const craftGuide = link('home.craft.guide', '/?detail=craft');
+const craftGuide = detailLink('home.craft.guide', 'craft');
 const smithMulticraft = link('display:Smeltery Multicraft', '/bonuses?b=sm');
 const smithSpeed = link('stat:smeltery_speed', '/bonuses?b=sp');
 const allTools = route('tools', 'home.allTools');
@@ -47,7 +62,7 @@ function hourglassTimeSkip(copy) {
 const miningIcon = ['⛏', 'copper_pickaxe'];
 const deposits = cardsLink('home.mining.deposits', 'ore');
 const pickaxes = link('home.mining.pickaxes', '/bonuses?v=i&iy=g&is=px');
-const mineGuide = link('home.mining.guide', '/?detail=mine-more-ore');
+const mineGuide = detailLink('home.mining.guide', 'mine-more-ore');
 const miningPower = ['mining_power', 'mining_crit_chance', 'mining_crit_damage'];
 const miningSpeed = 'mining_speed';
 const miningAfk = 'mining_offline_gains';
@@ -55,7 +70,7 @@ const miningAfk = 'mining_offline_gains';
 const woodIcon = ['🪓', 'copper_axe'];
 const trees = cardsLink('home.woodcutting.trees', 'trees');
 const axes = link('home.woodcutting.axes', '/bonuses?v=i&iy=g&is=axe');
-const woodGuide = link('home.woodcutting.guide', '/?detail=gather-more-wood');
+const woodGuide = detailLink('home.woodcutting.guide', 'gather-more-wood');
 const woodPower = ['woodcutting_power', 'woodcutting_crit_chance', 'woodcutting_crit_damage'];
 const woodSpeed = 'woodcutting_speed';
 const woodLoot = 'woodcutting_multiloot';
@@ -1121,7 +1136,7 @@ export const homepageDetails = {
             {
                 heading: 'home.loot.kills', icon: 'attack',
                 paragraphs: ['home.loot.killsCopy'],
-                resource: link('home.loot.killGuide', '/?detail=kill-faster')
+                resource: detailLink('home.loot.killGuide', 'kill-faster')
             },
             {
                 heading: 'home.loot.bonuses', icon: 'loot', divided: true,

@@ -215,7 +215,7 @@ async function verifyOverview(send, lang) {
         };
     })()`);
     assert.deepEqual(resources.links, [
-        '/cards?f=fishing', '/?detail=catch-more-fish', '/cards?f=fishing', '/bonuses?v=i&iy=g&is=fishing_rod',
+        '/cards?f=fishing', '/#mf', '/cards?f=fishing', '/bonuses?v=i&iy=g&is=fishing_rod',
         '/bonuses?v=i&iy=pr&is=pfi', '/items?i=1hh,8hh,24hh',
         '/bonuses?b=fp', '/bonuses?b=fis', '/bonuses?b=fm', '/bonuses?b=fmm', '/bonuses?b=ffm', '/bonuses?b=fw',
         '/bonuses?b=dq', '/bonuses?b=faf', '/bonuses?b=fex', '/bonuses?b=e'
@@ -224,7 +224,7 @@ async function verifyOverview(send, lang) {
         ? ['Удочки', 'Прогресс', 'Пропуск времени', 'Связанные характеристики']
         : ['Fishing Rods', 'Progression', 'Time skip', 'Related stats']);
     assert.equal(resources.formulasLast, true);
-    assert.equal(resources.backlink, '/?detail=catch-more-fish');
+    assert.equal(resources.backlink, '/#mf');
     assert.deepEqual(resources.modeHeadings, lang === 'ru' ? ['Онлайн', 'Офлайн'] : ['Online', 'Offline']);
     assert.deepEqual(resources.modeIcons, [
         '/items/images/gear/act1/ash_fishing_rod.png', '/bonuses/images/progression/fishing_offline.png'
@@ -331,6 +331,7 @@ async function verifyCardsLink(send, index, lang) {
 async function verifyFishingSpotsNavigation(send, link, lang) {
     await evaluate(send, link + '.click()');
     await until(() => evaluate(send, `location.pathname.replace(/\\/$/, '') === '/cards' &&
+        document.querySelector('#browser')?.closest('.cards-app-section')?.getClientRects().length > 0 &&
         document.querySelectorAll('#browser .thumb-card').length === 9 &&
         document.querySelectorAll('#m-browse-content .m-thumb').length === 9`), 'filtered fishing cards');
     for (const prefix of ['thumb-', 'm-thumb-']) {
@@ -362,7 +363,9 @@ async function testFishingGuide(send, url, mobile, lang) {
                 throw error;
             }
         }, 'localized Fishing chip');
+        const historyLength = await evaluate(send, 'history.length');
         await evaluate(send, element(trigger) + '.click()');
+        assert.equal(await evaluate(send, 'location.hash'), '#fi');
         assert.equal(await evaluate(send, element(pane + ' h3') + '.textContent'),
             lang === 'ru' ? 'Места ловли' : 'Fishing Spots');
         assert.equal(await evaluate(send, element(home) + '.getClientRects().length'), 0);
@@ -376,6 +379,7 @@ async function testFishingGuide(send, url, mobile, lang) {
         const overviewBounds = (await evaluate(send, panelBounds)).map(Math.round);
         await evaluate(send, element(open) + '.click()');
         await waitForPage(send, 1);
+        assert.deepEqual(await evaluate(send, '[location.hash, history.length]'), ['#fi2', historyLength]);
         assert.deepEqual((await evaluate(send, panelBounds)).map(Math.round), overviewBounds);
         assert.equal(await evaluate(send, element(prev) + '.disabled'), true);
         assert.equal(await evaluate(send, element(home) + '.querySelectorAll("svg").length'), 1);
@@ -522,8 +526,27 @@ async function testFishingGuide(send, url, mobile, lang) {
 
         await evaluate(send, element(home) + '.click()');
         await verifyCardsLink(send, 0, lang);
-        await send('Page.navigate', { url: url + '/?detail=fishing' });
+        await evaluate(send, 'history.back()');
+        await until(() => evaluate(send, `location.hash === '#fi' && Boolean(${element(open)})`),
+            'Back restores the Fishing overview');
         await verifyCardsLink(send, 1, lang);
+        await evaluate(send, 'history.back()');
+        await until(() => evaluate(send, `location.hash === '#fi' && Boolean(${element(open)})`),
+            'Back restores the second Fishing link origin');
+        await evaluate(send, element(open) + '.click()');
+        await waitForPage(send, 1);
+        const navigation = await send('Runtime.evaluate', {
+            expression: "EvitaniaShell.navigate('/cards?f=fishing')",
+            awaitPromise: true
+        });
+        assert.equal(navigation.exceptionDetails, undefined);
+        assert.equal(await evaluate(send, 'location.pathname'), '/cards');
+        await evaluate(send, 'history.back()');
+        await until(() => evaluate(send, "location.hash === '#fi2'"), 'Back restores the Fishing section anchor');
+        await waitForPage(send, 1);
+        await send('Page.reload');
+        await waitForPage(send, 1);
+        assert.equal(await evaluate(send, 'location.hash'), '#fi2');
     } finally {
         await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script.identifier });
     }
@@ -534,7 +557,7 @@ const goalGuide = '.home-fish-goal-guide';
 const goalLinks = [
     '/bonuses?b=fp', '/bonuses?b=fis', '/bonuses?b=fm', '/bonuses?b=fw',
     '/bonuses?b=dq', '/bonuses?v=i&iy=pr&is=pfi', '/bonuses?b=faf',
-    '/cards?f=fishing', '/bonuses?v=i&iy=g&is=fishing_rod', '/items?i=1hh,8hh,24hh', '/?detail=fishing'
+    '/cards?f=fishing', '/bonuses?v=i&iy=g&is=fishing_rod', '/items?i=1hh,8hh,24hh', '/#fi'
 ];
 
 async function testFishingGoal(send, url, mobile) {
@@ -542,7 +565,7 @@ async function testFishingGoal(send, url, mobile) {
         width: mobile ? 360 : 1280, height: mobile ? 780 : 850, deviceScaleFactor: 1, mobile
     });
     await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-    const direct = url + '/?detail=catch-more-fish';
+    const direct = url + '/#mf';
 
     await send('Page.navigate', { url });
     await until(() => evaluate(send, 'Boolean(' + element(goalTrigger) + ')'), 'fishing goal card');
@@ -615,14 +638,14 @@ async function testFishingGoal(send, url, mobile) {
     await until(() => evaluate(send, `location.href === ${encodeProtocol(direct)} &&
         ${element(goalGuide)}?.querySelectorAll('a[href]').length === ${goalLinks.length}`), 'direct goal URL after reload');
     await evaluate(send, element(goalGuide + ' [data-home-overlay-detail="fishing"]') + '.click()');
-    await until(() => evaluate(send, `location.search === '?detail=fishing' && Boolean(${element('.home-fishing-guide')})`),
+    await until(() => evaluate(send, `location.hash === '#fi' && Boolean(${element('.home-fishing-guide')})`),
         'navigate from goal to Fishing mechanics');
     await evaluate(send, element('[data-home-overlay-detail="catch-more-fish"]') + '.click()');
     await until(() => evaluate(send, `location.href === ${encodeProtocol(direct)} && Boolean(${element(goalGuide)})`),
         'navigate back from Fishing mechanics to the goal');
 
     await evaluate(send, element('.ui-guide-overlay .ui-overlay-close') + '.click()');
-    assert.equal(await evaluate(send, `!location.search && document.activeElement === ${element(goalTrigger)}`), true);
+    assert.equal(await evaluate(send, `!location.search && !location.hash && document.activeElement === ${element(goalTrigger)}`), true);
     if (mobile) await evaluate(send, element(goalTrigger) + '.click()');
     const spotsLink = mobile
         ? goalGuide + ' a[href="/cards?f=fishing"]'

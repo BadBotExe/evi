@@ -3,7 +3,7 @@ import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
 import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
 
@@ -61,7 +61,8 @@ function linkAttributes(destination, shellNavigation = true) {
     const route = destination.route && !destination.href.includes('?')
         ? ` data-shell-route="${destination.route}"`
         : '';
-    return `href="${escapeMarkup(destination.href)}" data-shell-link${route}`;
+    const detail = destination.detail ? ` data-home-overlay-detail="${destination.detail}"` : '';
+    return `href="${escapeMarkup(destination.href)}" data-shell-link${route}${detail}`;
 }
 
 function renderLink(destination, classes, {
@@ -880,7 +881,7 @@ function renderDetailOverlayLink({ label, detail, disabled }) {
     if (disabled) {
         return `<button type="button" class="ui-contextual-link ui-button-text" aria-haspopup="dialog" disabled>${labelMarkup({ label })}</button>`;
     }
-    return renderResourceLink({ label, href: `/?detail=${detail}` }, {
+    return renderResourceLink({ label, href: homepageDetailHref(detail) }, {
         shellNavigation: false,
         attributes: ` data-home-overlay-detail="${detail}" aria-haspopup="dialog"`
     });
@@ -969,9 +970,22 @@ function setOverlayTitle(overlay, title, icon) {
     heading.insertAdjacentHTML('afterbegin', `<span class="ui-guide-overlay-icon" aria-hidden="true">${icon}</span>`);
 }
 
-export function resolveHomepageDetail(search) {
+function resolveHomepageAnchor(hash, search = '') {
+    if (hash) {
+        const match = /^#([a-z]+)([2-9]|[1-9][0-9]+)?$/.exec(hash);
+        if (!match) return null;
+        const id = Object.keys(homepageDetailKeys).find(id => homepageDetailKeys[id] === match[1]);
+        const section = match[2] ? Number(match[2]) - 1 : 0;
+        if (!id || (section && section >= (homepageGuideSections[id]?.length ?? 0))) return null;
+        return { id, section };
+    }
+
     const id = new URLSearchParams(search).get('detail');
-    return Object.hasOwn(homepageDetails, id) ? id : null;
+    return Object.hasOwn(homepageDetails, id) ? { id, section: 0 } : null;
+}
+
+export function resolveHomepageDetail(address) {
+    return resolveHomepageAnchor(address.startsWith('#') ? address : '', address)?.id ?? null;
 }
 
 function translatePilotCopy(root) {
@@ -1237,15 +1251,14 @@ export function bindAboutSection(mount) {
         if (linkIndex >= 0) overlay.body.querySelectorAll('a[href]')[linkIndex]?.focus({ preventScroll: true });
     }
 
-    function updateDetailUrl(id) {
+    function updateDetailUrl(id, section = 0) {
         const url = new URL(view.location.href);
-        if (id) url.searchParams.set('detail', id);
-        else url.searchParams.delete('detail');
-        const method = id ? 'pushState' : 'replaceState';
-        view.history[method](view.history.state, '', url);
+        if (url.searchParams.has('detail')) url.searchParams.delete('detail');
+        url.hash = id ? homepageDetailHref(id, section).slice(1) : '';
+        if (url.href !== view.location.href) view.history.replaceState(view.history.state, '', url);
     }
 
-    function showEntry(trigger, entry) {
+    function showEntry(trigger, entry, section = 0) {
         const title = () => {
             if (!entry.detail) return trigger.querySelector('strong').textContent;
             return guideTitle(entry.detail.title);
@@ -1259,10 +1272,14 @@ export function bindAboutSection(mount) {
             desktopVerticalBounds: navigation ? { topBoundary: navigation, inset: 16 } : undefined,
             mobileViewport: homepageGuideNavigation[entry.id]?.mobileViewport,
             mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
-            onClose() {
+            onClose(outsideTarget) {
                 atlasObserver.disconnect();
                 active = null;
-                if (!routeClosing && entry.id && resolveHomepageDetail(view.location.search) === entry.id) {
+                const link = outsideTarget?.closest('a[href]');
+                const destination = link && new URL(link.href, view.location.href);
+                const leaving = destination?.origin === view.location.origin && destination.pathname !== view.location.pathname;
+                if (!routeClosing && !leaving && entry.id &&
+                    resolveHomepageAnchor(view.location.hash, view.location.search)?.id === entry.id) {
                     updateDetailUrl(null);
                 }
             }
@@ -1276,18 +1293,22 @@ export function bindAboutSection(mount) {
         setOverlayTitle(overlay, title(), icon);
         const sections = entry.sections && bindGuideSections(overlay, entry.sections, icon, homepageGuideNavigation[entry.id]);
         active = { overlay, title, icon, entry, sections };
+        function selectGuideSection(index) {
+            sections.render(statDefinitions, failed, index);
+            updateDetailUrl(entry.id, index);
+        }
         if (sections) {
-            sections.render(statDefinitions, failed);
+            sections.render(statDefinitions, failed, section);
             overlay.position();
             sections.buttons.forEach((button, index) => {
-                button.addEventListener('click', () => sections.render(statDefinitions, failed, index));
+                button.addEventListener('click', () => selectGuideSection(index));
             });
             sections.previous.addEventListener('click', () => {
-                sections.render(statDefinitions, failed, sections.index - 1);
+                selectGuideSection(sections.index - 1);
                 if (sections.previous.disabled) sections.next.focus({ preventScroll: true });
             });
             sections.next.addEventListener('click', () => {
-                sections.render(statDefinitions, failed, sections.index + 1);
+                selectGuideSection(sections.index + 1);
                 if (sections.next.disabled) sections.previous.focus({ preventScroll: true });
             });
         } else {
@@ -1297,7 +1318,7 @@ export function bindAboutSection(mount) {
             const reference = event.target.closest('[data-guide-reference]');
             if (reference && sections) {
                 const index = Number(reference.dataset.guideReference);
-                sections.render(statDefinitions, failed, index);
+                selectGuideSection(index);
                 sections.buttons[index].focus({ preventScroll: true });
                 return;
             }
@@ -1323,18 +1344,28 @@ export function bindAboutSection(mount) {
     const guideCards = new Map([...homepageSections.flatMap(section => section.cards), ...homepageGoals]
         .filter(card => card.detail).map(card => [card.detail, card]));
 
-    function openDetail(trigger, id) {
-        if (active?.overlay.trigger === trigger) return;
-        showEntry(trigger, { id, detail: homepageDetails[id], sections: homepageGuideSections[id], card: guideCards.get(id) });
+    function openDetail(trigger, id, section = 0) {
+        if (active?.entry.id === id) {
+            if (active.sections && active.sections.index !== section) {
+                active.sections.render(statDefinitions, failed, section);
+            }
+            return;
+        }
+        showEntry(trigger, { id, detail: homepageDetails[id], sections: homepageGuideSections[id], card: guideCards.get(id) }, section);
     }
 
-    function syncDetail(search) {
-        const id = resolveHomepageDetail(search);
-        if (!id) return;
+    function syncDetail() {
+        const destination = resolveHomepageAnchor(view.location.hash, view.location.search);
+        if (!destination) {
+            if (active?.entry.id) active.overlay.close();
+            return;
+        }
+        const { id, section } = destination;
         const trigger = mount.querySelector(`[data-home-detail="${id}"]`);
         if (!trigger) return;
+        if (view.location.search) updateDetailUrl(id, section);
         trigger.scrollIntoView({ block: 'nearest' });
-        openDetail(trigger, id);
+        openDetail(trigger, id, section);
     }
 
     mount.addEventListener('click', event => {
@@ -1342,7 +1373,7 @@ export function bindAboutSection(mount) {
         if (!trigger) return;
         const { homeDetail, homeCard } = trigger.dataset;
         if (homeDetail) {
-            if (resolveHomepageDetail(view.location.search) !== homeDetail) updateDetailUrl(homeDetail);
+            updateDetailUrl(homeDetail);
             openDetail(trigger, homeDetail);
             return;
         }

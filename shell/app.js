@@ -306,7 +306,7 @@ async function activateRoute(routeId, {
             attachMount(routeId, section);
             updateActiveNav(routeId, search);
             configureShellMobileSecondaryAction(routeId, search);
-            section.handle.syncDetail(search);
+            section.handle.syncDetail();
             return;
         }
 

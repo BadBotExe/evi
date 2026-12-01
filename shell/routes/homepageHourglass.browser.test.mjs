@@ -271,6 +271,7 @@ async function verifyOverviewDiagram(send, mobile) {
 
 async function waitForSection(send, index) {
     const current = await until(async () => {
+        if (!await evaluate(send, 'Boolean(document.querySelector(' + encodeProtocol(selectors.panel) + '))')) return false;
         const state = await evaluate(send, '(' + inspectGuide + ')(' + encodeProtocol(selectors) + ')');
         return state.selected[0] === index && state;
     }, 'section ' + index);
@@ -381,9 +382,12 @@ for (const mobile of [false, true]) {
         assert.ok(scrolled.scroll > 0);
         fixed(scrolled);
 
+        const historyLength = await evaluate(send, 'history.length');
         for (const index of [10, 5, 1, 2, 3, 4, 6, 7, 8, 9, 0]) {
             await click(send, '[data-guide-section="' + index + '"]', mobile);
             const section = await waitForSection(send, index);
+            const anchor = index ? '#hh' + (index + 1) : '#hh';
+            assert.deepEqual(await evaluate(send, '[location.hash, history.length]'), [anchor, historyLength]);
             fixed(section);
             if (index !== 0) assert.match(section.title, new RegExp('^' + index + '\\. '));
             if (index === 10) assert.deepEqual(section.sectionLinks, ['/tools?x=h']);
@@ -409,9 +413,21 @@ for (const mobile of [false, true]) {
         assert.equal(translated.separateHeaderVisible, !mobile);
         assert.equal(translated.overview.label, 'Обзор');
         assert.equal(translated.navLabel, 'Разделы гайда по песочным часам');
+        await send('Page.reload');
+        await waitForSection(send, 9);
+        assert.equal(await evaluate(send, 'location.hash'), '#hh10');
+        if (!mobile) {
+            await click(send, '.app-nav-link[data-shell-route="cards"]', false);
+            await until(() => evaluate(send, "location.pathname === '/cards'"), 'navigate from the shell header');
+            await evaluate(send, 'history.back()');
+            await waitForSection(send, 9);
+            assert.equal(await evaluate(send, 'location.hash'), '#hh10');
+        }
+        if (mobile) await delay(350);
         await click(send, selectors.close, mobile);
-        assert.equal(await evaluate(send, 'Boolean(document.querySelector(' + encodeProtocol(selectors.panel) + '))'), false);
-        await click(send, selectors.trigger, mobile);
+        await until(() => evaluate(send, 'location.hash === "" && !document.querySelector(' +
+            encodeProtocol(selectors.panel) + ')'), 'close the Hourglass popover');
+        await evaluate(send, 'document.querySelector(' + encodeProtocol(selectors.trigger) + ').click()');
         assert.equal((await waitForSection(send, 0)).title, 'Обзор');
         await verifyOverviewDiagram(send, mobile);
     });

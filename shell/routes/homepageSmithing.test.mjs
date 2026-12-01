@@ -28,7 +28,7 @@ test('Smithing and Craft expose their homepage popovers and link to explicit sel
     const selectedAct = url => decodeSmithRouteState(resolveSmithRouteState(url.search), { data: smith }).act;
     assert.deepEqual(smithingLinks.slice(0, 2).map(selectedAct), ['act1', 'smeltery']);
     assert.equal(selectedAct(craftLinks[2]), 'act1');
-    assert.equal(resolveHomepageDetail(smithingLinks[2].search), 'craft');
+    assert.equal(resolveHomepageDetail(smithingLinks[2].hash), 'craft');
 
     for (const urls of [smithingLinks.slice(4, 6), craftLinks.slice(0, 2)]) {
         assert.deepEqual(urls.map(url => definitions.find(stat => stat.key === url.searchParams.get('b'))?.id),

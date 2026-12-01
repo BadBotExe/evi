@@ -13,8 +13,8 @@ test('classes and Combat have registered chips and reciprocal contextual overlay
         assert.match(homepage, new RegExp(`data-home-detail="${id}"`));
         assert.equal(resolveHomepageDetail(`?detail=${id}`), id);
     }
-    assert.match(combat, /<section class="ui-guide-section ui-guide-divider ui-guide-divider-before">\s*<h3[^>]*><span data-i18n="home.progression"[\s\S]*?href="\/\?detail=classes-talents" data-home-overlay-detail="classes-talents"/);
-    assert.match(classes(), /href="\/\?detail=combat" data-home-overlay-detail="combat"/);
+    assert.match(combat, /<section class="ui-guide-section ui-guide-divider ui-guide-divider-before">\s*<h3[^>]*><span data-i18n="home.progression"[\s\S]*?href="\/#ct" data-home-overlay-detail="classes-talents"/);
+    assert.match(classes(), /href="\/#co" data-home-overlay-detail="combat"/);
 });
 
 test('class progression keeps its four routes and localized primary attributes', () => {

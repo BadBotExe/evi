@@ -102,7 +102,7 @@ function fixture(mobile) {
         innerWidth: 1280,
         innerHeight: 800,
         location: new URL('https://evitania.local/'),
-        history: { pushState(_, __, url) { view.location = url; } },
+        history: { replaceState(_, __, url) { view.location = url; } },
         matchMedia: () => viewport,
         MutationObserver: class {
             observe() {}

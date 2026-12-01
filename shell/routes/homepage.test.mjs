@@ -13,7 +13,7 @@ import { buildDesktopBrowserSections, buildMobileBrowserSections } from '../../c
 import { decodeCardsRouteState, resolveCardsRouteState } from '../../cards/app/urlState.js';
 import { resolveToolsRouteState } from '../../tools/app/urlState.js';
 import { hasHomepageOverlay, renderAboutSectionMarkup, renderMechanicsOverlayMarkup, renderHomepageDetailMarkup, resolveHomepageDetail } from './aboutSection.js';
-import { bonusDestination, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, homepageDetailHref, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const definitions = readJson('../../bonuses/bonuses.json').bonus_types;
@@ -185,6 +185,17 @@ test('pilot articles keep the reference structure, localized copy, and exact des
             assert.match(markup, /class="ui-guide-tool ui-guide-tool-calculator"[\s\S]*?class="ui-calculator-link" href="\/tools\?x=a"/);
         }
     }
+    const anchors = Object.keys(homepageDetails).map(id => {
+        const href = homepageDetailHref(id);
+        assert.match(href, /^\/#(?:[a-z]{1,2})$/);
+        assert.equal(resolveHomepageDetail(href.slice(1)), id);
+        return href;
+    });
+    assert.equal(new Set(anchors).size, anchors.length);
+    assert.equal(resolveHomepageDetail('#hh11'), 'hourglass');
+    assert.equal(resolveHomepageDetail('#fi2'), 'fishing');
+    assert.equal(resolveHomepageDetail('#hh12'), null);
+    assert.equal(resolveHomepageDetail('#mi2'), null);
     assert.equal(resolveHomepageDetail('?detail=constructor'), null);
     assert.equal(resolveHomepageDetail('?detail=mining'), 'mining');
     assert.equal(resolveHomepageDetail(''), null);
@@ -290,7 +301,7 @@ test('Mining details keep the template order, example, and direct destinations',
     const pickaxes = '/bonuses?v=i&amp;iy=g&amp;is=px';
     assertOrder(mining, [
         'home.mining.intro', '/cards?f=or', 'home.mining.toolCopy', pickaxes, 'ui-guide-pair',
-        'home.mining.initialAfk', 'detail=mine-more-ore', 'm=sm', 'home.mining.efficiency',
+        'home.mining.initialAfk', '/#mo', 'm=sm', 'home.mining.efficiency',
         'home.mining.rewards', 'stat:mining_experience'
     ]);
     assertOrder(guide, [
@@ -318,7 +329,7 @@ test('Woodcutting entries keep the template order, sprites, charts, and filtered
     )?.[0];
     assert.ok(compact);
     assert.match(compact, /data-home-sprite="copper_axe"[\s\S]*home.chopCopy[\s\S]*home.woodcutting.guide[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards\?f=tr" data-shell-link/);
-    assert.match(mechanic, /home.woodcutting.intro[\s\S]*\/cards\?f=tr[\s\S]*home.woodcutting.toolCopy[\s\S]*is=axe[\s\S]*ui-guide-pair[\s\S]*home.woodcutting.initialAfk[\s\S]*detail=gather-more-wood[\s\S]*home.woodcutting.processingCopy[\s\S]*\/items\?m=sm[\s\S]*home.woodcutting.efficiency[\s\S]*home.woodcutting.rewards[\s\S]*stat:woodcutting_experience/);
+    assert.match(mechanic, /home.woodcutting.intro[\s\S]*\/cards\?f=tr[\s\S]*home.woodcutting.toolCopy[\s\S]*is=axe[\s\S]*ui-guide-pair[\s\S]*home.woodcutting.initialAfk[\s\S]*#mw[\s\S]*home.woodcutting.processingCopy[\s\S]*\/items\?m=sm[\s\S]*home.woodcutting.efficiency[\s\S]*home.woodcutting.rewards[\s\S]*stat:woodcutting_experience/);
     assert.match(guide, /home.woodcutting.morePower[\s\S]*home.woodcutting.moreSpeed[\s\S]*stat:woodcutting_multiloot[\s\S]*stat:drop_quantity[\s\S]*home.woodcutting.moreAfk[\s\S]*\/cards\?f=tr[\s\S]*is=axe/);
     assert.match(guide, /80 \+ 25% × 80 = 100/);
     assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" d="([^"]+)"/g)].map(([, path]) => path),
@@ -374,7 +385,7 @@ test('monster loot reuses the compact guide card with a direct cards link', () =
 
 test('monster loot links localized stats and shows four proportional drop-frequency bars', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails['monster-loot'], definitions);
-    assert.match(markup, /href="\/\?detail=kill-faster"/);
+    assert.match(markup, /href="\/#kf"/);
     assert.match(markup, /href="\/cards\?f=mo"/);
     assert.match(markup, /href="\/tools\?x=a"/);
     const stats = [...markup.matchAll(/<a class="ui-stat-link" href="\/bonuses\?b=(\w+)"[^>]*><span data-i18n="stat:(\w+)"/g)]

@@ -68,7 +68,7 @@ function showOverlay(trigger, {
             const anchor = trigger.getBoundingClientRect();
             clampPosition(anchor.left, anchor.bottom + EDGE_GAP);
         },
-        close({ restoreFocus = false } = {}) {
+        close({ restoreFocus = false, outsideTarget } = {}) {
             if (activeOverlay !== overlay) return;
             activeOverlay = null;
             listeners.abort();
@@ -80,7 +80,7 @@ function showOverlay(trigger, {
             if (restoreFocus && trigger.isConnected && !trigger.closest('[inert]') && !trigger.matches(':disabled')) {
                 trigger.focus({ preventScroll: true });
             }
-            onClose?.();
+            onClose?.(outsideTarget);
         }
     };
     activeOverlay = overlay;
@@ -162,7 +162,10 @@ function mountOverlayFrame(doc, {
 
 function configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, clampPosition, onDrag }) {
     doc.addEventListener('pointerdown', event => {
-        if (!panel.contains(event.target) && !trigger.contains(event.target)) overlay.close();
+        if (!panel.contains(event.target) && !trigger.contains(event.target)) {
+            const plainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+            overlay.close({ outsideTarget: plainClick ? event.target : undefined });
+        }
     }, options);
     view.addEventListener('resize', () => clampPosition(), options);
     installPopoverDrag(panel, header, clampPosition, onDrag, options);

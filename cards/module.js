@@ -1538,7 +1538,8 @@ function initMobileSwipe() {
     wrap.addEventListener('scroll', () => {
         clearTimeout(snapTimer);
         snapTimer = setTimeout(() => {
-            const idx = Math.round(wrap.scrollLeft / (wrap.clientWidth || 1));
+            if (!wrap.clientWidth) return;
+            const idx = Math.round(wrap.scrollLeft / wrap.clientWidth);
             const tab = TAB_ORDER[Math.max(0, Math.min(idx, TAB_ORDER.length - 1))];
             if (tab === currentTab) return;
             currentTab = tab;
