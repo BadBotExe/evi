@@ -34,13 +34,13 @@ export function openOverlay(trigger, settings) {
 }
 
 function showOverlay(trigger, {
-    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet', desktopVerticalBounds
+    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet', desktopVerticalBounds, mobileViewport = MOBILE_VIEWPORT
 }, isolateMobile) {
     closeShellTextPopover();
 
     const doc = trigger.ownerDocument;
     const view = doc.defaultView;
-    const viewport = view.matchMedia(MOBILE_VIEWPORT);
+    const viewport = view.matchMedia(mobileViewport);
     const mobile = viewport.matches;
     const modal = mobile && isolateMobile;
     const fullscreen = modal && mobilePresentation === 'fullscreen';

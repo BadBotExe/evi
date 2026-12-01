@@ -13,8 +13,8 @@ test('guide popovers preserve panel and comparison counts with canonical contain
     const counts = {
         'optimize-camp': [8, 2], camp: [16, 3], runes: [4, 1], pets: [7, 1], curio: [5, 1], guild: [8, 2],
         engineer: [2, 0], 'improve-engineering': [1, 0], bonfire: [4, 1], hunter: [2, 0], hourglass: [3, 1],
-        smithing: [0, 0], craft: [0, 0], mining: [2, 1], 'mine-more-ore': [3, 0],
-        woodcutting: [2, 1], 'gather-more-wood': [3, 0], 'classes-talents': [8, 0],
+        fishing: [12, 2], smithing: [0, 0], craft: [0, 0], mining: [2, 1], 'mine-more-ore': [3, 0],
+        woodcutting: [2, 1], 'gather-more-wood': [3, 0], 'catch-more-fish': [6, 3], 'classes-talents': [8, 0],
         difficulties: [2, 0], combat: [4, 2], 'kill-faster': [0, 0], 'monster-loot': [3, 0]
     };
     assert.deepEqual(Object.keys(counts).sort(), Object.keys(homepageDetails).sort());
@@ -40,7 +40,7 @@ test('shared CSS preserves the comparison breakpoints and panel spacing', () => 
     assert.match(shared, /\.ui-guide-stack-tight\s*\{\s*grid-template-columns: minmax\(0, 1fr\);\s*align-content: start;\s*gap: 8px/);
     assert.match(shared, /\.ui-guide-section\s*\{\s*margin-block-start: 16px;\s*padding-block-start: 16px/);
 
-    const collapsing = new Set(['mining', 'woodcutting', 'bonfire', 'curio']);
+    const collapsing = new Set(['mining', 'woodcutting', 'bonfire', 'curio', 'catch-more-fish']);
     for (const id of Object.keys(homepageDetails)) {
         for (const [classes] of render(id).matchAll(/class="ui-guide-pair [^"]+"/g)) {
             assert.equal(classes.includes('ui-guide-pair-collapse'), collapsing.has(id), id);

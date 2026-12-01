@@ -255,6 +255,7 @@
 
 .ui-guide-overlay {
     --popover-background: var(--bg-guide);
+    --control-filled-bg: var(--control-filled-select-bg);
     --guide-overlay-gutter: 20px;
 }
 
@@ -482,5 +483,43 @@
 
     .ui-guide-overlay-sectioned .ui-guide-overlay-section-scroll {
         padding-bottom: var(--guide-overlay-gutter);
+    }
+}
+
+.ui-guide-overlay-sectioned[data-guide-sections="overview"] .ui-guide-overlay-section-controls {
+    display: none;
+}
+
+.ui-guide-overlay-sectioned[data-guide-sections="overview"] > :is(.shell-text-popover-body, .mobile-drawer-body) {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.ui-guide-overlay-sectioned[data-guide-sections="technical"] .ui-guide-overlay-section-title {
+    block-size: 2lh;
+}
+
+@media (max-width: 600px) {
+    .ui-guide-overlay-sectioned[data-guide-sections="overview"] > .mobile-drawer-header {
+        position: relative;
+    }
+
+    .ui-guide-overlay-sectioned[data-guide-sections="overview"] .mobile-drawer-title {
+        display: block;
+        padding-inline-end: 40px;
+    }
+
+    .ui-guide-overlay-sectioned[data-guide-sections="overview"] .ui-guide-overlay-section-switch > :not(.mobile-drawer-close) {
+        display: none;
+    }
+
+    .ui-guide-overlay-sectioned[data-guide-sections="overview"] .ui-guide-overlay-section-switch > .mobile-drawer-close {
+        position: absolute;
+        inset-block-start: 8px;
+        inset-inline-end: 8px;
+    }
+
+    .ui-guide-overlay-sectioned[data-guide-sections="technical"] .ui-guide-overlay-section-title {
+        font: var(--ui-guide-subheading);
+        block-size: 3lh;
     }
 }

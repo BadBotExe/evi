@@ -3,7 +3,7 @@ import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js';
 import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=157a3d99e6', import.meta.url);
 
@@ -294,7 +294,9 @@ const detailSprites = {
     charcoal: '/items/images/smeltery/charcoal.png',
     woodSpeed: '/bonuses/images/progression/woodcutting_speed.png',
     woodLoot: '/bonuses/images/progression/woodcutting_multiloot.png',
-    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png'
+    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png',
+    fishingRod: '/items/images/gear/act1/ash_fishing_rod.png',
+    fishingAfk: '/bonuses/images/progression/fishing_offline.png'
 };
 
 function renderCalculatorIcon(attributes = '') {
@@ -412,8 +414,8 @@ function renderDetailComparison(panels, definitions, stackOnMobile) {
         `)).join('')}</div>`;
 }
 
-function renderDetailStat(id, definitions) {
-    const label = `stat:${id}`;
+function renderDetailStat(stat, definitions) {
+    const { id, label = `stat:${id}` } = typeof stat === 'string' ? { id: stat } : stat;
     const destination = bonusDestination(id, definitions);
     return destination
         ? renderLink({ ...destination, label, displayLabel: false }, 'ui-stat-link')
@@ -468,10 +470,11 @@ function renderStackedDetailPanels(panels, definitions) {
         `)).join('')}</div>`;
 }
 
-function renderDiagramCanvas(graphic, labels = '', classes = '') {
-    return `<div class="ui-diagram-scroll"><div class="ui-diagram-canvas${classes ? ' ' + classes : ''}">${graphic}${
+function renderDiagramCanvas(graphic, labels = '', classes = '', { scroll = true } = {}) {
+    const canvas = `<div class="ui-diagram-canvas${classes ? ' ' + classes : ''}">${graphic}${
         labels ? `<div aria-hidden="true">${labels}</div>` : ''
-    }</div></div>`;
+    }</div>`;
+    return scroll ? `<div class="ui-diagram-scroll">${canvas}</div>` : canvas;
 }
 
 function renderDiagramLabel(content, x, y, classes = '') {
@@ -837,7 +840,10 @@ function renderRuneWordBonuses(word, definitions) {
         '<div><strong>' + escapeMarkup(gameTerm('item', 'rune_' + id)) + '</strong>' + bonuses(entries) + '</div>').join('');
 }
 
-function renderDetailOverlayLink({ label, detail }) {
+function renderDetailOverlayLink({ label, detail, disabled }) {
+    if (disabled) {
+        return `<button type="button" class="ui-contextual-link ui-button-text" aria-haspopup="dialog" disabled>${labelMarkup({ label })}</button>`;
+    }
     return renderResourceLink({ label, href: `/?detail=${detail}` }, {
         shellNavigation: false,
         attributes: ` data-home-overlay-detail="${detail}" aria-haspopup="dialog"`
@@ -1026,29 +1032,32 @@ function guideTitle(key) {
     return id ? gameTerm(group, id) : t(key);
 }
 
-function bindGuideSections(overlay, sections) {
+function bindGuideSections(overlay, sections, icon, settings = {}) {
     const { body, panel } = overlay;
     let index = 0;
     panel.classList.add('ui-guide-overlay-sectioned');
-    const overviewLabel = overlay.mobile ? renderGuideVector('home', ' width="16" height="16"') : '';
+    const overviewLabel = overlay.mobile || settings.homeIcon ? renderGuideVector('home', ' width="16" height="16"') : '';
+    const labels = settings.labels ?? { navigation: 'home.hourglassGuide.navigation',
+        previous: 'home.hourglassGuide.previous', next: 'home.hourglassGuide.next' };
     const controls = `
         <div class="ui-guide-overlay-section-controls">
-            <nav class="ui-guide-overlay-section-nav" data-i18n-aria-label="home.hourglassGuide.navigation">
+            <nav class="ui-guide-overlay-section-nav" data-i18n-aria-label="${labels.navigation}">
                 ${sections.map(({ title }, section) => `<button type="button"
                     class="ui-button-choice ui-guide-overlay-section-button" data-guide-section="${section}"
-                    data-i18n-aria-label="${escapeMarkup(title)}">${section || overviewLabel || `<span data-i18n="${escapeMarkup(title)}"></span>`}</button>`).join('')}
+                    data-i18n-aria-label="${escapeMarkup(section === 0 && settings.overviewLabel ? settings.overviewLabel : title)}">${section || overviewLabel || `<span data-i18n="${escapeMarkup(title)}"></span>`}</button>`).join('')}
             </nav>
             <div class="ui-guide-overlay-section-switch">
                 <button type="button" class="ui-button-surface ui-guide-overlay-section-button" data-guide-step="-1"
-                    data-i18n-aria-label="home.hourglassGuide.previous"><span aria-hidden="true">‹</span></button>
+                    data-i18n-aria-label="${labels.previous}"><span aria-hidden="true">‹</span></button>
                 <h2 class="ui-guide-overlay-section-title" aria-live="polite"></h2>
                 <button type="button" class="ui-button-surface ui-guide-overlay-section-button" data-guide-step="1"
-                    data-i18n-aria-label="home.hourglassGuide.next"><span aria-hidden="true">›</span></button>
+                    data-i18n-aria-label="${labels.next}"><span aria-hidden="true">›</span></button>
             </div>
         </div>
         <div class="ui-guide-overlay-section-scroll" tabindex="0"></div>`;
     renderOverlayBody(overlay, {}, [], false, { controls, position: false });
     const content = body.querySelector('.ui-guide-overlay-section-scroll');
+    const sectionState = settings.prepare?.();
     const heading = body.querySelector('.ui-guide-overlay-section-title');
     const buttons = Array.from(body.querySelectorAll('[data-guide-section]'));
     const [previous, next] = body.querySelectorAll('[data-guide-step]');
@@ -1081,7 +1090,13 @@ function bindGuideSections(overlay, sections) {
         const { scrollTop } = content;
         const focusedLink = Array.from(content.querySelectorAll('a[href]')).indexOf(body.ownerDocument.activeElement);
         const changed = index !== target;
+        const returningHome = changed && target === 0;
+        if (changed && index === 0) sectionState?.saveOverviewScroll(scrollTop);
         index = target;
+        if (settings.technicalOnly) {
+            panel.dataset.guideSections = index ? 'technical' : 'overview';
+            setOverlayTitle(overlay, guideTitle(index ? settings.technicalTitle : sections[0].title), icon);
+        }
         const section = sections[index];
         heading.textContent = (index ? index + '. ' : '') + guideTitle(section.title);
         if (section.icon) heading.insertAdjacentHTML('afterbegin', renderGuideSprite(section.icon, 'heading'));
@@ -1089,10 +1104,12 @@ function bindGuideSections(overlay, sections) {
             button.classList.toggle('active', sectionIndex === index);
             button.setAttribute('aria-current', String(sectionIndex === index));
         });
-        previous.disabled = index === 0;
+        previous.disabled = index <= (settings.technicalOnly ? 1 : 0);
         next.disabled = index === sections.length - 1;
         renderOverlayBody(overlay, { detail: section }, definitions, failed, { target: content, position: false });
-        content.scrollTop = changed ? 0 : scrollTop;
+        sectionState?.mount(content, index);
+        content.scrollTop = changed ? (returningHome ? sectionState?.overviewScroll ?? 0 : 0) : scrollTop;
+        if (settings.technicalOnly && !index && changed) content.querySelector('[data-guide-reference="1"]')?.focus({ preventScroll: true });
         if (overlay.mobile && changed) buttons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
         if (!changed && focusedLink >= 0) content.querySelectorAll('a[href]')[focusedLink]?.focus({ preventScroll: true });
     }
@@ -1199,6 +1216,7 @@ export function bindAboutSection(mount) {
             panelClass: 'ui-guide-overlay',
             bodyClass: 'home-overlay-content',
             desktopVerticalBounds: navigation ? { topBoundary: navigation, inset: 16 } : undefined,
+            mobileViewport: homepageGuideNavigation[entry.id]?.mobileViewport,
             mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
             onClose() {
                 active = null;
@@ -1212,7 +1230,7 @@ export function bindAboutSection(mount) {
         const iconSource = getGuideCardIconSource(entry.card.icon);
         const icon = iconSource ? renderGuideSprite(iconSource, 'heading') : '';
         setOverlayTitle(overlay, title(), icon);
-        const sections = entry.sections && bindGuideSections(overlay, entry.sections);
+        const sections = entry.sections && bindGuideSections(overlay, entry.sections, icon, homepageGuideNavigation[entry.id]);
         active = { overlay, title, icon, entry, sections };
         if (sections) {
             sections.render(statDefinitions, failed);

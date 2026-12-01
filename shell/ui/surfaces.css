@@ -590,6 +590,10 @@ hr.ui-guide-divider {
     text-align: center;
 }
 
+.ui-comparison-table-start :is(th, td) {
+    text-align: start;
+}
+
 .ui-comparison-table :is(th, td) {
     padding: var(--comparison-cell-padding, 8px);
     border-bottom: 1px solid var(--comparison-divider, var(--guide-divider));
@@ -831,5 +835,21 @@ hr.ui-guide-divider {
     .ui-guide-icon-tile {
         inline-size: 18px;
         block-size: 18px;
+    }
+}
+
+.ui-guide-formula {
+    margin-block: 10px;
+    padding: 12px;
+    overflow: auto;
+    border-radius: var(--surface-radius-sm);
+    background-color: var(--bg-comparison-panel);
+    text-align: center;
+    font-size: 1.15rem;
+}
+
+@media (max-width: 480px) {
+    .ui-guide-formula {
+        font-size: 1rem;
     }
 }

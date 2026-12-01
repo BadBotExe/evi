@@ -61,16 +61,24 @@ export function minimumFishingPower(settings, normalKg, difficultyMultiplier = 1
     return Math.ceil(Math.max(...sampledFishHp(settings, normalKg, difficultyMultiplier, weightBonusPercent)) * sureRatio);
 }
 
-export function fishingLandChance(settings, normalKg, power, difficultyMultiplier = 1, weightBonusPercent = 0) {
+function landingChanceAtHp(settings, power, hp) {
     if (power <= 0) return 0;
+    const ratio = power / hp;
+    if (ratio >= 1) return 1;
     const { pullCount, pullSpread } = settings;
     const tension = tensionAtEqualPower(settings);
+    const chance = (pullCount * (1 + pullSpread) - tension / ratio) / (2 * pullCount * pullSpread);
+    return Math.max(0, Math.min(1, chance));
+}
+
+export function fishingLandingChanceAtWeight(settings, power, weightKg) {
+    return landingChanceAtHp(settings, power, weightKg * 10 * settings.hpPerKg / 10);
+}
+
+export function fishingLandChance(settings, normalKg, power, difficultyMultiplier = 1, weightBonusPercent = 0) {
+    if (power <= 0) return 0;
     const samples = sampledFishHp(settings, normalKg, difficultyMultiplier, weightBonusPercent);
-    const total = samples.reduce((sum, hp) => {
-        const ratio = power / hp;
-        if (ratio >= 1) return sum + 1;
-        const chance = (pullCount * (1 + pullSpread) - tension / ratio) / (2 * pullCount * pullSpread);
-        return sum + Math.max(0, Math.min(1, chance));
-    }, 0);
+    const total = samples.reduce((sum, hp) =>
+        sum + landingChanceAtHp(settings, power, hp), 0);
     return total / samples.length;
 }

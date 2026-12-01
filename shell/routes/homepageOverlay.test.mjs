@@ -124,7 +124,7 @@ test('homepage mechanics and goals use the same frame in each existing presentat
         json: async () => url === '/bonuses/bonuses.json' ? { bonus_types: [] } : []
     }));
     const compactEntries = homepageSections.flatMap(({ cards }, section) =>
-        cards.flatMap((card, index) => !card.detail && hasHomepageOverlay(card)
+        cards.flatMap((card, index) => (!card.detail || card.detail === 'fishing') && hasHomepageOverlay(card)
             ? [{ dataset: { homeCard: [section, index].join(':') }, fullscreen: Boolean(card.fullscreen), card }]
             : []));
     const guideCards = [...homepageSections.flatMap(section => section.cards), ...homepageGoals];

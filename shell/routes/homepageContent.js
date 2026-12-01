@@ -3,6 +3,9 @@ import { serializeCardsRouteState } from '../../cards/app/urlState.js';
 import { CAMP } from '../../tools/lib/campData.js';
 import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js';
 import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js';
+import { trophyWeightBonus } from './homepageFishingMath.js';
+import { formatFixedNumber } from '../../bonuses/lib/utils.js';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
 const link = (label, href) => ({ label, href });
@@ -58,9 +61,13 @@ const woodSpeed = 'woodcutting_speed';
 const woodLoot = 'woodcutting_multiloot';
 const woodAfk = 'woodcutting_offline_gains';
 
+const fishingSpots = link('home.fishGoal.spots', `${resolveShellRoute('cards').href}?f=fishing`);
+const fishingRods = link('home.fishGoal.rods', '/bonuses?v=i&iy=g&is=fishing_rod');
+const fishingTree = link('home.fishGoal.skills', '/bonuses?v=i&iy=pr&is=pfi');
+
 const gathering = {
     fishing: {
-        icon: ['≈', 'swordfish'],
+        icon: ['≈', 'swordfish'], detail: 'fishing',
         primary: link('home.fishingResources', '/items?m=fi'),
         related: [link('catalog.type.fish', '/items?m=fi&t=fi')],
         stats: ['fishing_power', 'fishing_speed', 'fishing_weight', 'fishing_multiloot',
@@ -103,8 +110,8 @@ export const homepageGoals = [
         trigger: mineGuide.label, links: [deposits] },
     { label: 'home.chop', description: 'home.chopCopy', icon: woodIcon, detail: 'gather-more-wood',
         trigger: woodGuide.label, links: [trees] },
-    { label: 'home.fish', description: 'home.fishCopy', icon: gathering.fishing.icon,
-        stats: gathering.fishing.stats, links: [gathering.fishing.primary, ...gathering.fishing.related] },
+    { label: 'home.fish', description: 'home.fishCopy', icon: gathering.fishing.icon, detail: 'catch-more-fish',
+        trigger: 'home.fishGoal.open', links: [fishingSpots] },
     { label: 'home.craft', description: 'home.craftCopy', icon: smithIcon,
         detail: 'craft', trigger: craftGuide.label, links: [recipes] },
     { label: 'home.engineeringGoal', description: 'home.engineeringGoalCopy', icon: engineeringIcon,
@@ -322,9 +329,96 @@ const guildResearch = [
     { group: { tag: 'td', style: 'text-align: start' }, parts: [guildText(effect, 'span')] }
 ], 'tr'));
 
-export const homepageGuideSections = { hourglass: hourglassSections };
+const fishingStat = id => ({ id, label: 'home.fishing.stat.' + id });
+const fishingSections = createFishingSections({
+    modes: {
+        heading: 'home.fishing.modes',
+        panels: [
+            { heading: 'home.fishing.online', paragraph: 'home.fishing.onlineCopy', icon: 'fishingRod' },
+            { heading: 'home.fishing.offline', paragraph: 'home.fishing.offlineCopy', icon: 'fishingAfk' }
+        ],
+        overlayLink: { label: 'home.fishing.moreFish', detail: 'catch-more-fish' }
+    },
+    resources: [
+        {
+            heading: 'home.fishing.rods', icon: 'fishingRod', divided: true,
+            paragraphs: ['home.fishing.rodsCopy'],
+            resource: link('home.fishing.rodsLink', '/bonuses?v=i&iy=g&is=fishing_rod')
+        },
+        {
+            heading: 'home.progression', divided: true,
+            paragraphs: ['home.progressionCopy'],
+            resource: link('home.fishing.progression', '/bonuses?v=i&iy=pr&is=pfi')
+        },
+        hourglassTimeSkip('home.timeSkip.fishing'),
+        {
+            heading: 'home.mining.relatedStats', divided: true,
+            groups: [
+                { heading: 'home.fishing.efficiency', stats: ['fishing_power', 'fishing_speed'].map(fishingStat) },
+                { heading: 'home.fishing.rewards', stats: [
+                    'fishing_multiloot', 'fishing_manual_multiloot', 'fishing_focus_multiloot',
+                    'fishing_weight', 'drop_quantity', 'fishing_offline_gains', 'fishing_experience', 'all_experience'
+                ].map(fishingStat) }
+            ]
+        }
+    ]
+});
+
+const fishGoalText = prefix('home.fishGoal.');
+const fishGoalHeading = guideHeading('home.fishGoal.', 'h3');
+const fishGoalPanel = parts => panelBlock({ classes: 'ui-guide-panel-block ui-guide-stack' }, parts);
+const fishGoalSprite = variant => image('/items/images/materials/fishing/swordfish.png', variant);
+const fishGoalCaption = key => box('ui-guide-caption', [fishGoalText(key, 'span')]);
+const fishGoalStat = id => ({ stats: [{ id, label: 'home.fishGoal.stat.' + id }] });
+const fishGoalWeight = kg => fishGoalText('kg' + kg, 'span');
+const fishGoalBar = (width, classes = 'ui-guide-positive') => ({
+    group: { tag: 'div', classes: 'ui-bar ' + classes, style: `width:${width}%` }, parts: []
+});
+const fishGoalPowerExample = fishGoalPanel([
+    fishGoalText('powerExample', 'strong'),
+    ...[[5, 100], [8, 100], [10, 100], [12, 0]].map(([kg, chance]) =>
+        box('home-fish-goal-row', [
+            box('home-fish-goal-weight', [fishGoalSprite('mini'), fishGoalWeight(kg)]),
+            box(chance ? 'ui-guide-positive' : 'ui-guide-critical', [`${chance}% ${chance ? '✓' : '×'}`], 'strong')
+        ])),
+    box('home-fish-goal-row', [fishGoalText('powerSuccess', 'span'), box('ui-guide-positive', ['75%'], 'strong')]),
+    box('ui-bar-track home-fish-goal-success', [fishGoalBar(75)])
+]);
+const fishGoalCell = kg => box('ui-guide-cell home-fish-goal-cell', [fishGoalSprite('diagram'), fishGoalWeight(kg)]);
+const fishGoalTrophies = fishGoalPanel([
+    ...[1, 2, 12, 36].map(ratio => {
+        const bonus = trophyWeightBonus(ratio);
+        return box('home-fish-goal-trophy', [
+            box('', [`${ratio}×`], 'span'),
+            box('ui-bar-track', [fishGoalBar(bonus / trophyWeightBonus(36) * 100)]),
+            box('ui-guide-positive', [`+${bonus}%`], 'strong')
+        ]);
+    }),
+    fishGoalCaption('trophyCaption')
+]);
+const fishGoalDistribution = (primary, secondary) => box('ui-bar-track home-fish-goal-distribution',
+    [primary, secondary].map((share, index) => ({
+        group: {
+            tag: 'span', classes: index ? 'home-fish-goal-secondary' : 'home-fish-goal-primary',
+            style: `width:${share}%`
+        },
+        parts: [`${formatFixedNumber(share, { maximumFractionDigits: 1 })}%`]
+    })));
+const fishGoalBonus = (amount, label, emphasis = 'ui-guide-positive') => [
+    box('home-fish-goal-amount ' + emphasis, [amount], 'strong'), fishGoalText(label, 'span')
+];
+
+export const homepageGuideSections = { hourglass: hourglassSections, fishing: fishingSections };
+export const homepageGuideNavigation = { fishing: fishingNavigation };
 
 export const homepageDetails = {
+    fishing: {
+        title: fishingSections[0].title,
+        blocks: [...fishingSections[0].blocks],
+        visuals: createFishingVisuals,
+        showStatsUnavailable: false,
+        articleClasses: 'home-detail-article home-fishing-guide ui-guide'
+    },
     hourglass: {
         title: 'hourglassUi:title',
         blocks: [...hourglassSections[0].blocks],
@@ -840,6 +934,77 @@ export const homepageDetails = {
         ]
     },
 
+
+    'catch-more-fish': {
+        title: 'home.fish',
+        articleClasses: 'home-detail-article home-fish-goal-guide ui-guide',
+        blocks: [
+            { paragraphs: ['home.fishCopy'] },
+            section(fishGoalHeading('power', { icon: 'fishingRod' }), [
+                fishGoalText('powerCopy'), fishGoalText('powerWeight'), fishGoalPowerExample,
+                box('home-fish-goal-after-visual', [fishGoalText('powerAdvice')]), fishGoalStat('fishing_power')
+            ]),
+            section(fishGoalHeading('speed', {
+                image: image('/bonuses/images/progression/fishing_speed.png', 'heading')
+            }), [fishGoalText('speedCopy'), fishGoalStat('fishing_speed')]),
+            section(fishGoalHeading('loot', { vector: 'grid' }), [
+                box('ui-guide-pair ui-guide-pair-collapse', [
+                    fishGoalPanel([
+                        fishGoalStat('fishing_multiloot'), fishGoalText('multiCopy', 'div'),
+                        box('ui-guide-pair', [fishGoalCell(5), fishGoalCell(5)]),
+                        box('ui-guide-positive', [fishGoalText('lootTotal', 'span')], 'strong')
+                    ]),
+                    fishGoalPanel([
+                        fishGoalStat('fishing_weight'), fishGoalText('weightCopy', 'div'), fishGoalCell(10),
+                        box('ui-guide-positive', [fishGoalText('lootTotal', 'span')], 'strong')
+                    ])
+                ]),
+                box('home-fish-goal-after-visual', [fishGoalText('lootCopy')])
+            ]),
+            section(fishGoalHeading('trophies', { vector: 'spark' }), [
+                fishGoalText('trophyCopy'), fishGoalTrophies
+            ]),
+            section(fishGoalHeading('location'), [
+                fishGoalText('locationCopy'),
+                fishGoalPanel([
+                    box('', ['Magic Find: 0'], 'strong'), fishGoalDistribution(89.958, 9),
+                    box('', ['Magic Find: 300'], 'strong'), fishGoalDistribution(73.926323, 22.754729),
+                    box('ui-guide-caption home-fish-goal-legend', [
+                        box('ui-guide-positive', ['● ', fishGoalText('primary', 'span')], 'span'),
+                        box('home-fishing-secondary', ['● ', fishGoalText('secondary', 'span')], 'span'),
+                        box('', ['● ', fishGoalText('noCatch', 'span')], 'span')
+                    ])
+                ]),
+                box('home-fish-goal-after-visual', [fishGoalText('magicFindCopy')]), fishGoalStat('drop_quantity')
+            ]),
+            section(fishGoalHeading('online'), [
+                fishGoalText('onlineCopy'),
+                fishGoalPanel([
+                    box('ui-guide-pair', [
+                        box('home-fish-goal-bonuses', [
+                            fishGoalCaption('focus'), ...fishGoalBonus('+120%', 'multiloot'),
+                            ...fishGoalBonus('+2%', 'weight', 'home-fishing-accent')
+                        ]),
+                        box('home-fish-goal-bonuses', [
+                            fishGoalCaption('minigame'), ...fishGoalBonus('+40%', 'multiloot')
+                        ])
+                    ]),
+                    fishGoalCaption('onlineCaption')
+                ]),
+                box('home-fish-goal-after-visual', [fishGoalText('manualLimit')]), { resource: fishingTree }
+            ]),
+            section(fishGoalHeading('afk', { icon: 'fishingAfk' }), [
+                fishGoalText('afkCopy'), fishGoalStat('fishing_offline_gains')
+            ]),
+            section(fishGoalHeading('related'), [
+                box('ui-guide-stack', [
+                    { resource: fishingSpots }, { resource: fishingRods },
+                    { resource: link('home.fishGoal.hourglasses', '/items?i=1hh,8hh,24hh') },
+                    { overlayLink: { label: 'home.fishGoal.mechanics', detail: 'fishing' } }
+                ])
+            ])
+        ]
+    },
 
     'classes-talents': {
         title: 'home.classes.title', showStatsUnavailable: false, articleClasses: 'home-detail-article home-classes-detail ui-guide',

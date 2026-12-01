@@ -149,6 +149,11 @@ select.tools-input-filled option {
     font: inherit;
 }
 
+.ui-button-form {
+    border-color: var(--control-compact-border);
+    background: var(--control-filled-bg);
+}
+
 .ui-button-square,
 .smith-smeltery-calc-toggle,
 .tools-smeltery-calc-toggle {

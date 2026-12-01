@@ -2254,3 +2254,242 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
         gap: 6px;
     }
 }
+
+.home-fishing-guide > * + * {
+    margin-block-start: 12px;
+}
+
+.home-fishing-guide p:last-child {
+    margin-block-end: 0;
+}
+
+.home-fishing-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.home-fishing-bar {
+    display: flex;
+    min-block-size: 32px;
+    margin-block: 6px;
+    color: var(--bg-guide);
+    font-weight: 600;
+}
+
+.home-fishing-bar > span {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.home-fishing-caption {
+    font: var(--ui-guide-caption);
+}
+
+.home-fishing-secondary {
+    color: var(--link-accent);
+}
+
+.home-fishing-accent {
+    color: var(--gold-lt);
+}
+
+.home-fish-goal-guide {
+    --guide-panel-padding: 14px;
+}
+
+.home-fish-goal-after-visual {
+    margin-block-start: 12px;
+}
+
+.home-fish-goal-row,
+.home-fish-goal-weight,
+.home-fish-goal-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.home-fish-goal-row {
+    justify-content: space-between;
+}
+
+.home-fish-goal-row strong {
+    white-space: nowrap;
+}
+
+.home-fish-goal-weight {
+    gap: var(--guide-inline-icon-gap);
+}
+
+.home-fish-goal-success {
+    --bar-track-color: var(--guide-critical);
+}
+
+.home-fish-goal-cell {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+}
+
+.home-fish-goal-trophy {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 70px;
+    align-items: center;
+    gap: 12px;
+}
+
+.home-fish-goal-trophy > strong {
+    text-align: end;
+}
+
+.home-fish-goal-trophy .ui-bar-track {
+    --bar-track-color: var(--bg-guide);
+}
+
+.home-fish-goal-distribution {
+    display: flex;
+    --bar-track-color: var(--diagram-muted);
+    --bar-size: 28px;
+}
+
+.home-fish-goal-distribution > span {
+    display: grid;
+    place-items: center;
+    white-space: nowrap;
+    color: var(--bg-guide);
+    font: var(--ui-guide-caption);
+    font-weight: 600;
+}
+
+.home-fish-goal-primary {
+    background: var(--guide-positive);
+}
+
+.home-fish-goal-secondary {
+    background: var(--link-accent);
+}
+
+.home-fish-goal-legend {
+    flex-wrap: wrap;
+}
+
+.home-fish-goal-amount {
+    display: block;
+    font: var(--ui-guide-value);
+}
+
+.home-fish-goal-bonuses .home-fishing-accent {
+    color: var(--tool-link-accent);
+}
+
+.home-fishing-value {
+    font: var(--ui-guide-value);
+    text-align: center;
+}
+
+.home-fishing-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.home-fishing-example [hidden] {
+    display: none;
+}
+
+.home-fishing-manual {
+    align-content: end;
+    justify-items: start;
+}
+
+.home-fishing-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.home-fishing-reset {
+    margin-block: 12px;
+}
+
+.home-fishing-result {
+    --bg-comparison-panel: var(--bg-guide);
+}
+
+.home-fishing-result > :is(p, table) {
+    margin-block: 10px;
+}
+
+.home-fishing-chart {
+    min-inline-size: 340px;
+    max-inline-size: 48rem;
+    margin-inline: auto;
+}
+
+.home-fishing-chart > svg {
+    display: block;
+    inline-size: 100%;
+}
+
+.home-fishing-overview-chart {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: none;
+    --diagram-label-max-width: 100%;
+}
+
+.home-fishing-overview-chart:has(> [data-fishing-chart="trophy"]) {
+    inline-size: max(90%, min(100%, 17.5rem));
+}
+
+.home-fishing-trophy-label {
+    --diagram-label-max-width: calc(43.75% - 4px);
+    transform: translate(-50%, -50%);
+}
+
+.home-fishing-chart-label {
+    font-size: 1rem;
+}
+
+@media (max-width: 480px) {
+    .home-fishing-overview-chart:has(> [data-fishing-chart="focus"]) {
+        margin-block-end: 10px;
+    }
+
+    .home-fishing-focus-minute {
+        translate: 0 3px;
+    }
+
+    .home-fishing-focus-axis {
+        translate: 0 10px;
+    }
+
+    .home-fishing-fields {
+        gap: 8px;
+    }
+
+    .home-fishing-row {
+        gap: 6px;
+    }
+}
+
+.home-fishing-wide-branch {
+    flex: 2;
+    min-inline-size: 0;
+    grid-auto-rows: 1fr;
+}
+
+.home-fishing-branch-arrow {
+    flex: none;
+    align-self: stretch;
+    inline-size: 42px;
+}
+
+.home-fishing-cell {
+    flex: 1;
+    text-align: center;
+}

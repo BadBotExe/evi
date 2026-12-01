@@ -60,9 +60,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.equal(homepageGoals.length, 8);
     assert.equal(mechanicsCards.length, 16);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 23);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 24);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
-    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 1);
+    assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 0);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
     const goalsWithStats = homepageGoals.filter(card => !card.detail && card.stats?.length);
     assert.equal(statLists.length, goalsWithStats.length);
@@ -74,9 +74,10 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(goals, /href="\/tools\?x=a"/);
     assert.doesNotMatch(goals, /home\.rebirthGoal|href="\/tools\?x=h"/);
     assert.match(goals, /href="\/tools\?x=e&amp;em=c"/);
-    assert.equal((goals.match(/<button/g) ?? []).length, 7);
+    assert.equal((goals.match(/<button/g) ?? []).length, 8);
     assert.deepEqual([...goals.matchAll(/data-home-detail="([^"]+)"/g)].map(([, id]) => id),
-        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'craft', 'improve-engineering', 'optimize-camp']);
+        ['kill-faster', 'monster-loot', 'mine-more-ore', 'gather-more-wood', 'catch-more-fish', 'craft',
+            'improve-engineering', 'optimize-camp']);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="combat"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="difficulties"/);
@@ -98,7 +99,9 @@ test('Kill faster keeps the compact reference order and separate detail and calc
 });
 
 test('all mechanics overlays render their destinations as compact text links', () => {
-    for (const card of mechanicsCards.filter(card => !card.detail)) {
+    const fishing = mechanicsCards.find(card => card.detail === 'fishing');
+    const compactFixture = { ...fishing, detail: undefined };
+    for (const card of [compactFixture, ...mechanicsCards.filter(card => !card.detail)]) {
         const markup = renderMechanicsOverlayMarkup(card, definitions);
         const expectedStats = card.stats.map(id => bonusDestination(id, definitions));
         const expectedTools = [card.primary, ...(card.related ?? [])].filter(Boolean);
@@ -115,7 +118,7 @@ test('all mechanics overlays render their destinations as compact text links', (
         assert.match(markup, /class="home-overlay-stats"/, card.label);
         assert.doesNotMatch(markup, /<p\b|<button|ui-button|overlaySummary/, card.label);
     }
-    const unavailable = renderMechanicsOverlayMarkup(mechanicsCards.find(card => !card.detail), [], true);
+    const unavailable = renderMechanicsOverlayMarkup(compactFixture, [], true);
     assert.match(unavailable, /href="\/bonuses" data-shell-link><span data-i18n="home.statsUnavailable"/);
 });
 
@@ -169,8 +172,9 @@ test('pilot articles keep the reference structure, localized copy, and exact des
                 ...(block.inline?.stat ? [block.inline.stat] : [])
             ];
             for (const stat of stats) {
-                assert.ok(markup.includes(`href="${bonusDestination(stat, definitions).href}"`), stat);
-                assert.ok(markup.includes(`data-i18n="stat:${stat}"`), stat);
+                const { id, label = `stat:${id}` } = typeof stat === 'string' ? { id: stat } : stat;
+                assert.ok(markup.includes(`href="${bonusDestination(id, definitions).href}"`), id);
+                assert.ok(markup.includes(`data-i18n="${label}"`), id);
             }
             for (const paragraph of block.paragraphs ?? []) {
                 assert.ok(markup.includes(`<p data-i18n="${paragraph}"`), paragraph);

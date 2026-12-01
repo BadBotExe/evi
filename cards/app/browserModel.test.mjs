@@ -86,6 +86,10 @@ test('card category filters use catalog sources and combine with bonus filters',
         const ids = search => buildSections(data.categories, stateFor(search)).sections
             .flatMap(section => section.entries.map(entry => entry.card.id));
         assert.deepEqual(ids('?f=ore'), expectedOre);
+        const expectedFishing = ['pond_shallows', 'pond_depths', 'pond_pool', 'river_shallows', 'river_depths',
+            'river_pool', 'sea_shallows', 'sea_depths', 'sea_pool'];
+        assert.deepEqual(ids('?f=fishing'), expectedFishing);
+        assert.deepEqual(ids('?f=fi'), expectedFishing);
         const monsters = ids('?f=monsters');
         assert.ok(monsters.includes('boar') && monsters.includes('the_crab'));
         assert.ok(monsters.every(id => !expectedOre.includes(id)));
