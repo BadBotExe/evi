@@ -33,6 +33,10 @@
       {
         "id": "cards",
         "imagesDir": "cards/images"
+      },
+      {
+        "id": "shell",
+        "imagesDir": "shell/images"
       }
     ]
   }

@@ -410,6 +410,7 @@
 }
 
 img[data-guide-art],
+svg[data-home-atlas][data-guide-art],
 svg.ui-diagram-arrow[data-guide-art] {
     transform: scale(var(--guide-art-scale)) translate(var(--guide-art-x), var(--guide-art-y));
 }

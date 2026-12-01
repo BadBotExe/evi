@@ -207,8 +207,11 @@ function atlasForItem(item, manifest) {
     const path = item?.icon ?? item?.image;
     if (!path) return null;
     const original = new URL(path, new URL('/items/', atlasUrl));
-    return atlasSourcePathToImageAsset(manifest, original.pathname, value => new URL(value, atlasUrl).href)
-        ?? original.href;
+    return homepageAtlasAsset(manifest, original.pathname) ?? original.href;
+}
+
+function homepageAtlasAsset(manifest, path) {
+    return atlasSourcePathToImageAsset(manifest, path, value => new URL(value, atlasUrl).href);
 }
 
 function loadSprite(url) {
@@ -220,21 +223,54 @@ function loadSprite(url) {
     });
 }
 
-async function enhanceHomepageIcons(mount) {
-    const [items, manifest, { createAssetNode }] = await Promise.all([
-        readHomepageData('/items/items.json'),
+export async function enhanceHomepageAtlasImages(root, { manifest, createAssetNode, preload }) {
+    if (!manifest) return;
+    const images = root.querySelectorAll('img[src^="/shell/images/"]');
+    await Promise.all(Array.from(images, async image => {
+        const asset = homepageAtlasAsset(manifest, image.getAttribute('src'));
+        if (!asset) return;
+
+        try {
+            await preload(asset.url);
+        } catch {
+            return;
+        }
+        if (!image.parentNode) return;
+
+        const sprite = createAssetNode(asset, image.alt, image.className);
+        sprite.setAttribute('data-home-atlas', '');
+        if (!image.alt) sprite.setAttribute('aria-hidden', 'true');
+        if (image.hasAttribute('data-guide-art')) {
+            sprite.setAttribute('data-guide-art', '');
+            sprite.setAttribute('style', image.getAttribute('style'));
+        }
+        image.replaceWith(sprite);
+    }));
+}
+
+function createHomepageAtlasResources() {
+    const preloads = new Map();
+    function preload(url) {
+        if (!preloads.has(url)) preloads.set(url, loadSprite(url));
+        return preloads.get(url);
+    }
+    return Promise.all([
         readHomepageData(atlasUrl).catch(() => null),
         import('../../smith/module.js?v=2e57e78974')
+    ]).then(([manifest, { createAssetNode }]) => ({ manifest, createAssetNode, preload }));
+}
+
+async function enhanceHomepageIcons(mount, atlasResources) {
+    const [items, { manifest, createAssetNode, preload }] = await Promise.all([
+        readHomepageData('/items/items.json'),
+        atlasResources
     ]);
     const itemsById = new Map(items.map(item => [item.id, item]));
-    const preloads = new Map();
     await Promise.all([...mount.querySelectorAll('[data-home-sprite]')].map(async slot => {
         const asset = atlasForItem(itemsById.get(slot.dataset.homeSprite), manifest);
         if (!asset) return;
-        const url = asset.url ?? asset;
-        if (!preloads.has(url)) preloads.set(url, loadSprite(url));
         try {
-            await preloads.get(url);
+            await preload(asset.url ?? asset);
             slot.replaceChildren(createAssetNode(asset, '', 'home-sprite'));
         } catch {
             // The fixed-size slot already contains the approved fallback icon.
@@ -1163,6 +1199,11 @@ export function bindAboutSection(mount) {
     let statDefinitions = [];
     let failed = false;
 
+    const atlasResources = createHomepageAtlasResources();
+    function enhanceAtlasImages(root) {
+        atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources)).catch(() => {});
+    }
+
     const loadStats = readHomepageData('/bonuses/bonuses.json')
         .then(data => { statDefinitions = data.bonus_types; })
         .catch(() => { failed = true; })
@@ -1219,12 +1260,15 @@ export function bindAboutSection(mount) {
             mobileViewport: homepageGuideNavigation[entry.id]?.mobileViewport,
             mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
             onClose() {
+                atlasObserver.disconnect();
                 active = null;
                 if (!routeClosing && entry.id && resolveHomepageDetail(view.location.search) === entry.id) {
                     updateDetailUrl(null);
                 }
             }
         });
+        const atlasObserver = new view.MutationObserver(() => enhanceAtlasImages(overlay.panel));
+        atlasObserver.observe(overlay.panel, { childList: true, subtree: true });
         if (entry.detail) overlay.panel.classList.add('ui-guide-document');
         overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
         const iconSource = getGuideCardIconSource(entry.card.icon);
@@ -1307,7 +1351,8 @@ export function bindAboutSection(mount) {
     });
 
     observeHomepageGoals(mount.querySelector('.home-goal-grid'), view);
-    enhanceHomepageIcons(mount).catch(() => {});
+    enhanceAtlasImages(mount);
+    enhanceHomepageIcons(mount, atlasResources).catch(() => {});
     return {
         close() {
             routeClosing = true;

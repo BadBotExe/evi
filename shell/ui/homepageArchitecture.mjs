@@ -439,7 +439,7 @@ export function auditCss(file, source, theme) {
             const selectors = rule.prelude.children.toArray().map(selector => ({ selector, ...selectorDetails(selector) }));
             const rootTargets = selectors.map(({ selector }) => rootTarget(selector));
             const fittedArt = file === 'shell/ui/surfaces.css' && selectors.every(({ selector }) =>
-                /^(?:img|svg\.ui-diagram-arrow)\[data-guide-art\]$/.test(generate(selector)));
+                /^(?:img|svg\.ui-diagram-arrow|svg\[data-home-atlas\])\[data-guide-art\]$/.test(generate(selector)));
             let inScope = !shellStyles || rootTargets.some(Boolean);
             for (const { selector, names, tags } of selectors) {
                 const location = selector.loc?.start;
@@ -537,7 +537,7 @@ export function auditMarkup(file, source, theme, {
                 'renderDetailPanel and the shared openOverlay path with .ui-guide-overlay'));
         }
         const fittedArt = Object.hasOwn(attributes, 'data-guide-art') &&
-            (node.tagName === 'img' || (node.tagName === 'svg' && classes.includes('ui-diagram-arrow')));
+            (node.tagName === 'img' || (node.tagName === 'svg' && (classes.includes('ui-diagram-arrow') || Object.hasOwn(attributes, 'data-home-atlas'))));
         if (attributes.style) inlineCss(attributes.style, file, issues, theme, locate('style'), classes, fittedArt);
         if (Object.hasOwn(attributes, 'data-guide-optical-fit')) {
             issues.push(diagnostic(file, locate('data-guide-optical-fit'), 'guide-icon-art', 'Fixed scaling ignores artwork bounds.',
