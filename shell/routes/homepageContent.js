@@ -962,7 +962,11 @@ export const homepageDetails = {
                 box('home-fish-goal-after-visual', [fishGoalText('lootCopy')])
             ]),
             section(fishGoalHeading('trophies', { vector: 'spark' }), [
-                fishGoalText('trophyCopy'), fishGoalTrophies
+                fishGoalText('trophyCopy'),
+                fishGoalText('trophyRecordBonus'),
+                fishGoalText('trophyStarChance'),
+                fishGoalText('trophyAdvice'),
+                fishGoalTrophies
             ]),
             section(fishGoalHeading('location'), [
                 fishGoalText('locationCopy'),
