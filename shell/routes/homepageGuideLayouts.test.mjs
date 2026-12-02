@@ -15,7 +15,7 @@ test('guide popovers preserve panel and comparison counts with canonical contain
         engineer: [2, 0], 'improve-engineering': [1, 0], bonfire: [4, 1], hunter: [2, 0], hourglass: [3, 1],
         fishing: [12, 2], smithing: [0, 0], craft: [0, 0], mining: [2, 1], 'mine-more-ore': [3, 0],
         woodcutting: [2, 1], 'gather-more-wood': [3, 0], 'catch-more-fish': [6, 3], 'classes-talents': [8, 0],
-        difficulties: [2, 0], combat: [4, 2], 'kill-faster': [0, 0], 'monster-loot': [3, 0]
+        'lone-wolf': [4, 1], difficulties: [2, 0], combat: [4, 2], 'kill-faster': [0, 0], 'monster-loot': [3, 0]
     };
     assert.deepEqual(Object.keys(counts).sort(), Object.keys(homepageDetails).sort());
     for (const [id, [panels, pairs]] of Object.entries(counts)) {

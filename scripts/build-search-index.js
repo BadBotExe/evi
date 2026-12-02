@@ -209,14 +209,6 @@ function guideRecords(classes) {
     });
 }
 
-function mechanicRecords(types) {
-    const mechanic = types.lone_wolf;
-    assert(mechanic?.key && mechanic.label, 'Missing Lone Wolf bonus type');
-    const params = new URLSearchParams({ v: 'i', iy: mechanic.key });
-    return [record('guide', 'lone_wolf', terms(() => translateLabel(mechanic.label)),
-        TOP_LEVEL_ROUTES.bonuses + '?' + params)];
-}
-
 function toolRecords() {
     uniqueBy(publicCalculatorEntries, 'id', 'tool');
     uniqueBy(publicCalculatorEntries, 'key', 'tool');
@@ -236,7 +228,6 @@ export function buildSearchIndex() {
         ...statRecords(bonuses.bonus_types),
         ...cardRecords(readData('cards/cards.json'), items, readData('items/item-sources.json').sources),
         ...guideRecords(bonuses.classes),
-        ...mechanicRecords(bonuses.types),
         ...toolRecords()
     ];
     records.sort((left, right) => left[0] - right[0] || Number(left[1] > right[1]) - Number(left[1] < right[1]));

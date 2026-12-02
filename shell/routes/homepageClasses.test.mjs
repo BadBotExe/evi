@@ -38,16 +38,21 @@ test('class progression keeps its four routes and localized primary attributes',
 });
 
 test('active skill diagrams follow the approved platform and marker coordinates', () => {
-    const diagrams = [...classes().matchAll(/<svg viewBox="0 0 120 80"[^>]*>(.*?)<\/svg>/g)];
-    const coordinates = regex => diagrams.map(([, svg]) =>
-        [...svg.matchAll(regex)].map(match => match.slice(1).map(Number)));
-    assert.deepEqual(coordinates(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" rx="(\d+)"/g), [
-        [[8, 64, 104, 5, 2]],
-        [[8, 64, 104, 5, 2], [30, 34, 60, 5, 2]],
-        [[8, 64, 104, 5, 2], [30, 39, 60, 5, 2], [8, 14, 35, 5, 2], [77, 14, 35, 5, 2]]
+    const diagrams = [...classes().matchAll(/<div class="home-class-location"[^>]*>(.*?)<\/div>/g)];
+    const coordinates = (kind, marker) => diagrams.map(([, diagram]) => [...diagram.matchAll(
+        /<span class="home-class-(platform|location-dot)" style="--location-x:([\d.]+)%;--location-y:([\d.]+)%;--location-width:([\d.]+)%;--location-height:([\d.]+)%"/g
+    )].filter(match => match[1] === kind).map(([, , x, y, width, height]) => {
+        const round = value => Math.round(value * 10) / 10;
+        return marker ? [round(Number(x) * 1.2 + 4), round(Number(y) * 0.8 + 4), round(Number(width) * .6)]
+            : [round(Number(x) * 1.2), round(Number(y) * 0.8), round(Number(width) * 1.2), round(Number(height) * 0.8)];
+    }));
+    assert.deepEqual(coordinates('platform'), [
+        [[8, 64, 104, 5]],
+        [[8, 64, 104, 5], [30, 34, 60, 5]],
+        [[8, 64, 104, 5], [30, 39, 60, 5], [8, 14, 35, 5], [77, 14, 35, 5]]
     ]);
     const bottom = [[28.8, 59, 4], [60, 59, 4], [91.2, 59, 4]];
-    assert.deepEqual(coordinates(/<circle cx="([\d.]+)" cy="(\d+)" r="(\d+)"/g), [
+    assert.deepEqual(coordinates('location-dot', true), [
         bottom,
         [...bottom, [42, 29, 4], [60, 29, 4], [78, 29, 4]],
         [...bottom, [42, 34, 4], [60, 34, 4], [78, 34, 4], [25.5, 9, 4], [94.5, 9, 4]]

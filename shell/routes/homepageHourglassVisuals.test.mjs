@@ -34,11 +34,13 @@ test('Hourglass cross-references render as localized controls for the correct se
 });
 
 test('Hourglass diagrams preserve artwork, equal cells, and distinct panels', () => {
-    const svg = select(section(0), hasClass('home-hourglass-production-geometry'))[0];
-    const connectors = select(svg, node => node.tagName === 'g')[0];
-    assert.equal(attrs(connectors)['stroke-width'], '2');
-    assert.match(attrs(select(connectors, node => node.tagName === 'path')[1]).d,
-        /M215 162v16.*M432 75h28.*M432 265h28/);
+    const canvas = select(section(0), hasClass('home-hourglass-production-geometry'))[0];
+    assert.equal(canvas.tagName, 'canvas');
+    assert.deepEqual([attrs(canvas).width, attrs(canvas).height], ['640', '340']);
+    const connectors = attrs(canvas)['data-guide-plot'].split('\n').filter(shape => shape.startsWith('path||--diagram-muted'));
+    assert.equal(connectors.length, 2);
+    assert.ok(connectors.every(shape => shape.split('|')[3] === '2'));
+    assert.match(connectors[1], /M215 162v16.*M432 75h28.*M432 265h28/);
     const bars = select(section(1), hasClass('ui-bar-track'));
     assert.equal(bars.length, 4);
     assert.deepEqual(bars.map(node => attrs(node.childNodes[0]).style), ['width:1%', 'width:3%', 'width:12%', 'width:100%']);

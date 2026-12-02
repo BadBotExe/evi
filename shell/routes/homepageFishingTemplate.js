@@ -30,10 +30,7 @@ export const fishingTemplate = [
         String.raw`<p style="margin-top:12px">Первый вид рыбы в каждом месте ловится чаще второго.</p>`,
         String.raw`<div class="ui-guide-panel ui-guide-panel-flow home-fishing-row">
 <div style="flex:1;text-align:center">🎣<br>Место ловли</div>
-<svg class="home-fishing-branch-arrow" viewBox="0 0 42 100" preserveAspectRatio="none" aria-hidden="true">
-<path d="M2 50H18V25H38 M18 50V75H38 M32 19L38 25L32 31 M32 69L38 75L32 81" fill="none" stroke="var(--muted)">
-</path>
-</svg>
+<span class="ui-diagram-geometry home-fishing-branch-arrow" aria-hidden="true"></span>
 <div class="ui-guide-stack ui-guide-stack-tight home-fishing-wide-branch">
 <div class="ui-guide-cell home-fishing-cell">
 <b class="ui-guide-positive">🐟 Первый вид</b>
@@ -53,53 +50,45 @@ export const fishingTemplate = [
         String.raw`<h3 class="ui-guide-heading">Лимит поимок при ручной рыбалке</h3>`,
         String.raw`<div class="ui-guide-panel ui-guide-panel-flow ui-guide-pair">
 <div style="text-align:center">
-<div class="home-fishing-value home-fishing-accent">${FISHING_MANUAL_LIMIT}</div>Успешных ручных поимок рыбы</div>
+<div class="home-fishing-value ui-guide-value home-fishing-accent">${FISHING_MANUAL_LIMIT}</div>Успешных ручных поимок рыбы</div>
 <div style="text-align:center">
-<div class="home-fishing-value">${FISHING_BUCKET_COUNT * FISHING_BUCKET_SECONDS / 60} мин</div>Скользящее окно</div>
+<div class="home-fishing-value ui-guide-value">${FISHING_BUCKET_COUNT * FISHING_BUCKET_SECONDS / 60} мин</div>Скользящее окно</div>
 </div>`,
         String.raw`<p>Каждая успешная ручная поимка рыбы расходует одну единицу лимита. Неудачные попытки, улов без рыбы и дополнительные рыбы от Multiloot лимит не расходуют. При достижении лимита игра переключает рыбалку в автоматический режим, а концентрация продолжает накапливаться. Когда истекут старые интервалы и освободится лимит, можно выйти из автоматического режима и снова ловить вручную. Автоматическая онлайн-рыбалка и офлайн-рыбалка освобождены от этого лимита.</p>`,
         String.raw`<hr class="ui-guide-divider">`,
         String.raw`<h3 class="ui-guide-heading">Концентрация рыбалки</h3>`,
         String.raw`<p>Каждые 5 минут непрерывной онлайн-рыбалки добавляется один уровень концентрации. Максимум в шесть уровней достигается через 30 минут.</p>`,
         String.raw`<div class="ui-guide-panel ui-guide-panel-flow">
-<svg data-fishing-chart="focus" aria-label="Бонусы концентрации при двух навыках" role="img" viewBox="0 0 350 210">
-<rect fill="var(--guide-positive)" height="1" rx="3" width="30" x="10" y="158">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="25" y="148">+0%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="25" y="174">+0%</text>
-<text fill="var(--muted)" text-anchor="middle" x="25" y="193" data-focus-label="minute">0</text>
-<rect fill="var(--guide-positive)" height="19" rx="3" width="30" x="60" y="139">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="75" y="129">+20%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="75" y="174">+2%</text>
-<text fill="var(--muted)" text-anchor="middle" x="75" y="193" data-focus-label="minute">${1 * focusIntervalMinutes}</text>
-<rect fill="var(--guide-positive)" height="38" rx="3" width="30" x="110" y="120">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="125" y="110">+40%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="125" y="174">+2%</text>
-<text fill="var(--muted)" text-anchor="middle" x="125" y="193" data-focus-label="minute">${2 * focusIntervalMinutes}</text>
-<rect fill="var(--guide-positive)" height="57" rx="3" width="30" x="160" y="101">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="175" y="91">+60%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="175" y="174">+2%</text>
-<text fill="var(--muted)" text-anchor="middle" x="175" y="193" data-focus-label="minute">${3 * focusIntervalMinutes}</text>
-<rect fill="var(--guide-positive)" height="76" rx="3" width="30" x="210" y="82">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="225" y="72">+80%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="225" y="174">+2%</text>
-<text fill="var(--muted)" text-anchor="middle" x="225" y="193" data-focus-label="minute">${4 * focusIntervalMinutes}</text>
-<rect fill="var(--guide-positive)" height="95" rx="3" width="30" x="260" y="63">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="275" y="53">+100%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="275" y="174">+2%</text>
-<text fill="var(--muted)" text-anchor="middle" x="275" y="193" data-focus-label="minute">${5 * focusIntervalMinutes}</text>
-<rect fill="var(--guide-positive)" height="114" rx="3" width="30" x="310" y="44">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="325" y="34">+120%</text>
-<text fill="var(--gold-lt)" text-anchor="middle" x="325" y="174">+2%</text>
-<text fill="var(--muted)" text-anchor="middle" x="325" y="193" data-focus-label="minute">${6 * focusIntervalMinutes}</text>
-<text fill="var(--muted)" text-anchor="middle" x="175" y="207" data-focus-label="axis">Минуты рыбалки</text>
-</svg>
+<figure data-guide-figure data-width="350" data-height="210" data-fishing-chart="focus" aria-label="Бонусы концентрации при двух навыках" role="img" data-shapes="rect|--guide-positive|||||10|158|30|1|3
+rect|--guide-positive|||||60|139|30|19|3
+rect|--guide-positive|||||110|120|30|38|3
+rect|--guide-positive|||||160|101|30|57|3
+rect|--guide-positive|||||210|82|30|76|3
+rect|--guide-positive|||||260|63|30|95|3
+rect|--guide-positive|||||310|44|30|114|3">
+<span data-plot-label fill="var(--guide-positive)" x="25" y="148">+0%</span>
+<span data-plot-label fill="var(--gold-lt)" x="25" y="174">+0%</span>
+<span data-plot-label fill="var(--muted)" x="25" y="193" data-focus-label="minute">0</span>
+<span data-plot-label fill="var(--guide-positive)" x="75" y="129">+20%</span>
+<span data-plot-label fill="var(--gold-lt)" x="75" y="174">+2%</span>
+<span data-plot-label fill="var(--muted)" x="75" y="193" data-focus-label="minute">${1 * focusIntervalMinutes}</span>
+<span data-plot-label fill="var(--guide-positive)" x="125" y="110">+40%</span>
+<span data-plot-label fill="var(--gold-lt)" x="125" y="174">+2%</span>
+<span data-plot-label fill="var(--muted)" x="125" y="193" data-focus-label="minute">${2 * focusIntervalMinutes}</span>
+<span data-plot-label fill="var(--guide-positive)" x="175" y="91">+60%</span>
+<span data-plot-label fill="var(--gold-lt)" x="175" y="174">+2%</span>
+<span data-plot-label fill="var(--muted)" x="175" y="193" data-focus-label="minute">${3 * focusIntervalMinutes}</span>
+<span data-plot-label fill="var(--guide-positive)" x="225" y="72">+80%</span>
+<span data-plot-label fill="var(--gold-lt)" x="225" y="174">+2%</span>
+<span data-plot-label fill="var(--muted)" x="225" y="193" data-focus-label="minute">${4 * focusIntervalMinutes}</span>
+<span data-plot-label fill="var(--guide-positive)" x="275" y="53">+100%</span>
+<span data-plot-label fill="var(--gold-lt)" x="275" y="174">+2%</span>
+<span data-plot-label fill="var(--muted)" x="275" y="193" data-focus-label="minute">${5 * focusIntervalMinutes}</span>
+<span data-plot-label fill="var(--guide-positive)" x="325" y="34">+120%</span>
+<span data-plot-label fill="var(--gold-lt)" x="325" y="174">+2%</span>
+<span data-plot-label fill="var(--muted)" x="325" y="193" data-focus-label="minute">${6 * focusIntervalMinutes}</span>
+<span data-plot-label fill="var(--muted)" x="175" y="207" data-focus-label="axis">Минуты рыбалки</span>
+</figure>
 <div class="home-fishing-caption">
 <span class="ui-guide-positive">● Fishing Multiloot</span>   <span class="home-fishing-accent">● Fish Weight</span>
 <br>Оба навыка концентрации изучены.</div>
@@ -202,22 +191,16 @@ export const fishingTemplate = [
         String.raw`<h3 class="ui-guide-heading">Рыболовные трофеи</h3>`,
         String.raw`<p>Для каждого вида отдельно сохраняется максимальный вес пойманной рыбы. Начиная с определённого веса, рекорд даёт постоянный бонус к весу рыб этого вида.</p>`,
         String.raw`<div class="ui-guide-panel ui-guide-panel-flow">
-<svg viewBox="0 0 320 166" data-fishing-chart="trophy">
-<rect fill="var(--bg-guide)" height="48" rx="6" stroke="var(--muted)" width="140" x="5" y="5">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="75" y="33">Новый рекорд</text>
-<rect fill="var(--bg-guide)" height="48" rx="6" stroke="var(--muted)" width="140" x="175" y="5">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="245" y="33">Бонус к весу</text>
-<rect fill="var(--bg-guide)" height="48" rx="6" stroke="var(--muted)" width="140" x="175" y="109">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="245" y="137">Более тяжёлые рыбы</text>
-<rect fill="var(--bg-guide)" height="48" rx="6" stroke="var(--muted)" width="140" x="5" y="109">
-</rect>
-<text fill="var(--guide-positive)" text-anchor="middle" x="75" y="137">Шанс побить рекорд</text>
-<path d="M149 29H171 M165 23L171 29L165 35 M245 57V105 M239 99L245 105L251 99 M171 133H149 M155 127L149 133L155 139 M75 105V57 M69 63L75 57L81 63" fill="none" stroke="var(--muted)">
-</path>
-</svg>
+<figure data-guide-figure data-width="320" data-height="166" data-fishing-chart="trophy" data-shapes="rect|--bg-guide|--muted||||5|5|140|48|6
+rect|--bg-guide|--muted||||175|5|140|48|6
+rect|--bg-guide|--muted||||175|109|140|48|6
+rect|--bg-guide|--muted||||5|109|140|48|6
+path||--muted||||M149 29H171 M165 23L171 29L165 35 M245 57V105 M239 99L245 105L251 99 M171 133H149 M155 127L149 133L155 139 M75 105V57 M69 63L75 57L81 63">
+<span data-plot-label fill="var(--guide-positive)" x="75" y="33">Новый рекорд</span>
+<span data-plot-label fill="var(--guide-positive)" x="245" y="33">Бонус к весу</span>
+<span data-plot-label fill="var(--guide-positive)" x="245" y="137">Более тяжёлые рыбы</span>
+<span data-plot-label fill="var(--guide-positive)" x="75" y="137">Шанс побить рекорд</span>
+</figure>
 </div>`,
         String.raw`<h3 class="ui-guide-heading">Уровни трофеев</h3>`,
         String.raw`<p>Необходимый вес зависит от базового веса вида. Бонус растёт и между звёздами.</p>`,

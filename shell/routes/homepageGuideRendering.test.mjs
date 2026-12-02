@@ -13,32 +13,32 @@ const definitions = JSON.parse(read('../../bonuses/bonuses.json')).bonus_types;
 // Normalize formatting whitespace and generated image cache versions.
 const approved = {
     'optimize-camp': [
-        '0f2463c328c260aecf0865e267420d1537a7ae37e7559f2b41353f2b4d8a1e8e',
-        '8ad3f675f0ce85cdff897def766ff4477404ac04a732317e90096f6125e9f32c'
+        'cf9727c5505ae094540d87ca6ce34b95fc9c6486d17064b9b7c6ad5ee0833b67',
+        '98fc955adbc4fbe8ab8b632a80ae122627b923cabfbadc49e9f543762d582a08'
     ],
     'camp': [
-        '75274fffdd27a26026a74c03c21d3a26fb682ccaca50d568a8e9410064dcf96e',
-        '564b56c9425ebbe1d658f06c140bfc912474d60cf95abdcaa33a95d7e76ed725'
+        'f8b443ba833e396427b6f04dcdd2e37d2cb54a3ab683f5be36d3cf68d814a441',
+        'a18f6d4e4521042bb7c867b6c4af68ae91e527744ae12451a7268a3d87b3593a'
     ],
     'runes': [
-        '56eb66e039893f39c5f4c7e900bfd11a103452d690de979c3e73e2ed0a5d7da8',
-        '4e5daa1bbd4402e5a7c7d95fef06183c532e58cd28ef4f78e31394e00c2d06cb'
+        '770a88d0b604b01bf8a5317286b7354f6152e7a676b34c5f1746d1ef4afe4f78',
+        'bff02be7ee15ebbc68d8675a7c3c828bcd7228c674d06e10d9bd4a973e410c9d'
     ],
     'pets': [
-        '4c2e8d2f776c74c45615596a65354779c0fda0520d6b4d2313f15b59419376a2',
-        '752bc5cb6bdd3a2381fd70169057a7a31a5b315d6dd52c993ed3b4a8fe2a1ce2'
+        '2166830736e6ab2bd4c2741be034e6e4aff5d4b465f1b1b7341a94ba37a453c6',
+        'd882ca4847124b63c01f45225e6eccf89cb454d3f1db055187a9ac2aac5fd7cc'
     ],
     'curio': [
-        '182450de58540956f860d59c58486cd80dbd528979eb94ca746cef928854c378',
-        '9da2c0ab72013a89b2d9f4568cce121e3653e2c5cdbaf758872f64888e7f1d3f'
+        'a5e0dda90a0e3bd08316eabf7c0583c4a482648cbb4288db08c0ae3919bc2b1a',
+        '49006ef062b4e3c6ed4d54fa83ed65812da2971d25a248f811b9bca1772c8e89'
     ],
     'classes-talents': [
-        '3598a9aabb4db4f1be297e8d74cc1ed4643c65ab2bff377ca716099aa80fb5f9',
-        '3922718b067e3477b911809f27d081f5500863021680472e85fa3f06356a9be4'
+        '21c242cadd1ea8f4d19fb0cd53bbc295df8ab5727560cb24087d365cbbfc96d4',
+        '8ce2b6d30472e294b8d1771f776d6c916c798c347870de8e0f741b43cfec1ce4'
     ],
     'difficulties': [
-        '73ac286b6b83de9bf9c15ad632a2c74ff1643508d7c196fd8bfd2c8692b7959b',
-        '31aa5956acc600cded1ca65724aca4cfa86880e33c07d39b29e3ca3f982d36b0'
+        '3f822f19d888c15c173e49cba39ea5a1a33c5004abfda2284a3e81704903fd87',
+        '11a7d5d655ae2ac71f054f6a910fb18b13b48c67f51a95d0b12e166709404376'
     ]
 };
 
@@ -72,7 +72,7 @@ test('all homepage guides use declarative blocks and one render and language ref
 
     const homepage = read('./aboutSection.js');
     const camp = read('./homepageCamp.js');
-    assert.match(homepage, /return renderDetailPanel\(detail, \{ definitions, failed }\)/);
+    assert.match(homepage, /return renderDetailPanel\(detail, \{ definitions, failed, bonusRows }\)/);
     assert.match(homepage, /detail\.blocks\.map\(block => renderDetailBlock\(/);
     assert.doesNotMatch(homepage, /detail === homepageDetails|function render(?:Curio|Pets|Runes|Classes|Difficulties)Detail\b/);
     assert.doesNotMatch(camp, /<article\b|<section\b|renderDetailPanel|renderResourceLink/);

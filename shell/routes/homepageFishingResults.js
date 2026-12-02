@@ -1,3 +1,4 @@
+import { renderGuidePlot } from '../ui/guidePlots.js';
 import { gameTerm, translateLabel } from '../../i18n/locale.js?v=dc6073636b';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
@@ -19,7 +20,7 @@ const num = value => fmt(value).replace(',', '{,}');
 const kg = value => fmt(value) + copy(' kg', ' кг');
 const pct = value => fmt(100 * value) + '%';
 const eq = tex => `<div class="ui-guide-formula"><span data-fishing-display data-fishing-tex="${html(tex)}"></span></div>`;
-const big = value => `<p class="home-fishing-value ui-guide-positive">${html(value)}</p>`;
+const big = value => `<p class="home-fishing-value ui-guide-value ui-guide-positive">${html(value)}</p>`;
 const row = (columns, tag) => '<tr>' + columns.map(value => `<${tag}>${value}</${tag}>`).join('') + '</tr>';
 export function table(headers, rows) {
     return '<table class="ui-comparison-table ui-comparison-table-start ui-comparison-table-mobile-compact"><thead>' +
@@ -33,9 +34,9 @@ function bars(weights, palette = colors) {
     ).join('') + '</div>';
 }
 
-function plot(graphic, width, height, labels = []) {
+function plot(shapes, width, height, labels = []) {
     return `<div class="ui-diagram-scroll"><div class="ui-diagram-canvas home-fishing-chart">
-        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${copy('Fishing calculation chart', 'График расчёта рыбалки')}">${graphic}</svg>
+        ${renderGuidePlot(width, height, shapes, ` role="img" aria-label="${copy('Fishing calculation chart', 'График расчёта рыбалки')}"`)}
         ${labels.map(([x, y, label]) => `<span class="ui-diagram-label home-fishing-chart-label" style="--diagram-x:${100 * x / width}%;--diagram-y:${100 * y / height}%">${label}</span>`).join('')}
         </div></div>`;
 }
@@ -53,9 +54,11 @@ function weightCurve(model, threshold) {
         .map(w => `L${x(w)} ${y(w)}`).join(' ');
     const labels = [[Math.min(300, x(threshold)), 15, kg(threshold)],
         ...[0, .25, .5, .75, 1].map(fraction => [x(axisMax * fraction), 190, fmt(axisMax * fraction)])];
-    return plot(`<path d="M25 170 ${curve} L325 170 Z" fill="var(--link-accent)" opacity=".35"/>
-        <line x1="${x(threshold)}" x2="${x(threshold)}" y1="20" y2="170" stroke="var(--gold-lt)" stroke-dasharray="4 3"/>
-        <path d="M25 170 H325" stroke="var(--muted)"/>`, 350, 210, labels);
+    return plot([
+        ['path', '--link-accent', '', '', .35, '', `M25 170 ${curve} L325 170 Z`],
+        ['path', '', '--gold-lt', 1, '', '4 3', `M${x(threshold)} 20 V170`],
+        ['path', '', '--muted', 1, '', '', 'M25 170 H325']
+    ], 350, 210, labels);
 }
 
 export function biteRows(data, location, dropQuantity = 0) {
@@ -103,8 +106,10 @@ function trophyBonus(base, record) {
     const ratio = record / base;
     const bonus = trophyWeightBonus(ratio);
     const points = [0, 1, 2, 12, 36].map(r => `L${25 + r / 36 * 300} ${170 - trophyWeightBonus(r) / 1500 * 140}`).join(' ');
-    const graph = plot(`<path d="M25 170 ${points}" stroke="var(--guide-positive)" fill="none" stroke-width="2"/>
-        <circle cx="${25 + Math.min(36, ratio) / 36 * 300}" cy="${170 - bonus / 1500 * 140}" r="5" fill="var(--gold-lt)"/>`, 350, 200);
+    const graph = plot([
+        ['path', '', '--guide-positive', 2, '', '', `M25 170 ${points}`],
+        ['circle', '--gold-lt', '', '', '', '', 25 + Math.min(36, ratio) / 36 * 300, 170 - bonus / 1500 * 140, 5]
+    ], 350, 200);
     return eq(`r=\\frac{${num(record)}}{${num(base)}}=${num(ratio)}`) + big('+' + fmt(bonus) + '%') + graph +
         table([copy('Ratio', 'Отношение'), copy('Record, kg', 'Рекорд, кг'), copy('Bonus', 'Бонус')],
             [1, 1.5, 2, 5, 10, 12, 24, 36].map(r => [fmt(r), fmt(r * base), pct(trophyWeightBonus(r) / 100)]));

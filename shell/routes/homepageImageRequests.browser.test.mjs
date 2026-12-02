@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createReadStream, existsSync } from 'node:fs';
@@ -39,9 +39,9 @@ async function visitHomepageGuides() {
     }
 
     async function checkArtwork(scope, description) {
-        await until(() => scope.querySelector('svg[data-home-atlas]') &&
+        await until(() => scope.querySelector('[data-home-atlas] .ui-guide-atlas-art') &&
             !scope.querySelector('[data-home-src], img:not([src]), image:not([href])'), 'Atlas artwork missing in ' + description);
-        if (scope.querySelector('img[src*="/images/"], image[href]:not(svg[data-home-atlas] image)')) {
+        if (scope.querySelector('img[src*="/images/"], svg[data-home-atlas]')) {
             throw new Error('Standalone artwork in ' + description);
         }
     }

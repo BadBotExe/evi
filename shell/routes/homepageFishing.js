@@ -1,3 +1,4 @@
+import { renderGuidePlot } from '../ui/guidePlots.js';
 import { gameTerm, translateLabel } from '../../i18n/locale.js?v=dc6073636b';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { fishingCopy } from './homepageFishingCopy.js?v=88af38ec97';
@@ -69,24 +70,26 @@ function localizeMath(text) {
         token => math(notation.get(token) ?? token));
 }
 
-function renderChart(svg, ui) {
-    const size = svg.match(/viewBox="0 0 (\d+) (\d+)"/);
-    if (!size) return svg;
-    const [, width, height] = size;
-    const trophy = svg.includes('data-fishing-chart="trophy"');
-    const labels = [];
-    const graphic = svg.replace(/aria-label="([^"]+)"/g, (_, label) => `aria-label="${ui.escapeMarkup(localizeText(label))}"`)
-        .replace(/<text\b([^>]*)>([^]*?)<\/text>/g, (_, attrs, copy) => {
-            const x = Number(attrs.match(/\bx="([^"]+)"/)?.[1]) / width * 100;
-            const y = (Number(attrs.match(/\by="([^"]+)"/)?.[1]) - (trophy ? 4 : 0)) / height * 100;
-            const tone = attrs.includes('--guide-positive') ? ' ui-guide-positive'
-                : attrs.includes('--gold-lt') ? ' home-fishing-accent' : '';
-            const focusLabel = attrs.match(/data-focus-label="(minute|axis)"/)?.[1];
-            const layout = trophy ? ' home-fishing-trophy-label' : focusLabel ? ' home-fishing-focus-' + focusLabel : '';
-            labels.push(ui.renderDiagramLabel(copy, x, y, 'home-fishing-chart-label' + layout + tone));
-            return '';
-        });
-    if (!labels.length) return svg;
+function renderChart(markup, ui) {
+    const [, attrs, copy] = /^<figure([^>]+)>([^]*?)<\/figure>$/.exec(markup);
+    const read = attribute => attrs.match(new RegExp(attribute + '="([^"]*)"'))?.[1];
+    const width = Number(read('data-width'));
+    const height = Number(read('data-height'));
+    const type = read('data-fishing-chart');
+    const trophy = type === 'trophy';
+    const labels = Array.from(copy.matchAll(/<span data-plot-label([^>]*)>([^]*?)<\/span>/g), ([, props, label]) => {
+        const x = Number(props.match(/\bx="([^"]+)"/)?.[1]) / width * 100;
+        const y = (Number(props.match(/\by="([^"]+)"/)?.[1]) - (trophy ? 4 : 0)) / height * 100;
+        const tone = props.includes('--guide-positive') ? ' ui-guide-positive'
+            : props.includes('--gold-lt') ? ' home-fishing-accent' : '';
+        const focusLabel = props.match(/data-focus-label="(minute|axis)"/)?.[1];
+        const layout = trophy ? ' home-fishing-trophy-label' : focusLabel ? ' home-fishing-focus-' + focusLabel : '';
+        return ui.renderDiagramLabel(label, x, y, 'home-fishing-chart-label' + layout + tone);
+    });
+    const label = read('aria-label');
+    const aria = label ? ` role="img" aria-label="${ui.escapeMarkup(localizeText(label))}"` : ' aria-hidden="true"';
+    const graphic = renderGuidePlot(width, height, read('data-shapes').split('\n').map(shape => shape.split('|')),
+        ` data-fishing-chart="${type}"${aria}`);
     return ui.renderDiagramCanvas(graphic, labels.join(''), 'home-fishing-chart home-fishing-overview-chart', { scroll: false });
 }
 
@@ -103,7 +106,7 @@ function renderFragment(fragment, ui, technical) {
         return '>' + (sprite ? ui.renderGuideSprite(sprite, 'diagram') : '') + copy + '<';
     });
     return result.replace(/>\s*→\s*</g, () => '>' + ui.renderDiagramArrow('right') + '<')
-        .replace(/<svg\b[^]*?<\/svg>/g, svg => renderChart(svg, ui))
+        .replace(/<figure data-guide-figure\b[^]*?<\/figure>/g, figure => renderChart(figure, ui))
         .replace(/<span data-fishing-sprite="([^"]+)"><\/span>/g, (_, src) =>
             ui.renderGuideSprite(src, 'diagram'));
 }

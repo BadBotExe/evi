@@ -171,6 +171,18 @@
         "extension": "png"
       }
     },
+    "shell:mechanics:lone-wolf": {
+      "x": 173,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "lone-wolf",
+        "extension": "png"
+      }
+    },
     "shell:mechanics:pet-egg": {
       "x": 241,
       "y": 463,
@@ -196,7 +208,7 @@
       }
     },
     "shell:mechanics:runes": {
-      "x": 173,
+      "x": 213,
       "y": 548,
       "width": 32,
       "height": 32,

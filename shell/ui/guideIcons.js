@@ -1,5 +1,6 @@
 // Assets measured at alpha > 32. Bounds are intrinsic pixels with exclusive right and bottom edges.
 const spriteBounds = new Map([
+    ['/shell/images/mechanics/lone-wolf.png', [32, 32, 1, 1, 31, 31]],
 ['/bonuses/images/camp/hall.png?v=c53d891ad8', [32, 32, 0, 0, 32, 32]],
     ['/bonuses/images/camp/house.png?v=4c438594df', [32, 32, 1, 1, 31, 32]],
     ['/bonuses/images/camp/hunt.png?v=f820b88bc7', [32, 32, 1, 2, 31, 30]],
@@ -24,6 +25,11 @@ const spriteBounds = new Map([
     ['/bonuses/images/progression/woodcutting_multiloot.png?v=5b1e663cf6', [112, 114, 0, 0, 112, 114]],
     ['/bonuses/images/progression/woodcutting_speed.png?v=0b4b0da516', [112, 114, 0, 0, 112, 114]],
     ['/items/images/camp_rp.png?v=d129d591e1', [32, 32, 3, 3, 30, 30]],
+    ['/items/images/curio/elden_monolith.png', [49, 70, 0, 0, 49, 70]],
+    ['/items/images/curio/urn_flask.png', [56, 70, 0, 0, 56, 70]],
+    ['/items/images/curio/century_tome.png', [58, 71, 0, 0, 58, 71]],
+    ['/items/images/curio/crystal_cranium.png', [55, 68, 0, 0, 55, 68]],
+    ['/items/images/curio/ever_eclipsed_sun.png', [60, 73, 0, 0, 60, 73]],
     ['/items/images/cards/hard/act1_hard_card.png?v=6c30c996dd', [24, 32, 0, 0, 24, 32]],
     ['/items/images/engineer/blueprint.png?v=bd6dace299', [32, 29, 0, 0, 32, 29]],
     ['/items/images/engineer/idea.png?v=aabed75749', [30, 30, 0, 0, 30, 30]],
@@ -101,29 +107,6 @@ const spriteBounds = new Map([
     ['/shell/images/mechanics/smithing.png?v=d7251243d6', [128, 128, 8, 27, 120, 106]],
 ].map(([source, bounds]) => [source.split('?')[0], bounds]));
 
-const vectors = {
-    diamond: ['1 1 22 22', '<path d="M12 2 22 12 12 22 2 12Z"/>'],
-    tiers: ['1 2 22 20', '<path d="M7 3h15l-5 6H2zm0 6h15l-5 6H2zm0 6h15l-5 6H2z"/>'],
-    grid: ['1 1 22 22', '<rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 9h20M2 15h20M9 2v20m6-20v20"/>'],
-    trend: ['1 1 22 22', '<path d="M2 22 22 2M12 2h10v10"/>'],
-    focus: ['1 1 22 22', '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>'],
-    hammer: ['1 1 22 22', '<path d="m2 18 11-11 4 4L6 22zm9-15 4-1 7 7-4 4z"/>'],
-    combine: ['1 1 22 22', '<circle cx="12" cy="12" r="10"/><path d="M7 12h10m-5-5v10"/>'],
-    bolt: ['3 0 18 24', '<path d="m13 1-9 13h7l-1 9 10-13h-7z"/>'],
-    person: ['2 1 20 22', '<circle cx="12" cy="6" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3Z"/>'],
-    home: ['0 0 24 24', '<path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>'],
-    check: ['2 3 20 18', '<path d="m4 12 5 5L20 6"/>'],
-    up: ['3 0 18 24', '<path d="M12 23V1m-8 8 8-8 8 8"/>'],
-    rotate: ['1 1 22 22', '<path d="M3 8a10 10 0 1 1-1 6M3 2v6h6"/>'],
-    shield: ['2 0 20 24', '<path d="m12 1 9 4v6c0 5-4 9-9 12-5-3-9-7-9-12V5z"/>'],
-    warning: ['0 1 24 22', '<path d="M12 2 1 22h22zM12 9v5m0 4h.01"/>'],
-    spark: ['1 0 22 24', '<path d="m12 1 2 8 8 3-8 3-2 8-2-8-8-3 8-3z"/>'],
-    columns: ['1 1 22 22', '<path d="M2 22V2h5v20m3 0V8h5v14m3 0V5h4v17M2 22h20"/>'],
-    branch: ['1 1 22 22', '<path d="M12 2v9m0 0-10 8v3m10-11 10 8v3m-10-11v11"/>'],
-    scales: ['1 1 22 22', '<path d="M12 2v20m-6 0h12M2 7h20M5 7l-3 8h6zm14 0-3 8h6z"/>'],
-    calculator: ['4.25 1.25 15.5 21.5', '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8m-8 5h1m6 0h1m-8 5h1m6 0h1"/>']
-};
-
 export function getGuideSpriteFit(source) {
     const bounds = spriteBounds.get(source.split('?')[0]);
     if (!bounds) return undefined;
@@ -140,8 +123,29 @@ export function getGuideCardIconSource([, , source]) {
     return source;
 }
 
-export function renderGuideVector(name, attributes = '') {
-    const [viewBox, shape] = vectors[name];
-    const stroke = name === 'calculator' ? '1.5' : '2';
-    return `<svg${attributes} viewBox="${viewBox}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`;
+export function renderGuideIcon(name, classes = '') {
+    return `<span class="ui-guide-icon${classes ? ' ' + classes : ''}" data-guide-icon="${name}" aria-hidden="true"></span>`;
+}
+
+export function createGuideAtlasSprite(asset, alt, classes, document) {
+    const { width, height, sheetWidth, sheetHeight, x, y, url } = asset;
+    const sprite = document.createElement('span');
+    const artwork = document.createElement('span');
+    const longestSide = Math.max(width, height);
+
+    sprite.className = ['ui-guide-atlas', classes].filter(Boolean).join(' ');
+    if (alt) {
+        sprite.setAttribute('role', 'img');
+        sprite.setAttribute('aria-label', alt);
+    }
+    artwork.className = 'ui-guide-atlas-art';
+    artwork.style.setProperty('--guide-atlas-width', `${width / longestSide * 100}%`);
+    artwork.style.setProperty('--guide-atlas-height', `${height / longestSide * 100}%`);
+    artwork.style.backgroundImage = `url("${url}")`;
+    artwork.style.backgroundSize = `${sheetWidth / width * 100}% ${sheetHeight / height * 100}%`;
+    const backgroundOffset = (offset, spriteSize, sheetSize) =>
+        sheetSize > spriteSize ? offset / (sheetSize - spriteSize) * 100 : 0;
+    artwork.style.backgroundPosition = `${backgroundOffset(x, width, sheetWidth)}% ${backgroundOffset(y, height, sheetHeight)}%`;
+    sprite.append(artwork);
+    return sprite;
 }

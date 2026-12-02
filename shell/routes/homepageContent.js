@@ -19,7 +19,7 @@ export const homepageDetailKeys = {
     'engineer': 'en', 'improve-engineering': 'ie', 'bonfire': 'b', 'hunter': 'h',
     'smithing': 'sf', 'craft': 'cr', 'mining': 'mi', 'mine-more-ore': 'mo',
     'woodcutting': 'wc', 'gather-more-wood': 'mw', 'catch-more-fish': 'mf', 'classes-talents': 'ct',
-    'difficulties': 'df', 'combat': 'co', 'kill-faster': 'kf', 'monster-loot': 'ml'
+    'lone-wolf': 'lw', 'difficulties': 'df', 'combat': 'co', 'kill-faster': 'kf', 'monster-loot': 'ml'
 };
 
 export function homepageDetailHref(id, section = 0) {
@@ -152,6 +152,7 @@ export const homepageSections = [
             { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png?v=f515672ddb'], detail: 'runes' },
             { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png?v=24edd58f5f'], detail: 'curio' },
             { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png?v=c97029d64e'], detail: 'pets' },
+            { label: 'display:Lone Wolf', icon: ['♟', null, '/shell/images/mechanics/lone-wolf.png'], detail: 'lone-wolf', bonusSource: 'lone_wolf' },
             { label: 'home.guild.title', icon: guildIcon, detail: 'guild' },
             { label: 'home.camp', icon: campIcon, detail: 'camp', primary: camp,
                 stats: [...campProduction, ...campLimits] },
@@ -422,13 +423,54 @@ const fishGoalDistribution = (primary, secondary) => box('ui-bar-track home-fish
         parts: [`${formatFixedNumber(share, { maximumFractionDigits: 1 })}%`]
     })));
 const fishGoalBonus = (amount, label, emphasis = 'ui-guide-positive') => [
-    box('home-fish-goal-amount ' + emphasis, [amount], 'strong'), fishGoalText(label, 'span')
+    box('home-fish-goal-amount ui-guide-value ' + emphasis, [amount], 'strong'), fishGoalText(label, 'span')
 ];
 
 export const homepageGuideSections = { hourglass: hourglassSections, fishing: fishingSections };
 export const homepageGuideNavigation = { fishing: fishingNavigation };
 
 export const homepageDetails = {
+    'lone-wolf': {
+        title: 'display:Lone Wolf',
+        showStatsUnavailable: false,
+        blocks: [
+            { paragraphs: ['home.loneWolf.intro', 'home.loneWolf.mode'] },
+            { heading: 'home.loneWolf.compare', divided: true, parts: [
+                { panels: [
+                    { heading: 'home.loneWolf.standardMode', vector: 'person', count: 5, tone: 'ui-guide-blue', emphasis: 'home.loneWolf.five' },
+                    { heading: 'display:Lone Wolf', vector: 'person', count: 1, tone: 'ui-guide-gold', emphasis: 'home.loneWolf.one' }
+                ] },
+                { table: {
+                    headings: [null, 'home.loneWolf.standard', 'display:Lone Wolf'],
+                    rows: [
+                        ['home.loneWolf.characters', 5, 1],
+                        ['home.loneWolf.armor', 5, 1],
+                        ['home.loneWolf.weapons', 5, 1],
+                        ['home.loneWolf.bonuses', 'home.loneWolf.no', 'home.loneWolf.yes']
+                    ]
+                } },
+                { paragraphs: ['home.loneWolf.equipment'] }
+            ] },
+            { heading: 'home.loneWolf.bonuses', divided: true, parts: [
+                { paragraphs: ['home.loneWolf.bonusCopy'] },
+                panelBlock('ui-guide-panel-flow', [
+                    { table: { headings: ['home.loneWolf.stat', 'home.loneWolf.bonus'], bonusSource: true } }
+                ])
+            ] },
+            { heading: 'home.loneWolf.tradeoffs', divided: true, parts: [
+                panelBlock('ui-guide-panel-flow', [
+                    ...[
+                        ['benefit', 'combine', 'ui-guide-positive'],
+                        ['cost', 'subtract', 'ui-guide-critical'],
+                        ['limit', 'subtract', 'ui-guide-critical']
+                    ].map(([key, vector, classes]) => box('ui-panel-with-icon ui-guide-info-row', [
+                        { vector, classes: 'ui-guide-icon-info ' + classes },
+                        { text: 'home.loneWolf.' + key, tag: 'p' }
+                    ]))
+                ])
+            ] }
+        ]
+    },
     fishing: {
         title: fishingSections[0].title,
         blocks: [...fishingSections[0].blocks],

@@ -54,7 +54,7 @@ test('every calculator link uses identical leading icon and anchor markup', () =
             const normalized = link.replace(/href="[^"]+"/, 'href="DESTINATION"')
                 .replace(/<span data-(?:i18n|home-display)="[^"]+">[^<]*<\/span>/, 'LABEL');
             assert.match(normalized,
-                /^<a class="ui-calculator-link" href="DESTINATION" data-shell-link><svg\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>LABEL<\/a>$/,
+                /^<a class="ui-calculator-link" href="DESTINATION" data-shell-link><span class="ui-guide-icon" data-guide-icon="calculator" aria-hidden="true"><\/span>LABEL<\/a>$/,
                 id);
             normalizedLinks.add(normalized);
         }
@@ -70,7 +70,7 @@ test('shared link states and decorations apply without mechanic overrides', () =
     assert.match(controls, new RegExp(group + /:is\(:hover, :focus-visible\)\s*\{\s*text-decoration: underline/.source));
     assert.match(controls, new RegExp(group + /:focus-visible\s*\{\s*outline:/.source));
     assert.match(controls, /\.ui-calculator-link\s*\{\s*color: var\(--tool-link-accent\)/);
-    assert.match(controls, /\.ui-calculator-link\s*>\s*svg\s*\{/);
+    assert.match(controls, /\.ui-calculator-link\s*>\s*:is\(svg, \.ui-guide-icon\)\s*\{/);
     assert.deepEqual([...controls.matchAll(/\.(ui-[\w-]+-link)::after\b/g)].map(match => match[1]),
         ['ui-contextual-link']);
     assert.doesNotMatch(homepageStyles, /\.(?:ui-contextual-link|ui-stat-link|ui-calculator-link)\b/);

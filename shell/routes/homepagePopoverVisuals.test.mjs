@@ -108,16 +108,20 @@ test('guide section alignment, tool indentation and visual roles are shared', ()
 test('chart labels are unscaled and their original graphics keep their coordinates', () => {
     const hit = parseFragment(render('mine-more-ore'));
     const charts = descendants(hit, node => hasClass(node, 'home-detail-hit-chart'));
-    assert.deepEqual(charts.map(node => attr(node, 'viewBox')), ['0 0 320 126', '0 0 320 90']);
-    assert.deepEqual(charts.map(node => descendants(node, child => hasClass(child, 'home-detail-threshold')).map(path => attr(path, 'd'))),
-        [['M5 50H315'], ['M5 20H315']]);
+    assert.deepEqual(charts.map(node => attr(node, 'style')), ['--hit-chart-height:126', '--hit-chart-height:90']);
+    assert.deepEqual(charts.map((node, index) => {
+        const [threshold] = descendants(node, child => hasClass(child, 'home-detail-threshold'));
+        return Math.round(Number(attr(threshold, 'style').match(/[\d.]+/)[0]) * [126, 90][index] / 100);
+    }), [50, 20]);
     assert.equal(charts.flatMap(chart => descendants(chart, node => node.tagName === 'text')).length, 0);
     assert.equal(descendants(hit, node => hasClass(node, 'ui-diagram-label')).length, 12);
     const pets = parseFragment(render('pets'));
     const cycle = descendants(pets, node => hasClass(node, 'home-pets-cycle'))[0];
-    assert.equal(attr(cycle, 'viewBox'), '0 0 320 68');
-    assert.deepEqual(descendants(cycle, node => node.tagName === 'g').map(node => attr(node, 'transform')),
-        ['translate(0)', 'translate(112)', 'translate(224)']);
+    const css = read('../style.css');
+    assert.match(css, /\.home-pets-cycle\s*\{[^}]*grid-template-columns: repeat\(2, 94fr 18fr\) 94fr;[^}]*aspect-ratio: 320 \/ 68/);
+    assert.deepEqual(cycle.childNodes.filter(node => node.tagName)
+        .map(node => hasClass(node, 'home-pets-cycle-panel') ? 'panel' : attr(node, 'data-guide-icon')),
+        ['panel', 'arrow-right', 'panel', 'arrow-right', 'panel']);
     assert.equal(descendants(cycle, node => node.tagName === 'text').length, 0);
     assert.equal(descendants(pets, node => hasClass(node, 'ui-diagram-label-wide')).length, 6);
     const styles = read('../ui/surfaces.css');

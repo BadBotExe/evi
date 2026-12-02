@@ -196,7 +196,7 @@ function inspectGuide(selectors) {
         topBar: box(topBar),
         contentBox: box(scroller),
         navBox: box(nav),
-        overview: { box: box(overview), icon: Boolean(overview.querySelector('svg')), label: overview.getAttribute('aria-label') },
+        overview: { box: box(overview), icon: Boolean(overview.querySelector('[data-guide-icon="home"]')), label: overview.getAttribute('aria-label') },
         sharedTopBar: [find('prev'), title, find('next'), find('close')].every(element => element.parentElement === topBar),
         navOverflow: getComputedStyle(nav).overflowX,
         navScroll: nav.scrollLeft,

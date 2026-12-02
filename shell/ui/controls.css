@@ -222,7 +222,7 @@ select.tools-input-filled option {
     gap: var(--guide-inline-icon-gap);
 }
 
-.ui-calculator-link > svg {
+.ui-calculator-link > :is(svg, .ui-guide-icon) {
     inline-size: var(--guide-inline-icon-size);
     block-size: var(--guide-inline-icon-size);
     align-self: start;

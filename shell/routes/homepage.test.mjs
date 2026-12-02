@@ -41,6 +41,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
         'runes.png',
         'curios.png',
         'pets.png',
+        'lone-wolf.png',
         'guild/guild.png',
         'camp.png',
         'hourglass.png',
@@ -58,9 +59,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 16);
+    assert.equal(mechanicsCards.length, 17);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 24);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 25);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
     assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 0);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
@@ -82,6 +83,7 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="mining"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="difficulties"/);
     assert.match(markup.slice(mechanics, gameplay), /data-home-detail="guild"/);
+    assert.match(markup.slice(mechanics, gameplay), /data-home-detail="lone-wolf"/);
     assert.match(goals, /href="\/tools\?x=c"/);
     assert.match(markup, /id="home-search-slot"/);
     assert.doesNotMatch(markup, /<input|home\.(guides|questions|database|tools)"/);
@@ -205,8 +207,8 @@ test('pilot articles keep the reference structure, localized copy, and exact des
     assert.equal((combat.match(/class="ui-guide-pair ui-guide-pair-spaced"/g) ?? []).length, 2);
     assert.equal((combat.match(/class="ui-guide-panel ui-guide-panel-flow"/g) ?? []).length, 4);
     assert.equal((combat.match(/class="home-detail-checks"/g) ?? []).length, 2);
-    assert.equal((combat.match(/class="ui-guide-inline-icon ui-guide-positive"/g) ?? []).length, 2);
-    assert.equal((combat.match(/class="ui-guide-inline-icon ui-guide-critical"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="ui-guide-icon ui-guide-positive"/g) ?? []).length, 2);
+    assert.equal((combat.match(/class="ui-guide-icon ui-guide-critical"/g) ?? []).length, 2);
     assert.match(combat, /<p><a [^>]*href="\/bonuses\?b=caf"[^>]*>[\s\S]*?home.pilot.afkRoleCopy/);
 
     const kill = renderHomepageDetailMarkup(homepageDetails['kill-faster'], definitions);
@@ -310,9 +312,9 @@ test('Mining details keep the template order, example, and direct destinations',
         'home.mining.moreAfk', '/cards?f=or', pickaxes
     ]);
     assert.match(guide, /80 \+ 25% × 80 = 100/);
-    assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" d="([^"]+)"/g)].map(([, path]) => path),
-        ['M5 50H315', 'M5 20H315']);
-    assert.equal((guide.match(/class="is-sufficient"/g) ?? []).length, 5);
+    assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" style="--hit-y:([\d.]+)%"/g)].map(([, y]) => Math.round(Number(y) * 1e4) / 1e4),
+        [39.6825, 22.2222]);
+    assert.equal((guide.match(/class="home-detail-hit-bar is-sufficient"/g) ?? []).length, 5);
     assert.doesNotMatch(mining + guide, /href="\/tools/);
     for (const locale of [en, ru]) {
         for (const [, label] of guide.matchAll(/data-i18n-aria-label="([^"]+)"/g)) {
@@ -332,9 +334,9 @@ test('Woodcutting entries keep the template order, sprites, charts, and filtered
     assert.match(mechanic, /home.woodcutting.intro[\s\S]*\/cards\?f=tr[\s\S]*home.woodcutting.toolCopy[\s\S]*is=axe[\s\S]*ui-guide-pair[\s\S]*home.woodcutting.initialAfk[\s\S]*#mw[\s\S]*home.woodcutting.processingCopy[\s\S]*\/items\?m=sm[\s\S]*home.woodcutting.efficiency[\s\S]*home.woodcutting.rewards[\s\S]*stat:woodcutting_experience/);
     assert.match(guide, /home.woodcutting.morePower[\s\S]*home.woodcutting.moreSpeed[\s\S]*stat:woodcutting_multiloot[\s\S]*stat:drop_quantity[\s\S]*home.woodcutting.moreAfk[\s\S]*\/cards\?f=tr[\s\S]*is=axe/);
     assert.match(guide, /80 \+ 25% × 80 = 100/);
-    assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" d="([^"]+)"/g)].map(([, path]) => path),
-        ['M5 50H315', 'M5 20H315']);
-    assert.equal((guide.match(/class="is-sufficient"/g) ?? []).length, 5);
+    assert.deepEqual([...guide.matchAll(/class="home-detail-threshold" style="--hit-y:([\d.]+)%"/g)].map(([, y]) => Math.round(Number(y) * 1e4) / 1e4),
+        [39.6825, 22.2222]);
+    assert.equal((guide.match(/class="home-detail-hit-bar is-sufficient"/g) ?? []).length, 5);
     for (const sprite of ['copper_axe', 'woodcutting_speed', 'woodcutting_multiloot', 'woodcutting_offline_gains']) {
         assert.ok(guide.includes(`/${sprite}.png`), sprite);
     }

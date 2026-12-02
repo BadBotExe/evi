@@ -138,19 +138,16 @@ export function createOptimizeCampVisuals({
         </div>`).join('')
     ]));
 
-    const idleStorage = () => renderDiagramCanvas(`<svg width="100%" height="28" role="img" aria-label="${escapeMarkup(t(keyFor('eightHoursDescription')))}">
-            <rect width="100%" height="100%" rx="5" fill="var(--diagram-critical-fill)"/>
-            <svg width="33.333%" height="100%" fill="var(--guide-positive)">
-                <rect width="100%" height="100%" rx="5"/>
-                <rect x="50%" width="50%" height="100%"/>
-            </svg>
-            <text x="16.667%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--diagram-positive-text)" font-size="var(--ui-diagram-text-size)">${escapeMarkup(t(keyFor('production')))}</text>
-            <text x="66.667%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--diagram-critical-text)" font-size="var(--ui-diagram-text-size)">${escapeMarkup(t(keyFor('idle')))}</text>
-        </svg>`);
-    const continuousStorage = () => renderDiagramCanvas(`<svg width="100%" height="28" role="img" aria-label="${escapeMarkup(t(keyFor('continuous')))}">
-            <rect width="100%" height="100%" rx="5" fill="var(--guide-positive)"/>
-            <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="var(--diagram-positive-text)" font-size="var(--ui-diagram-text-size)">${escapeMarkup(t(keyFor('continuous')))}</text>
-        </svg>`);
+    function storageTimeline(description, segments) {
+        return renderDiagramCanvas(`<div class="ui-diagram-timeline" role="img"
+            aria-label="${escapeMarkup(t(keyFor(description)))}">${segments.map(([label, tone, fraction]) =>
+            `<span aria-hidden="true" class="ui-diagram-timeline-${tone}" style="flex: ${fraction}">${escapeMarkup(t(keyFor(label)))}</span>`
+        ).join('')}</div>`);
+    }
+    const idleStorage = () => storageTimeline('eightHoursDescription', [
+        ['production', 'positive', 1], ['idle', 'critical', 2]
+    ]);
+    const continuousStorage = () => storageTimeline('continuous', [['continuous', 'positive', 1]]);
 
     return {
         performanceArrow: () => renderDiagramArrow('rising'),

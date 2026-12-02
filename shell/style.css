@@ -1006,10 +1006,6 @@
     font: var(--ui-guide-heading);
 }
 
-.home-detail-hit-example dd {
-    font: var(--ui-guide-value);
-}
-
 :is(.home-goal-stats, .home-overlay-stats, .home-link-note,
     .home-detail-hit-example dt, .home-detail-threshold-legend, .home-detail-hit-chart text,
     .home-detail-frequency-label),
@@ -1043,7 +1039,6 @@
 
 .home-detail-hit-example dd {
     margin: 0;
-    font-weight: 600;
 }
 
 .home-detail-hit-example dt,
@@ -1056,22 +1051,29 @@
 }
 
 .home-detail-hit-chart {
-    display: block;
-    width: 100%;
-    height: auto;
+    position: relative;
+    aspect-ratio: 320 / var(--hit-chart-height);
 }
 
-.home-detail-hit-chart rect {
-    fill: var(--hint);
+.home-detail-hit-bar {
+    position: absolute;
+    inset-inline-start: var(--hit-x);
+    inset-block-start: var(--hit-y);
+    inline-size: 14.375%;
+    block-size: var(--hit-height);
+    border-radius: 3px;
+    background: var(--hint);
 }
 
-.home-detail-hit-chart rect.is-sufficient {
-    fill: var(--guide-positive);
+.home-detail-hit-bar.is-sufficient {
+    background: var(--guide-positive);
 }
 
 .home-detail-threshold {
-    stroke: var(--gold-lt);
-    stroke-dasharray: 5 4;
+    position: absolute;
+    inset-inline: 1.5625%;
+    inset-block-start: var(--hit-y);
+    border-block-start: 1px dashed var(--gold-lt);
 }
 
 .home-detail-threshold-legend {
@@ -1222,23 +1224,39 @@
 }
 
 .home-class-branch,
-.home-class-tile svg:not(.ui-guide-sprite) {
+.home-class-location {
     display: block;
     width: 100%;
     height: auto;
 }
 
 .home-class-branch {
+    --diagram-geometry-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 30%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M150 0V10H50V25 M150 10V25 M150 10H250V25 M46 21L50 27L54 21 M146 21L150 27L154 21 M246 21L250 27L254 21%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.5%22/%3E%3C/svg%3E");
     height: 40px;
     color: var(--diagram-muted);
 }
 
-.home-class-tile svg:not(.ui-guide-sprite) rect {
-    fill: #8b95a8;
+.home-class-location {
+    position: relative;
+    aspect-ratio: 120 / 80;
 }
 
-.home-class-tile svg:not(.ui-guide-sprite) circle {
-    fill: var(--guide-critical);
+.home-class-location > span {
+    position: absolute;
+    inset-inline-start: var(--location-x);
+    inset-block-start: var(--location-y);
+    inline-size: var(--location-width);
+    block-size: var(--location-height);
+}
+
+.home-class-platform {
+    border-radius: 2px;
+    background: var(--hint);
+}
+
+.home-class-location-dot {
+    border-radius: 50%;
+    background: var(--guide-critical);
 }
 
 .home-class-warrior {
@@ -1316,11 +1334,36 @@
     text-align: center;
 }
 
-.home-curio-pedestal svg {
-    display: block;
-    width: 100%;
-    max-width: 80px;
-    margin: auto;
+.home-curio-pedestal-art {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: 80px;
+    aspect-ratio: 48 / 54;
+    margin-inline: auto;
+}
+
+.home-curio-pedestal-art::before,
+.home-curio-pedestal-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.home-curio-pedestal-art::before {
+    background: color-mix(in srgb, var(--tool-link-accent) 25%, transparent);
+    clip-path: polygon(50% 5.56%, 75% 27.78%, 50% 53.70%, 25% 27.78%);
+}
+
+.home-curio-pedestal-art::after {
+    background: var(--hint);
+    clip-path: polygon(16.67% 61.11%, 83.33% 61.11%, 83.33% 70.37%, 68.75% 70.37%, 68.75% 85.19%, 83.33% 85.19%, 83.33% 94.44%, 16.67% 94.44%, 16.67% 85.19%, 31.25% 85.19%, 31.25% 70.37%, 16.67% 70.37%);
+}
+
+.home-curio-pedestal-sprite {
+    position: absolute;
+    inset-block-start: 9.26%;
+    inset-inline-start: 50%;
+    translate: -50% 0;
 }
 
 @media (max-width: 480px) {
@@ -1452,9 +1495,15 @@
 }
 
 .home-pets-icon,
-.home-pets-tiers + svg {
+.home-pets-tier-arrow {
     flex: none;
     color: var(--pet-accent);
+}
+
+.home-pets-tier-arrow {
+    --diagram-geometry-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 18%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M5 5H288L298 9 288 13H5Z%22 fill=%22black%22 stroke=%22none%22 stroke-width=%221%22/%3E%3C/svg%3E");
+    inline-size: 100%;
+    aspect-ratio: 300 / 18;
 }
 
 .home-pets-tiers {
@@ -1474,13 +1523,19 @@
 }
 
 .home-pets-cycle {
-    display: block;
-    width: 100%;
-    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 94fr 18fr) 94fr;
+    align-items: center;
+    justify-items: center;
+    aspect-ratio: 320 / 68;
+    padding-inline: 0.3125%;
 }
 
-.home-pets-cycle rect {
-    fill: var(--pet-cell);
+.home-pets-cycle-panel {
+    inline-size: 100%;
+    block-size: 88.2353%;
+    border-radius: 6px;
+    background: var(--pet-cell);
 }
 
 .home-pets-service + .home-pets-service {
@@ -2301,6 +2356,10 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
     }
 
     .home-hourglass-production-trend {
+        --diagram-geometry-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22506 76 94 58%22%3E%3Cpath d=%22M510 130v-48m0 48h85m-75-12 22-20 18 7 28-29%22 fill=%22none%22 stroke=%22black%22 stroke-width=%223%22/%3E%3C/svg%3E");
+        inline-size: 72px;
+        block-size: 44px;
+        color: var(--guide-positive);
         justify-self: center;
     }
 }
@@ -2440,7 +2499,6 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
 
 .home-fish-goal-amount {
     display: block;
-    font: var(--ui-guide-value);
 }
 
 .home-fish-goal-bonuses .home-fishing-accent {
@@ -2448,7 +2506,6 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
 }
 
 .home-fishing-value {
-    font: var(--ui-guide-value);
     text-align: center;
 }
 
@@ -2491,7 +2548,7 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
     margin-inline: auto;
 }
 
-.home-fishing-chart > svg {
+.home-fishing-chart > :is(svg, canvas) {
     display: block;
     inline-size: 100%;
 }
@@ -2510,10 +2567,6 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
 .home-fishing-trophy-label {
     --diagram-label-max-width: calc(43.75% - 4px);
     transform: translate(-50%, -50%);
-}
-
-.home-fishing-chart-label {
-    font-size: 1rem;
 }
 
 @media (max-width: 480px) {
@@ -2545,6 +2598,8 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
 }
 
 .home-fishing-branch-arrow {
+    --diagram-geometry-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 42 100%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M2 50H18V25H38 M18 50V75H38 M32 19L38 25L32 31 M32 69L38 75L32 81%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E");
+    color: var(--muted);
     flex: none;
     align-self: stretch;
     inline-size: 42px;

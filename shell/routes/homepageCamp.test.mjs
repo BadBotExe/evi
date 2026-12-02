@@ -28,7 +28,7 @@ test('Camp opens from its mechanics card and preserves the template section and 
         '/bonuses?v=b&b=ccat&c=w', reference, reference, reference + '&is=cpstore', '/tools?x=c'
     ]);
     assert.equal((markup.match(/class="ui-contextual-link"/g) ?? []).length, 14);
-    assert.match(markup, /class="ui-calculator-link" href="\/tools\?x=c" data-shell-link><svg\b/);
+    assert.match(markup, /class="ui-calculator-link" href="\/tools\?x=c" data-shell-link><span class="ui-guide-icon" data-guide-icon="calculator"/);
 });
 
 test('Camp diagrams keep the independent constraints, valid sprites, and unlocked slot counts in both locales', () => {
@@ -92,7 +92,7 @@ test('Camp building effects use the optimization guide arrows and text spacing i
         setLocale(locale);
         try {
             const guide = renderHomepageDetailMarkup(homepageDetails['optimize-camp'], []);
-            const marker = guide.match(/<svg\b[^>]*data-arrow="up"[^>]*>[\s\S]*?<\/svg>(?=<span data-i18n="home\.optimizeCamp\.buildingLevel")/)?.[0];
+            const marker = guide.match(/<span\b[^>]*data-guide-icon="arrow-up"[^>]*><\/span>(?=<span data-i18n="home\.optimizeCamp\.buildingLevel")/)?.[0];
             assert.ok(marker);
 
             const table = render().match(/<table class="ui-comparison-table ui-comparison-table-mobile-compact home-camp-effect">([\s\S]*?)<\/table>/)?.[1];
@@ -119,16 +119,15 @@ test('Camp flow and assignment arrows reuse the optimization guide arrow in both
         setLocale(locale);
         try {
             const guide = renderHomepageDetailMarkup(homepageDetails['optimize-camp'], []);
-            const rightArrowPattern = /<svg\b[^>]*data-arrow="right"[^>]*><path[^>]*\/><\/svg>/g;
+            const rightArrowPattern = /<span\b[^>]*data-guide-icon="arrow-right"[^>]*><\/span>/g;
             const rightArrow = guide.match(rightArrowPattern)?.[0];
             assert.ok(rightArrow);
             const downArrow = rightArrow
                 .replace('ui-diagram-arrow-right', 'ui-diagram-arrow-down')
-                .replace('data-arrow="right"', 'data-arrow="down"')
-                .replace('/></svg>', ' transform="rotate(90 6 5)"/></svg>');
+                .replace('data-guide-icon="arrow-right"', 'data-guide-icon="arrow-down"');
             const markup = render();
             assert.deepEqual(markup.match(rightArrowPattern), Array(4).fill(rightArrow));
-            const assignments = [...markup.matchAll(/camp-cat-[a-z]+\.png(?:\?v=[a-f0-9]+)?"[^>]*>(<svg\b[^>]*data-arrow="down"[^>]*><path[^>]*\/><\/svg>)<img[^>]*materials\/act1\//g)];
+            const assignments = [...markup.matchAll(/camp-cat-[a-z]+\.png(?:\?v=[a-f0-9]+)?"[^>]*>(<span\b[^>]*data-guide-icon="arrow-down"[^>]*><\/span>)<img[^>]*materials\/act1\//g)];
             assert.deepEqual(assignments.map(([, arrow]) => arrow), Array(6).fill(downArrow));
         } finally {
             setLocale('en');

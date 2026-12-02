@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setLocale, t, translateLabel } from '../../i18n/locale.js';
 import { CAMP } from '../../tools/lib/campData.js';
@@ -67,7 +67,7 @@ test('Optimize Camp uses game sprites, localized comparisons, and the calculator
 
 test('Optimize Camp preserves the template heading marks, factor rows, recruitment chain, and calculator graphic', () => {
     const markup = render();
-    assert.match(markup, /<h3 class="ui-guide-heading"><span><svg[^>]*data-arrow="rising"[^>]*stroke="var\(--guide-positive\)"[\s\S]*?<\/svg> <span data-i18n="home\.optimizeCamp\.performance"/);
+    assert.match(markup, /<h3 class="ui-guide-heading"><span><span class="[^"]*ui-diagram-arrow-rising ui-guide-positive" data-guide-icon="arrow-rising"[^>]*><\/span> <span data-i18n="home\.optimizeCamp\.performance"/);
     assert.match(markup, /<h3 class="ui-guide-heading"><span><img class="ui-guide-sprite ui-guide-sprite-mini" src="[^"]*camp-cat-[^"]+" alt=""(?: data-guide-art style="[^"]+")?> <span data-i18n="home\.optimizeCamp\.recruitment"/);
     const performance = markup.split('home.optimizeCamp.performance')[1].split('home.optimizeCamp.recruitment')[0];
     const factors = [...performance.matchAll(/class="ui-guide-panel ui-surface-pad-sm">([\s\S]*?<\/p>)\s*<\/div>/g)];
@@ -77,25 +77,27 @@ test('Optimize Camp preserves the template heading marks, factor rows, recruitme
     ]);
     for (const [, panel] of factors) {
         assert.match(panel, /<b><img class="ui-guide-sprite ui-guide-sprite-mini" src="[^"]+" alt=""(?: data-guide-art style="[^"]+")?>[\s\S]*?<\/b><hr class="ui-guide-divider" style="margin-block: \.5em">/);
-        assert.equal([...panel.matchAll(/<p style="margin-block: 1em"><svg width="12" height="10"[^>]*data-arrow="up"[^>]*margin-inline-end: 4\.125px"[^>]*stroke="var\(--guide-positive\)" stroke-width="2"[\s\S]*?<\/svg><span data-i18n=/g)].length, 3);
+        assert.equal([...panel.matchAll(/<p style="margin-block: 1em"><span class="[^"]*ui-diagram-arrow-up ui-guide-positive ui-diagram-arrow-spaced" data-guide-icon="arrow-up"[^>]*><\/span><span data-i18n=/g)].length, 3);
         assert.doesNotMatch(panel, /↑/);
     }
     const chain = markup.split('home.optimizeCamp.hallCopy')[1].split('home.optimizeCamp.hallLink')[0];
     assert.match(chain, /hall\.png[\s\S]*home\.optimizeCamp\.hallStep[\s\S]*tavern\.png[\s\S]*home\.optimizeCamp\.tavernStep[\s\S]*camp-cat-[\s\S]*home\.optimizeCamp\.catsStep/);
-    assert.equal([...chain.matchAll(/data-arrow="right"[^>]*stroke="var\(--tool-link-accent\)" stroke-width="1\.5"/g)].length, 2);
+    assert.equal([...chain.matchAll(/ui-diagram-arrow-right ui-guide-gold" data-guide-icon="arrow-right"/g)].length, 2);
     assert.doesNotMatch(chain, /→/);
-    assert.match(markup, /<a class="ui-calculator-link" href="\/tools\?x=c" data-shell-link><svg\b[^>]*aria-hidden="true"/);
+    assert.match(markup, /<a class="ui-calculator-link" href="\/tools\?x=c" data-shell-link><span class="ui-guide-icon" data-guide-icon="calculator" aria-hidden="true"/);
 });
 
 test('Storehouse shows one third production, two thirds idle, and continuous production', () => {
     const markup = render();
-    const bars = [...markup.matchAll(/<svg width="100%" height="28" role="img"[\s\S]*?<\/svg>(?:[\s\S]*?<\/svg>)?/g)];
+    const bars = [...markup.matchAll(/<div class="ui-diagram-timeline" role="img"[\s\S]*?<\/div>/g)];
     assert.equal(bars.length, 2);
-    assert.match(bars[0][0], /fill="var\(--diagram-critical-fill\)"[\s\S]*<svg width="33\.333%" height="100%" fill="var\(--guide-positive\)">/);
-    assert.match(bars[1][0], /<rect width="100%" height="100%" rx="5" fill="var\(--guide-positive\)"/);
+    assert.match(bars[0][0], /ui-diagram-timeline-positive" style="flex: 1"[^>]*>[^<]+<\/span><span[^>]+ui-diagram-timeline-critical" style="flex: 2"/);
+    assert.match(bars[1][0], /ui-diagram-timeline-positive" style="flex: 1"[^>]*>[^<]+<\/span>\s*<\/div>/);
     assert.doesNotMatch(bars[1][0], /var\(--diagram-critical-fill\)/);
-    const labels = [...markup.matchAll(/<text [^>]*font-size="([^"]+)"/g)].map(([, size]) => size);
-    assert.deepEqual(labels, Array(3).fill('var(--ui-diagram-text-size)'));
+    const labels = bars.flatMap(([bar]) => [...bar.matchAll(/<span[^>]+>([^<]+)<\/span>/g)].map(([, label]) => label));
+    assert.deepEqual(labels, ['Production', 'Idle', 'Continuous production']);
+    const styles = readFileSync(new URL('../ui/surfaces.css', import.meta.url), 'utf8');
+    assert.match(styles, /\.ui-diagram-timeline\s*\{[^}]*font: var\(--ui-guide-body\)/);
 });
 
 test('Both cat comparisons keep their three equally sized cells in a single row', () => {

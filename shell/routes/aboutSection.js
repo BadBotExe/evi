@@ -1,8 +1,9 @@
+import { paintGuidePlots } from '../ui/guidePlots.js';
 import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=dc6073636b';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=cb138a904c';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=d86dccc1c3';
-import { getGuideCardIconSource, getGuideSpriteFit, renderGuideVector } from '../ui/guideIcons.js?v=e923f7917b';
+import { createGuideAtlasSprite, getGuideCardIconSource, getGuideSpriteFit, renderGuideIcon } from '../ui/guideIcons.js?v=e923f7917b';
 import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=04647895e7';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=620a651819', import.meta.url);
@@ -47,7 +48,7 @@ function labelMarkup({ label, displayLabel, localized = false }, tag = 'span') {
     const escaped = escapeMarkup(label);
     const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
     const copy = localized ? t(label) : engineering ? engineeringMessage(label)
-        : label.startsWith('home.difficulties.') || label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
+        : label.startsWith('home.loneWolf.') || label.startsWith('home.difficulties.') || label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
         : label.startsWith('home.bonfire.') ? bonfireMessage(label)
             : label.startsWith('item:') || ['display:Engineer', 'display:Runes'].includes(label) ? gameTerm(...label.split(':'))
                 : '';
@@ -242,7 +243,7 @@ export async function enhanceHomepageAtlasImages(root, { manifest, createAssetNo
         if (!image.parentNode) return;
 
         const alt = image.alt ?? '';
-        const sprite = createAssetNode(asset, alt, embedded ? '' : image.className);
+        const sprite = createAssetNode(asset, alt, embedded ? '' : image.className, image.ownerDocument);
         sprite.setAttribute('data-home-atlas', '');
         if (!alt) sprite.setAttribute('aria-hidden', 'true');
         if (embedded) {
@@ -264,11 +265,8 @@ function createHomepageAtlasResources() {
         if (!preloads.has(url)) preloads.set(url, loadSprite(url));
         return preloads.get(url);
     }
-    return Promise.all([
-        readHomepageData(atlasUrl).catch(() => null),
-        import('../../smith/module.js?v=9fa8fad7d3').catch(() => ({}))
-    ]).then(([manifest, { createAssetNode }]) => ({
-        manifest: createAssetNode ? manifest : null, createAssetNode, preload
+    return readHomepageData(atlasUrl).catch(() => null).then(manifest => ({
+        manifest, createAssetNode: createGuideAtlasSprite, preload
     }));
 }
 
@@ -329,12 +327,12 @@ const detailSprites = {
     fishingAfk: '/bonuses/images/progression/fishing_offline.png?v=05acbdb3f2'
 };
 
-function renderCalculatorIcon(attributes = '') {
-    return renderGuideVector('calculator', attributes);
+function renderCalculatorIcon(classes = '') {
+    return renderGuideIcon('calculator', classes);
 }
 
 function renderDetailIcon(icon) {
-    if (icon === 'calculator') return renderCalculatorIcon(' class="home-detail-icon"');
+    if (icon === 'calculator') return renderCalculatorIcon('ui-guide-icon-heading home-detail-icon');
     const src = detailSprites[icon];
     return `<img class="home-detail-icon" src="${src}" alt=""${guideArtAttributes(src)}>`;
 }
@@ -342,8 +340,7 @@ function renderDetailIcon(icon) {
 function renderDetailChecks(checks) {
     return `<div class="home-detail-checks">${checks.map(([label, positive], index) => `
         <div${index === 0 ? ' class="ui-guide-divider ui-guide-divider-before"' : ''}>
-            <svg class="ui-guide-inline-icon ${positive ? 'ui-guide-positive' : 'ui-guide-critical'}" viewBox="0 0 16 16" aria-hidden="true"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${positive ? 'M3 8l3 3 7-7' : 'M4 4l8 8m0-8-8 8'}"/></svg>
+            ${renderGuideIcon(positive ? 'check' : 'cross', positive ? 'ui-guide-positive' : 'ui-guide-critical')}
             ${labelMarkup({ label })}
         </div>`).join('')}</div>`;
 }
@@ -363,32 +360,14 @@ function renderGuideSprite(src, variant, alt = '') {
     return `<img class="ui-guide-sprite${sizeClass}" src="${escapeMarkup(src)}" alt="${escapeMarkup(alt)}"${guideArtAttributes(src)}>`;
 }
 
-const diagramArrowGraphics = {
-    guide: {
-        width: 12, height: 10,
-        paths: { up: 'M6 8V2m-3 3 3-3 3 3', right: 'M2 5h8M7 2l3 3-3 3', rising: 'm3 8 6-6M5 2h4v4' }
-    },
-    rune: { width: 14, height: 12, paths: { right: 'M1 6h11m-4-4 4 4-4 4' } }
-};
-
-const diagramArrowFits = {
-    guide: { up: [1.5, 0], right: [12 / 9.5, 0], rising: [1.5, 0] },
-    rune: { right: [14 / 12.5, 50 / 14] }
-};
-
-function renderDiagramArrow(direction, { graphic = 'guide', color, spaced = false, position } = {}) {
-    const { width, height, paths } = diagramArrowGraphics[graphic];
-    const shape = direction === 'down' ? 'right' : direction;
-    const [scale, offset] = diagramArrowFits[graphic][shape];
-    const rotation = direction === 'down' ? ` transform="rotate(90 ${width / 2} ${height / 2})"` : '';
-    const spacing = spaced ? ';margin-inline-end: 4.125px' : '';
-    const placement = position
-        ? ` x="${position.x - width / 2}" y="${position.y - height / 2}"`
-        : ` class="ui-diagram-arrow ui-diagram-arrow-${direction}"`;
-    const fit = position ? '' : guideArtStyle({ scale, x: offset, y: 0 }, spacing);
-    const strokeColor = color ?? (shape === 'right' ? 'var(--tool-link-accent)' : 'var(--guide-positive)');
-    const strokeWidth = shape === 'right' ? '1.5' : '2';
-    return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"${placement} aria-hidden="true" focusable="false" data-arrow="${direction}"${fit} fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[shape]}"${rotation}/></svg>`;
+function renderDiagramArrow(direction, { graphic = 'guide', color, spaced = false } = {}) {
+    const tone = color === 'currentColor' ? 'ui-diagram-arrow-inherit'
+        : color === 'var(--diagram-muted)' ? 'ui-guide-muted'
+            : direction === 'up' || direction === 'rising' ? 'ui-guide-positive' : 'ui-guide-gold';
+    const name = graphic === 'rune' ? 'rune-arrow' : 'arrow-' + direction;
+    const classes = ['ui-diagram-arrow', 'ui-diagram-arrow-' + direction, tone];
+    if (spaced) classes.push('ui-diagram-arrow-spaced');
+    return renderGuideIcon(name, classes.join(' '));
 }
 
 function renderDiagramFlow(steps, { classes = '', separator = '' } = {}) {
@@ -404,13 +383,13 @@ function renderDetailHeading(label, icon, {
     content = labelMarkup({ label, localized }), subheading = false, inline = false
 } = {}) {
     const graphic = image ?? (vector
-        ? `<span class="ui-guide-heading-symbol" aria-hidden="true">${renderGuideVector(vector)}</span>`
+        ? renderGuideIcon(vector, 'ui-guide-icon-heading ui-guide-heading-symbol')
         : icon ? renderDetailIcon(icon) : '');
     const body = inline ? `<span>${graphic}${graphic ? ' ' : ''}${content}</span>` : graphic + content;
     return `<${tag} class="ui-guide-heading${subheading ? ' ui-guide-subheading' : ''}">${body}</${tag}>`;
 }
 
-function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel-flow', definitions, failed } = {}) {
+function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel-flow', definitions, failed, bonusRows } = {}) {
     if (typeof content === 'string') {
         return `<${tag} class="ui-guide-panel ${classes}">${content}</${tag}>`;
     }
@@ -418,12 +397,13 @@ function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel
     const detail = content;
     const context = {
         sectionStack: detail.sectionStack,
+        bonusRows,
         stackComparisonOnMobile: detail.title === 'display:Mining' || detail.stackComparisonOnMobile,
         visuals: guideVisuals
     };
     if (detail.visuals) {
         context.visuals = detail.visuals({
-            labelMarkup, renderGuideSprite, renderDiagramArrow, renderDiagramFlow, renderDiagramStep, renderDiagramCanvas, renderDiagramLabel, renderGuideVector, escapeMarkup
+            labelMarkup, renderGuideSprite, renderDiagramArrow, renderDiagramFlow, renderDiagramStep, renderDiagramCanvas, renderDiagramLabel, renderGuideIcon, escapeMarkup
         });
     }
     const unavailable = failed && detail.showStatsUnavailable !== false
@@ -434,14 +414,16 @@ function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel
 }
 
 function renderDetailComparison(panels, definitions, stackOnMobile) {
-    return `<div class="ui-guide-pair ui-guide-pair-spaced${stackOnMobile ? ' ui-guide-pair-collapse' : ''}">${panels.map(({ heading, paragraph, inline, icon, checks, emphasis, emphasisCopy, resources = [] }) =>
+    return `<div class="ui-guide-pair ui-guide-pair-spaced${stackOnMobile ? ' ui-guide-pair-collapse' : ''}">${panels.map(({ heading, paragraph, inline, icon, checks, emphasis, emphasisCopy, vector, count, tone, resources = [] }) =>
         renderDetailPanel(`
             ${renderDetailHeading(heading, icon)}
-            ${inline ? renderDetailInline(inline, definitions) : labelMarkup({ label: paragraph }, 'p')}
-            ${emphasis ? `<p>${labelMarkup({ label: emphasis }, 'strong')}${emphasisCopy ? ` ${labelMarkup({ label: emphasisCopy })}` : ''}</p>` : ''}
+            ${inline ? renderDetailInline(inline, definitions) : paragraph ? labelMarkup({ label: paragraph }, 'p') : ''}
+            ${vector ? `<div class="ui-guide-icon-tiles ui-guide-icon-tiles-compact${tone ? ' ' + tone : ''}" aria-hidden="true">${Array.from({ length: count },
+                () => renderGuideIcon(vector, 'ui-guide-icon-info')).join('')}</div>` : ''}
+            ${emphasis ? `<p${vector ? ' class="ui-guide-value"' : ''}>${labelMarkup({ label: emphasis }, 'strong')}${emphasisCopy ? ` ${labelMarkup({ label: emphasisCopy })}` : ''}</p>` : ''}
             ${checks ? renderDetailChecks(checks) : ''}
             ${resources.map(link => renderGuideDestination(link)).join('')}
-        `)).join('')}</div>`;
+        `, vector ? { classes: 'ui-guide-panel-flow ui-guide-panel-mobile-compact ui-guide-comparison-summary ui-diagram-centered' } : undefined)).join('')}</div>`;
 }
 
 function renderDetailStat(stat, definitions) {
@@ -523,12 +505,14 @@ function renderHitChart(hits, required, mode, copyPrefix) {
             (online ? renderDiagramLabel(labelMarkup({ label: `home.mining.${name}` }), x, 117 / height * 100,
                 'ui-diagram-label-caption') : '');
     }).join('');
-    return renderDiagramCanvas(`<svg class="home-detail-hit-chart" viewBox="0 0 320 ${height}" role="img"
-            data-i18n-aria-label="${copyPrefix}.${mode}Chart">
-            ${hits.map((power, index) => `<rect x="${20 + index * 78}" y="${baseline - power / 2}"
-                width="46" height="${power / 2}" rx="3" class="${power >= required ? 'is-sufficient' : ''}"/>`).join('')}
-            <path class="home-detail-threshold" d="M5 ${threshold}H315"/>
-        </svg>`, labels, 'home-detail-hit-figure');
+    const bars = hits.map((power, index) => {
+        const tone = power >= required ? ' is-sufficient' : '';
+        return `<span class="home-detail-hit-bar${tone}" style="--hit-x:${(20 + index * 78) / 3.2}%;--hit-y:${(baseline - power / 2) / height * 100}%;--hit-height:${power / 2 / height * 100}%"></span>`;
+    }).join('');
+    return renderDiagramCanvas(`<div class="home-detail-hit-chart" style="--hit-chart-height:${height}" role="img"
+        data-i18n-aria-label="${copyPrefix}.${mode}Chart">
+        ${bars}<span class="home-detail-threshold" style="--hit-y:${threshold / height * 100}%"></span>
+    </div>`, labels, 'home-detail-hit-figure');
 }
 
 function renderHitExample({ required, base, critChance, critical, labels: copyPrefix = 'home.mining' }) {
@@ -540,7 +524,7 @@ function renderHitExample({ required, base, critChance, critical, labels: copyPr
     const common = (key, tag) => labelMarkup({ label: `home.mining.${key}` }, tag);
     return `<div class="home-detail-hit-example">${renderDetailPanel(`
         ${copy('example', 'strong')}
-        <dl>${Object.entries(labels).map(([key, value]) => `<div>${(key === 'critChance' ? copy : common)(key, 'dt')}<dd>${value}</dd></div>`).join('')}</dl>
+        <dl>${Object.entries(labels).map(([key, value]) => `<div>${(key === 'critChance' ? copy : common)(key, 'dt')}<dd class="ui-guide-value">${value}</dd></div>`).join('')}</dl>
         ${copy('online', 'strong')}
         ${renderHitChart(hits, required, 'online', copyPrefix)}
         ${copy('onlineExample', 'p')}
@@ -636,7 +620,29 @@ function wrapGuideContent(content, { tag, classes, style }) {
     return `<${tag}${classes ? ` class="${classes}"` : ''}${style ? ` style="${style}"` : ''}>${content}</${tag}>`;
 }
 
+function renderGuideTable({ headings, rows, bonusSource }, definitions, bonusRows) {
+    const header = headings.map(label => label
+        ? `<th scope="col">${labelMarkup({ label })}</th>`
+        : '<td></td>').join('');
+    const body = bonusSource
+        ? bonusRows?.map(({ bonus, value, unit_type }) => {
+            const formatted = formatVal(value, unitFor(definitions, bonus, unit_type), unit_type);
+            const tone = Number(value) < 0 ? 'ui-guide-critical' : 'ui-guide-positive';
+            const destination = bonusDestination(bonus, definitions);
+            const stat = destination ? renderLink(destination, 'ui-stat-link') : renderDetailStat(bonus, definitions);
+            return `<tr><th scope="row">${stat}</th><td class="${tone}">${escapeMarkup(formatted)}</td></tr>`;
+        }).join('') ?? `<tr><td colspan="${headings.length}" role="status">${labelMarkup({
+            label: bonusRows === null ? 'home.loneWolf.unavailable' : 'home.loneWolf.loading'
+        })}</td></tr>`
+        : rows.map(([label, ...cells]) => `<tr><th scope="row">${labelMarkup({ label })}</th>${
+            cells.map(cell => `<td>${typeof cell === 'number' ? cell : labelMarkup({ label: cell })}</td>`).join('')
+        }</tr>`).join('');
+    return `<table class="ui-comparison-table ui-comparison-table-mobile-compact"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
 function renderDetailLeaf(block, definitions, context) {
+    if (block.table) return renderGuideTable(block.table, definitions, context.bonusRows);
+    if (block.vector) return renderGuideIcon(block.vector, block.classes);
     if (typeof block === 'string') return block;
     if (block.sectionReferences) {
         const content = t(block.sectionReferences).split(/(\{section:\d+:[^{}]+\})/g).map(part => {
@@ -749,11 +755,9 @@ const curioRarities = [
 function renderCurioPedestals() {
     return `<div class="home-curio-pedestals">${curioRarities.map(([, spriteUrl], index) => `
         <div class="home-curio-pedestal ui-surface-panel ui-surface-radius-sm">
-            <svg viewBox="0 0 48 54" aria-hidden="true">
-                <path d="M24 3L36 15 24 29 12 15Z" fill="var(--tool-link-accent)" fill-opacity=".25" stroke="var(--tool-link-accent)"/>
-                <image href="${spriteUrl}" x="14" y="5" width="20" height="20"/>
-                <path d="M8 33H40V38H33V46H40V51H8V46H15V38H8Z" fill="#697386" stroke="#A5ADBA"/>
-            </svg>
+            <div class="home-curio-pedestal-art" aria-hidden="true">
+                <span class="home-curio-pedestal-sprite">${renderGuideSprite(spriteUrl, 'heading')}</span>
+            </div>
             ${index + 1}
         </div>`).join('')}</div>`;
 }
@@ -771,9 +775,7 @@ function renderPetTierProgression() {
         `<div class="ui-guide-cell ui-guide-cell-slim ui-diagram-centered ui-diagram-text home-pets-tier">${petSprite(petDiagramSprite)}${tier} ${index + 1}</div>`);
     return `
         <div class="home-pets-tiers">${cells.join('')}</div>
-        <svg viewBox="0 0 300 18" width="100%" aria-hidden="true">
-            <path d="M5 5H288L298 9 288 13H5Z" fill="currentColor"/>
-        </svg>
+        <span class="ui-diagram-geometry home-pets-tier-arrow" aria-hidden="true"></span>
         <div class="home-pets-ends"><span>${petCopy('minimum')}</span><span>${petCopy('maximum')}</span></div>
     `;
 }
@@ -787,14 +789,11 @@ function renderPetUpgradeCycle() {
         return renderDiagramLabel(`${tier} ${rank}`, x, 27 / 68 * 100, 'ui-diagram-label-accent ui-diagram-label-wide') +
             renderDiagramLabel(`${level} ${xpLevel}`, x, 46 / 68 * 100, 'ui-diagram-label-wide');
     }).join('');
-    return renderDiagramCanvas(`<svg class="home-pets-cycle" viewBox="0 0 320 68" role="img"
-            aria-label="${states.map(([rank, xpLevel]) => `${tier} ${rank}, ${level} ${xpLevel}`).join('; ')}">
-            ${states.map((_, index) => `<g transform="translate(${112 * index})">
-                <rect x="1" y="4" width="94" height="60" rx="6"/>
-            </g>`).join('')}
-            ${states.slice(1).map((_, index) =>
-                renderDiagramArrow('right', { position: { x: 104 + 112 * index, y: 34 } })).join('')}
-        </svg>`, labels, 'home-pets-cycle-figure');
+    const panels = states.map(() => '<span class="home-pets-cycle-panel"></span>');
+    const description = states.map(([rank, xpLevel]) => `${tier} ${rank}, ${level} ${xpLevel}`).join('; ');
+    return renderDiagramCanvas(`<div class="home-pets-cycle" role="img" aria-label="${description}">
+        ${panels.join(renderDiagramArrow('right'))}
+    </div>`, labels, 'home-pets-cycle-figure');
 }
 
 function renderPetFlow() {
@@ -885,18 +884,19 @@ function renderClassSprite(id) {
 }
 
 function renderClassLocation(platforms) {
-    return `<svg viewBox="0 0 120 80" aria-hidden="true">${platforms.map(([x, y, width, height]) => {
+    const bounds = (x, y, width, height) =>
+        `--location-x:${x / 1.2}%;--location-y:${y / 0.8}%;--location-width:${width / 1.2}%;--location-height:${height / 0.8}%`;
+    const segments = platforms.map(([x, y, width, height]) => {
         const positions = width > 50 ? [0.2, 0.5, 0.8] : [0.5];
-        return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2"/>` +
+        return `<span class="home-class-platform" style="${bounds(x, y, width, height)}"></span>` +
             positions.map(position =>
-                `<circle cx="${(x + width * position).toFixed(1)}" cy="${y - 5}" r="4"/>`).join('');
-    }).join('')}</svg>`;
+                `<span class="home-class-location-dot" style="${bounds(x + width * position - 4, y - 9, 8, 8)}"></span>`).join('');
+    });
+    return `<div class="home-class-location" aria-hidden="true">${segments.join('')}</div>`;
 }
 
 function renderClassBranch() {
-    return `<svg class="home-class-branch" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M150 0V10H50V25 M150 10V25 M150 10H250V25 M46 21L50 27L54 21 M146 21L150 27L154 21 M246 21L250 27L254 21" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-        </svg>`;
+    return `<span class="ui-diagram-geometry home-class-branch" aria-hidden="true"></span>`;
 }
 
 const difficultyMultipliers = [
@@ -953,8 +953,8 @@ const guideVisuals = {
     difficultyBars: renderDifficultyBars
 };
 
-export function renderHomepageDetailMarkup(detail, definitions, failed = false) {
-    return renderDetailPanel(detail, { definitions, failed });
+export function renderHomepageDetailMarkup(detail, definitions, failed = false, bonusRows) {
+    return renderDetailPanel(detail, { definitions, failed, bonusRows });
 }
 
 function setOverlayTitle(overlay, title, icon) {
@@ -1064,7 +1064,7 @@ function localizeHomepageMarkup(root) {
 function renderOverlayBody(overlay, entry, definitions, failed, options = {}) {
     const { target = overlay.body, controls, position = true } = options;
     target.innerHTML = stageHomepageImages(controls ?? (entry.detail
-        ? renderHomepageDetailMarkup(entry.detail, definitions, failed)
+        ? renderHomepageDetailMarkup(entry.detail, definitions, failed, entry.bonusRows)
         : renderMechanicsOverlayMarkup(entry.card, definitions, failed)));
     localizeHomepageMarkup(overlay.body);
     if (position) overlay.position();
@@ -1079,7 +1079,7 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
     const { body, panel } = overlay;
     let index = 0;
     panel.classList.add('ui-guide-overlay-sectioned');
-    const overviewLabel = overlay.mobile || settings.homeIcon ? renderGuideVector('home', ' width="16" height="16"') : '';
+    const overviewLabel = overlay.mobile || settings.homeIcon ? renderGuideIcon('home') : '';
     const labels = settings.labels ?? { navigation: 'home.hourglassGuide.navigation',
         previous: 'home.hourglassGuide.previous', next: 'home.hourglassGuide.next' };
     const controls = `
@@ -1211,7 +1211,24 @@ export function bindAboutSection(mount) {
         atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources, { staged: true })).catch(() => {});
     }
 
-    const loadStats = readHomepageData('/bonuses/bonuses.json?v=4d794093b4')
+    const configUrl = '/bonuses/bonuses.json?v=4d794093b4';
+    const loadConfig = readHomepageData(configUrl);
+    const bonusSources = new Map();
+    function loadGuideBonuses(type) {
+        if (!bonusSources.has(type)) {
+            const loading = loadConfig.then(config => {
+                const path = config.source_files.find(source => source.split('?')[0] === `sources/${type}.json`);
+                return readHomepageData(new URL(path, new URL(configUrl, view.location.href)));
+            }).then(data => data.bonuses.flatMap(group => group.bonuses))
+                .catch(() => {
+                    bonusSources.delete(type);
+                    return null;
+                });
+            bonusSources.set(type, loading);
+        }
+        return bonusSources.get(type);
+    }
+    const loadStats = loadConfig
         .then(data => { statDefinitions = data.bonus_types; })
         .catch(() => { failed = true; })
         .then(() => {
@@ -1277,7 +1294,10 @@ export function bindAboutSection(mount) {
                 }
             }
         });
-        const atlasObserver = new view.MutationObserver(() => enhanceAtlasImages(overlay.panel));
+        const atlasObserver = new view.MutationObserver(() => {
+            enhanceAtlasImages(overlay.panel);
+            paintGuidePlots(overlay.panel);
+        });
         atlasObserver.observe(overlay.panel, { childList: true, subtree: true });
         if (entry.detail) overlay.panel.classList.add('ui-guide-document');
         overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
@@ -1286,6 +1306,13 @@ export function bindAboutSection(mount) {
         setOverlayTitle(overlay, title(), icon);
         const sections = entry.sections && bindGuideSections(overlay, entry.sections, icon, homepageGuideNavigation[entry.id]);
         active = { overlay, title, icon, entry, sections };
+        if (entry.card?.bonusSource) {
+            loadGuideBonuses(entry.card.bonusSource).then(rows => {
+                if (active?.entry !== entry) return;
+                entry.bonusRows = rows;
+                renderOverlayBody(overlay, entry, statDefinitions, failed);
+            });
+        }
         function selectGuideSection(index) {
             sections.render(statDefinitions, failed, index);
             updateDetailUrl(entry.id, index);

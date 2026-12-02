@@ -46,14 +46,15 @@ test('Curio detail uses distinct catalog and stat link targets in template order
     assert.ok(links.slice(1).every(match => match[1].includes('ui-contextual-link')));
 });
 
-test('Curio detail renders the supplied SVG geometry and a Curio sprite for each numbered pedestal', () => {
-    const cells = [...render().matchAll(/<div class="home-curio-pedestal [^"]+">([\s\S]*?)<\/svg>\s*(\d)\s*<\/div>/g)];
+test('Curio detail preserves the pedestal proportions and each numbered Curio sprite', () => {
+    const cells = [...render().matchAll(/<div class="home-curio-pedestal [^"]+">([\s\S]*?)<\/div>\s*(\d)\s*<\/div>/g)];
     assert.deepEqual(cells.map(match => Number(match[2])), [1, 2, 3, 4, 5]);
-    for (const [, svg] of cells) {
-        assert.match(svg, /viewBox="0 0 48 54"/);
-        assert.ok(svg.includes('M24 3L36 15 24 29 12 15Z'));
-        assert.ok(svg.includes('M8 33H40V38H33V46H40V51H8V46H15V38H8Z'));
-        const [, sprite] = svg.match(/<image href="(\/items\/images\/curio\/[^"]+)"/);
+    const styles = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+    assert.match(styles, /\.home-curio-pedestal-art\s*\{[^}]*aspect-ratio: 48 \/ 54/);
+    assert.match(styles, /clip-path: polygon\(50% 5\.56%, 75% 27\.78%, 50% 53\.70%, 25% 27\.78%\)/);
+    assert.match(styles, /clip-path: polygon\(16\.67% 61\.11%, 83\.33% 61\.11%,[^;]+31\.25% 70\.37%, 16\.67% 70\.37%\)/);
+    for (const [, artwork] of cells) {
+        const [, sprite] = artwork.match(/<img[^>]+src="(\/items\/images\/curio\/[^"]+)"/);
         assert.ok(items.some(item => typeof item.category === 'string' && item.category.startsWith('curio_') && `/items/${item.icon.split('?')[0]}` === sprite.split('?')[0]));
     }
 });

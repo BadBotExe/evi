@@ -38,7 +38,7 @@ test('Pets detail preserves paired upgrades, diagrams, service rows, and link pl
     assert.ok(links.slice(0, 3).every(match => match[1].includes('ui-contextual-link')));
     assert.equal(links[3][1], 'ui-contextual-link');
     assert.match(markup, /ui-guide-pair ui-guide-pair-tight ui-guide-pair-mobile-tight">[\s\S]*?Leveling up[\s\S]*?Tiering up[\s\S]*?<\/div>/);
-    assert.match(markup, /<svg class="home-pets-cycle"[^>]+aria-label="Tier 1, Level 1; Tier 1, Level 50; Tier 2, Level 1"/);
+    assert.match(markup, /<div class="home-pets-cycle"[^>]+aria-label="Tier 1, Level 1; Tier 1, Level 50; Tier 2, Level 1"/);
     assert.match(markup, /Upgrade cycle/);
     assert.match(markup, /Protecting valuable pets/);
     const flow = markup.match(/class="ui-diagram-flow ui-diagram-flow-centered ui-diagram-flow-wide">([\s\S]*?)<\/section>/)[1];
@@ -53,14 +53,11 @@ test('Pets detail preserves paired upgrades, diagrams, service rows, and link pl
 
 
 test('Pets diagrams share the camp arrow shape and stroke', () => {
-    const arrows = /<svg\b[^>]*data-arrow="right"[^>]*><path[^>]*\/><\/svg>/g;
+    const arrows = /<span class="[^"]*ui-diagram-arrow-right[^"]*" data-guide-icon="arrow-right"[^>]*><\/span>/g;
     const camp = renderHomepageDetailMarkup(homepageDetails.camp, []);
     const campArrow = camp.match(arrows)?.[0];
     assert.ok(campArrow);
 
     const markup = render();
-    const sharedArrow = campArrow.replace(/ class="[^"]+"| data-guide-art style="[^"]+"/g, '');
-    const positionedArrows = [98, 210].map(x =>
-        sharedArrow.replace(' aria-hidden=', ` x="${x}" y="29" aria-hidden=`));
-    assert.deepEqual(markup.match(arrows), [...positionedArrows, campArrow, campArrow]);
+    assert.deepEqual(markup.match(arrows), Array(4).fill(campArrow));
 });

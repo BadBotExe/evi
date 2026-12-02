@@ -1,3 +1,4 @@
+import { renderGuidePlot } from '../ui/guidePlots.js';
 import { gameTerm, t } from '../../i18n/locale.js?v=dc6073636b';
 
 const productionLabel = 'home.hourglassGuide.0.the-two-production-systems-reinforce';
@@ -18,22 +19,21 @@ const productionLabels = [
     [552, 236, true, '', 'home.hourglassGuide.0.next-cycle'],
 ];
 
-export function createHourglassVisuals({ escapeMarkup, renderDiagramArrow, renderDiagramCanvas, renderDiagramLabel, renderGuideVector }) {
+export function createHourglassVisuals({ escapeMarkup, renderDiagramArrow, renderDiagramCanvas, renderDiagramLabel, renderGuideIcon }) {
     function production() {
         const connector = 'var(--diagram-muted)';
         const trendPath = 'M510 130v-48m0 48h85m-75-12 22-20 18 7 28-29';
-        const systems = [2, 192].map(y => `
-            <rect x="2" y="${y}" width="426" height="146" rx="8" fill="var(--bg-comparison-panel)"/>
-            ${[16, 153, 290].map(x => `<rect x="${x}" y="${y + 40}" width="120" height="54" rx="6" fill="var(--bg-guide)"/>`).join('')}`);
-        const graphic = `<svg class="home-hourglass-production-geometry" viewBox="0 0 640 340" aria-hidden="true">
-            ${systems.join('')}
-            <g stroke="${connector}" fill="none" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M138 69h13m-4-4 4 4-4 4 M275 69h13m-4-4 4 4-4 4 M138 259h13m-4-4 4 4-4 4 M275 259h13m-4-4 4 4-4 4"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M215 162v16m-4-12 4-4 4 4m-8 8 4 4 4-4 M432 75h28m-5-5 5 5-5 5 M432 265h28m-5-5 5 5-5 5"/>
-            </g>
-            <rect x="466" y="2" width="172" height="336" rx="8" fill="var(--bg-comparison-panel)"/>
-            <path d="${trendPath}" fill="none" stroke="var(--guide-positive)" stroke-width="3"/>
-        </svg>`;
+        const systems = [2, 192].flatMap(y => [
+            ['rect', '--bg-comparison-panel', '', '', '', '', 2, y, 426, 146, 8],
+            ...[16, 153, 290].map(x => ['rect', '--bg-guide', '', '', '', '', x, y + 40, 120, 54, 6])
+        ]);
+        const graphic = renderGuidePlot(640, 340, [
+            ...systems,
+            ['path', '', '--diagram-muted', 2, '', '', 'M138 69h13m-4-4 4 4-4 4 M275 69h13m-4-4 4 4-4 4 M138 259h13m-4-4 4 4-4 4 M275 259h13m-4-4 4 4-4 4'],
+            ['path', '', '--diagram-muted', 2, '', '', 'M215 162v16m-4-12 4-4 4 4m-8 8 4 4 4-4 M432 75h28m-5-5 5 5-5 5 M432 265h28m-5-5 5 5-5 5'],
+            ['rect', '--bg-comparison-panel', '', '', '', '', 466, 2, 172, 336, 8],
+            ['path', '', '--guide-positive', 3, '', '', trendPath]
+        ], ' class="home-hourglass-production-geometry" aria-hidden="true"');
         const labels = productionLabels.map(([x, y, centered, tone, key], index) => {
             const label = typeof key === 'string' ? t(key) : gameTerm(...key);
             const narrow = index >= 6 && index <= 8 ? 'home-hourglass-production-label-narrow' : '';
@@ -52,14 +52,12 @@ export function createHourglassVisuals({ escapeMarkup, renderDiagramArrow, rende
         const layout = `<div class="home-hourglass-production-layout">
             ${system(0)}
             <div class="home-hourglass-production-exchange home-hourglass-production-connector">
-                <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="${connector}" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h16M7 2l-4 4 4 4m8-8 4 4-4 4"/></svg>
+                ${renderGuideIcon('exchange', 'ui-guide-muted')}
             </div>
             ${system(5)}
             <div class="home-hourglass-production-branch home-hourglass-production-connector">${arrow}</div>
             <div class="home-hourglass-production-outcome ui-surface-panel ui-surface-pad-sm">
-                <svg class="home-hourglass-production-trend home-hourglass-production-connector" width="72" height="44"
-                    viewBox="506 76 94 58" fill="none" stroke="var(--guide-positive)" stroke-width="3"><path d="${trendPath}"/></svg>
+                <span class="ui-diagram-geometry home-hourglass-production-trend home-hourglass-production-connector" aria-hidden="true"></span>
                 <div>${labels[10]} ${labels[11]}</div>
                 <div>${labels[12]} ${labels[13]}</div>
             </div>
@@ -70,8 +68,8 @@ export function createHourglassVisuals({ escapeMarkup, renderDiagramArrow, rende
     }
     return {
         arrow: () => renderDiagramArrow('right'),
-        complete: () => renderGuideVector('check'),
-        improving: () => renderGuideVector('up'),
+        complete: () => renderGuideIcon('check'),
+        improving: () => renderGuideIcon('up'),
         production
     };
 }

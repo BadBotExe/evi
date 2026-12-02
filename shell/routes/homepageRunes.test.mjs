@@ -41,7 +41,7 @@ test('Runes progression and combination chances match the template', () => {
     const rows = [...markup.matchAll(/<div class="home-runes-fusion(?: ui-guide-divider ui-guide-divider-before)?">([\s\S]*?home-runes-sure">100%)/g)];
     assert.equal(rows.length, 3);
     rows.forEach(([, row], index) => {
-        const counts = [...row.matchAll(/home-runes-quantity">([369])<svg[^>]*>[\s\S]*?<\/svg>1<\/strong>/g)];
+        const counts = [...row.matchAll(/home-runes-quantity">([369])<span[^>]*data-guide-icon="rune-arrow"[^>]*><\/span>1<\/strong>/g)];
         assert.deepEqual(counts.map(match => Number(match[1])), [3, index === 0 ? 6 : 9]);
         assert.ok(row.includes(index === 0 ? '50%' : '33%'));
     });

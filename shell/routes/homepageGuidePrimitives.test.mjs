@@ -32,7 +32,7 @@ test('homepage popovers share heading and divider markup in both locales', () =>
         for (const id of ['curio', 'pets', 'runes', 'classes-talents']) {
             const headings = [...render(id).matchAll(headingPattern)];
             assert.equal(headings[0][1], '2', id);
-            assert.match(headings[0][3], /^<span class="ui-guide-heading-symbol" aria-hidden="true">/, id);
+            assert.match(headings[0][3], /^<span class="ui-guide-icon ui-guide-icon-heading ui-guide-heading-symbol" data-guide-icon="[^"]+" aria-hidden="true">/, id);
             for (const [, , attributes] of headings.filter(([, level]) => level === '3')) {
                 assert.match(attributes, /\bui-guide-subheading\b/, id);
             }
@@ -40,7 +40,7 @@ test('homepage popovers share heading and divider markup in both locales', () =>
 
         const optimize = [...render('optimize-camp').matchAll(headingPattern)];
         assert.deepEqual(optimize.map(([, level]) => level), Array(6).fill('3'));
-        assert.deepEqual(optimize.map(([, , , body]) => /<(?:img|svg)\b/.test(body)),
+        assert.deepEqual(optimize.map(([, , , body]) => /<img\b|data-guide-icon=/.test(body)),
             [true, true, false, false, false, false]);
         const hourglass = homepageSections.flatMap(section => section.cards)
             .find(card => card.label === 'home.hourglass');

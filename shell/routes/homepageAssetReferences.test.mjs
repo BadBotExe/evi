@@ -11,7 +11,7 @@ test('Curio pedestals render five statically versionable PNG URLs in order', asy
     const urls = [...source.matchAll(/\['(?:common|uncommon|rare|epic|legendary)', '(\/items\/images\/curio\/[^']+)'\]/g)]
         .map(([, url]) => url);
     const markup = renderHomepageDetailMarkup(homepageDetails.curio, []);
-    const rendered = [...markup.matchAll(/<image href="(\/items\/images\/curio\/[^"]+)"/g)]
+    const rendered = [...markup.matchAll(/<img[^>]+src="(\/items\/images\/curio\/[^"]+)"/g)]
         .map(([, url]) => url);
 
     assert.deepEqual(urls.map(url => url.split('?')[0]), [

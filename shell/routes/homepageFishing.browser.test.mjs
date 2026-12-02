@@ -198,14 +198,24 @@ function expectedAtlasArtwork(source) {
     const asset = atlasSourcePathToImageAsset(atlasManifest, source);
     const url = new URL(asset.url, new URL('/generated/', 'https://homepage.test'));
     assert.match(url.search, /^\?v=[a-f0-9]+$/);
-    return [url.pathname + url.search, String(-asset.x), String(-asset.y),
-        `0 0 ${asset.width} ${asset.height}`];
+    const longest = Math.max(asset.width, asset.height);
+    const offset = (value, size, sheet) => sheet > size ? value / (sheet - size) * 100 : 0;
+    const round = value => Math.round(value * 1000) / 1000;
+    return [url.pathname + url.search, ...[
+        asset.width / longest * 100, asset.height / longest * 100,
+        asset.sheetWidth / asset.width * 100, asset.sheetHeight / asset.height * 100,
+        offset(asset.x, asset.width, asset.sheetWidth), offset(asset.y, asset.height, asset.sheetHeight)
+    ].map(round)];
 }
 
-function atlasArtwork(svg) {
-    const image = svg.querySelector('image');
-    const url = new URL(image.getAttribute('href'), location.href);
-    return [url.pathname + url.search, image.getAttribute('x'), image.getAttribute('y'), svg.getAttribute('viewBox')];
+function atlasArtwork(sprite) {
+    const { style } = sprite.querySelector('.ui-guide-atlas-art');
+    const url = new URL(style.backgroundImage.slice(5, -2), location.href);
+    const round = value => Math.round(parseFloat(value) * 1000) / 1000;
+    return [url.pathname + url.search, ...[
+        style.getPropertyValue('--guide-atlas-width'), style.getPropertyValue('--guide-atlas-height'),
+        ...style.backgroundSize.split(' '), ...style.backgroundPosition.split(' ')
+    ].map(round)];
 }
 
 async function verifyOverview(send, lang) {
@@ -214,7 +224,7 @@ async function verifyOverview(send, lang) {
         'related fishing stat links');
     await until(() => evaluate(send, `document
         .querySelector('.home-fishing-guide [data-home-overlay-detail="catch-more-fish"]')
-        ?.closest('section').querySelectorAll('.ui-guide-pair svg[data-home-atlas]').length >= 2`),
+        ?.closest('section').querySelectorAll('.ui-guide-pair [data-home-atlas]').length >= 2`),
         'fishing mode atlas icons');
     const resources = await evaluate(send, `(() => {
         const article = document.querySelector('.home-fishing-guide');
@@ -227,7 +237,7 @@ async function verifyOverview(send, lang) {
             backlink: backlink.getAttribute('href'),
             lastHeadings: guideSections.slice(-5, -1).map(details),
             formulasLast: Boolean(guideSections.at(-1)?.querySelector('[data-guide-reference="1"]')),
-            modeIcons: [...modes.querySelectorAll('.ui-guide-pair svg[data-home-atlas]')].map(${atlasArtwork}),
+            modeIcons: [...modes.querySelectorAll('.ui-guide-pair [data-home-atlas]')].map(${atlasArtwork}),
             modeHeadings: [...modes.querySelectorAll('.ui-guide-pair h3')].map(heading => heading.textContent.trim()),
             moreFish: backlink.textContent.trim(),
             groups: [...article.querySelectorAll('.home-detail-stat-group')].map(group => [
@@ -288,8 +298,8 @@ async function verifyOverview(send, lang) {
             }),
             focus: {
                 name: focus.getAttribute('aria-label'),
-                viewBox: focus.getAttribute('viewBox'),
-                bars: [...focus.querySelectorAll('rect')].map(bar => Number(bar.getAttribute('height'))),
+                size: [focus.width, focus.height],
+                bars: focus.dataset.guidePlot.split('\\n').map(bar => Number(bar.split('|')[9])),
                 multiloot: focusLabels('.home-fishing-chart-label.ui-guide-positive').map(label => label.textContent),
                 weight: weightLabels.map(label => label.textContent),
                 minutes: minuteLabels.map(label => label.textContent),
@@ -312,7 +322,14 @@ async function verifyOverview(send, lang) {
             rootFontSize: parseFloat(getComputedStyle(document.documentElement).fontSize),
             trophyLabels: [...trophy.parentElement.querySelectorAll('.home-fishing-trophy-label')].map((label, index) => {
                 const text = rect(label);
-                const box = rect(trophy.querySelectorAll('rect')[index]);
+                const [x, y, width, height] = trophy.dataset.guidePlot.split('\\n')[index].split('|').slice(6, 10).map(Number);
+                const bounds = rect(trophy);
+                const box = {
+                    left: bounds.left + x / trophy.width * bounds.width,
+                    right: bounds.left + (x + width) / trophy.width * bounds.width,
+                    top: bounds.top + y / trophy.height * bounds.height,
+                    bottom: bounds.top + (y + height) / trophy.height * bounds.height
+                };
                 return text.left >= box.left && text.right <= box.right && text.top >= box.top && text.bottom <= box.bottom;
             })
         };
@@ -326,7 +343,7 @@ async function verifyOverview(send, lang) {
     assert.deepEqual(overview.trophyLabels, [true, true, true, true]);
     assert.deepEqual(overview.focus, {
         name: lang === 'ru' ? 'Бонусы концентрации при двух навыках' : 'Fishing Focus bonuses with both talents',
-        viewBox: '0 0 350 210',
+        size: [350, 210],
         bars: [1, 19, 38, 57, 76, 95, 114],
         multiloot: ['+0%', '+20%', '+40%', '+60%', '+80%', '+100%', '+120%'],
         weight: ['+0%', '+2%', '+2%', '+2%', '+2%', '+2%', '+2%'],
@@ -404,7 +421,7 @@ async function testFishingGuide(send, url, mobile, lang) {
         assert.deepEqual(await evaluate(send, '[location.hash, history.length]'), ['#fi2', historyLength]);
         assert.deepEqual((await evaluate(send, panelBounds)).map(Math.round), overviewBounds);
         assert.equal(await evaluate(send, element(prev) + '.disabled'), true);
-        assert.equal(await evaluate(send, element(home) + '.querySelectorAll("svg").length'), 1);
+        assert.equal(await evaluate(send, element(home) + '.querySelectorAll("[data-guide-icon=home]").length'), 1);
         assert.equal(await evaluate(send, `(() => {
             const nav = document.querySelector('.ui-guide-overlay-section-nav').getBoundingClientRect();
             const content = ${element(pane)}.getBoundingClientRect();
@@ -617,7 +634,7 @@ async function testFishingGoal(send, url, mobile) {
             document.querySelector('.ui-guide-overlay').getAttribute('aria-label') === ${encodeProtocol(title)} &&
             ${element(goalGuide)}.querySelectorAll('a[href]').length === ${goalLinks.length}`), 'localized goal and resolved links');
 
-        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay-icon svg[data-home-atlas]'))"),
+        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay-icon [data-home-atlas]'))"),
             'fishing goal atlas title icon');
         const guide = await evaluate(send, `(() => {
             const article = ${element(goalGuide)};
@@ -632,7 +649,7 @@ async function testFishingGoal(send, url, mobile) {
                 trophies: [...article.querySelectorAll('.home-fish-goal-trophy strong')].map(node => node.textContent),
                 shares: [...article.querySelectorAll('.home-fish-goal-distribution span')].map(node => node.textContent),
                 bonuses: [...article.querySelectorAll('.home-fish-goal-amount')].map(node => node.textContent),
-                titleIcon: ${atlasArtwork}(panel.querySelector('.ui-guide-overlay-icon svg[data-home-atlas]')),
+                titleIcon: ${atlasArtwork}(panel.querySelector('.ui-guide-overlay-icon [data-home-atlas]')),
                 fullscreen: panel.classList.contains('ui-overlay-fullscreen'),
                 anchored: panel.classList.contains('ui-overlay-anchored'),
                 columns: [
