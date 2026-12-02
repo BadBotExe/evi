@@ -1,5 +1,5 @@
 import { bonusMethods } from './bonuses.js?v=294dee4998';
-import { BonusDataLoader } from './dataLoader.js?v=cbe65e0e5b';
+import { BonusDataLoader } from './dataLoader.js?v=aacb33d4bd';
 import { resourceBreakdownMethods } from './resourceBreakdown.js?v=54fb3306d4';
 import { BonusSourceResolver } from './sourceResolver.js?v=a835a609dd';
 import { optimizeAdditivePair } from '../lib/optimizer.v2.js?v=b72ef6935b';

@@ -1,7 +1,7 @@
 import { clampPopover, formatFixedNumber, makeDraggable, observePopoverResize, positionPopover } from '../bonuses/lib/utils.js?v=cb138a904c';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=6dad18d6f7';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=cec2347a99';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=1ab3ea0a78';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=915c3e2fdc';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=c38b0ceaf9';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=59821b0f37';
@@ -162,7 +162,7 @@ function createItemCard(item, openItem, typeLabel, mechanicBonusLabels, atlasAss
 
 export async function mountCatalog(root, getBonusesApp) {
     const [data, initialBonuses, initialSmith] = await Promise.all([
-        Promise.all(['/items/items.json?v=ac19a0ffc0', '/items/item-sources.json?v=4464cb1c03', '/cards/cards.json?v=b83b430ed3'].map(readJson)),
+        Promise.all(['/items/items.json?v=88c2142911', '/items/item-sources.json?v=ff0ecd5768', '/cards/cards.json?v=b83b430ed3'].map(readJson)),
         getBonusesApp().catch(error => { console.error(error); return null; }),
         loadSmithData().catch(error => { console.error(error); return null; })
     ]);
