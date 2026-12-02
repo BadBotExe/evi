@@ -5,7 +5,7 @@ import Fuse from '../vendor/fuse/7.1.0/fuse.min.mjs';
 import * as engine from './searchEngine.js';
 import { createSearchLoader } from './searchLoader.js';
 
-const manifest = { v: 1, file: 'index.' + 'a'.repeat(64) + '.json' };
+const manifest = { v: 1, file: 'index.json' };
 const index = {
     v: 1, kinds: ['item'], records: [[0, 'gold', 'Gold', 'Золото', '/items?i=g', null, null, null]]
 };
@@ -37,6 +37,20 @@ test('loads nothing until requested and shares the same in-flight and resolved s
     assert.equal(load(), first);
     assert.equal(requests.length, 3);
     assert(requests[2][0].endsWith('/' + manifest.file));
+    assert.deepEqual(requests[2][1], { cache: 'no-cache' });
+});
+
+test('loads a versioned payload URL without discarding its version', async () => {
+    const file = manifest.file + '?v=0123456789';
+    const load = createSearchLoader({
+        fetchImpl(url) {
+            if (url.pathname.endsWith('/manifest.json')) return response({ ...manifest, file });
+            assert.ok(url.href.endsWith('/' + file));
+            return response(index);
+        },
+        loadModules: () => modules
+    });
+    assert.equal((await load()).search('gold')[0].results[0].id, 'gold');
 });
 
 test('retries after a payload failure and refreshes the manifest', async () => {
@@ -75,14 +89,21 @@ test('retries engine module failures with a new import attempt', async () => {
 });
 
 test('rejects invalid manifest paths and unsupported payload versions', async () => {
-    const unsafe = createSearchLoader({
-        fetchImpl(url) {
-            assert(url.pathname.endsWith('/manifest.json'));
-            return response({ v: 1, file: '../other.json' });
-        },
-        loadModules: () => modules
-    });
-    await assert.rejects(unsafe(), /unsupported search index manifest/i);
+    for (const file of [
+        '../other.json', 'https://example.com/' + manifest.file, '/' + manifest.file,
+        'index.' + 'a'.repeat(64) + '.json',
+        manifest.file + '?v=short', manifest.file + '?v=0123456789&extra=1',
+        manifest.file + '?v=0123456789#fragment'
+    ]) {
+        const unsafe = createSearchLoader({
+            fetchImpl(url) {
+                assert(url.pathname.endsWith('/manifest.json'));
+                return response({ v: 1, file });
+            },
+            loadModules: () => modules
+        });
+        await assert.rejects(unsafe(), /unsupported search index manifest/i);
+    }
     const incompatible = createSearchLoader({
         fetchImpl: url => response(url.pathname.endsWith('/manifest.json') ? manifest : { ...index, v: 2 }),
         loadModules: () => modules

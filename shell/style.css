@@ -1,8 +1,8 @@
-@import url('/shell/app-theme.css?v=f0ee6cc68f');
-@import url('/shell/ui/controls.css?v=cacb49208a');
-@import url('/shell/ui/surfaces.css?v=22097fb115');
-@import url('/shell/ui/overlays.css?v=86d306876d');
-@import url('./search/searchPanel.css');
+@import url('/shell/app-theme.css?v=f21acc5d9f');
+@import url('/shell/ui/controls.css?v=6a6fd81906');
+@import url('/shell/ui/surfaces.css?v=fe81af0e33');
+@import url('/shell/ui/overlays.css?v=19a9768f20');
+@import url('./search/searchPanel.css?v=2c3d7c1edb');
 
 :root {
     --sidebar-w: 360px;

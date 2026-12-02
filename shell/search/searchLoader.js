@@ -1,4 +1,4 @@
-const manifestUrl = new URL('../../generated/search/manifest.json', import.meta.url);
+const manifestUrl = new URL('../../generated/search/manifest.json?v=e8af392d81', import.meta.url);
 
 function importAttempt(path, attempt) {
     const url = new URL(path, import.meta.url);
@@ -10,7 +10,7 @@ function importAttempt(path, attempt) {
 
 function loadSearchModules(attempt) {
     return Promise.all([
-        importAttempt('./searchEngine.js', attempt),
+        importAttempt('./searchEngine.js?v=b91d750a92', attempt),
         importAttempt('../vendor/fuse/7.1.0/fuse.min.mjs', attempt)
     ]);
 }
@@ -34,10 +34,10 @@ export function createSearchLoader({
             loadModules(++attempt)
         ]);
         if (manifest?.v !== engine.SEARCH_INDEX_VERSION || typeof manifest.file !== 'string' ||
-            !/^index\.[0-9a-f]{64}\.json$/.test(manifest.file)) {
+            !/^index\.json(?:\?v=[0-9a-f]{10})?$/.test(manifest.file)) {
             throw new Error('Unsupported search index manifest');
         }
-        const index = await fetchJson(fetchImpl, new URL(manifest.file, manifestUrl));
+        const index = await fetchJson(fetchImpl, new URL(manifest.file, manifestUrl), { cache: 'no-cache' });
         return engine.createSearchEngine(index, Fuse);
     }
 

@@ -59,12 +59,12 @@ async function run(width) {
         input.value = value;
         input.dispatchEvent(new view.Event('input', { bubbles: true }));
     };
-    check(!view.performance.getEntriesByName(location.origin + '/generated/search/manifest.json').length, 'index was eager');
+    check(!view.performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/generated/search/manifest.json'), 'index was eager');
     if (width <= 600) {
         const realFetch = view.fetch.bind(view);
         let failed = false;
         view.fetch = (url, options) => {
-            if (!failed && String(url).endsWith('/search/manifest.json')) {
+            if (!failed && new URL(url, view.location.href).pathname.endsWith('/search/manifest.json')) {
                 failed = true;
                 return Promise.reject(new Error('test load error'));
             }
@@ -216,7 +216,7 @@ async function checkHomepageSearch(width) {
             'homepage field lacks the visible Escape hint');
         check(field.placeholder === 'Search items, stats, mechanics and tools…', 'English placeholder');
         check(examples.firstElementChild.textContent === 'Try:', 'English example prefix');
-        check(!view.performance.getEntriesByName(location.origin + '/generated/search/manifest.json').length,
+        check(!view.performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/generated/search/manifest.json'),
             'homepage loaded the search index before interaction');
         const destinations = [
             ['/bonuses?b=caf', '/#mo', '/cards?c=bf', '/cards?c=jo', '/#co'],
@@ -396,7 +396,7 @@ async function checkSearchInput(width) {
         let requests = 0;
         const fetch = view.fetch.bind(view);
         view.fetch = (url, options) => {
-            if (String(url).endsWith('/search/manifest.json')) requests++;
+            if (new URL(url, view.location.href).pathname.endsWith('/search/manifest.json')) requests++;
             return fetch(url, options);
         };
         if (!inline) doc.querySelector('.mobile-header-bar [data-global-search]').click();

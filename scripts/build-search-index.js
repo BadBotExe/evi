@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, openSync, closeSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,8 @@ const origin = 'https://evitania.local';
 const version = 1;
 const kinds = ['item', 'stat', 'monster', 'resource', 'pond', 'card', 'guide', 'tool'];
 const locationTypes = new Set(['zone', 'boss', 'vein', 'tree', 'fishing']);
-const payloadName = /^index\.[0-9a-f]{64}\.json$/;
+const payloadName = 'index.json';
+const legacyPayloadName = /^index\.[0-9a-f]{64}\.json$/;
 
 function readData(path) {
     return JSON.parse(readFileSync(new URL(path, root), 'utf8'));
@@ -248,18 +249,21 @@ function encodeCompact(value) {
 }
 
 export function serializeSearchIndex(index = buildSearchIndex()) {
-    // Keep fingerprinted bytes identical across Git line-ending settings.
     const payload = encodeCompact(index);
-    const hash = createHash('sha256').update(payload, 'utf8').digest('hex');
-    const filename = 'index.' + hash + '.json';
-    return { filename, payload, manifest: encodeCompact({ v: index.v, file: filename }) };
+    return { filename: payloadName, payload, manifest: encodeCompact({ v: index.v, file: payloadName }) };
 }
 
 function publishFile(directory, name, content) {
+    const destination = join(directory, name);
+    try {
+        if (readFileSync(destination, 'utf8') === content) return;
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+    }
     const temporary = join(directory, '.' + randomUUID() + '.tmp');
     writeFileSync(temporary, content, { encoding: 'utf8', flag: 'wx' });
     try {
-        renameSync(temporary, join(directory, name));
+        renameSync(temporary, destination);
     } catch (error) {
         unlinkSync(temporary);
         throw error;
@@ -271,12 +275,12 @@ export function publishSearchIndex(directory, artifact = serializeSearchIndex())
     const lockPath = join(directory, '.publish.lock');
     const lock = openSync(lockPath, 'wx');
     try {
-        assert(payloadName.test(artifact.filename), 'Invalid search payload filename');
+        assert.equal(artifact.filename, payloadName, 'Invalid search payload filename');
         assert.equal(JSON.parse(artifact.manifest).file, artifact.filename);
         publishFile(directory, artifact.filename, artifact.payload);
         publishFile(directory, 'manifest.json', artifact.manifest);
         for (const entry of readdirSync(directory, { withFileTypes: true, encoding: 'utf8' })) {
-            if (entry.isFile() && payloadName.test(entry.name) && entry.name !== artifact.filename) {
+            if (entry.isFile() && legacyPayloadName.test(entry.name)) {
                 unlinkSync(join(directory, entry.name));
             }
         }

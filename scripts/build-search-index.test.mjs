@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, writeFileSync, unlinkSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -58,9 +59,23 @@ test('generation is deterministic and checked-in files match the source data', (
     assert.deepEqual(serializeSearchIndex(), artifact);
     assert.deepEqual(JSON.parse(artifact.payload), index);
     const directory = new URL('../generated/search/', import.meta.url);
-    assert.equal(readFileSync(new URL('manifest.json', directory), 'utf8'), artifact.manifest);
-    assert.equal(readFileSync(new URL(artifact.filename, directory), 'utf8'), artifact.payload);
-    assert.deepEqual(readdirSync(directory, { encoding: 'utf8' }).sort(), [artifact.filename, 'manifest.json']);
+    const publishedManifest = readFileSync(new URL('manifest.json', directory), 'utf8');
+    const { v, file } = JSON.parse(publishedManifest);
+    const reference = /^index\.json(?:\?v=([0-9a-f]{10}))?$/.exec(file);
+    assert.ok(reference, 'Manifest points to the local index.json');
+    assert.equal(v, index.v);
+
+    const publishedUrl = new URL(file, directory);
+    const filename = publishedUrl.pathname.split('/').at(-1);
+    assert.equal(filename, artifact.filename);
+    const payload = readFileSync(publishedUrl, 'utf8');
+    assert.equal(payload, artifact.payload);
+    if (reference[1]) {
+        assert.equal(reference[1], createHash('sha1').update(payload, 'utf8').digest('hex').slice(0, 10));
+    } else {
+        assert.equal(publishedManifest, artifact.manifest);
+    }
+    assert.deepEqual(readdirSync(directory, { encoding: 'utf8' }).sort(), [filename, 'manifest.json']);
 });
 
 test('publication retains a valid manifest on payload failure and cleans only obsolete payloads', () => {
@@ -69,18 +84,28 @@ test('publication retains a valid manifest on payload failure and cleans only ob
     const next = serializeSearchIndex({ ...index, records: index.records.slice(1) });
     const blockedPath = join(directory, next.filename);
     const manifestPath = join(directory, 'manifest.json');
+    const legacy = 'index.' + 'a'.repeat(64) + '.json';
+    const legacyPath = join(directory, legacy);
+    const legacyManifest = first.manifest.replace(first.filename, legacy);
     try {
-        publishSearchIndex(directory, first);
+        writeFileSync(legacyPath, first.payload, { encoding: 'utf8' });
+        writeFileSync(manifestPath, legacyManifest, { encoding: 'utf8' });
         writeFileSync(join(directory, 'notes.json'), '{}', { encoding: 'utf8' });
         mkdirSync(blockedPath);
         assert.throws(() => publishSearchIndex(directory, next));
-        assert.equal(readFileSync(manifestPath, 'utf8'), first.manifest);
-        assert.equal(readFileSync(join(directory, first.filename), 'utf8'), first.payload);
+        assert.equal(readFileSync(manifestPath, 'utf8'), legacyManifest);
+        assert.equal(readFileSync(legacyPath, 'utf8'), first.payload);
         rmdirSync(blockedPath);
 
+        publishSearchIndex(directory, first);
+        assert.equal(first.filename, next.filename);
+        assert.equal(readFileSync(blockedPath, 'utf8'), first.payload);
         publishSearchIndex(directory, next);
         assert.equal(readFileSync(manifestPath, 'utf8'), next.manifest);
         assert.equal(readFileSync(blockedPath, 'utf8'), next.payload);
+        const before = [blockedPath, manifestPath].map(path => statSync(path).mtimeMs);
+        publishSearchIndex(directory, next);
+        assert.deepEqual([blockedPath, manifestPath].map(path => statSync(path).mtimeMs), before);
         assert.deepEqual(readdirSync(directory, { encoding: 'utf8' }).sort(),
             [next.filename, 'manifest.json', 'notes.json']);
     } finally {

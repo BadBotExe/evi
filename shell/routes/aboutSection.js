@@ -1,12 +1,12 @@
-import { paintGuidePlots } from '../ui/guidePlots.js';
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=dc6073636b';
+import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=6dad18d6f7';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=cb138a904c';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { openOverlay } from '../ui/overlays.js?v=d86dccc1c3';
-import { createGuideAtlasSprite, getGuideCardIconSource, getGuideSpriteFit, renderGuideIcon } from '../ui/guideIcons.js?v=e923f7917b';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=04647895e7';
+import { openOverlay } from '../ui/overlays.js?v=57983b7ac8';
+import { createGuideAtlasSprite, getGuideCardIconSource, getGuideSpriteFit, renderGuideIcon } from '../ui/guideIcons.js?v=0ac1ec62be';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=ae10806f7c';
 
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=620a651819', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=1cf4e72aaf', import.meta.url);
 
 function escapeMarkup(value) {
     return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -1211,7 +1211,7 @@ export function bindAboutSection(mount) {
         atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources, { staged: true })).catch(() => {});
     }
 
-    const configUrl = '/bonuses/bonuses.json?v=4d794093b4';
+    const configUrl = '/bonuses/bonuses.json?v=87d37593bc';
     const loadConfig = readHomepageData(configUrl);
     const bonusSources = new Map();
     function loadGuideBonuses(type) {

@@ -161,7 +161,7 @@ const a_7 = [
 
 const /**@type {Array<number>}*/ g_v = [33, 65, 8, 232];
 
-import B from './base-stemmer.js'
+import B from './base-stemmer.js?v=f7ef95a20f'
 
 export default class extends B {
 

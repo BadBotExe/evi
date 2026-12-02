@@ -1,10 +1,10 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=758d231aeb';
 import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=3c57ce14d8';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=cbeb070156';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=2465ec0a7e';
-import { trophyWeightBonus } from './homepageFishingMath.js?v=f991cc0f1e';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=c71b58bfc8';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=56409d25c2';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=a41c742559';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=a16e49fc6d';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
@@ -152,7 +152,7 @@ export const homepageSections = [
             { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png?v=f515672ddb'], detail: 'runes' },
             { label: 'display:Curios', icon: ['✧', null, '/shell/images/mechanics/curios.png?v=24edd58f5f'], detail: 'curio' },
             { label: 'catalog.type.pet', icon: ['🐾', null, '/shell/images/mechanics/pets.png?v=c97029d64e'], detail: 'pets' },
-            { label: 'display:Lone Wolf', icon: ['♟', null, '/shell/images/mechanics/lone-wolf.png'], detail: 'lone-wolf', bonusSource: 'lone_wolf' },
+            { label: 'display:Lone Wolf', icon: ['♟', null, '/shell/images/mechanics/lone-wolf.png?v=3f78290c42'], detail: 'lone-wolf', bonusSource: 'lone_wolf' },
             { label: 'home.guild.title', icon: guildIcon, detail: 'guild' },
             { label: 'home.camp', icon: campIcon, detail: 'camp', primary: camp,
                 stats: [...campProduction, ...campLimits] },
