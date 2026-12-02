@@ -1,8 +1,8 @@
-import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=9d70f8b356';
+import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=79f62c20ce';
 import { createLocalizedCardsData } from './app/localizedCardsData.js?v=2a0bb91eef';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=6dad18d6f7';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=ea40d478ac';
-import { appendFishingDrops } from './app/fishingDrops.js?v=5ab3930ef9';
+import { appendFishingDrops } from './app/fishingDrops.js?v=9d6fab4d5d';
 import {
     buildCardIndex,
     buildFooterItems,

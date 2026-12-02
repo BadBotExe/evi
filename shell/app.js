@@ -1,9 +1,9 @@
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=6dad18d6f7';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=0f4846dc3d';
-import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=2856e7d5d5';
+import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=2203c10e1b';
 import {
     closeShellTextPopover, renderGlobalSearchField, renderShellLayoutMarkup
-} from './layout/shellLayout.js?v=9d70f8b356';
+} from './layout/shellLayout.js?v=79f62c20ce';
 import {
     createShellLoaderController,
     installGlobalShellLoader,
@@ -227,7 +227,7 @@ async function ensureToolsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.tools = section;
     ensureMountAttached(section);
-    const { mountToolsSection } = await import('/tools/app.js?v=7ea136192d');
+    const { mountToolsSection } = await import('/tools/app.js?v=8aa38f6008');
     section.handle = await mountToolsSection({
         container: mount,
         initialRouteState: search
@@ -241,7 +241,7 @@ async function ensureCardsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.cards = section;
     ensureMountAttached(section);
-    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=1fcafa22b6');
+    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=51949cd5ad');
     section.handle = await mountCardsSection({
         container: mount,
         initialRouteState: resolveCardsRouteState(search)
@@ -334,7 +334,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveCardsRouteState } = await import('/cards/app.js?v=1fcafa22b6');
+                const { resolveCardsRouteState } = await import('/cards/app.js?v=51949cd5ad');
                 section.handle.updateRouteState?.(resolveCardsRouteState(search));
             }
             section.handle.refresh?.();
@@ -423,7 +423,7 @@ async function navigateToRoute(routeKey) {
 
 async function openGlobalSearch(trigger) {
     try {
-        const { openSearchPanel } = await import('./search/searchPanel.js?v=64063f5d98');
+        const { openSearchPanel } = await import('./search/searchPanel.js?v=4e6ce46727');
         if (!trigger.isConnected || trigger.closest('.shell-hidden') || globalSearchOverlay) return;
         closeShellDrawer();
         globalSearchOverlay = openSearchPanel(trigger, () => { globalSearchOverlay = undefined; });
@@ -464,7 +464,7 @@ function bindHomepageSearch(mount) {
 
     function loadResults() {
         if (binding || countSearchCharacters(input.value) < GLOBAL_SEARCH_MIN_LENGTH) return;
-        binding = import('./search/searchPanel.js?v=64063f5d98').then(({ bindHomepageSearchResults }) => {
+        binding = import('./search/searchPanel.js?v=4e6ce46727').then(({ bindHomepageSearchResults }) => {
             searchResults = bindHomepageSearchResults(form);
             if (dismissedWhileLoading) searchResults.dismiss();
         }).catch(error => {

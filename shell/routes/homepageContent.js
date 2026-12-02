@@ -3,7 +3,7 @@ import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=758d231a
 import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
 import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=c71b58bfc8';
 import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=56409d25c2';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=a41c742559';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=fdd172a15f';
 import { trophyWeightBonus } from './homepageFishingMath.js?v=a16e49fc6d';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
