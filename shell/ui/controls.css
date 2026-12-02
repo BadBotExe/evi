@@ -90,7 +90,7 @@
     background: var(--bg-row);
     border: 1px solid var(--border);
     border-radius: var(--control-radius);
-    padding: 9px 11px;
+    padding: 9px var(--control-input-padding-inline);
     color: var(--text);
     font: inherit;
     outline: none;

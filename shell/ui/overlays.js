@@ -34,7 +34,7 @@ export function openOverlay(trigger, settings) {
 }
 
 function showOverlay(trigger, {
-    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet', desktopVerticalBounds, mobileViewport = MOBILE_VIEWPORT
+    title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet', desktopVerticalBounds, mobileViewport = MOBILE_VIEWPORT, desktopPresentation, fullscreenBackdrop = true
 }, isolateMobile) {
     closeShellTextPopover();
 
@@ -42,10 +42,12 @@ function showOverlay(trigger, {
     const view = doc.defaultView;
     const viewport = view.matchMedia(mobileViewport);
     const mobile = viewport.matches;
-    const modal = mobile && isolateMobile;
-    const fullscreen = modal && mobilePresentation === 'fullscreen';
+    const centered = !mobile && desktopPresentation === 'centered';
+    const modal = centered || (mobile && isolateMobile);
+    const fullscreen = mobile && modal && mobilePresentation === 'fullscreen';
     const { panel, header, body, closeButton, backdrop } = mountOverlayFrame(doc, {
-        title, text, closeLabel, panelClass, bodyClass, mobile, modal, fullscreen
+        title, text, closeLabel, panelClass, bodyClass, mobile, modal, fullscreen, centered,
+        showBackdrop: centered || (mobile && (!fullscreen || fullscreenBackdrop))
     });
 
     const listeners = new AbortController();
@@ -58,9 +60,11 @@ function showOverlay(trigger, {
         trigger,
         panel,
         body,
+        header,
+        closeButton,
         mobile,
         position() {
-            if (mobile || !panel.isConnected) return;
+            if (mobile || centered || !panel.isConnected) return;
             if (dragged) {
                 clampPosition();
                 return;
@@ -93,12 +97,12 @@ function showOverlay(trigger, {
         if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
         event.preventDefault();
         event.stopPropagation();
-        overlay.close({ restoreFocus: mobile });
+        overlay.close({ restoreFocus: mobile || centered });
     }, { ...options, capture: true });
     viewport.addEventListener('change', () => overlay.close(), options);
 
     if (modal) releaseModal = isolateModal(doc, view, panel, backdrop, closeButton, options);
-    if (!mobile) {
+    if (!mobile && !centered) {
         configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, options, clampPosition, onDrag: () => { dragged = true; } });
         if (view.ResizeObserver) {
             resizeObserver = new view.ResizeObserver(() => clampPosition());
@@ -113,10 +117,11 @@ function showOverlay(trigger, {
 }
 
 function mountOverlayFrame(doc, {
-    title, text, closeLabel, panelClass, bodyClass, mobile, modal, fullscreen
+    title, text, closeLabel, panelClass, bodyClass, mobile, modal, fullscreen, centered, showBackdrop
 }) {
     const panel = doc.createElement('div');
-    panel.className = mobile ? 'mobile-drawer item-sheet' : 'item-popover floating-panel ui-overlay-anchored';
+    panel.className = mobile ? 'mobile-drawer item-sheet'
+        : centered ? 'ui-overlay-centered' : 'item-popover floating-panel ui-overlay-anchored';
     panel.classList.add('shell-popover-panel');
     if (panelClass) panel.classList.add(panelClass);
     if (modal) panel.classList.add('ui-overlay-modal');
@@ -143,9 +148,9 @@ function mountOverlayFrame(doc, {
     if (text != null) body.textContent = text;
     panel.append(body);
 
-    const backdrop = mobile ? doc.createElement('div') : null;
+    const backdrop = showBackdrop ? doc.createElement('div') : null;
     if (backdrop) {
-        backdrop.className = 'mobile-drawer-overlay open';
+        backdrop.className = centered ? 'ui-overlay-centered-backdrop' : 'mobile-drawer-overlay open';
         if (modal) backdrop.classList.add('ui-overlay-backdrop');
         doc.body.append(backdrop);
     }
@@ -154,7 +159,7 @@ function mountOverlayFrame(doc, {
         // Resolve the closed position before starting the shared drawer transition.
         panel.getBoundingClientRect();
         panel.classList.add('open');
-    } else {
+    } else if (!centered) {
         panel.classList.add('shell-text-popover');
     }
     return { panel, header, body, closeButton, backdrop };

@@ -2,6 +2,7 @@
 @import url('/shell/ui/controls.css?v=cacb49208a');
 @import url('/shell/ui/surfaces.css?v=22097fb115');
 @import url('/shell/ui/overlays.css?v=86d306876d');
+@import url('./search/searchPanel.css');
 
 :root {
     --sidebar-w: 360px;
@@ -677,6 +678,66 @@
     max-width: 800px;
     margin: 8px auto 32px;
     text-align: center;
+}
+
+.home-global-search {
+    position: relative;
+}
+
+.home-global-search-examples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+    padding-inline-start: var(--global-search-field-text-inset);
+    font-size: var(--ui-caption-size);
+}
+
+.home-global-search-examples > span {
+    color: var(--text);
+}
+
+.home-global-search-examples button {
+    color: var(--link-accent);
+    text-decoration: underline;
+}
+
+.home-global-search-dropdown {
+    position: absolute;
+    z-index: 20;
+    inset-inline: 0;
+    inset-block-start: calc(100% + 8px);
+    max-height: max(0px, calc(var(--home-search-available-height, 100dvh) - 0.75rem));
+    overflow: hidden;
+    padding-block-end: 0.75rem;
+    border-color: var(--hint);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--bg-deep) 36%, transparent);
+}
+
+.home-global-search-dropdown:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
+
+.home-global-search-dropdown > :is(.global-search-results, .global-search-status) {
+    margin: 0;
+    border: 0;
+}
+
+.home-global-search-dropdown > .global-search-status {
+    padding: 0.75rem;
+}
+
+.home-global-search-dropdown > .global-search-footer {
+    margin-block-start: 0;
+}
+
+@media (max-width: 900px) {
+    .home-global-search {
+        display: none;
+    }
 }
 
 .home-hero h1 {

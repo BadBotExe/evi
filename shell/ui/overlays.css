@@ -1,3 +1,27 @@
+.ui-overlay-centered {
+    position: fixed;
+    inset-block-start: var(--app-page-gutter);
+    inset-inline: 0;
+    margin-inline: auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: calc(100% - 2 * var(--app-page-gutter));
+    max-height: calc(100dvh - 2 * var(--app-page-gutter));
+    z-index: 600;
+}
+
+.ui-overlay-centered-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg-deep) 75%, transparent);
+    z-index: 599;
+}
+
+html:has(> body > .ui-overlay-centered),
+body:has(> .ui-overlay-centered) {
+    overflow: hidden;
+}
+
 .item-sheet {
     z-index: 500;
 }

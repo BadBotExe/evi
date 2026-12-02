@@ -61,13 +61,30 @@ function localizedTitle(key) {
     return id === undefined ? t(key, {}, '') : gameTerm(group, id, '');
 }
 
+const searchSynonyms = [
+    {
+        terms: ['AFK', 'Offline', 'АФК', 'офлайн'],
+        pattern: /(?<![\p{L}\p{M}\p{N}])(?:afk|offline|афк|офлайн)(?![\p{L}\p{M}\p{N}])/giu
+    },
+    {
+        terms: ['ATK', 'Attack', 'АТК', 'атака'],
+        pattern: /(?<![\p{L}\p{M}\p{N}])(?:atk|attack|атк|атака)(?![\p{L}\p{M}\p{N}])/giu
+    },
+    {
+        terms: ['Curio', 'Curios', 'курио', 'диковинка', 'диковинки', 'диковинок'],
+        pattern: /(?<![\p{L}\p{M}\p{N}])(?:curios?|курио|диковинк[аи]|диковинок)(?![\p{L}\p{M}\p{N}])/giu
+    }
+];
+
 // Version 1 tuple: kind index, source ID, English, Russian, URL, artwork, aliases, metadata.
 function record(kind, id, names, href, icon = null, aliases = [], metadata = null) {
     const [en, ru] = names;
     for (const name of names) {
         assert(typeof name === 'string' && name.trim(), 'Missing localized name for ' + kind + ':' + id);
     }
-    const uniqueAliases = [...new Set(aliases.filter(alias => alias && !names.includes(alias)))];
+    const synonyms = names.flatMap(name => searchSynonyms.flatMap(({ terms, pattern }) =>
+        terms.map(term => name.replace(pattern, term))));
+    const uniqueAliases = [...new Set([...aliases, ...synonyms].filter(alias => alias && !names.includes(alias)))];
     return [kinds.indexOf(kind), id, en, ru === en ? null : ru, href, icon,
         uniqueAliases.length ? uniqueAliases : null, metadata];
 }
@@ -175,7 +192,7 @@ function cardRecords(data, items, sources) {
     });
 }
 
-function guideRecords() {
+function guideRecords(classes) {
     const triggers = [...homepageSections.flatMap(section => section.cards), ...homepageGoals];
     const triggerByDetail = uniqueBy(triggers.filter(trigger => trigger.detail), 'detail', 'guide trigger');
     assert.equal(new Set(Object.values(homepageDetailKeys)).size, Object.keys(homepageDetailKeys).length);
@@ -185,8 +202,19 @@ function guideRecords() {
         assert(trigger, 'Guide has no homepage trigger: ' + id);
         const names = terms(() => localizedTitle(detail.title));
         const aliases = terms(() => localizedTitle(trigger.label));
+        if (id === 'classes-talents') {
+            aliases.push(...classes.flatMap(({ label }) => terms(() => translateLabel(label))));
+        }
         return record('guide', id, names, homepageDetailHref(id), assetPath(trigger.icon?.[2], '/'), aliases);
     });
+}
+
+function mechanicRecords(types) {
+    const mechanic = types.lone_wolf;
+    assert(mechanic?.key && mechanic.label, 'Missing Lone Wolf bonus type');
+    const params = new URLSearchParams({ v: 'i', iy: mechanic.key });
+    return [record('guide', 'lone_wolf', terms(() => translateLabel(mechanic.label)),
+        TOP_LEVEL_ROUTES.bonuses + '?' + params)];
 }
 
 function toolRecords() {
@@ -195,7 +223,8 @@ function toolRecords() {
     return publicCalculatorEntries.map(tool => {
         const href = TOP_LEVEL_ROUTES.tools + '?' + new URLSearchParams({ x: tool.key });
         assert.equal(resolveToolsRouteState(new URL(href, origin).search).calc, tool.key);
-        return record('tool', tool.id, terms(() => translateLabel(tool.label)), href);
+        const aliases = tool.id === 'afk-combat' ? terms(() => t('search.home.afkCombat')) : [];
+        return record('tool', tool.id, terms(() => translateLabel(tool.label)), href, null, aliases);
     });
 }
 
@@ -206,7 +235,8 @@ export function buildSearchIndex() {
         ...itemRecords(items, bonuses, readData('smith/smith.json')),
         ...statRecords(bonuses.bonus_types),
         ...cardRecords(readData('cards/cards.json'), items, readData('items/item-sources.json').sources),
-        ...guideRecords(),
+        ...guideRecords(bonuses.classes),
+        ...mechanicRecords(bonuses.types),
         ...toolRecords()
     ];
     records.sort((left, right) => left[0] - right[0] || Number(left[1] > right[1]) - Number(left[1] < right[1]));

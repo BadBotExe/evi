@@ -1,0 +1,588 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { once } from 'node:events';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { extname, join, relative, resolve } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const types = new Map([
+    ['.html', 'text/html'], ['.js', 'text/javascript'], ['.mjs', 'text/javascript'],
+    ['.css', 'text/css'], ['.json', 'application/json'], ['.svg', 'image/svg+xml'],
+    ['.webp', 'image/webp'], ['.png', 'image/png']
+]);
+
+function browserExecutable() {
+    const windows = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
+        .filter(Boolean).flatMap(dir => [
+            join(dir, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+            join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe')
+        ]);
+    return [process.env.EVI_BROWSER, ...windows, '/usr/bin/chromium', '/usr/bin/chromium-browser',
+        '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+        .filter(Boolean).find(file => existsSync(file));
+}
+
+const harness = String.raw`
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script type="module">
+const check = (condition, label) => { if (!condition) throw new Error(label); };
+async function until(get, stage = 'search') {
+    for (let attempt = 0; attempt < 120; attempt++) {
+        const value = get();
+        if (value) return value;
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw new Error('Timed out waiting for ' + stage);
+}
+async function run(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = width <= 600 ? '/?search-test=1' : '/smith?search-test=1';
+    document.body.append(frame);
+    const view = frame.contentWindow;
+    const doc = await until(() => frame.contentDocument?.querySelector('[data-global-search]')?.ownerDocument);
+    const trigger = await until(() => [...doc.querySelectorAll('[data-global-search]')]
+        .find(button => button.getClientRects().length && view.getComputedStyle(button).visibility === 'visible'), 'header trigger at ' + width);
+    const panel = () => doc.querySelector('.global-search-overlay');
+    const active = () => doc.querySelector('.global-search-result[data-active]');
+    const allRows = () => [...doc.querySelectorAll('.global-search-result')];
+    const key = (element, value) => element.dispatchEvent(new view.KeyboardEvent('keydown', {
+        key: value, bubbles: true, cancelable: true
+    }));
+    const search = (input, value) => {
+        input.value = value;
+        input.dispatchEvent(new view.Event('input', { bubbles: true }));
+    };
+    check(!view.performance.getEntriesByName(location.origin + '/generated/search/manifest.json').length, 'index was eager');
+    if (width <= 600) {
+        const realFetch = view.fetch.bind(view);
+        let failed = false;
+        view.fetch = (url, options) => {
+            if (!failed && String(url).endsWith('/search/manifest.json')) {
+                failed = true;
+                return Promise.reject(new Error('test load error'));
+            }
+            return realFetch(url, options);
+        };
+    }
+    trigger.click();
+    const input = await until(() => panel()?.querySelector('input'), 'search field at ' + width);
+    check(doc.activeElement === input, 'search input did not receive focus');
+    check(panel().getAttribute('aria-modal') === 'true', 'search is not modal');
+    const mobile = width <= 600;
+    check(panel().classList.contains('ui-overlay-fullscreen') === mobile, 'wrong responsive presentation');
+    const field = input.closest('.global-search-field');
+    check(field.querySelector('svg[aria-hidden="true"]'), 'search overlay field lacks its icon');
+    const escapeHint = field.querySelector('.global-search-escape');
+    check(escapeHint.textContent === 'Esc' && (view.getComputedStyle(escapeHint).display === 'none') === mobile,
+        'search overlay Escape hint does not match the layout');
+    const heading = panel().querySelector('.global-search-heading');
+    check((view.getComputedStyle(heading).display === 'none') === mobile, 'wrong heading visibility');
+    if (mobile) {
+        const retry = await until(() => {
+            const button = panel().querySelector('.global-search-status button');
+            return !button.hidden && button;
+        }, 'mobile search retry');
+        retry.click();
+    }
+    search(input, 'fIsHiNg');
+    await until(active, 'initial results at ' + width);
+    check(active().getAttribute('href') === '/#fi', 'expected exact guide from the real index');
+    check(active().querySelector('.global-search-name')?.textContent === 'Fishing' &&
+        !active().querySelector('mark'), 'result name is not plain text');
+    check(view.getComputedStyle(active(), '::after').content === 'none', 'result still has a decorative arrow');
+    const category = panel().querySelector('.global-search-category');
+    check(view.getComputedStyle(category).color === view.getComputedStyle(input).color, 'low-contrast category label');
+    check(panel().querySelectorAll('.global-search-group').length > 1, 'expected dynamic groups');
+    check(allRows().every(row => row.getAttribute('href').startsWith('/')), 'missing real destinations');
+    await until(() => active().querySelector('svg, img'), 'result artwork at ' + width);
+    if (mobile) {
+        check(active().getBoundingClientRect().height >= 44, 'mobile target is too short');
+        check(Math.abs(panel().getBoundingClientRect().height - view.innerHeight) < 3, 'panel is not full-height');
+    } else {
+        const bounds = panel().getBoundingClientRect();
+        check(Math.abs(bounds.left - (view.innerWidth - bounds.width) / 2) < 2, 'panel is not centered');
+    }
+    key(input, 'ArrowDown');
+    check(active() === allRows()[1], 'ArrowDown did not move selection');
+    key(input, 'ArrowUp');
+    check(active() === allRows()[0], 'ArrowUp did not restore selection');
+
+    const locale = await view.eval("import('/i18n/locale.js?v=dc6073636b')");
+    locale.setLocale('ru');
+    check(active().textContent.includes('Рыбалка'), 'open panel did not update language');
+    search(input, 'ЧЕРНОЙ');
+    const names = allRows().map(row => row.querySelector('.global-search-name'));
+    check(names.some(name => name.textContent.includes('Чёрной пятницы') && !name.querySelector('mark')),
+        'Russian ё did not match a plain-text result');
+    search(input, 'zzzzqxxxxx');
+    check(!allRows().length && !panel().querySelector('.global-search-status').hidden, 'empty state missing');
+    key(input, 'Escape');
+    check(!panel() && doc.activeElement === trigger, 'Escape did not restore focus');
+    if (!mobile) {
+        trigger.click();
+        const reopened = await until(() => panel()?.querySelector('input'), 'reopened desktop search');
+        search(reopened, 'fishing');
+        await until(active, 'reopened desktop results');
+        key(reopened, 'Enter');
+        await until(() => view.location.hash === '#fi' && !panel(), 'result navigation to Fishing');
+        await until(() => doc.querySelector('.ui-guide-overlay'), 'Fishing guide overlay');
+        check(!trigger.getClientRects().length, 'desktop header search button remained on the homepage');
+        view.history.back();
+        await until(() => !view.location.hash && !doc.querySelector('.ui-guide-overlay') && trigger.getClientRects().length,
+            'header trigger after browser Back');
+    }
+    frame.remove();
+}
+async function checkMobileRoute(path) {
+    const frame = document.createElement('iframe');
+    frame.width = 390;
+    frame.height = 720;
+    frame.src = path;
+    frame.style.position = 'fixed';
+    frame.style.inset = '0 auto auto 0';
+    document.body.append(frame);
+    let stage = 'header';
+    let pointerTarget = '';
+    try {
+        const doc = await until(() => frame.contentDocument?.querySelector('.mobile-header-bar [data-global-search]')?.ownerDocument);
+        stage = 'stylesheet';
+        if (path !== '/') await until(() => doc.getElementById('shell-route-style')?.sheet);
+        const noAnimation = doc.createElement('style');
+        noAnimation.textContent = '.global-search-overlay { transition: none; }';
+        doc.head.append(noAnimation);
+        stage = 'route loader';
+        const trigger = doc.querySelector('.mobile-header-bar [data-global-search]');
+        await until(() => frame.contentWindow.getComputedStyle(trigger).visibility === 'visible');
+        trigger.click();
+
+        stage = 'search overlay';
+        const panel = await until(() => doc.querySelector('.global-search-overlay.ui-overlay-fullscreen'));
+        const input = panel.querySelector('input');
+        check(!doc.querySelector('body > .ui-overlay-backdrop'), path + ': mobile search has a backdrop');
+        check(doc.getElementById('shell-root').inert, path + ': background not isolated');
+
+        const receivesPointer = element => {
+            const rect = element.getBoundingClientRect();
+            const top = doc.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            pointerTarget = top ? top.tagName + '#' + top.id + '.' + top.className : 'outside viewport (' + rect.top + ', ' + rect.height + ')';
+            return element.contains(top);
+        };
+        stage = 'search field pointer hit';
+        await until(() => receivesPointer(input));
+        input.value = 'fishing';
+        input.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
+        stage = 'search results';
+        const result = await until(() => panel.querySelector('.global-search-result'));
+        stage = 'result pointer hit';
+        await until(() => receivesPointer(result));
+    } catch (error) {
+        throw new Error(path + ' (' + stage + '): ' + error.message + ' ' + pointerTarget);
+    } finally {
+        frame.remove();
+    }
+}
+
+async function checkHomepageSearch(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const form = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        const doc = form.ownerDocument;
+        check(form.nextElementSibling?.matches('.home-section-mechanics'), 'homepage search placement');
+        check(!doc.querySelector('#shell-desktop-global-search').getClientRects().length,
+            'desktop homepage has a duplicate search button');
+        const grid = form.nextElementSibling.querySelector('.home-grid').getBoundingClientRect();
+        const bounds = form.getBoundingClientRect();
+        check(Math.abs(bounds.left - grid.left) < 2 && Math.abs(bounds.right - grid.right) < 2,
+            'homepage search is not aligned with the mechanics grid');
+        const examples = form.querySelector('.home-global-search-examples');
+        check(view.getComputedStyle(examples).flexWrap === 'wrap', 'example queries must wrap');
+        const field = form.querySelector('input');
+        const chrome = field.closest('.global-search-field');
+        check(chrome?.querySelector('svg[aria-hidden="true"]'), 'homepage field lacks the shared search icon');
+        const escapeHint = chrome.querySelector('.global-search-escape');
+        check(escapeHint.textContent === 'Esc' && escapeHint.getClientRects().length > 0,
+            'homepage field lacks the visible Escape hint');
+        check(field.placeholder === 'Search items, stats, mechanics and tools…', 'English placeholder');
+        check(examples.firstElementChild.textContent === 'Try:', 'English example prefix');
+        check(!view.performance.getEntriesByName(location.origin + '/generated/search/manifest.json').length,
+            'homepage loaded the search index before interaction');
+        const destinations = [
+            ['/bonuses?b=caf', '/#mo', '/cards?c=bf', '/cards?c=jo', '/#co'],
+            ['/bonuses?b=caf', '/items?i=coor', '/cards?c=bf', '/cards?c=jo', '/#co']
+        ];
+        const cases = [
+            ['Offline', 'Ore', 'Bandiff', 'Jotunn', 'Combat'],
+            ['Офлайн', 'Руда', 'Бандифф', 'Йотунн', 'Бой']
+        ];
+        const locale = await view.eval("import('/i18n/locale.js?v=dc6073636b')");
+        for (const [localeIndex, queries] of cases.entries()) {
+            locale.setLocale(localeIndex === 0 ? 'en' : 'ru');
+            const buttons = [...examples.querySelectorAll('button')];
+            check(buttons.length === queries.length, 'example query count');
+            if (localeIndex === 1) {
+                check(field.placeholder === 'Поиск предметов, характеристик, механик и инструментов…', 'Russian placeholder');
+                check(examples.firstElementChild.textContent === 'Попробуйте:', 'Russian example prefix');
+            }
+            for (const [index, button] of buttons.entries()) {
+                const query = queries[index];
+                check(button.textContent === query, 'example label: ' + query);
+                button.click();
+                check(field.value === query, 'example did not fill homepage field: ' + query);
+                const appearance = view.getComputedStyle(button);
+                check(appearance.backgroundColor === 'rgba(0, 0, 0, 0)' && appearance.borderTopWidth === '0px',
+                    'example has a button surface: ' + query);
+                const result = await until(() => form.querySelector('#home-global-search-results .global-search-result[data-active]'));
+                check(result.getAttribute('href') === destinations[localeIndex][index], 'wrong result: ' + query);
+                check(result.querySelector('.global-search-name')?.textContent && !result.querySelector('mark'),
+                    'homepage result name is not plain text');
+                check(!doc.querySelector('.global-search-overlay'), 'example opened the search popup: ' + query);
+                const keyboardHint = form.querySelector('.global-search-footer');
+                const expectedHint = localeIndex === 0
+                    ? '↑ ↓ Navigate · Enter Open · Esc Close'
+                    : '↑ ↓ Выбор · Enter Открыть · Esc Закрыть';
+                check(keyboardHint.textContent === expectedHint && keyboardHint.getClientRects().length > 0,
+                    'homepage keyboard hint missing or untranslated: ' + query);
+                check(doc.activeElement === field, 'example moved focus away from the homepage field: ' + query);
+            }
+        }
+        field.value = 'fishing';
+        field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        const typed = await until(() => form.querySelector('#home-global-search-results .global-search-result[data-active]'));
+        check(typed.getAttribute('href') === '/#fi', 'typing did not show global results');
+        check(!doc.querySelector('.global-search-overlay') && doc.activeElement === field,
+            'typing opened the popup or moved focus');
+        field.value = '';
+        field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        check(form.querySelector('#home-global-search-results').hidden, 'empty query did not hide inline results');
+    } finally {
+        frame.remove();
+    }
+}
+
+async function checkHomepageSearchSurface(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const form = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        const style = view.getComputedStyle(form);
+        check(/^rgb\(/.test(style.backgroundColor), 'opaque search panel at ' + width);
+        check(parseFloat(style.paddingTop) > 0 && parseFloat(style.borderRadius) > 0, 'panel spacing and radius');
+        const field = form.querySelector('input');
+        const caption = form.querySelector('.home-global-search-examples > span');
+        const placeholder = view.getComputedStyle(field, '::placeholder');
+        check(placeholder.opacity === '1', 'placeholder opacity at ' + width);
+        check(placeholder.color === view.getComputedStyle(field).color, 'placeholder color at ' + width);
+        check(view.getComputedStyle(caption).color === placeholder.color, 'example caption color at ' + width);
+    } finally {
+        frame.remove();
+    }
+}
+
+async function checkHomepageSearchDropdown(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const form = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        const grid = form.nextElementSibling.querySelector('.home-grid');
+        const gridTop = () => grid.getBoundingClientRect().top + view.scrollY;
+        const before = gridTop();
+        const field = form.querySelector('input');
+        const examples = form.querySelector('.home-global-search-examples');
+        const caption = examples.firstElementChild;
+        const fieldStyle = view.getComputedStyle(field);
+        const textStart = field.getBoundingClientRect().left
+            + parseFloat(fieldStyle.borderLeftWidth) + parseFloat(fieldStyle.paddingLeft);
+        check(Math.abs(caption.getBoundingClientRect().left - textStart) < 2,
+            'example row is not aligned with the input text at ' + width);
+        field.focus({ preventScroll: true });
+        const search = value => {
+            field.value = value;
+            field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        };
+        search('fishing');
+        const dropdown = await until(() => form.querySelector('.home-global-search-dropdown:not([hidden])'), 'homepage dropdown');
+        await until(() => dropdown.querySelector('.global-search-result'), 'homepage dropdown results');
+        check(gridTop() === before, 'results shifted the mechanics grid at ' + width);
+        check(view.getComputedStyle(dropdown).position === 'absolute', 'dropdown is not floating');
+        check(dropdown.getBoundingClientRect().bottom > grid.getBoundingClientRect().top,
+            'dropdown does not cover the mechanics grid');
+        const list = dropdown.querySelector('.global-search-results');
+        check(view.getComputedStyle(list).overflowY === 'auto', 'results cannot scroll inside the dropdown');
+        const panelStyle = view.getComputedStyle(dropdown);
+        const rootSize = parseFloat(view.getComputedStyle(form.ownerDocument.documentElement).fontSize);
+        const bottomGap = rootSize * 0.75;
+        const fitsViewport = () => Math.abs(view.innerHeight - dropdown.getBoundingClientRect().bottom - bottomGap) < 2;
+        check(list.scrollHeight > list.clientHeight && fitsViewport(), 'long results do not fill the available viewport');
+        check(parseFloat(panelStyle.paddingBottom) >= bottomGap, 'dropdown lacks bottom padding');
+        const border = dropdown.ownerDocument.createElement('span');
+        border.style.color = 'var(--hint)';
+        dropdown.append(border);
+        check(panelStyle.borderBottomColor === view.getComputedStyle(border).color && panelStyle.borderBottomWidth === '1px',
+            'dropdown does not use a neutral one-pixel border');
+        check(panelStyle.boxShadow !== 'none', 'dropdown has no external shadow');
+        check(Math.abs(dropdown.getBoundingClientRect().top - form.getBoundingClientRect().bottom - 8) < 1,
+            'dropdown is not spaced eight pixels below the search block');
+        border.remove();
+        frame.height = 800;
+        await until(() => view.innerHeight === 800 && fitsViewport(), 'dropdown to resize with the viewport');
+        field.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        check(dropdown.hidden && field.value === 'fishing', 'Escape did not dismiss and preserve the query');
+        check(form.ownerDocument.activeElement === field, 'Escape moved focus away');
+        search('lone wolf');
+        check(!dropdown.hidden, 'typing did not reopen the dropdown');
+        check(dropdown.getBoundingClientRect().bottom < view.innerHeight - bottomGap - 100,
+            'short results needlessly fill the viewport');
+        search('');
+        check(dropdown.hidden && gridTop() === before, 'clearing the query changed layout');
+    } finally {
+        frame.remove();
+    }
+}
+
+async function checkHomepageUsesHeaderSearch(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const form = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        check(view.getComputedStyle(form).display === 'none', 'inline search should be hidden at ' + width);
+        const doc = form.ownerDocument;
+        const trigger = doc.querySelector('.mobile-header-bar [data-global-search]');
+        check(trigger.getClientRects().length > 0, 'mobile header search button missing at ' + width);
+        trigger.click();
+        const overlay = await until(() => doc.querySelector('.global-search-overlay'));
+        check(overlay.classList.contains('ui-overlay-fullscreen') === (width <= 600),
+            'header search uses the wrong layout at ' + width);
+        check(doc.activeElement === overlay.querySelector('input'), 'header search did not focus the field');
+    } finally {
+        frame.remove();
+    }
+}
+
+async function checkSearchInput(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const home = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        const doc = home.ownerDocument;
+        const inline = width > 900;
+        let requests = 0;
+        const fetch = view.fetch.bind(view);
+        view.fetch = (url, options) => {
+            if (String(url).endsWith('/search/manifest.json')) requests++;
+            return fetch(url, options);
+        };
+        if (!inline) doc.querySelector('.mobile-header-bar [data-global-search]').click();
+        const host = inline ? home : await until(() => doc.querySelector('.global-search-overlay'));
+        const field = host.querySelector('input');
+        field.focus({ preventScroll: true });
+
+        const search = value => {
+            field.value = value;
+            field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        };
+        search('р');
+        check(field.value === 'р' && doc.activeElement === field, 'first Cyrillic letter was not retained');
+        const style = view.getComputedStyle(field);
+        const lineHeight = parseFloat(style.lineHeight);
+        const paddingTop = parseFloat(style.paddingTop);
+        const paddingBottom = parseFloat(style.paddingBottom);
+        check(lineHeight >= parseFloat(style.fontSize) * 1.5 && paddingTop > 0 && paddingBottom > 0,
+            'search input lacks vertical room for Cyrillic descenders at ' + width);
+        const context = doc.createElement('canvas').getContext('2d');
+        context.font = style.fontSize + ' ' + style.fontFamily;
+        const glyph = context.measureText('р');
+        check(glyph.actualBoundingBoxDescent > 0 &&
+            field.getBoundingClientRect().height - paddingTop - paddingBottom >=
+                glyph.actualBoundingBoxAscent + glyph.actualBoundingBoxDescent,
+            'Cyrillic descender exceeds the editable line box at ' + width);
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+        check(!host.querySelector('.global-search-result'), 'one-character query rendered results at ' + width);
+        if (inline) {
+            check(requests === 0 && !home.querySelector('.home-global-search-dropdown'), 'homepage loaded search too soon');
+        } else {
+            check(host.querySelector('.global-search-status').textContent.includes('2 characters'),
+                'short-query hint missing in the popup');
+        }
+
+        search('RO');
+        const rune = await until(() => host.querySelector('.global-search-result'), 'exact two-character rune');
+        check(rune.getAttribute('href') === '/items?i=ruro' && rune.querySelector('.global-search-name').textContent === 'RO',
+            'RO did not find the rune');
+        check(host.querySelectorAll('.global-search-result').length === 1, 'RO included non-exact matches');
+        search('ры');
+        check(!host.querySelector('.global-search-result'), 'two-character fragment rendered results at ' + width);
+        if (inline) check(home.querySelector('.home-global-search-dropdown').hidden, 'empty exact lookup opened the dropdown');
+
+        search('рыб');
+        await until(() => host.querySelector('.global-search-result'), 'results after the third character');
+        check(requests === 1, 'search did not reuse one index request');
+        search('ры');
+        check(!host.querySelector('.global-search-result'), 'shortening the query left old results visible');
+        if (inline) check(home.querySelector('.home-global-search-dropdown').hidden, 'short query left an open dropdown');
+    } finally {
+        frame.remove();
+    }
+}
+
+async function checkEmptySearchCaret(width) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const home = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        const doc = home.ownerDocument;
+        const inline = width > 900;
+        if (!inline) doc.querySelector('.mobile-header-bar [data-global-search]').click();
+        const host = inline ? home : await until(() => doc.querySelector('.global-search-overlay'));
+        const field = host.querySelector('input');
+        field.focus({ preventScroll: true });
+
+        const caret = () => view.getComputedStyle(field).caretColor;
+        const visiblePlaceholder = () => field.placeholder && view.getComputedStyle(field, '::placeholder').opacity === '1';
+        const transparent = 'rgba(0, 0, 0, 0)';
+        const inputStyle = view.getComputedStyle(field);
+        check(parseFloat(inputStyle.paddingInlineStart) >= 2 && parseFloat(inputStyle.paddingInlineEnd) >= 2,
+            'search text and caret have no inline inset at ' + width);
+        check(field.matches(':placeholder-shown') && visiblePlaceholder() && caret() !== transparent,
+            'focused empty search should show the placeholder and native caret at ' + width);
+        field.value = 'р';
+        field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        check(doc.activeElement === field && caret() !== transparent,
+            'search caret disappeared after typing at ' + width);
+        field.value = '';
+        field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        check(visiblePlaceholder() && caret() !== transparent, 'caret or placeholder disappeared after clearing');
+    } finally {
+        frame.remove();
+    }
+}
+
+try {
+    const scenario = new URL(location.href).searchParams;
+    if (scenario.has('search-caret')) {
+        await checkEmptySearchCaret(1050);
+        await checkEmptySearchCaret(390);
+    } else if (scenario.has('search-input')) {
+        await checkSearchInput(1050);
+        await checkSearchInput(390);
+    } else if (scenario.has('homepage-header-search')) {
+        await checkHomepageUsesHeaderSearch(390);
+        await checkHomepageUsesHeaderSearch(800);
+    } else if (scenario.has('homepage-search-dropdown')) {
+        await checkHomepageSearchDropdown(1050);
+    } else if (scenario.has('homepage-search-surface')) {
+        await checkHomepageSearchSurface(1050);
+    } else if (scenario.has('homepage-search')) {
+        await checkHomepageSearch(1050);
+    } else if (scenario.has('mobile-routes')) {
+        for (const path of ['/', '/bonuses', '/items', '/cards', '/smith', '/tools']) {
+            await checkMobileRoute(path);
+        }
+    } else {
+        await run(1000);
+        await run(390);
+    }
+    document.body.dataset.result = 'passed';
+} catch (error) {
+    document.body.dataset.result = error.message;
+}
+</script>
+`;
+
+async function runBrowserHarness(t, query = '') {
+    const browser = browserExecutable();
+    if (!browser) return t.skip('Chromium executable unavailable');
+
+    const server = createServer(async (request, response) => {
+        try {
+            const { pathname } = new URL(request.url, 'http://localhost');
+            if (pathname === '/search-browser-test') {
+                response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+                response.end(harness);
+                return;
+            }
+            const page = ['/', '/bonuses', '/items', '/cards', '/smith', '/tools'].includes(pathname);
+            const file = resolve(root, '.' + (page ? pathname.replace(/\/$/, '') + '/index.html' : decodeURIComponent(pathname)));
+            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const type = types.get(extname(file)) ?? 'application/octet-stream';
+            const isText = ['.html', '.js', '.mjs', '.css', '.json', '.svg'].includes(extname(file));
+            let content = isText ? await readFile(file, 'utf8') : await readFile(file);
+            if (page) content = content.replace(/^.*fonts\.googleapis\.com.*\r?\n/gm, '');
+            response.writeHead(200, { 'Content-Type': type + (isText ? '; charset=utf-8' : '') });
+            response.end(content);
+        } catch {
+            response.writeHead(404);
+            response.end();
+        }
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    try {
+        const url = 'http://127.0.0.1:' + server.address().port + '/search-browser-test' + query;
+        const { stdout } = await promisify(execFile)(browser, [
+            '--headless', '--disable-gpu', '--no-sandbox', '--disable-background-networking',
+            '--disable-extensions', '--no-first-run', '--dump-dom', '--virtual-time-budget=17000', url
+        ], { encoding: 'utf8', timeout: 27000, windowsHide: true });
+        const outcome = stdout.match(/<body data-result="([^"]*)"/)?.[1];
+        assert.equal(outcome, 'passed', outcome ?? 'Missing browser test result');
+    } finally {
+        server.closeAllConnections();
+        await new Promise(resolveClose => server.close(resolveClose));
+    }
+}
+
+test('global search uses live data, keyboard navigation, locale, and responsive overlay',
+    { timeout: 35000 }, t => runBrowserHarness(t));
+
+test('fullscreen search has no backdrop and keeps its controls clickable on every mobile route',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?mobile-routes'));
+
+test('homepage search renders above mechanics and opens real results for all bilingual examples',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search'));
+
+test('homepage search uses an opaque panel and readable labels on desktop',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-surface'));
+
+test('homepage results float over the mechanics grid and Escape closes the dropdown',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-dropdown'));
+
+test('homepage relies on the header search in the mobile shell',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-header-search'));
+
+test('search leaves room for Cyrillic descenders and accepts exact two-character names',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?search-input'));
+
+test('search leaves room for the native caret beside the placeholder and typed text',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?search-caret'));

@@ -17,8 +17,8 @@ const approved = {
         '8ad3f675f0ce85cdff897def766ff4477404ac04a732317e90096f6125e9f32c'
     ],
     'camp': [
-        '83ebd92356f423decd27faa08c918b2400a8bf569c1d220d7ac5991864cd1bf6',
-        'ea26ba826bb299256cdb359494abaca9ef3a93f7655a877b3cc16df2ffd059b6'
+        '75274fffdd27a26026a74c03c21d3a26fb682ccaca50d568a8e9410064dcf96e',
+        '564b56c9425ebbe1d658f06c140bfc912474d60cf95abdcaa33a95d7e76ed725'
     ],
     'runes': [
         '56eb66e039893f39c5f4c7e900bfd11a103452d690de979c3e73e2ed0a5d7da8',

@@ -9,14 +9,14 @@ const index = buildSearchIndex();
 const recordsOf = kind => index.records.filter(row => index.kinds[row[0]] === kind);
 const find = (kind, id) => recordsOf(kind).find(row => row[1] === id);
 
-test('current data produces 703 distinct, navigable records across the supported kinds', () => {
+test('current data produces 704 distinct, navigable records across the supported kinds', () => {
     assert.equal(index.v, 1);
     assert.deepEqual(index.kinds.map(kind => [kind, recordsOf(kind).length]), [
         ['item', 493], ['stat', 112], ['monster', 46], ['resource', 10],
-        ['pond', 9], ['card', 4], ['guide', 24], ['tool', 5]
+        ['pond', 9], ['card', 4], ['guide', 25], ['tool', 5]
     ]);
-    assert.equal(index.records.length, 703);
-    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 703);
+    assert.equal(index.records.length, 704);
+    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 704);
     assert(index.records.every(row => row[2] && row[4].startsWith('/')));
     assert.equal(find('tool', 'curio-gacha'), undefined);
     assert.deepEqual(recordsOf('tool').map(row => row[4]).sort(),

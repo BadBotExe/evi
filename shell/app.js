@@ -1,13 +1,16 @@
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=dc6073636b';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=31265ad9c5';
 import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=1dcbaf3746';
-import { closeShellTextPopover, renderShellLayoutMarkup } from './layout/shellLayout.js?v=1e4b10a9a8';
+import {
+    closeShellTextPopover, renderGlobalSearchField, renderShellLayoutMarkup
+} from './layout/shellLayout.js?v=1e4b10a9a8';
 import {
     createShellLoaderController,
     installGlobalShellLoader,
     runWithGlobalShellLoader
 } from './loading/shellLoader.js?v=55923b6437';
 import { syncShellRouteStyles } from './loading/routeStyles.js?v=b0ada883b6';
+import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './search/searchQuery.js';
 import {
     maybeNormalizeLegacyTopLevelRoute,
     resolveShellRoute,
@@ -23,6 +26,7 @@ const sectionCache = {
     tools: null
 };
 let shellLoader = null;
+let globalSearchOverlay;
 let smithMountPromise = null;
 let catalogMountPromise = null;
 let bonusesMountPromise = null;
@@ -87,6 +91,7 @@ function resetShellMobileInlineActions() {
 }
 
 function prepareRouteTransition() {
+    globalSearchOverlay?.close();
     sectionCache.about?.handle.close();
     host()?.querySelector(':scope > [data-i18n="shell.loadError"]')?.remove();
     resetShellMobileInlineActions();
@@ -127,6 +132,7 @@ function updateActiveNav(routeId, search = window.location.search) {
         node.classList.toggle('active', isActive);
     });
     setText('shell-mobile-title', currentMobileTitle(routeId, search));
+    setDisplay(document.getElementById('shell-desktop-global-search'), routeId !== 'about');
 }
 
 function configureShellMobileSecondaryAction(routeId, search = window.location.search) {
@@ -171,7 +177,9 @@ function ensureAboutSection() {
     if (sectionCache.about) return sectionCache.about;
     const mount = createSectionMount();
     mount.innerHTML = stageHomepageImages(renderAboutSectionMarkup());
+    mount.querySelector('#home-search-slot').insertAdjacentHTML('afterend', renderHomepageSearch());
     translateMarkup(mount);
+    bindHomepageSearch(mount);
     sectionCache.about = { mount, handle: bindAboutSection(mount) };
     return sectionCache.about;
 }
@@ -412,6 +420,72 @@ async function navigateToRoute(routeKey) {
     });
 }
 
+async function openGlobalSearch(trigger) {
+    try {
+        const { openSearchPanel } = await import('./search/searchPanel.js');
+        if (!trigger.isConnected || trigger.closest('.shell-hidden') || globalSearchOverlay) return;
+        closeShellDrawer();
+        globalSearchOverlay = openSearchPanel(trigger, () => { globalSearchOverlay = undefined; });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+const homepageSearchExamples = [
+    'home.fishing.offline', 'catalog.type.ore', 'card:bandiff', 'search.home.jotunn', 'catalog.mechanic.zone'
+];
+
+function renderHomepageSearch() {
+    return `
+        <form class="home-global-search ui-surface-panel ui-surface-radius-sm ui-surface-pad-sm"
+              role="search" data-home-global-search data-i18n-aria-label="search.label">
+            ${renderGlobalSearchField('search.home.placeholder')}
+            <div class="home-global-search-examples">
+                <span data-i18n="search.home.try"></span>
+                ${homepageSearchExamples.map(label => `
+                    <button type="button" class="ui-button-text" data-home-search-example data-i18n="${label}"></button>
+                `).join('')}
+            </div>
+        </form>`;
+}
+
+function bindHomepageSearch(mount) {
+    const form = mount.querySelector('[data-home-global-search]');
+    const input = form.querySelector('input');
+    let binding;
+    function loadResults() {
+        if (binding || countSearchCharacters(input.value) < GLOBAL_SEARCH_MIN_LENGTH) return;
+        binding = import('./search/searchPanel.js').then(({ bindHomepageSearchResults }) => {
+            bindHomepageSearchResults(form);
+        }).catch(error => {
+            binding = undefined;
+            console.error(error);
+        });
+    }
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        loadResults();
+    });
+    input.addEventListener('input', event => {
+        if (!event.isComposing) loadResults();
+    });
+    input.addEventListener('compositionend', loadResults);
+    form.addEventListener('click', event => {
+        const example = event.target.closest('[data-home-search-example]');
+        if (!example) return;
+        input.value = example.textContent.trim();
+        input.focus({ preventScroll: true });
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+}
+
+function installGlobalSearch() {
+    for (const trigger of document.querySelectorAll('[data-global-search]')) {
+        trigger.addEventListener('click', () => { void openGlobalSearch(trigger); });
+    }
+}
+
 function installShellNavigation() {
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[data-shell-link], a[data-shell-route]');
@@ -490,6 +564,7 @@ ensureShellLoader();
 document.getElementById('shell-root')?.removeAttribute('data-shell-cloak');
 installMobileDrawer();
 installShellNavigation();
+installGlobalSearch();
 installMobileSaveToolsToggle();
 runWithGlobalShellLoader(() => syncFromLocation(), { immediate: true })
     .catch((error) => {

@@ -3,6 +3,23 @@ import { renderDrawerHeader } from '../ui/overlays.js?v=d86dccc1c3';
 
 export { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../ui/overlays.js?v=d86dccc1c3';
 
+const searchIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>';
+
+export function renderGlobalSearchField(placeholderKey = 'search.placeholder') {
+    return `
+        <div class="global-search-field">
+            ${searchIcon}
+            <input type="search" class="global-search-input ui-input" autocomplete="off" spellcheck="false"
+                   data-i18n-placeholder="${placeholderKey}" data-i18n-aria-label="${placeholderKey}">
+            <kbd class="global-search-escape" aria-hidden="true">Esc</kbd>
+        </div>`;
+}
+
+function globalSearchButton(desktop = false) {
+    const id = desktop ? ' id="shell-desktop-global-search"' : '';
+    return '<button' + id + ' type="button" class="ui-button-surface ui-button-square global-search-trigger" data-global-search aria-haspopup="dialog" aria-expanded="false" aria-label="Global search" data-i18n-aria-label="search.label">' + searchIcon + '</button>';
+}
+
 export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
     return `
     <header id="shell-shared-header" class="app-header">
@@ -22,6 +39,7 @@ export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
                         class="mobile-settings-btn mobile-header-settings-btn shell-hidden"
                         type="button"
                         aria-label="Open page settings" data-i18n-aria-label="shell.openSettings">&#9881;</button>
+                ${globalSearchButton()}
                 ${renderLanguageSelect('site-language-home-select', { compact: true })}
             </div>
             <nav class="app-nav">
@@ -33,6 +51,7 @@ export function renderShellLayoutMarkup(initialMobileTitle = 'Menu') {
                 <a class="app-nav-link" data-shell-route="smith" href="/smith" data-i18n="nav:smith">Smithing</a>
                 <a class="app-nav-link" data-shell-route="tools" href="/tools" data-i18n="nav.tools">Calculators</a>
             </nav>
+            ${globalSearchButton(true)}
             ${renderLanguageSelect('site-language-desktop')}
             <a class="app-nav-link app-nav-report" href="https://github.com/badbotexe/evi/issues/new" target="_blank" data-i18n="shell.report">Report Issue</a>
         </div>

@@ -1,0 +1,209 @@
+.global-search-trigger {
+    flex: none;
+}
+
+.global-search-overlay {
+    width: min(47.5rem, calc(100% - 2 * var(--app-page-gutter)));
+}
+
+.global-search-heading {
+    text-align: center;
+    font: var(--ui-guide-title);
+    margin: 0 0 0.75rem;
+}
+
+.global-search-overlay > .global-search-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 1rem;
+    color: var(--text);
+    font: var(--ui-guide-body);
+}
+
+:where(.global-search-panel, .home-global-search) {
+    --global-search-field-padding: 0.5rem;
+    --global-search-field-gap: 0.75rem;
+    --global-search-field-border: 1px;
+    --global-search-input-inline-padding: 2px;
+    --global-search-field-text-inset: calc(var(--global-search-field-padding) + var(--global-search-field-gap)
+        + var(--global-search-field-border) + var(--guide-heading-icon-size) + var(--global-search-input-inline-padding));
+}
+
+.global-search-field,
+.global-search-result {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+}
+
+.global-search-field {
+    color: var(--text);
+    gap: var(--global-search-field-gap);
+    padding: var(--global-search-field-padding);
+    border: var(--global-search-field-border) solid var(--control-compact-border);
+    border-radius: var(--control-radius);
+    background: var(--control-filled-bg);
+}
+
+.global-search-field > svg {
+    flex: none;
+    width: var(--guide-heading-icon-size);
+    height: var(--guide-heading-icon-size);
+}
+
+.global-search-input::placeholder {
+    color: var(--text);
+    opacity: 1;
+}
+
+.global-search-field:focus-within {
+    outline: 2px solid var(--gold);
+}
+
+.global-search-field > .global-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.125rem var(--global-search-input-inline-padding);
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    line-height: 1.5;
+    box-shadow: none;
+    outline: none;
+}
+
+.global-search-field .global-search-close {
+    position: static;
+    flex: none;
+}
+
+.global-search-results,
+.global-search-status {
+    border-block-start: 1px solid var(--border);
+    margin-block-start: 0.75rem;
+}
+
+.global-search-status {
+    padding: 0.75rem 0.5rem 0;
+}
+
+.global-search-status button {
+    margin-inline-start: 0.75rem;
+}
+
+.global-search-results {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.global-search-group + .global-search-group {
+    border-block-start: 1px solid var(--border);
+    margin-block-start: 0.75rem;
+}
+
+.global-search-category {
+    margin: 0.75rem 0.5rem 0.25rem;
+    color: var(--text);
+    font-size: var(--ui-caption-size);
+    font-weight: 700;
+}
+
+.global-search-result {
+    border-radius: var(--surface-radius-sm);
+    color: var(--link-accent);
+    text-decoration: none;
+}
+
+.global-search-result::after {
+    content: none;
+}
+
+.global-search-result:is(:hover, :focus-visible, [data-active]) {
+    background: var(--bg-row);
+}
+
+.global-search-sprite {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+}
+
+.global-search-sprite > :is(img, svg) {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.global-search-sprite > .global-search-thumb {
+    object-fit: cover;
+}
+
+.global-search-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.global-search-caption,
+.global-search-footer,
+.global-search-escape {
+    color: var(--hint);
+    font-size: var(--ui-caption-size);
+}
+
+.global-search-caption {
+    display: block;
+}
+
+.global-search-footer {
+    flex: none;
+    border-block-start: 1px solid var(--border);
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+    text-align: center;
+}
+
+.global-search-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (max-width: 900px) {
+    .app-header-inner > .global-search-trigger {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .global-search-overlay.ui-overlay-fullscreen {
+        width: 100%;
+    }
+
+    .global-search-overlay > .global-search-panel {
+        flex: 1;
+        border-radius: 0;
+        padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+            max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    }
+
+    .global-search-heading,
+    .global-search-footer,
+    .global-search-escape {
+        display: none;
+    }
+
+    .global-search-result {
+        min-height: 44px;
+    }
+}
