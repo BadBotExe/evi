@@ -142,9 +142,20 @@ function bindSearchResults(container, input, { id, dropdown, load }) {
         }
     }
 
+    function dismiss() {
+        dismissed = true;
+        dropdown.hidden = true;
+    }
+
     function updateQuery() {
         dismissed = false;
         render();
+    }
+
+    function reopen() {
+        if (!dismissed) return false;
+        updateQuery();
+        return !dropdown.hidden;
     }
 
     function localize() {
@@ -171,11 +182,10 @@ function bindSearchResults(container, input, { id, dropdown, load }) {
     }
 
     container.addEventListener('keydown', event => {
-        if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         if (dropdown && !dropdown.hidden && event.key === 'Escape') {
             event.preventDefault();
-            dismissed = true;
-            dropdown.hidden = true;
+            dismiss();
             input.focus({ preventScroll: true });
             return;
         }
@@ -204,7 +214,7 @@ function bindSearchResults(container, input, { id, dropdown, load }) {
     const unsubscribe = onLocaleChange(localize);
     localize();
     void initialize();
-    return unsubscribe;
+    return { unsubscribe, dismiss, reopen };
 }
 
 export function bindHomepageSearchResults(form) {
@@ -218,11 +228,12 @@ export function bindHomepageSearchResults(form) {
     view.addEventListener('scroll', fit, { passive: true });
     view.visualViewport?.addEventListener('resize', fit);
     view.visualViewport?.addEventListener('scroll', fit, { passive: true });
-    bindSearchResults(form, form.querySelector('input'), {
+    const { dismiss, reopen } = bindSearchResults(form, form.querySelector('input'), {
         id: 'home-global-search-results',
         dropdown,
         load: loadSearchEngine
     });
+    return { dismiss, reopen };
 }
 
 export function openSearchPanel(trigger, onClose, { load = loadSearchEngine } = {}) {
@@ -251,7 +262,7 @@ export function openSearchPanel(trigger, onClose, { load = loadSearchEngine } = 
     const input = field.querySelector('input');
     overlay.closeButton.classList.add('global-search-close');
     field.append(overlay.closeButton);
-    stopResults = bindSearchResults(overlay.body, input, { id: 'global-search-results', load });
+    stopResults = bindSearchResults(overlay.body, input, { id: 'global-search-results', load }).unsubscribe;
 
     function localize() {
         heading.textContent = t('search.title');

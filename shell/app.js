@@ -92,6 +92,7 @@ function resetShellMobileInlineActions() {
 
 function prepareRouteTransition() {
     globalSearchOverlay?.close();
+    sectionCache.about?.dismissSearch();
     sectionCache.about?.handle.close();
     host()?.querySelector(':scope > [data-i18n="shell.loadError"]')?.remove();
     resetShellMobileInlineActions();
@@ -179,8 +180,8 @@ function ensureAboutSection() {
     mount.innerHTML = stageHomepageImages(renderAboutSectionMarkup());
     mount.querySelector('#home-search-slot').insertAdjacentHTML('afterend', renderHomepageSearch());
     translateMarkup(mount);
-    bindHomepageSearch(mount);
-    sectionCache.about = { mount, handle: bindAboutSection(mount) };
+    const dismissSearch = bindHomepageSearch(mount);
+    sectionCache.about = { mount, dismissSearch, handle: bindAboutSection(mount) };
     return sectionCache.about;
 }
 
@@ -453,24 +454,55 @@ function bindHomepageSearch(mount) {
     const form = mount.querySelector('[data-home-global-search]');
     const input = form.querySelector('input');
     let binding;
+    let searchResults;
+    let dismissedWhileLoading = false;
+
+    function dismissSearch() {
+        dismissedWhileLoading = true;
+        searchResults?.dismiss();
+    }
+
     function loadResults() {
         if (binding || countSearchCharacters(input.value) < GLOBAL_SEARCH_MIN_LENGTH) return;
         binding = import('./search/searchPanel.js?v=64063f5d98').then(({ bindHomepageSearchResults }) => {
-            bindHomepageSearchResults(form);
+            searchResults = bindHomepageSearchResults(form);
+            if (dismissedWhileLoading) searchResults.dismiss();
         }).catch(error => {
             binding = undefined;
             console.error(error);
         });
     }
 
+    function onQueryInput() {
+        dismissedWhileLoading = false;
+        loadResults();
+    }
+
+    function reopenSearch() {
+        dismissedWhileLoading = false;
+        if (searchResults) return searchResults.reopen();
+        loadResults();
+        return false;
+    }
+
+    document.addEventListener('click', event => {
+        if (!form.contains(event.target)) dismissSearch();
+    }, { capture: true });
+    document.addEventListener('shell:overlay-open', dismissSearch);
+    window.addEventListener('pagehide', dismissSearch);
     form.addEventListener('submit', event => {
         event.preventDefault();
         loadResults();
     });
     input.addEventListener('input', event => {
-        if (!event.isComposing) loadResults();
+        if (!event.isComposing) onQueryInput();
     });
-    input.addEventListener('compositionend', loadResults);
+    input.addEventListener('compositionend', onQueryInput);
+    input.addEventListener('click', reopenSearch);
+    input.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowDown' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (reopenSearch()) event.preventDefault();
+    });
     form.addEventListener('click', event => {
         const example = event.target.closest('[data-home-search-example]');
         if (!example) return;
@@ -478,6 +510,7 @@ function bindHomepageSearch(mount) {
         input.focus({ preventScroll: true });
         input.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    return dismissSearch;
 }
 
 function installGlobalSearch() {

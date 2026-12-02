@@ -39,6 +39,7 @@ function showOverlay(trigger, {
     closeShellTextPopover();
 
     const doc = trigger.ownerDocument;
+    doc.dispatchEvent(new Event('shell:overlay-open'));
     const view = doc.defaultView;
     const viewport = view.matchMedia(mobileViewport);
     const mobile = viewport.matches;

@@ -271,6 +271,75 @@ async function checkHomepageSearch(width) {
     }
 }
 
+async function checkHomepageSearchDismissal() {
+    const frame = document.createElement('iframe');
+    frame.width = 1050;
+    frame.height = 720;
+    frame.src = '/';
+    document.body.append(frame);
+    try {
+        const view = frame.contentWindow;
+        const form = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
+        const doc = form.ownerDocument;
+        const field = form.querySelector('input');
+        const outside = form.nextElementSibling;
+        const search = query => {
+            field.value = query;
+            field.dispatchEvent(new view.Event('input', { bubbles: true }));
+        };
+        const activeResult = () => form.querySelector('.global-search-result[data-active]');
+        const key = value => field.dispatchEvent(new view.KeyboardEvent('keydown', {
+            key: value, bubbles: true, cancelable: true
+        }));
+
+        search('fishing');
+        outside.click();
+        await until(activeResult, 'results loaded after outside click');
+        const dropdown = form.querySelector('.home-global-search-dropdown');
+        check(dropdown.hidden, 'search reopened after loading');
+
+        field.click();
+        check(!dropdown.hidden && field.value === 'fishing', 'click did not reopen the unchanged query');
+        field.click();
+        check(!dropdown.hidden, 'click inside the form closed search');
+        outside.click();
+        check(dropdown.hidden, 'click outside the form left search open');
+
+        key('ArrowDown');
+        check(!dropdown.hidden && activeResult() === dropdown.querySelector('.global-search-result'),
+            'ArrowDown did not reopen at the first result');
+        const firstResult = activeResult();
+        key('ArrowDown');
+        check(activeResult() !== firstResult, 'ArrowDown did not navigate the reopened results');
+        key('Escape');
+        check(dropdown.hidden && field.value === 'fishing', 'Escape did not close the reopened dropdown');
+
+        field.click();
+        const { openOverlay } = await view.eval("import('/shell/ui/overlays.js')");
+        const overlay = openOverlay(doc.querySelector('[data-home-detail]'), { title: 'Guide' });
+        check(dropdown.hidden, 'opening a popover left search open');
+        overlay.close();
+
+        search('fishing');
+        view.dispatchEvent(new view.PageTransitionEvent('pagehide', { persisted: true }));
+        check(dropdown.hidden, 'leaving the document left search open');
+
+        search('Bandiff');
+        const card = activeResult();
+        check(!dropdown.hidden && card?.getAttribute('href') === '/cards?c=bf', 'card search result missing');
+        card.click();
+        await until(() => view.location.pathname === '/cards' && !form.getClientRects().length, 'navigation to cards');
+        view.history.back();
+        await until(() => view.location.pathname === '/' && form.getClientRects().length, 'homepage after Back');
+        check(dropdown.hidden && field.value === 'Bandiff', 'Back restored the open dropdown or lost the query');
+        field.click();
+        check(!dropdown.hidden && activeResult()?.getAttribute('href') === '/cards?c=bf',
+            'click did not reopen results for the query preserved by Back');
+    } finally {
+        frame.remove();
+    }
+}
+
 async function checkHomepageSearchSurface(width) {
     const frame = document.createElement('iframe');
     frame.width = width;
@@ -502,14 +571,14 @@ try {
         await checkHomepageUsesHeaderSearch(800);
     } else if (scenario.has('homepage-search-dropdown')) {
         await checkHomepageSearchDropdown(1050);
+    } else if (scenario.has('homepage-search-dismissal')) {
+        await checkHomepageSearchDismissal();
     } else if (scenario.has('homepage-search-surface')) {
         await checkHomepageSearchSurface(1050);
     } else if (scenario.has('homepage-search')) {
         await checkHomepageSearch(1050);
-    } else if (scenario.has('mobile-routes')) {
-        for (const path of ['/', '/bonuses', '/items', '/cards', '/smith', '/tools']) {
-            await checkMobileRoute(path);
-        }
+    } else if (scenario.has('mobile-route')) {
+        await checkMobileRoute(scenario.get('mobile-route'));
     } else {
         await run(1000);
         await run(390);
@@ -566,8 +635,12 @@ async function runBrowserHarness(t, query = '') {
 test('global search uses live data, keyboard navigation, locale, and responsive overlay',
     { timeout: 35000 }, t => runBrowserHarness(t));
 
-test('fullscreen search has no backdrop and keeps its controls clickable on every mobile route',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?mobile-routes'));
+test('fullscreen search has no backdrop and keeps its controls clickable on every mobile route', async t => {
+    for (const path of ['/', '/bonuses', '/items', '/cards', '/smith', '/tools']) {
+        await t.test(path, { timeout: 35000 }, routeTest =>
+            runBrowserHarness(routeTest, '?mobile-route=' + encodeURIComponent(path)));
+    }
+});
 
 test('homepage search renders above mechanics and opens real results for all bilingual examples',
     { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search'));
@@ -577,6 +650,9 @@ test('homepage search uses an opaque panel and readable labels on desktop',
 
 test('homepage results float over the mechanics grid and Escape closes the dropdown',
     { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-dropdown'));
+
+test('homepage dismisses search on outside click, overlay open, and navigation',
+    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-dismissal'));
 
 test('homepage relies on the header search in the mobile shell',
     { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-header-search'));
