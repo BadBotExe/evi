@@ -854,6 +854,7 @@ export default {
     "Premium Shop (Beginner Pack)": "Премиальный магазин (набор новичка)",
     "Premium Shop (Pet Pack)": "Премиальный магазин (набор питомца)",
     "Event Reward": "Награда за событие",
+    "Common In-Game Event Reward": "Частая награда игровых событий",
     "Quest Reward": "Награда за задание",
     "Daily Reward": "Ежедневная награда",
     "Login Reward": "Награда за вход",

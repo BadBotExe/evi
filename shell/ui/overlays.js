@@ -13,7 +13,8 @@ const EDGE_GAP = 8;
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]';
 let activeOverlay;
 
-export function closeShellTextPopover(restoreFocus = false) {
+export function closeShellTextPopover(restoreFocus = false, within) {
+    if (within && activeOverlay && !within.contains(activeOverlay.trigger)) return;
     activeOverlay?.close({ restoreFocus });
 }
 

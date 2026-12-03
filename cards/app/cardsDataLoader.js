@@ -205,10 +205,6 @@ export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, ra
         (rawBonusesCatalog?.bonus_types ?? []).map(entry => [normalizeBonusId(entry.id), entry])
     );
     const usedBonusIds = new Set();
-    const modesByCategory = new Map((rawCardsData?.categories ?? []).map(category => [
-        category.id,
-        new Set((category.cards ?? []).flatMap(card => Object.keys(card.modes ?? {})))
-    ]));
 
     const categories = (rawCardsData?.categories ?? []).map(category => {
         const { stars, tiers, ...categoryData } = category ?? {};
@@ -226,14 +222,6 @@ export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, ra
                     const refs = sourceRefsByItem.get(card.item_id) ?? [];
                     merged.sourceMechanics = [...new Set(refs.flatMap(ref =>
                         sourceMechanics(sourcesById.get(typeof ref === 'string' ? ref : ref.ref), sourcesById)))];
-                }
-                const pond = rawCardsData.fishing?.ponds?.[card.id];
-                if (pond && card.modes?.normal) {
-                    const actModes = modesByCategory.get(`act${pond.act}`);
-                    merged.modes = { ...card.modes };
-                    for (const mode of Object.keys(rawCardsData.fishing.weightByDifficulty)) {
-                        if (actModes?.has(mode)) merged.modes[mode] ??= card.modes.normal;
-                    }
                 }
                 return merged;
             })

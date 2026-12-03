@@ -20,3 +20,17 @@ test('woodcutting and fishing include drops and items with configured skill bonu
     assert.ok(items.get('undead_piranha').mechanics.has('fishing'));
     assert.ok(items.get('undead_piranha').sources.some(source => source.type === 'unobtainable'));
 });
+
+test('fish sources list all configured difficulties for each act', () => {
+    const cards = read('../cards/cards.json');
+    const catalog = buildCatalog(read('./items.json'), read('./item-sources.json'), cards);
+    const items = new Map(catalog.map(item => [item.id, item]));
+
+    for (const [id, pond] of Object.entries(cards.fishing.ponds)) {
+        const expectedModes = pond.act === 3 ? ['normal'] : ['normal', 'hard', 'nightmare'];
+        for (const fish of Object.keys(pond.fish)) {
+            const drop = items.get(fish).drops.find(entry => entry.card.id === id);
+            assert.deepEqual(drop?.modes, expectedModes, fish + ' at ' + id);
+        }
+    }
+});

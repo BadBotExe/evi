@@ -170,8 +170,7 @@
 .smith-ingredient-name {
     color: var(--text);
     font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: normal;
 }
 
 .smith-ingredient-hint {
@@ -184,7 +183,7 @@
 .smith-ingredient-quantity {
     color: var(--text);
     font-size: 0.82rem;
-    font-weight: 800;
+    font-weight: normal;
     display: inline-flex;
     align-items: center;
     gap: 14px;
@@ -207,7 +206,7 @@
     color: var(--gold-lt);
     font: inherit;
     font-size: 0.74rem;
-    font-weight: 800;
+    font-weight: normal;
     line-height: 1;
     cursor: pointer;
 }

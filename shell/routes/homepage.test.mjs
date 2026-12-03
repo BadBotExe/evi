@@ -347,7 +347,7 @@ test('Woodcutting entries keep the template order, sprites, charts, and filtered
         }
     }
     assert.equal(gameRu.stat.woodcutting_speed, 'Скор. Рубки Леса');
-    assert.equal(gameRu.stat.woodcutting_crit_damage, 'Крит. Уран Рубки леса');
+    assert.equal(gameRu.stat.woodcutting_crit_damage, 'Крит. Урон Рубки леса');
     const data = buildCardsData(cardData, readJson('../../bonuses/sources/cards.json'),
         readJson('../../bonuses/bonuses.json'), itemData, itemSources);
     const { filter } = decodeCardsRouteState(resolveCardsRouteState('?f=tr'), { data });

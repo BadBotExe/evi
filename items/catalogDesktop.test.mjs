@@ -55,6 +55,22 @@ test('item tabs deduplicate, activate, close, and retain state while hidden', ()
     assert.equal(tabs.visible, false);
 });
 
+test('closing an active item returns to the last active tab still open', () => {
+    const tabs = createCatalogTabs();
+    tabs.open('luminor');
+    tabs.open('sunstone_chestplate');
+    tabs.open('sunstone_bar');
+    tabs.close('sunstone_bar');
+    assert.equal(tabs.active, 'sunstone_chestplate');
+    assert.deepEqual([...tabs.ids], ['luminor', 'sunstone_chestplate']);
+
+    tabs.open('luminor');
+    tabs.open('sunstone_bar');
+    tabs.close('luminor');
+    tabs.close('sunstone_bar');
+    assert.equal(tabs.active, 'sunstone_chestplate');
+});
+
 test('desktop splitter leaves room for both panes', () => {
     assert.equal(catalogSplitWidth(80, 1000), 260);
     assert.equal(catalogSplitWidth(430, 1000), 430);

@@ -38,7 +38,7 @@ async function browserScenario() {
     const frame = document.createElement('iframe');
     frame.width = 1200;
     frame.height = 720;
-    frame.src = '/items?i=grbr,fr,ruan,geco,i1l,elmo,hk,yefe,pc,sp2,fs,i1g';
+    frame.src = '/items?i=grbr,fr,ruan,geco,i1l,elmo,hk,yefe,pc,sp2,fs,i1g,orch,mi,lu,ucp';
     document.body.append(frame);
     const view = frame.contentWindow;
     const find = selector => frame.contentDocument?.querySelector(selector);
@@ -81,6 +81,21 @@ async function browserScenario() {
 
     await until(() => shown(sourceLink), 'pond acquisition');
     checkSource('ps');
+    const sourceStyle = style(find(sourceLink));
+    const dropColor = sourceStyle.color;
+    find('#catalog-tab-orange_chroma').click();
+    const riftLinks = [...frame.contentDocument.querySelectorAll(panel + ' .catalog-acquisition a[href="/bonuses?v=i&iy=hg"]')];
+    check(riftLinks.length === 2, 'missing Orange Chroma rift links');
+    for (const link of riftLinks) {
+        check(link.classList.contains('ui-contextual-link') && style(link).color === dropColor &&
+            style(link).textDecorationLine === 'none' && style(link).fontWeight === '400' &&
+            view.getComputedStyle(link, '::after').content.includes('\u2192'), 'rift link differs from source navigation style');
+    }
+    find('#catalog-tab-pet_mimic').click();
+    const monthly = [...frame.contentDocument.querySelectorAll(panel + ' .catalog-source-group')]
+        .find(group => group.firstElementChild.textContent === 'Monthly Rewards');
+    check(monthly && [...monthly.querySelectorAll('.catalog-source-row')].map(row => row.textContent).join(', ') ===
+        'Jun 2026, Dec 2026', 'monthly rewards should have their own heading and date-only entries');
     find('#catalog-tab-fruit').click();
     checkSource('gn');
     check(!find(panel + ' .catalog-source-group'), 'standalone combat source was grouped');
@@ -95,22 +110,30 @@ async function browserScenario() {
     find('#catalog-tab-hunting_key').click();
     const hunterList = panel + ' .catalog-sources';
     const group = hunterList + ' > .catalog-source-group';
-    const groupTexts = () => [...frame.contentDocument.querySelectorAll(group + ' .ui-bulleted-list > li')]
+    const hunterQuests = group + ':last-child';
+    const groupTexts = () => [...frame.contentDocument.querySelectorAll(hunterQuests + ' .ui-bulleted-list > li')]
         .map(row => row.textContent.trim());
-    check(find(group + ' h3')?.textContent === 'Quests', 'English quest heading missing');
+    check(find(hunterQuests + ' h3')?.textContent === 'Quests', 'English quest heading missing');
     check(groupTexts().join('|') === 'Use Hourglass to skip time|Loot Fire Essence from Fire Elementals|' +
         'Reach Character Level 60|Reach Character Level 70', 'English quest labels retain prefixes or are out of order');
     const localeUrl = view.performance.getEntriesByType('resource')
         .find(entry => new URL(entry.name).pathname === '/i18n/locale.js').name;
     const locale = await view.eval('import(' + "'" + localeUrl + "'" + ')');
     locale.setLocale('ru');
-    check(find(group + ' h3')?.textContent === 'Задания', 'Russian quest heading missing');
+    find('#catalog-tab-pet_mimic').click();
+    const monthlyDates = [...frame.contentDocument.querySelectorAll(panel + ' .catalog-source-group .catalog-source-row')]
+        .map(row => row.textContent);
+    check(monthlyDates.includes('Июнь 2026') && monthlyDates.includes('Декабрь 2026'),
+        'Russian monthly reward dates should begin with a capital letter');
+    find('#catalog-tab-hunting_key').click();
+    check(find(hunterQuests + ' h3')?.textContent === 'Задания', 'Russian quest heading missing');
     check(groupTexts().join('|') === 'Используй песочные часы|Собери огненную эссенцию с огненных элементалей|' +
         'Достигни 60-го уровня персонажа|Достигни 70-го уровня персонажа', 'Russian quest labels retain prefixes or are out of order');
     const topRows = [...find(hunterList).children];
     check(topRows.length === 3 && topRows[0].textContent === 'Магазин гильдии' &&
-        topRows[1].textContent === 'Награда за ежедневные задания' &&
-        !topRows[0].querySelector('h3') && !topRows[1].querySelector('h3'), 'standalone Hunter Key sources changed');
+        topRows[1].querySelector('h3')?.textContent === 'Награды' && !topRows[0].querySelector('h3') &&
+        [...topRows[1].querySelectorAll('li')].map(row => row.textContent).join('|') ===
+            'Награда за ежедневные задания|Частая награда игровых событий', 'Hunter Key reward grouping changed');
     check(style(find(group + ' .ui-bulleted-list')).listStyleType === 'disc' &&
         style(find(group + ' .ui-bulleted-list')).listStylePosition === 'outside', 'grouped source markers do not hang');
     check(style(find(group + ' h3')).borderTopWidth === '1px', 'group after standalone sources needs a divider');
@@ -147,9 +170,52 @@ async function browserScenario() {
     check(ingredient && style(ingredient).textDecorationStyle === 'dotted' &&
         !ingredient.classList.contains('ui-contextual-link'), 'item reference styling changed');
     checkTextSizes(find('.item-catalog'), 'rune fusion');
-    find('#catalog-tab-generous_cornucopia').click();
-    await until(() => shown(panel + ' .item-popover-bonus-section'), 'random characteristic groups');
-    checkTextSizes(find('.item-catalog'), 'characteristics');
+    const adjacentStats = panel + ' .item-popover-row + .item-popover-row';
+    find('#catalog-tab-sunstone_chestplate').click();
+    await until(() => shown(adjacentStats), 'Sunstone Chestplate stats');
+    const chestplateRow = find(adjacentStats);
+    const chestplateStyle = style(chestplateRow);
+    const chestplatePadding = chestplateStyle.paddingBlock;
+    const statRowMinimum = chestplateStyle.minBlockSize;
+    const chestplateAlignment = chestplateStyle.alignItems;
+    const chestplateDivider = view.getComputedStyle(chestplateRow, '::before');
+    const dividerColor = chestplateDivider.borderTopColor;
+    check(chestplateDivider.content !== 'none' && chestplateDivider.borderTopWidth === '1px', 'missing chestplate row divider');
+    for (const id of ['generous_cornucopia', 'luminor']) {
+        find('#catalog-tab-' + id).click();
+        await until(() => shown(panel + ' .item-popover-bonus-section'), 'random characteristic groups for ' + id);
+        const headings = [...frame.contentDocument.querySelectorAll(panel + ' .item-popover-bonus-section')];
+        check(headings.length > 1, 'expected multiple characteristic groups: ' + id);
+        const adjacentRow = find(adjacentStats);
+        const divider = view.getComputedStyle(adjacentRow, '::before');
+        check(style(adjacentRow).paddingBlock === chestplatePadding && style(adjacentRow).alignItems === chestplateAlignment &&
+            divider.content !== 'none' && divider.borderTopWidth === '1px' && divider.borderTopColor === dividerColor,
+            'trinket rows do not match ungrouped stat rows: ' + id);
+        const summary = headings[0].closest('details').querySelector('summary');
+        const description = find(panel + ' .item-popover-description');
+        check(description && style(description).padding === '0px 0px 8px' &&
+            style(description).borderTopWidth === '0px' && style(description).borderBottomWidth === '2px',
+            'description spacing or borders do not match the stats section');
+        check(headings[0].previousElementSibling?.classList.contains('item-popover-row'), 'missing random bonus summary');
+        for (const heading of headings) {
+            const css = style(heading);
+            const row = heading.nextElementSibling;
+            const label = row.querySelector('.item-popover-bonus-label');
+            const value = row.querySelector('.item-popover-bonus-val');
+            check(css.color === 'rgb(230, 200, 136)' && css.fontWeight === '600' &&
+                Number(css.fontWeight) < Number(style(summary).fontWeight) && css.textTransform === 'none' &&
+                css.backgroundColor === 'rgba(0, 0, 0, 0)' && css.marginBottom === '8px', 'incorrect group heading style');
+            const rowBounds = row.getBoundingClientRect();
+            const bodyBounds = row.closest('.catalog-popover-body').getBoundingClientRect();
+            check(rowBounds.left === bodyBounds.left && rowBounds.right === bodyBounds.right,
+                'stat row hover area does not span the section');
+            check(heading.getBoundingClientRect().left === label.getBoundingClientRect().left &&
+                value.getBoundingClientRect().right === rowBounds.right - 12, 'stat row alignment changed');
+            check(css.borderTopColor === 'rgb(120, 102, 64)' && css.borderTopWidth === '1px' &&
+                css.marginTop === '16px' && css.paddingTop === '12px', 'incorrect divider or group spacing');
+        }
+        checkTextSizes(find('.item-catalog'), 'characteristics');
+    }
     find('#catalog-tab-curio_elden_monolith').click();
     const tierRow = panel + ' .item-popover-row-tiers';
     await until(() => shown(tierRow), 'curio tier row');
@@ -171,8 +237,10 @@ async function browserScenario() {
     locale.setLocale('en');
     find('#tier-popover .popover-close').click();
     find('#catalog-tab-infinite_longsword_1').click();
-    const recipe = panel + ' .smith-ingredient.is-craftable';
+    const recipe = panel + ' .smith-subrecipe-badge';
     await until(() => shown(recipe), 'nested recipe');
+    const ingredientRow = find(recipe).closest('.smith-ingredient');
+    check(style(ingredientRow).minBlockSize === statRowMinimum, 'crafting and stat rows have different base heights');
     find(recipe).click();
     checkTextSizes(find('.item-catalog'), 'crafting');
     find('.catalog-desktop-selection a').click();
@@ -196,7 +264,7 @@ async function browserScenario() {
         style(find(mobileSource)).fontWeight === '700', 'mobile source link styling changed');
     find('.catalog-card:nth-child(2) button').click();
     const mobileList = '.catalog-item-sheet .catalog-sources';
-    await until(() => find(mobileList)?.children.length === 6, 'mobile Hunter Key sources');
+    await until(() => find(mobileList)?.children.length === 7, 'mobile Hunter Key sources');
     check(!find(mobileList + ' .catalog-source-group') &&
         find(mobileList).textContent.includes('(Quest) Use Hourglass to skip time'), 'mobile source list changed');
 }

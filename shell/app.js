@@ -91,6 +91,7 @@ function resetShellMobileInlineActions() {
 }
 
 function prepareRouteTransition() {
+    sectionCache.catalog?.handle.rememberRouteState();
     globalSearchOverlay?.close();
     sectionCache.about?.dismissSearch();
     sectionCache.about?.handle.close();
@@ -323,8 +324,8 @@ async function activateRoute(routeId, {
             const section = await ensureCatalogSection();
             if (resolveTopLevelRoute(window.location.pathname) !== routeId || window.location.search !== search) return;
             attachMount(routeId, section);
-            section.handle.syncRouteState(search);
-            updateActiveNav(routeId, search);
+            section.handle.syncRouteState(search, { restoreFromSectionState });
+            updateActiveNav(routeId, window.location.search);
             configureShellMobileSecondaryAction(routeId, search);
             return;
         }
@@ -399,6 +400,7 @@ async function navigate(path) {
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     const next = `${target.pathname}${target.search}${target.hash}`;
     if (current !== next) {
+        sectionCache.catalog?.handle.rememberRouteState();
         history.pushState(null, '', next);
     }
     closeShellDrawer();
@@ -411,6 +413,7 @@ async function navigateToRoute(routeKey) {
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     const next = `${target.pathname}${target.search}${target.hash}`;
     if (current !== next) {
+        sectionCache.catalog?.handle.rememberRouteState();
         history.pushState(null, '', next);
     }
     closeShellDrawer();

@@ -610,13 +610,14 @@ function renderRecipe(listId, emptyId, recipe) {
     });
 }
 
-export function renderSmithRecipeRows(list, rows, DATA, onToggle) {
+export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranches = false, renderName } = {}) {
     list.replaceChildren();
-    rows.forEach(entry => {
+    const branches = [list];
+    rows.forEach((entry, index) => {
         const ingredient = document.createElement('div');
         ingredient.className = `smith-ingredient${entry.canExpand ? ' is-craftable' : ''}${entry.isExpanded ? ' is-expanded' : ''}`;
         ingredient.style.setProperty('--smith-recipe-depth', String(entry.depth));
-        if (entry.canExpand) {
+        if (entry.canExpand && !groupBranches) {
             ingredient.addEventListener('click', () => {
                 onToggle(entry.path);
             });
@@ -638,7 +639,8 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle) {
 
         const name = document.createElement('div');
         name.className = 'smith-ingredient-name';
-        name.textContent = smithItemName(entry.item, entry.item_id);
+        if (renderName) name.append(renderName(entry));
+        else name.textContent = smithItemName(entry.item, entry.item_id);
         body.appendChild(name);
 
         if (entry.item?.description) {
@@ -654,6 +656,7 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle) {
             const badge = document.createElement('button');
             badge.type = 'button';
             badge.className = 'smith-subrecipe-badge';
+            if (groupBranches) badge.setAttribute('aria-expanded', String(entry.isExpanded));
             badge.setAttribute('aria-label', translateLabel(entry.isExpanded ? 'Collapse {0} recipe' : 'Expand {0} recipe', [smithItemName(entry.item, entry.item_id)]));
             badge.addEventListener('click', event => {
                 event.stopPropagation();
@@ -683,7 +686,21 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle) {
         quantity.appendChild(quantityValue);
 
         ingredient.append(icon, body, quantity);
-        list.appendChild(ingredient);
+        if (!groupBranches) {
+            list.appendChild(ingredient);
+            return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'smith-recipe-entry';
+        row.append(ingredient);
+        branches[entry.depth].append(row);
+        if (rows[index + 1]?.depth > entry.depth) {
+            const branch = document.createElement('div');
+            branch.className = 'smith-recipe-branch';
+            branches[entry.depth + 1] = branch;
+            row.append(branch);
+        }
     });
 }
 

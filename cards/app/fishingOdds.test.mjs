@@ -42,3 +42,15 @@ test('Offline forecast accounts for the combined Fish Weight bonus', () => {
     assert.equal(fishingLandChance(settings, kg, 12200, 1, 71.6), 1);
     assert.equal(guaranteedFishingWeight(settings, 7230), 72.3);
 });
+
+test('all configured pond difficulties use the same loot table', () => {
+    const fishing = data.categories.find(category => category.id === 'fishing');
+    for (const card of fishing.cards) {
+        const pond = ponds[card.id];
+        const expectedModes = pond.act === 3 ? ['normal'] : ['normal', 'hard', 'nightmare'];
+        assert.deepEqual(Object.keys(card.modes), expectedModes, card.id);
+        for (const mode of expectedModes) {
+            assert.deepEqual(card.modes[mode].drops, card.modes.normal.drops, card.id + ' ' + mode);
+        }
+    }
+});

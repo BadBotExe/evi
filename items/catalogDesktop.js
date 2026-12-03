@@ -6,26 +6,32 @@ const RESIZE_SPACE = MIN_DETAILS_WIDTH + DIVIDER_WIDTH;
 
 export function createCatalogTabs() {
     const ids = new Set();
+    const recentlyActive = new Set();
     let active = null;
     let visible = false;
     return {
         ids,
         get active() { return active; },
+        get activationOrder() { return [...recentlyActive]; },
         get visible() { return visible; },
         open(id) {
             ids.add(id);
+            recentlyActive.delete(id);
+            recentlyActive.add(id);
             active = id;
             visible = true;
         },
         close(id) {
             ids.delete(id);
-            if (active === id) active = ids.values().next().value ?? null;
+            recentlyActive.delete(id);
+            if (active === id) active = [...recentlyActive].at(-1) ?? null;
             if (!ids.size) visible = false;
         },
         hide() { visible = false; },
         show() { visible = ids.size > 0; },
         clear() {
             ids.clear();
+            recentlyActive.clear();
             active = null;
             visible = false;
         }
@@ -106,7 +112,61 @@ function connectTabNavigation(tabs) {
     });
 }
 
-export function createCatalogDesktop(node, t, { activate, close, hide, changeCategory, toggle, reset }) {
+function connectTabScrolling(tabs) {
+    const hasOverflow = () => tabs.scrollWidth > tabs.clientWidth;
+    tabs.addEventListener('wheel', event => {
+        const { deltaMode, deltaX, deltaY } = event;
+        if (event.defaultPrevented || event.ctrlKey || event.shiftKey || deltaX || !deltaY || !hasOverflow()) return;
+        const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(tabs).fontSize)
+            : deltaMode === WheelEvent.DOM_DELTA_PAGE ? tabs.clientWidth : 1;
+        const previous = tabs.scrollLeft;
+        tabs.scrollLeft += deltaY * unit;
+        if (tabs.scrollLeft !== previous) event.preventDefault();
+    }, { passive: false });
+
+    let press = null;
+    let suppressClick = false;
+    tabs.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        suppressClick = false;
+        if (hasOverflow()) press = { id: event.pointerId, x: event.clientX, offset: tabs.scrollLeft };
+    });
+    tabs.addEventListener('pointermove', event => {
+        if (press?.id !== event.pointerId) return;
+        if (!(event.buttons & 1)) {
+            finishDrag(event);
+            return;
+        }
+        const distance = event.clientX - press.x;
+        if (!suppressClick) {
+            if (Math.abs(distance) < 5) return;
+            tabs.setPointerCapture(event.pointerId);
+            suppressClick = true;
+            tabs.classList.add('is-dragging');
+        }
+        tabs.scrollLeft = press.offset - distance;
+    });
+
+    function finishDrag(event) {
+        if (press?.id !== event.pointerId) return;
+        press = null;
+        tabs.classList.remove('is-dragging');
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        tabs.addEventListener(type, finishDrag);
+    }
+    tabs.addEventListener('pointerleave', event => {
+        if (!suppressClick) finishDrag(event);
+    });
+    tabs.addEventListener('click', event => {
+        if (!suppressClick || !event.detail) return;
+        suppressClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+}
+
+export function createCatalogDesktop(node, t, { activate, close, closeAll, hide, changeCategory, toggle, reset }) {
     const layout = node('div', null, 'catalog-desktop-layout');
     const left = node('div', null, 'catalog-desktop-list ui-surface-panel ui-surface-radius-sm');
     const scroll = node('div', null, 'catalog-desktop-scroll');
@@ -126,10 +186,18 @@ export function createCatalogDesktop(node, t, { activate, close, hide, changeCat
     const dropdown = node('div', null, 'ui-inline-dropdown');
     dropdown.id = 'catalog-desktop-opened-items';
     const itemList = connectInlineDropdown(allItems, dropdown);
+    const separator = node('hr', null, 'ui-inline-dropdown-separator');
+    const closeAllButton = node('button', null, 'ui-inline-dropdown-option ui-inline-dropdown-action catalog-close-all-tabs');
+    closeAllButton.type = 'button';
+    closeAllButton.addEventListener('click', () => {
+        itemList.close();
+        closeAll();
+    });
     for (const button of [previous, next]) button.type = 'button';
     const tabs = node('div', null, 'catalog-desktop-tabs');
     tabs.setAttribute('role', 'tablist');
     connectTabNavigation(tabs);
+    connectTabScrolling(tabs);
     const hideButton = node('button', '\u00d7', 'ui-button-surface ui-button-close');
     hideButton.type = 'button';
     hideButton.addEventListener('click', hide);
@@ -139,9 +207,14 @@ export function createCatalogDesktop(node, t, { activate, close, hide, changeCat
     body.setAttribute('role', 'tabpanel');
     bar.append(previous, tabs, next, allItems, hideButton, dropdown);
 
+    function endInset() {
+        return parseFloat(getComputedStyle(tabs).paddingInlineEnd);
+    }
+
     function updateScrollControls() {
         previous.disabled = tabs.scrollLeft < 1;
-        next.disabled = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 1;
+        const last = tabs.lastElementChild;
+        next.disabled = !last || last.getBoundingClientRect().right <= tabs.getBoundingClientRect().right - endInset() + 0.5;
     }
 
     function revealActive() {
@@ -150,20 +223,20 @@ export function createCatalogDesktop(node, t, { activate, close, hide, changeCat
         const bounds = tab.getBoundingClientRect();
         const track = tabs.getBoundingClientRect();
         if (bounds.left < track.left) tabs.scrollLeft -= track.left - bounds.left;
-        else if (bounds.right > track.right) tabs.scrollLeft += bounds.right - track.right;
+        else if (bounds.right > track.right - endInset()) {
+            tabs.scrollLeft += Math.ceil(bounds.right - track.right + endInset());
+        }
     }
 
     function updateOverflow() {
         if (right.hidden) return;
         const last = tabs.lastElementChild;
         const contentWidth = last
-            ? last.getBoundingClientRect().right - tabs.getBoundingClientRect().left + tabs.scrollLeft
+            ? last.getBoundingClientRect().right - tabs.getBoundingClientRect().left + tabs.scrollLeft + endInset()
             : 0;
         const gap = parseFloat(getComputedStyle(bar).columnGap);
-        const overflow = contentWidth > bar.clientWidth - hideButton.offsetWidth - gap + 1;
-        previous.hidden = next.hidden = allItems.hidden = !overflow;
-        if (!overflow) itemList.close();
-        revealActive();
+        const overflow = contentWidth > bar.clientWidth - hideButton.offsetWidth - allItems.offsetWidth - 2 * gap + 1;
+        previous.hidden = next.hidden = !overflow;
         updateScrollControls();
     }
 
@@ -235,6 +308,11 @@ export function createCatalogDesktop(node, t, { activate, close, hide, changeCat
         right.hidden = divider.hidden = !state.visible;
         if (!state.visible) {
             itemList.close();
+            if (!state.ids.size) {
+                tabs.replaceChildren();
+                dropdown.replaceChildren();
+                body.removeAttribute('aria-labelledby');
+            }
             return;
         }
         const restoreFocus = tabs.contains(document.activeElement);
@@ -290,8 +368,12 @@ export function createCatalogDesktop(node, t, { activate, close, hide, changeCat
             });
             return option;
         }));
+        closeAllButton.textContent = t('catalog.closeAllTabs');
+        dropdown.append(separator, closeAllButton);
         updateOverflow();
+        revealActive();
+        updateScrollControls();
     }
 
-    return { layout, left, scroll, header, body, filterBar, chips, renderFilters, renderTabs };
+    return { layout, left, scroll, header, body, tabs, filterBar, chips, renderFilters, renderTabs };
 }

@@ -23,6 +23,11 @@ test('catalog exposes every item and combines bilingual search, type and mechani
     assert.ok(byId('goak_log').mechanics.has('tree'));
 });
 
+test('the currency filter includes Ash and Sands of Time', () => {
+    const currencies = filterCatalog(catalog, { type: 'currency' }, names);
+    for (const id of ['ash', 'sands_of_time']) assert.ok(currencies.includes(byId(id)), id);
+});
+
 test('catalog includes card-only, fishing and restricted acquisition sources', () => {
     assert.deepEqual(byId('grey_bream').drops.map(drop => drop.card.id), ['pond_shallows']);
     assert.equal(byId('old_boot').drops.length, 9);

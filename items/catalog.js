@@ -17,14 +17,15 @@ export function catalogFilterTypes(items) {
     return [...types].filter(type => !typeFamilies.some(family => type.startsWith(family + '_')));
 }
 
-export function sourceMechanics(source, sourcesById, visited = new Set()) {
+function sourceLeaves(source, sourcesById, visited = new Set()) {
     if (!source || visited.has(source.id)) return [];
     visited.add(source.id);
-    if (source.type === 'source_group') {
-        return (source.source_refs ?? []).flatMap(id => sourceMechanics(sourcesById.get(id), sourcesById, visited));
-    }
-    const mechanic = source.mechanic ?? source.type;
-    return mechanic ? [mechanic] : [];
+    if (source.type !== 'source_group') return [source];
+    return (source.source_refs ?? []).flatMap(id => sourceLeaves(sourcesById.get(id), sourcesById, visited));
+}
+
+export function sourceMechanics(source, sourcesById, visited = new Set()) {
+    return sourceLeaves(source, sourcesById, visited).map(entry => entry.mechanic ?? entry.type).filter(Boolean);
 }
 
 function resolveSource(ref, sourcesById) {
@@ -33,6 +34,7 @@ function resolveSource(ref, sourcesById) {
     if (!source) return null;
     return {
         ...source,
+        ...(source.type === 'source_group' ? { members: sourceLeaves(source, sourcesById).map(member => member.id) } : {}),
         modes: entry.modes ?? [],
         recipes: entry.recipes ?? source.recipes ?? [],
         during: (entry.during_refs ?? []).map(id => sourcesById.get(id)).filter(Boolean)
@@ -113,6 +115,25 @@ export function buildCatalog(items, sourceData, cardsData, bonusSources = []) {
     });
 }
 
+function isCoveredSourceGroup(group, item) {
+    if (!group.members?.length || group.during.length || group.recipes.length) return false;
+    return group.members.every(id => {
+        const sources = item.sources.filter(source => source.id === id && !source.during.length && !source.recipes.length);
+        if (sources.some(source => !source.modes.length)) return true;
+        const drops = item.drops.filter(drop => drop.location?.id === id);
+        const modes = new Set([...sources, ...drops].flatMap(entry => entry.modes));
+        return group.modes.length ? group.modes.every(mode => modes.has(mode)) : modes.size > 0;
+    });
+}
+
+export function catalogBonusSourceHref(source, bonusData) {
+    if (!source?.bonus_source_ref || !bonusData) return null;
+    const target = bonusData.sources.find(entry => entry.id === source.bonus_source_ref);
+    const typeKey = bonusData.types[target?.type]?.key;
+    if (!typeKey) return null;
+    return '/bonuses?' + new URLSearchParams({ v: 'i', iy: typeKey });
+}
+
 export function catalogSourceGroups(item) {
     const groups = new Map();
     const add = (type, entry) => {
@@ -121,6 +142,7 @@ export function catalogSourceGroups(item) {
     };
 
     for (const source of item.sources) {
+        if (isCoveredSourceGroup(source, item)) continue;
         const linkedDrops = source.during.length ? [] : item.drops.filter(drop => drop.location?.id === source.id);
         const coveredModes = new Set(linkedDrops.flatMap(drop => drop.modes));
         const modes = source.modes.filter(mode => !coveredModes.has(mode));

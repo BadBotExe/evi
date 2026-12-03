@@ -180,6 +180,22 @@ test('legacy callers retain text, same-trigger toggling and boolean close', () =
     closeShellTextPopover();
 });
 
+test('closing overlays within a section keeps overlays opened from outside it', () => {
+    const { doc, trigger } = fixture(true);
+    const section = doc.createElement();
+    const sectionTrigger = doc.createElement();
+    section.append(sectionTrigger);
+    doc.body.append(section);
+    const external = openOverlay(trigger, { title: 'Search', mobilePresentation: 'fullscreen' });
+    closeShellTextPopover(false, section);
+    assert.equal(external.panel.isConnected, true);
+    external.close();
+
+    const internal = toggleShellTextPopover(sectionTrigger, { title: 'Help' });
+    closeShellTextPopover(false, section);
+    assert.equal(internal.panel.isConnected, false);
+});
+
 test('fullscreen isolates the background, wraps Tab and restores original inert state', () => {
     const { doc, observers, trigger } = fixture(true);
     const alreadyInert = doc.createElement();

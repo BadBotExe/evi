@@ -362,10 +362,14 @@ a.catalog-group-link {
         min-width: 0;
         flex: 1;
         overflow-x: auto;
+        padding-inline-end: 2px;
         scrollbar-width: none;
     }
 
     .catalog-desktop-tabs::-webkit-scrollbar { display: none; }
+    .catalog-desktop-tabs { user-select: none; }
+    .catalog-desktop-tabs.is-dragging,
+    .catalog-desktop-tabs.is-dragging * { cursor: grabbing; }
     .catalog-desktop-tabs .ui-tab { max-width: 180px; }
     .catalog-desktop-tabbar > button { flex: none; }
 
@@ -375,13 +379,18 @@ a.catalog-group-link {
     .catalog-desktop-detail-top .item-popover-name { white-space: normal; }
 
     .catalog-desktop-body { overflow-wrap: anywhere; }
-    .catalog-desktop-sections { display: grid; gap: 12px; }
+    .catalog-desktop-sections {
+        --catalog-row-padding-block: 7px;
+        display: grid;
+        gap: 12px;
+    }
     .catalog-desktop-description { line-height: 1.5; }
 
     .catalog-desktop-sections .catalog-popover-body {
         --catalog-content-inset: 0px;
+        --catalog-section-padding-inline: 12px;
         min-width: 0;
-        padding: 10px 12px;
+        padding: 10px var(--catalog-section-padding-inline);
     }
 
     .catalog-desktop-sections .catalog-acquisition {
@@ -404,14 +413,145 @@ a.catalog-group-link {
     .catalog-source-group > .ui-bulleted-list { margin-block: 4px 0; }
     .catalog-source-group > .ui-bulleted-list > li::marker { color: var(--hint); }
 
-    .catalog-desktop-sections .item-popover-bonus-section {
-        padding-inline: 0;
-        margin-inline: 0;
+    .catalog-desktop-sections [data-section='characteristics'] .item-popover-description {
+        padding: 0 0 8px;
+        border-block-start: 0;
     }
 
-    .catalog-desktop-sections .smith-subrecipe-badge-chevron { font-size: var(--catalog-min-font-size); }
+    .catalog-desktop-sections [data-section='characteristics'] .item-popover-row,
+    .catalog-desktop-sections .smith-recipe-entry > .smith-ingredient {
+        min-block-size: calc(1lh + 2 * var(--catalog-row-padding-block));
+        font-size: 0.95rem;
+    }
 
-    .catalog-desktop-sections .item-popover-row { padding-inline: 0; }
+    .catalog-desktop-sections [data-section='characteristics'] .item-popover-row:hover,
+    .catalog-desktop-sections .smith-recipe-entry > .smith-ingredient:hover {
+        background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+
+    .catalog-desktop-sections .item-popover-bonus-section {
+        margin: 0 0 8px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--tool-link-accent);
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    .catalog-desktop-sections .item-popover-row + .item-popover-bonus-section {
+        margin-block-start: 16px;
+        padding-block-start: 12px;
+        border-block-start: 1px solid #786640;
+    }
+
+    .catalog-desktop-sections [data-section='recipe'] > summary { padding-block: 10px; }
+
+    .catalog-desktop-sections [data-section='recipe'] > .catalog-popover-body {
+        overflow-x: auto;
+        padding-block: 8px 12px;
+    }
+
+    .catalog-desktop-sections [data-section='recipe'] .smith-recipe-list {
+        --catalog-recipe-indent: 37px;
+        --catalog-recipe-connector: var(--control-compact-border);
+        display: block;
+        min-inline-size: calc(13rem + var(--catalog-recipe-depth, 0) * var(--catalog-recipe-indent));
+    }
+
+    .catalog-desktop-sections .smith-recipe-entry > .smith-ingredient {
+        --catalog-ingredient-inset: calc(var(--catalog-section-padding-inline) + var(--smith-recipe-depth, 0) * var(--catalog-recipe-indent));
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        padding-block: 0;
+        margin-inline: calc(-1 * var(--catalog-ingredient-inset)) calc(-1 * var(--catalog-section-padding-inline));
+        padding-inline: var(--catalog-ingredient-inset) var(--catalog-section-padding-inline);
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        cursor: auto;
+    }
+
+    .catalog-desktop-sections .smith-recipe-entry + .smith-recipe-entry {
+        border-block-start: 1px solid var(--border);
+    }
+
+    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-icon {
+        inline-size: 30px;
+        block-size: 30px;
+    }
+
+    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-name { overflow-wrap: anywhere; }
+    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-quantity { gap: 10px; }
+
+    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-quantity-value {
+        min-inline-size: 36px;
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .catalog-desktop-sections .smith-recipe-branch {
+        --catalog-recipe-branch-gutter: 23px;
+        margin-inline-start: calc(var(--catalog-recipe-indent) - var(--catalog-recipe-branch-gutter));
+        padding-inline-start: var(--catalog-recipe-branch-gutter);
+    }
+
+    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry,
+    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry > .smith-ingredient {
+        position: relative;
+    }
+
+    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:not(:last-child)::before,
+    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:last-child > .smith-ingredient::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(-1 * var(--catalog-recipe-branch-gutter));
+        border-inline-start: 1px solid var(--catalog-recipe-connector);
+    }
+
+    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:last-child > .smith-ingredient::before {
+        inset-block-end: 50%;
+        inset-inline-start: calc(var(--catalog-ingredient-inset) - var(--catalog-recipe-branch-gutter));
+    }
+
+    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry > .smith-ingredient::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: calc(var(--catalog-ingredient-inset) + 1px - var(--catalog-recipe-branch-gutter));
+        inline-size: 15px;
+        border-block-start: 1px solid var(--catalog-recipe-connector);
+    }
+
+    .catalog-desktop-sections .smith-recipe-entry .smith-subrecipe-badge {
+        padding: 2px 9px;
+        border-color: var(--catalog-recipe-connector);
+        background: color-mix(in srgb, var(--bg-row) 88%, var(--text));
+        color: color-mix(in srgb, var(--text) 78%, var(--bg-row));
+        line-height: inherit;
+    }
+
+    .catalog-desktop-sections .smith-subrecipe-badge-chevron {
+        color: inherit;
+        font-size: var(--catalog-min-font-size);
+    }
+
+    .catalog-desktop-sections .smith-recipe-entry .smith-subrecipe-badge:focus-visible {
+        outline: 2px solid var(--link-accent);
+        outline-offset: 2px;
+    }
+
+    .catalog-desktop-sections [data-section='characteristics'] .item-popover-row {
+        padding-block: var(--catalog-row-padding-block);
+        margin-inline: calc(-1 * var(--catalog-section-padding-inline));
+        padding-inline: var(--catalog-section-padding-inline);
+    }
+
+    .catalog-desktop-sections [data-section='characteristics'] .item-popover-row + .item-popover-row::before {
+        inset-inline: var(--catalog-section-padding-inline);
+    }
     .catalog-desktop-sections .item-popover-bonus-val { text-align: end; }
 
     .catalog-desktop-layout a.ui-contextual-link {

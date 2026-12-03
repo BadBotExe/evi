@@ -167,6 +167,13 @@ async function checkMobileRoute(path) {
         const input = panel.querySelector('input');
         check(!doc.querySelector('body > .ui-overlay-backdrop'), path + ': mobile search has a backdrop');
         check(doc.getElementById('shell-root').inert, path + ': background not isolated');
+        if (path === '/cards') {
+            const quantity = doc.querySelector('.cards-root [data-drop-dr]');
+            check(quantity, 'missing card drop quantity control');
+            quantity.value = '1';
+            quantity.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
+            check(panel.isConnected && doc.activeElement === input, 'refreshing card drops dismissed the shell search');
+        }
 
         const receivesPointer = element => {
             const rect = element.getBoundingClientRect();

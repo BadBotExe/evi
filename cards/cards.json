@@ -2487,6 +2487,20 @@
                 { "item": "orange_snapper" },
                 { "item": "pond_shallows_card" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "grey_bream" },
+                { "item": "orange_snapper" },
+                { "item": "pond_shallows_card" }
+              ]
+            },
+            "nightmare": {
+              "drops": [
+                { "item": "grey_bream" },
+                { "item": "orange_snapper" },
+                { "item": "pond_shallows_card" }
+              ]
             }
           }
         },
@@ -2498,6 +2512,20 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
+              "drops": [
+                { "item": "orange_snapper" },
+                { "item": "toot_tang" },
+                { "item": "pond_depths_card" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "orange_snapper" },
+                { "item": "toot_tang" },
+                { "item": "pond_depths_card" }
+              ]
+            },
+            "nightmare": {
               "drops": [
                 { "item": "orange_snapper" },
                 { "item": "toot_tang" },
@@ -2519,6 +2547,20 @@
                 { "item": "daisy_scad" },
                 { "item": "pond_pool_card" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "toot_tang" },
+                { "item": "daisy_scad" },
+                { "item": "pond_pool_card" }
+              ]
+            },
+            "nightmare": {
+              "drops": [
+                { "item": "toot_tang" },
+                { "item": "daisy_scad" },
+                { "item": "pond_pool_card" }
+              ]
             }
           }
         },
@@ -2530,6 +2572,20 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
+              "drops": [
+                { "item": "yellowfin_tang" },
+                { "item": "tube_zander" },
+                { "item": "river_shallows_card" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "yellowfin_tang" },
+                { "item": "tube_zander" },
+                { "item": "river_shallows_card" }
+              ]
+            },
+            "nightmare": {
               "drops": [
                 { "item": "yellowfin_tang" },
                 { "item": "tube_zander" },
@@ -2551,6 +2607,20 @@
                 { "item": "ghost_snapper" },
                 { "item": "river_depths_card" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "tube_zander" },
+                { "item": "ghost_snapper" },
+                { "item": "river_depths_card" }
+              ]
+            },
+            "nightmare": {
+              "drops": [
+                { "item": "tube_zander" },
+                { "item": "ghost_snapper" },
+                { "item": "river_depths_card" }
+              ]
             }
           }
         },
@@ -2562,6 +2632,20 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
+              "drops": [
+                { "item": "ghost_snapper" },
+                { "item": "swordfish" },
+                { "item": "river_pool_card" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "ghost_snapper" },
+                { "item": "swordfish" },
+                { "item": "river_pool_card" }
+              ]
+            },
+            "nightmare": {
               "drops": [
                 { "item": "ghost_snapper" },
                 { "item": "swordfish" },

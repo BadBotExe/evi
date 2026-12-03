@@ -83,6 +83,16 @@ async function browserScenario() {
         check(cards().length === 1, 'mobile search result count: ' + cards().length);
         const dropdowns = all('.catalog-controls select');
         check(dropdowns.length === 2, 'mobile filter controls changed after return');
+        search('Opulent Spyglass');
+        check(cards().length === 1, 'mobile spyglass search result missing');
+        const label = cards()[0].querySelector('.catalog-item-label').textContent;
+        dropdowns[1].value = 'fishing';
+        dropdowns[1].dispatchEvent(new view.Event('change', { bubbles: true }));
+        check(cards().length === 1 && cards()[0].querySelector('.catalog-item-label').textContent === label,
+            'mechanic changed mobile item card text');
+        dropdowns[1].value = '';
+        dropdowns[1].dispatchEvent(new view.Event('change', { bubbles: true }));
+        search('Steam Belt');
         dropdowns[0].value = 'rune';
         dropdowns[0].dispatchEvent(new view.Event('change', { bubbles: true }));
         check(cards().length === 0, 'mobile item type did not filter the search result');
@@ -139,12 +149,24 @@ async function browserScenario() {
     click(tab('infinite_longsword_1'));
     const recipe = section('recipe');
     const originalRows = all(recipe + ' .smith-ingredient').length;
-    click(recipe + ' .smith-ingredient.is-craftable');
+    click(recipe + ' .smith-subrecipe-badge');
     check(all(recipe + ' .smith-ingredient').length > originalRows, 'nested recipe did not expand');
     click(tab('steam_belt'));
     check(!find(section('characteristics')).open, 'section state lost on tab switch');
     click(tab('infinite_longsword_1'));
     check(all(recipe + ' .smith-ingredient').length > originalRows, 'nested recipe state lost on tab switch');
+    click(recipe + ' summary');
+    check(!find(recipe).open, 'recipe did not collapse before leaving');
+    const strip = find('.catalog-desktop-tabs');
+    strip.scrollLeft = 0;
+    click('.app-nav-link[data-shell-route="about"]');
+    await until(() => view.location.pathname === '/' && !shown('.catalog-desktop-layout'), 'navigation away from the catalog');
+    click('.app-nav-link[data-shell-route="catalog"]');
+    await until(() => shown(panel) && find(recipe), 'catalog restored from the menu');
+    check(find(tab('infinite_longsword_1')).getAttribute('aria-selected') === 'true' &&
+        !find(recipe).open && strip.scrollLeft === 0, 'catalog lost the active tab, collapsed section or strip position');
+    click(recipe + ' summary');
+    check(all(recipe + ' .smith-ingredient').length > originalRows, 'catalog lost nested recipe state during navigation');
 
     locale.setLocale('ru');
     check(find(selected + ' h2').textContent === 'Выбранные предметы (8)', 'Russian direct link heading');
@@ -223,10 +245,33 @@ async function browserScenario() {
         find(category(2)).textContent === 'Mechanics (2)' && shown(panel), 'history restores multiple filters');
     check(find(category(1)).textContent === 'Types (2)' && input.value === 'Steam Belt' &&
         cards().length === 1, 'history lost type selections or search');
+    click('.app-nav-link[data-shell-route="about"]');
+    await until(() => view.location.pathname === '/' && !shown('.catalog-desktop-layout'), 'filters navigation away');
+    click('.app-nav-link[data-shell-route="catalog"]');
+    await until(() => shown(panel) && find(category(2)).textContent === 'Mechanics (2)', 'menu restores multiple filters');
+    check(find(category(1)).textContent === 'Types (2)' && input.value === 'Steam Belt' &&
+        cards().length === 1, 'menu navigation lost type selections or search');
     click(chip('rune'));
     check(find(chip('rune')).disabled, 'removed zero-count filter did not disable');
     click('.catalog-desktop-reset');
     check(input.value === '' && cards().length === count && find(category(1)).textContent === 'Types', 'reset did not clear search and filters');
+    search('Opulent Spyglass');
+    const spyglassLabel = card('curio_opulent_spyglass') + ' .catalog-item-label';
+    const label = find(spyglassLabel).textContent;
+    click(category(2));
+    click(chip('fishing'));
+    check(cards().length === 1 && find(spyglassLabel)?.textContent === label, 'mechanic changed desktop item card text');
+    click(card('curio_opulent_spyglass'));
+    click('.catalog-desktop-tabbar .ui-dropdown-trigger');
+    const closeAll = find('.catalog-close-all-tabs');
+    check(shown('.catalog-close-all-tabs') && closeAll.textContent === 'Close all tabs' &&
+        closeAll.previousElementSibling.matches('hr') && !closeAll.querySelector('svg') &&
+        view.getComputedStyle(closeAll, '::before').content === 'none', 'close-all action should use only its text label');
+    closeAll.click();
+    check(!shown(panel) && tabs().length === 0 && !shown('.catalog-reopen-items') && left.clientWidth === fullWidth,
+        'close-all left tabs or a visible details panel');
+    check(input.value === 'Opulent Spyglass' && cards().length === 1 && find(chip('fishing')).getAttribute('aria-pressed') === 'true',
+        'close-all reset catalog filters or search');
 
     frame.src = '/items?i=refe';
     await until(() => frame.contentDocument !== doc &&

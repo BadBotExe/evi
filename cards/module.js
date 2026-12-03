@@ -1149,7 +1149,7 @@ function selectCard(id) {
 }
 
 function clearCard() {
-    closeShellTextPopover();
+    closeShellTextPopover(false, hostContainer);
     selectedId = null;
     hostContainer.querySelectorAll('[data-fishing-field]').forEach(field => field.remove());
     const name = document.getElementById('card-name');
@@ -1429,7 +1429,7 @@ function renderCard() {
 
 function renderDropList(list, card, category, drops) {
     const controls = list.previousElementSibling;
-    closeShellTextPopover();
+    closeShellTextPopover(false, controls);
     controls.querySelectorAll('[data-fishing-field]').forEach(field => field.remove());
     const pond = DATA.fishing?.ponds?.[card.id];
     const quantity = controls.querySelector('[data-drop-dr]');

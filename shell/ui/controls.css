@@ -408,6 +408,19 @@ a.ui-reference-link {
 .ui-inline-dropdown-option[aria-current="true"] { color: var(--tool-link-accent); }
 .ui-inline-dropdown-option[aria-current="true"]::before { content: '✓ '; }
 
+.ui-inline-dropdown-separator {
+    margin: 5px 2px;
+    border: 0;
+    border-block-start: 1px solid var(--hint-old);
+}
+
+.ui-inline-dropdown-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px;
+}
+
 .ui-location-label {
     display: inline-block;
     max-width: 100%;
