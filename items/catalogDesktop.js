@@ -1,4 +1,4 @@
-import { connectInlineDropdown } from '../shell/ui/overlays.js';
+import { connectInlineDropdown } from '../shell/ui/overlays.js?v=35d2919766';
 
 const MIN_DETAILS_WIDTH = 360;
 const DIVIDER_WIDTH = 9;

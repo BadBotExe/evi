@@ -1,4 +1,4 @@
-import { dropRateMultiplier } from './dropRates.js?v=ea40d478ac';
+import { dropRateMultiplier } from './dropRates.js?v=c45f7a8f0f';
 
 export function fishingWeightUnits(kg) {
     if (kg < 100) return Math.max(1, Math.round(kg * 10));

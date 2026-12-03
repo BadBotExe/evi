@@ -1,13 +1,13 @@
 import { formatFixedNumber } from '../bonuses/lib/utils.js?v=cb138a904c';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=6dad18d6f7';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=915c3e2fdc';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=c38b0ceaf9';
-import { searchIcon } from '../shell/layout/shellLayout.js';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=56916ee60f';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=6a4f390849';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=26c25459b0';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=7cce25bf0f';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
-import gameRu from '../i18n/game-ru.js?v=59821b0f37';
-import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=e8bffb87f0';
-import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js';
+import gameRu from '../i18n/game-ru.js?v=d4bf524264';
+import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=5fbfec2a87';
+import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=8797fba6bd';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
@@ -217,7 +217,7 @@ function createItemCard(item, openItem, typeLabel, atlasAsset) {
 
 export async function mountCatalog(root, getBonusesApp) {
     const [data, initialBonuses, initialSmith] = await Promise.all([
-        Promise.all(['/items/items.json?v=88c2142911', '/items/item-sources.json?v=ff0ecd5768', '/cards/cards.json?v=b83b430ed3'].map(readJson)),
+        Promise.all(['/items/items.json?v=8665002232', '/items/item-sources.json?v=58001591e2', '/cards/cards.json?v=877b3609d7'].map(readJson)),
         getBonusesApp().catch(error => { console.error(error); return null; }),
         loadSmithData().catch(error => { console.error(error); return null; })
     ]);

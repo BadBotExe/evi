@@ -1,4 +1,4 @@
-import { loadSmithData } from '../../smith/app/dataLoader.js?v=915c3e2fdc';
+import { loadSmithData } from '../../smith/app/dataLoader.js?v=6a4f390849';
 import { CURIO_GUIDS } from '../../bonuses/app/saveMappings.js?v=7ca4c9a86b';
 import { buildCurioGachaData } from '../lib/curioGacha.js?v=48a6341b03';
 import {
@@ -6,15 +6,15 @@ import {
     resolveAtlasPathFromManifest
 } from '../../shell/lib/imageAtlas.js?v=2593e30b08';
 
-const BONUSES_DATA_URL = new URL('../../bonuses/bonuses.json?v=775a395c4a', import.meta.url);
+const BONUSES_DATA_URL = new URL('../../bonuses/bonuses.json?v=e31c8dd285', import.meta.url);
 const ENGINEERING_DATA_URL = new URL('../../bonuses/sources/engineering_production.json?v=6eb068e617', import.meta.url);
 const GEM_SHOP_DATA_URL = new URL('../../bonuses/sources/gem_shop.json?v=9d586e3ffc', import.meta.url);
 const CURIOS_DATA_URL = new URL('../../bonuses/sources/curios.json?v=190a9468fc', import.meta.url);
 const GEAR_DATA_URL = new URL('../../bonuses/sources/gear.json?v=466f3d61ce', import.meta.url);
-const ITEMS_DATA_URL = new URL('../../items/items.json?v=88c2142911', import.meta.url);
-const CARDS_DATA_URL = new URL('../../cards/cards.json?v=b83b430ed3', import.meta.url);
+const ITEMS_DATA_URL = new URL('../../items/items.json?v=8665002232', import.meta.url);
+const CARDS_DATA_URL = new URL('../../cards/cards.json?v=877b3609d7', import.meta.url);
 const IMAGE_ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json?v=1cf4e72aaf', import.meta.url);
-const SMITH_MODULE_URL = new URL('../../smith/module.js?v=c38b0ceaf9', import.meta.url).toString();
+const SMITH_MODULE_URL = new URL('../../smith/module.js?v=26c25459b0', import.meta.url).toString();
 
 function buildItemsMap(rawItems, curioAtlasManifest = null) {
     return new Map(
