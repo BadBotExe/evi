@@ -149,6 +149,29 @@ export function filterCatalog(items, { query = '', type = '', mechanic = '', ids
     );
 }
 
+export function filterDesktopCatalog(items, query, selections, names) {
+    const matchesType = item => !selections.type.size || item.types.some(type => selections.type.has(type));
+    const matchesMechanic = item => !selections.mechanic.size ||
+        [...item.mechanics].some(mechanic => selections.mechanic.has(mechanic));
+    const counts = { type: new Map(), mechanic: new Map() };
+    const filtered = [];
+    function count(category, values) {
+        for (const value of new Set(values)) {
+            const countsByValue = counts[category];
+            countsByValue.set(value, (countsByValue.get(value) ?? 0) + 1);
+        }
+    }
+
+    for (const item of filterCatalog(items, { query }, names)) {
+        const type = matchesType(item);
+        const mechanic = matchesMechanic(item);
+        if (type) count('mechanic', item.mechanics);
+        if (mechanic) count('type', item.types);
+        if (type && mechanic) filtered.push(item);
+    }
+    return { filtered, counts };
+}
+
 export function catalogRouteKeys(items) {
     return {
         keyById: new Map(items.map(item => [item.id, item.key])),

@@ -81,6 +81,7 @@
     --app-mobile-content-top: calc(var(--app-mobile-header-height) + var(--app-mobile-topbar-height) + var(--app-mobile-panel-gap));
     --app-page-bottom: 28px;
     --app-page-max-wide: 1720px;
+    --app-page-max-content: 1600px;
 }
 
 html, body {

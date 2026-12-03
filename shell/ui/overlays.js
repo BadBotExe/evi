@@ -255,3 +255,44 @@ function isolateModal(doc, view, panel, backdrop, closeButton, options) {
         for (const child of isolated) child.inert = false;
     };
 }
+
+
+export function connectInlineDropdown(trigger, panel) {
+    const doc = trigger.ownerDocument;
+    let listeners;
+    trigger.type = 'button';
+    trigger.setAttribute('aria-controls', panel.id);
+    trigger.setAttribute('aria-expanded', 'false');
+    panel.hidden = true;
+
+    function close(restoreFocus = false) {
+        if (panel.hidden) return;
+        listeners.abort();
+        panel.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus({ preventScroll: true });
+    }
+
+    trigger.addEventListener('click', () => {
+        if (!panel.hidden) {
+            close();
+            return;
+        }
+        panel.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        listeners = new AbortController();
+        const options = { signal: listeners.signal };
+        doc.addEventListener('pointerdown', event => {
+            if (!panel.contains(event.target) && !trigger.contains(event.target)) close();
+        }, options);
+        doc.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            event.preventDefault();
+            event.stopPropagation();
+            close(true);
+        }, { ...options, capture: true });
+        const option = panel.querySelector('[aria-current="true"]') ?? panel.querySelector('button');
+        option?.focus();
+    });
+    return { close };
+}

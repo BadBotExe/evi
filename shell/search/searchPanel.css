@@ -22,7 +22,7 @@
     font: var(--ui-guide-body);
 }
 
-:where(.global-search-panel, .home-global-search) {
+:where(.global-search-panel, .home-global-search, .global-search-field) {
     --global-search-field-padding: 0.5rem;
     --global-search-field-gap: 0.75rem;
     --global-search-field-border: 1px;

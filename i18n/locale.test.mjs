@@ -23,7 +23,12 @@ test('section labels use the game catalog and preserve application values', () =
         assert.equal(translateLabel('Grey Bream'), gameTerm('item', 'grey_bream'));
         assert.equal(translateLabel('Act 1 Zone 2'), 'Акт 1, зона 2');
         assert.equal(translateLabel('Housing - Grey Bream'), `Жильё - ${gameTerm('item', 'grey_bream')}`);
-        assert.equal(translateLabel('Tier {0}', [0]), 'Уровень 0');
+        assert.equal(translateLabel('Tier {0}', [0]), 'Тир 0');
+        assert.equal(translateLabel('Tiers 1-3'), 'Тиры 1-3');
+        for (let i = 0; i <= 15; i++) {
+            assert.equal(translateLabel('Tier ' + i), 'Тир ' + i);
+            assert.equal(translateLabel('Level ' + i), 'Уровень ' + i);
+        }
         assert.equal(translateLabel('Can {0} reach T6?', ['Sand']), 'Можно ли получить Песок T6?');
         assert.equal(translateLabel('RYS'), 'RYS');
         assert.equal(translateLabel(0), 0);

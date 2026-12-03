@@ -15,7 +15,7 @@ test('price breakdown labels and rendered formula variables follow the site loca
         assert.match(customTotalsSummary.call(finite), /Максимум - 50/);
         assert.match(customTotalsSummary.call(infinite), /до уровня 75/);
         const localized = formula._formatFormulaExpressionHtml(expression);
-        assert.match(localized, />Уровень</);
+        assert.match(localized, />Тир</);
         assert.match(localized, />Всего потрачено монет диковинок</);
         assert.match(formula._formatFormulaExpressionHtml('round(lvl + Level)'), />уровень</);
         assert.match(localized, /250/);

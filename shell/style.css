@@ -120,7 +120,7 @@
 .layout.about-view {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'center';
-    max-width: 1600px;
+    max-width: var(--app-page-max-content);
 }
 
 .layout.item-view {
