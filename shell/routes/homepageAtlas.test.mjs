@@ -23,6 +23,7 @@ test('the configured shell image target packs mechanics and their nested folders
         const { manifest } = await buildAtlasArtifacts(target.id, images, manifestDir);
         const entries = [
             ['shell:mechanics:camp', 'shell:mechanics'],
+            ['shell:mechanics:evitania-online', 'shell:mechanics'],
             ['shell:mechanics:guild:guild', 'shell:mechanics:guild'],
             ['shell:mechanics:hourglass:sand', 'shell:mechanics:hourglass']
         ];
@@ -30,8 +31,8 @@ test('the configured shell image target packs mechanics and their nested folders
             assert.equal(manifest.entries[key]?.atlas, sheet);
             assert.ok(manifest.entries[key].width > 0);
             const { path } = manifest.atlases[sheet];
-            assert.match(path, /^\.\.\/shell\/images\/mechanics\/.+\.png$/);
-            assert.ok((await stat(join(manifestDir, path))).size > 0);
+            assert.match(path, /^\.\.\/shell\/images\/mechanics\/.+\.png\?v=[a-f0-9]{10}$/);
+            assert.ok((await stat(join(manifestDir, path.split('?')[0]))).size > 0);
         }
     } finally {
         await rm(temp, { recursive: true, force: true });

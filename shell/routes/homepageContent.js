@@ -14,7 +14,7 @@ const tool = (label, key) => ({
 });
 
 export const homepageDetailKeys = {
-    'fishing': 'fi', 'hourglass': 'hh', 'optimize-camp': 'oc', 'camp': 'cp',
+    'about-game': 'ag', 'fishing': 'fi', 'hourglass': 'hh', 'optimize-camp': 'oc', 'camp': 'cp',
     'runes': 'rn', 'pets': 'pt', 'guild': 'gu', 'curio': 'cu',
     'engineer': 'en', 'improve-engineering': 'ie', 'bonfire': 'b', 'hunter': 'h',
     'smithing': 'sf', 'craft': 'cr', 'mining': 'mi', 'mine-more-ore': 'mo',
@@ -139,6 +139,7 @@ export const homepageSections = [
     {
         id: 'mechanics',
         cards: [
+            { label: 'home.aboutGame.label', localized: true, icon: ['ℹ', null, '/shell/images/mechanics/evitania-online.png'], detail: 'about-game' },
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
             { label: 'home.difficulties.title', icon: ['◇', null, difficultiesSprite], detail: 'difficulties' },
@@ -429,7 +430,30 @@ const fishGoalBonus = (amount, label, emphasis = 'ui-guide-positive') => [
 export const homepageGuideSections = { hourglass: hourglassSections, fishing: fishingSections };
 export const homepageGuideNavigation = { fishing: fishingNavigation };
 
+const aboutGameText = prefix('home.aboutGame.', { localized: true });
+const aboutGameHeading = guideHeading('home.aboutGame.', 'h2', { localized: true });
+
 export const homepageDetails = {
+    'about-game': {
+        title: 'home.aboutGame.title',
+        articleClasses: 'ui-guide-prose',
+        showStatsUnavailable: false,
+        blocks: [
+            box('', [text('home.aboutGame.name', 'strong', { localized: true }), ' ', aboutGameText('intro', 'span')], 'p'),
+            aboutGameText('offline'),
+            section(aboutGameHeading('social', { vector: 'people' }), [aboutGameText('socialCopy')]),
+            section(aboutGameHeading('progress', { vector: 'clock' }), [aboutGameText('progressPace'), aboutGameText('progressCopy')]),
+            section(aboutGameHeading('access', { vector: 'cart' }), [aboutGameText('shop'), aboutGameText('earn')]),
+            section(aboutGameHeading('audience'), [
+                box('ui-guide-pair ui-guide-pair-tight ui-guide-pair-collapse', [
+                    { panel: compactPanel, heading: aboutGameHeading('fits', { tag: 'h3', vector: 'check-circle', classes: 'ui-guide-positive' }),
+                        list: ['fitsProgress', 'fitsOptimization', 'fitsSquad', 'fitsBackground'].map(key => 'home.aboutGame.' + key) },
+                    { panel: compactPanel, heading: aboutGameHeading('skips', { tag: 'h3', vector: 'alert-circle', classes: 'ui-guide-critical' }),
+                        list: ['skipsMmo', 'skipsSocial', 'skipsAction', 'skipsSpeed'].map(key => 'home.aboutGame.' + key) }
+                ])
+            ])
+        ]
+    },
     'lone-wolf': {
         title: 'display:Lone Wolf',
         showStatsUnavailable: false,

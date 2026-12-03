@@ -11,6 +11,7 @@ const obsolete = /\b(?:home-detail-(?:pair|stack|mode|section|mining)|home-camp-
 
 test('guide popovers preserve panel and comparison counts with canonical containers', () => {
     const counts = {
+        'about-game': [2, 1],
         'optimize-camp': [8, 2], camp: [16, 3], runes: [4, 1], pets: [7, 1], curio: [5, 1], guild: [8, 2],
         engineer: [2, 0], 'improve-engineering': [1, 0], bonfire: [4, 1], hunter: [2, 0], hourglass: [3, 1],
         fishing: [12, 2], smithing: [0, 0], craft: [0, 0], mining: [2, 1], 'mine-more-ore': [3, 0],
@@ -40,7 +41,7 @@ test('shared CSS preserves the comparison breakpoints and panel spacing', () => 
     assert.match(shared, /\.ui-guide-stack-tight\s*\{\s*grid-template-columns: minmax\(0, 1fr\);\s*align-content: start;\s*gap: 8px/);
     assert.match(shared, /\.ui-guide-section\s*\{\s*margin-block-start: 16px;\s*padding-block-start: 16px/);
 
-    const collapsing = new Set(['mining', 'woodcutting', 'bonfire', 'curio', 'catch-more-fish']);
+    const collapsing = new Set(['about-game', 'mining', 'woodcutting', 'bonfire', 'curio', 'catch-more-fish']);
     for (const id of Object.keys(homepageDetails)) {
         for (const [classes] of render(id).matchAll(/class="ui-guide-pair [^"]+"/g)) {
             assert.equal(classes.includes('ui-guide-pair-collapse'), collapsing.has(id), id);

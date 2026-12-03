@@ -17,8 +17,13 @@ test('homepage popovers share heading and divider markup in both locales', () =>
             const markup = render(id);
             const headings = [...markup.matchAll(headingPattern)];
             assert.ok(headings.length, id);
-            for (const [, , attributes] of headings) {
-                assert.match(attributes, /\bclass="ui-guide-heading(?: ui-guide-subheading)?"/, id);
+            for (const [, level, attributes, body] of headings) {
+                if (id === 'about-game' && level === '3') {
+                    const expected = body.includes('data-guide-icon="check-circle"') ? 'ui-guide-positive' : 'ui-guide-critical';
+                    assert.equal(attributes.trim(), 'class="ui-guide-heading ' + expected + '"', id);
+                } else {
+                    assert.match(attributes, /\bclass="ui-guide-heading(?: ui-guide-subheading)?"/, id);
+                }
             }
             for (const [section] of markup.matchAll(/<section class="ui-guide-section\b[^>]*>/g)) {
                 if (section.includes('ui-guide-section-opening')) {

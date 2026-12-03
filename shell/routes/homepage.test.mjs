@@ -32,6 +32,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
     const icons = [...markup.matchAll(/<img class="home-sprite" src="\/shell\/images\/mechanics\/([^"]+)" alt="">/g)]
         .map(([, filename]) => filename.replace(/\?v=[a-f0-9]+$/, ''));
     assert.deepEqual(icons, [
+        'evitania-online.png',
         'class-warrior.png',
         'difficulties.png',
         'smithing.png',
@@ -51,6 +52,41 @@ test('homepage mechanics and related goals use the game menu icons', () => {
     ]);
 });
 
+test('About the game opens from the first homepage card and uses responsive comparison panels', () => {
+    setLocale('ru');
+    try {
+        const homepage = renderAboutSectionMarkup(definitions);
+        assert.equal(homepage.match(/data-home-card="0:0" data-home-detail="([^"]+)"/)?.[1], 'about-game');
+        assert.match(homepage, /<img class="home-sprite" src="\/shell\/images\/mechanics\/evitania-online\.png" alt="">/);
+        assert.match(homepage, />Об игре<\/strong>/);
+        assert.equal(resolveHomepageDetail('#ag'), 'about-game');
+        const detail = homepageDetails['about-game'];
+        assert.equal(ru[detail.title], 'Что такое Evitania Online?');
+        const markup = renderHomepageDetailMarkup(detail, definitions);
+        assert.match(markup, /<strong[^>]*>Evitania Online<\/strong> <span[^>]*>представляет собой/);
+        assert.deepEqual([...markup.matchAll(/<h2[^>]*>(?:<span[^>]*data-guide-icon="[^"]+"[^>]*><\/span>)?<span[^>]*>([^<]+)<\/span><\/h2>/g)].map(([, heading]) => heading), [
+            'Одиночная игра и социальные механики',
+            'Неспешный и долгосрочный прогресс',
+            'Ранний доступ и монетизация',
+            'Кому подойдёт эта игра?'
+        ]);
+        assert.deepEqual([...markup.matchAll(/data-guide-icon="([^"]+)"/g)].map(([, icon]) => icon),
+            ['people', 'clock', 'cart', 'check-circle', 'alert-circle']);
+        assert.match(markup, /class="ui-guide-pair ui-guide-pair-tight ui-guide-pair-collapse"/);
+        assert.match(markup, /<h3 class="ui-guide-heading ui-guide-positive">/);
+        assert.match(markup, /<h3 class="ui-guide-heading ui-guide-critical">/);
+        const lists = [...markup.matchAll(/<ul class="ui-bulleted-list">([\s\S]*?)<\/ul>/g)];
+        assert.deepEqual(lists.map(([, list]) => [...list.matchAll(/<li data-i18n="([^"]+)"/g)].map(([, key]) => ru[key])), [
+            ['Неспешное и долгосрочное развитие персонажей.', 'Оптимизация характеристик и добычи ресурсов.',
+                'Управление несколькими персонажами.', 'Игры для второго монитора или телефона.'],
+            ['Полноценную MMORPG.', 'Глубокое социальное взаимодействие.',
+                'Развитый сюжет и активный экшен.', 'Быстрое прохождение игрового контента.']
+        ]);
+    } finally {
+        setLocale('en');
+    }
+});
+
 test('compact gameplay goals preserve direct links and expose only the intended detail URLs', () => {
     const markup = renderAboutSectionMarkup(definitions);
     const search = markup.indexOf('id="home-search-slot"');
@@ -59,9 +95,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 17);
+    assert.equal(mechanicsCards.length, 18);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 25);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 26);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
     assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 0);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];

@@ -302,6 +302,17 @@ body:has(> .ui-overlay-centered) {
     overflow-wrap: anywhere;
 }
 
+.ui-guide-overlay:has(.ui-guide-prose) .shell-popover-title {
+    font-size: 1.5rem;
+    gap: 12px;
+}
+
+@media (max-width: 480px) {
+    .ui-guide-overlay:has(.ui-guide-prose) .shell-popover-title {
+        font-size: 1.25rem;
+    }
+}
+
 .ui-guide-overlay-icon {
     display: grid;
     place-items: center;

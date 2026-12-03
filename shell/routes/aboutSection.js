@@ -379,14 +379,15 @@ function renderDiagramStep(content, classes = '') {
 }
 
 function renderDetailHeading(label, icon, {
-    tag = 'h3', image, vector, localized = false,
+    tag = 'h3', image, vector, classes, localized = false,
     content = labelMarkup({ label, localized }), subheading = false, inline = false
 } = {}) {
     const graphic = image ?? (vector
         ? renderGuideIcon(vector, 'ui-guide-icon-heading ui-guide-heading-symbol')
         : icon ? renderDetailIcon(icon) : '');
     const body = inline ? `<span>${graphic}${graphic ? ' ' : ''}${content}</span>` : graphic + content;
-    return `<${tag} class="ui-guide-heading${subheading ? ' ui-guide-subheading' : ''}">${body}</${tag}>`;
+    const headingClasses = ['ui-guide-heading', subheading && 'ui-guide-subheading', classes].filter(Boolean).join(' ');
+    return `<${tag} class="${headingClasses}">${body}</${tag}>`;
 }
 
 function renderDetailPanel(content, { tag = 'section', classes = 'ui-guide-panel-flow', definitions, failed, bonusRows } = {}) {
@@ -690,7 +691,7 @@ function renderDetailBlock(block, definitions, context) {
     const { heading, sideIcon, icon, opening, divided, panel, group } = block;
     const headingMarkup = typeof heading === 'object'
         ? renderDetailHeading(heading.label, heading.icon, {
-            tag: heading.tag, vector: heading.vector, localized: heading.localized,
+            tag: heading.tag, vector: heading.vector, classes: heading.classes, localized: heading.localized,
             subheading: heading.subheading, inline: heading.inline,
             image: heading.image ? renderDetailBlock(heading.image, definitions, context) : undefined,
             content: heading.plain ? renderGuideText(heading.label) : undefined

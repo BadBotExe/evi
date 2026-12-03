@@ -269,10 +269,10 @@
     },
     "shell:mechanics": {
       "id": "shell:mechanics",
-      "path": "../shell/images/mechanics/__atlas.png?v=06345f61db",
+      "path": "../shell/images/mechanics/__atlas.png?v=9ecf2ff0e1",
       "width": 382,
       "height": 590,
-      "count": 19
+      "count": 20
     },
     "shell:mechanics:guild": {
       "id": "shell:mechanics:guild",
@@ -10872,6 +10872,19 @@
         "extension": "png"
       }
     },
+    "shell:mechanics:evitania-online": {
+      "atlas": "shell:mechanics",
+      "x": 173,
+      "y": 548,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "evitania-online",
+        "extension": "png"
+      }
+    },
     "shell:mechanics:hourglass": {
       "atlas": "shell:mechanics",
       "x": 154,
@@ -10900,7 +10913,7 @@
     },
     "shell:mechanics:lone-wolf": {
       "atlas": "shell:mechanics",
-      "x": 173,
+      "x": 213,
       "y": 548,
       "width": 32,
       "height": 32,
@@ -10939,7 +10952,7 @@
     },
     "shell:mechanics:runes": {
       "atlas": "shell:mechanics",
-      "x": 213,
+      "x": 253,
       "y": 548,
       "width": 32,
       "height": 32,

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -82,7 +83,11 @@ async function run() {
         const pathIndex = buildPathIndex(manifest);
         assert(pathIndex.has('items/images/gear/act1/axe.png'), 'path index contains original image source path');
         assertEqual(pathIndex.get('items/images/gear/act2/staff.png'), 'items:gear:act2:staff', 'path index maps source path to atlas entry');
-        assert(fs.existsSync(path.join(imagesRoot, 'gear', 'act1', '__atlas.png')), 'png atlas file is generated');
+        const atlasFile = path.join(imagesRoot, 'gear', 'act1', '__atlas.png');
+        assert(fs.existsSync(atlasFile), 'png atlas file is generated');
+        const version = createHash('sha1').update(fs.readFileSync(atlasFile)).digest('hex').slice(0, 10);
+        assertEqual(manifest.atlases['items:gear:act1'].path, '../../items/images/gear/act1/__atlas.png?v=' + version,
+            'atlas URL version matches the generated PNG');
     });
 
     await withTempDir(async tempDir => {

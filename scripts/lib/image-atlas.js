@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -301,7 +302,7 @@ export function buildGlobalManifest(atlases, manifestDir) {
     const atlasPngPath = path.join(atlas.leafDir, `${ATLAS_BASENAME}.png`);
     manifest.atlases[atlas.atlasId] = {
       id: atlas.atlasId,
-      path: atlasWebPathFromManifest(manifestDir, atlasPngPath),
+      path: `${atlasWebPathFromManifest(manifestDir, atlasPngPath)}?v=${atlas.pngVersion}`,
       width: atlas.layout.width,
       height: atlas.layout.height,
       count: atlas.layout.entries.length,
@@ -358,6 +359,7 @@ export async function buildAtlasArtifacts(rootId, rootDir, manifestDir, options 
     atlas.jsonPath = atlasJsonPath;
 
     const atlasPng = await buildAtlasPng(atlas.layout);
+    atlas.pngVersion = createHash('sha1').update(atlasPng).digest('hex').slice(0, 10);
     writeBufferIfChanged(atlasPngPath, atlasPng);
     if (fs.existsSync(legacyAtlasSvgPath)) fs.unlinkSync(legacyAtlasSvgPath);
 

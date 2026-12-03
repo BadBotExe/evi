@@ -278,12 +278,14 @@ for (const mobile of [false, true]) {
                     if (!panel || panel.querySelector('[data-home-src], img:not([src])')) return null;
                     const body = panel.querySelector('.home-overlay-content');
                     if (!body?.querySelector('article')) return null;
+                    const columns = body.querySelector('.ui-guide-prose .ui-guide-pair');
                     return {
                         title: panel.getAttribute('aria-label'),
                         inlineSvg: [...body.querySelectorAll('svg')].filter(icon => !icon.closest('mjx-container')).length,
                         plotted: [...body.querySelectorAll('[data-guide-plot]')].map(canvas =>
                             canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) =>
                                 index % 4 === 3 && value > 0)),
+                        columns: columns ? getComputedStyle(columns).gridTemplateColumns.split(' ').length : null,
                         atlas: [...panel.querySelectorAll(panel.matches('.ui-guide-overlay-sectioned')
                             ? '.ui-guide-atlas-art' : '.ui-guide-overlay-icon .ui-guide-atlas-art')].some(art => {
                             const rect = art.getBoundingClientRect();
@@ -293,6 +295,7 @@ for (const mobile of [false, true]) {
                 })()`), 'guide ' + id);
                 assert.equal(panel.inlineSvg, 0, panel.title);
                 assert.equal(panel.atlas, true, panel.title);
+                if (id === 'about-game') assert.equal(panel.columns, mobile ? 1 : 2, panel.title);
                 assert.ok(panel.plotted.every(Boolean), panel.title);
                 if (id === 'fishing' || id === 'hourglass') assert.ok(panel.plotted.length, panel.title);
                 await evaluate(send, "document.querySelector('.ui-guide-overlay .ui-overlay-close').click()");
