@@ -1,6 +1,6 @@
 {
   "hidden_mechanic_filters": ["zone", "boss", "reward", "production"],
-  "hidden_type_filters": ["engineer"],
+  "hidden_type_filters": ["engineer", "craftable"],
   "filter_keys": {
     "types": {
       "currency": "cy", "craftable": "cf", "material": "mt", "fish": "fi", "wood": "wd",

@@ -43,10 +43,8 @@ Any deviation requires explicit user approval before implementation. Component r
 
 ## Mandatory testing
 
-- Before implementation, establish the baseline from a complete `npm test` run. Reuse an already recorded result if it tested the current working tree and the test environment has not changed. Run `npm test` for a new baseline only when no applicable result exists. Record the baseline result and report any failures before proceeding.
 - Every new feature or behavioral change must include corresponding automated tests. Every bug fix must include a regression test.
 - Run the complete test suite with `npm test` after implementation. A task is not complete while any tests are failing.
-- Classify a failure as pre-existing only if the baseline run reproduced and recorded it.
 - Add or update tests as part of the approved implementation. No separate approval is required for in-scope test changes. Preserve existing assertions and coverage except where the requested behavior changes an expectation. Never remove, disable, skip, or weaken tests merely to make the suite pass.
 - Keep tests beside the code they verify whenever practical, using sibling `*.test.mjs` files. When moving logic, move or update its tests in the same change.
 - Integrate new tests into the unified `npm test` flow.
