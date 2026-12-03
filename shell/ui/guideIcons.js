@@ -75,7 +75,7 @@ const spriteBounds = new Map([
     ['/shell/images/mechanics/curios.png?v=24edd58f5f', [75, 67, 1, 1, 74, 66]],
     ['/shell/images/mechanics/difficulties.png?v=068ba0cfac', [94, 107, 0, 0, 94, 107]],
     ['/shell/images/mechanics/engineer.png?v=9fdd456e5e', [32, 32, 1, 1, 31, 31]],
-    ['/shell/images/mechanics/evitania-online.png', [32, 32, 0, 0, 32, 32]],
+    ['/shell/images/mechanics/evitania-online.png?v=22a4301635', [32, 32, 0, 0, 32, 32]],
     ['/shell/images/mechanics/guild/activity.png?v=fb59f4a1f9', [32, 32, 1, 0, 31, 32]],
     ['/shell/images/mechanics/guild/calendar.png?v=111438bc65', [256, 256, 62, 62, 195, 195]],
     ['/shell/images/mechanics/guild/chest.png?v=97f5b4bdea', [32, 32, 0, 1, 32, 32]],

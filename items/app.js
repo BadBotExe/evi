@@ -1,8 +1,8 @@
 import { formatFixedNumber } from '../bonuses/lib/utils.js?v=cb138a904c';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=56916ee60f';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=6a4f390849';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=26c25459b0';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=7cce25bf0f';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=bd29705bf6';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=1070057b77';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=8405695299';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=1b1360e2c3';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=d4bf524264';

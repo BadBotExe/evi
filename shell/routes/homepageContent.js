@@ -1,10 +1,10 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=758d231aeb';
 import { CAMP } from '../../tools/lib/campData.js?v=c51ac3dd24';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=fa45533210';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=6704fccf01';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=e3b4b63906';
-import { trophyWeightBonus } from './homepageFishingMath.js?v=b076d19810';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=9b54dd7227';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=6e2ac42026';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=80d35629bc';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=a564829e00';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
@@ -139,7 +139,7 @@ export const homepageSections = [
     {
         id: 'mechanics',
         cards: [
-            { label: 'home.aboutGame.label', localized: true, icon: ['ℹ', null, '/shell/images/mechanics/evitania-online.png'], detail: 'about-game' },
+            { label: 'home.aboutGame.label', localized: true, icon: ['ℹ', null, '/shell/images/mechanics/evitania-online.png?v=22a4301635'], detail: 'about-game' },
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
             { label: 'home.difficulties.title', icon: ['◇', null, difficultiesSprite], detail: 'difficulties' },

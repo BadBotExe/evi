@@ -1,8 +1,8 @@
-import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=7cce25bf0f';
-import { createLocalizedCardsData } from './app/localizedCardsData.js?v=4454fbccfe';
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=56916ee60f';
-import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=c45f7a8f0f';
-import { appendFishingDrops } from './app/fishingDrops.js?v=9571a5181b';
+import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=1b1360e2c3';
+import { createLocalizedCardsData } from './app/localizedCardsData.js?v=9cc60e558c';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=bd29705bf6';
+import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=df0c0a0a67';
+import { appendFishingDrops } from './app/fishingDrops.js?v=37f1c47bdd';
 import {
     buildCardIndex,
     buildFooterItems,
@@ -16,7 +16,7 @@ import {
 } from './app/cardDataModel.js?v=528bdb6394';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=42a9297629';
+} from './app/cardsDataLoader.js?v=881df0bee8';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,
@@ -213,7 +213,7 @@ function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
 }
 
 function resolveCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return new URL('../generated/image-atlas-manifest.json?v=1cf4e72aaf', moduleUrl).toString();
+    return new URL('../generated/image-atlas-manifest.json?v=7ee5df454b', moduleUrl).toString();
 }
 
 function resolveLegacyCardsAtlasManifestUrl(moduleUrl = import.meta.url) {

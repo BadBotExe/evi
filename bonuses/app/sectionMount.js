@@ -1,5 +1,5 @@
 import { createRouteSyncBuffer } from './urlState.js?v=cbca9921fc';
-import { installVueLocale } from '../../i18n/vueLocale.js?v=3e557b0c8b';
+import { installVueLocale } from '../../i18n/vueLocale.js?v=92bbae90e1';
 
 const SECTION_TEMPLATE_URL = new URL('../section.html?v=78f7723eec', import.meta.url);
 let sectionTemplateMarkupPromise = null;
