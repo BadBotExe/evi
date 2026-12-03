@@ -514,6 +514,12 @@ async function checkSearchInput(width) {
         check(rune.getAttribute('href') === '/items?i=ruro' && rune.querySelector('.global-search-name').textContent === 'RO',
             'RO did not find the rune');
         check(host.querySelectorAll('.global-search-result').length === 1, 'RO included non-exact matches');
+        rune.focus({ preventScroll: true });
+        check(rune.matches(':focus-visible'), 'search result did not receive visible keyboard focus');
+        check(view.getComputedStyle(rune).textDecorationLine === 'none' &&
+            view.getComputedStyle(rune.querySelector('.global-search-name')).textDecorationLine === 'underline',
+            'search result underlined content outside its name at ' + width);
+        field.focus({ preventScroll: true });
         search('ры');
         check(!host.querySelector('.global-search-result'), 'two-character fragment rendered results at ' + width);
         if (inline) check(home.querySelector('.home-global-search-dropdown').hidden, 'empty exact lookup opened the dropdown');

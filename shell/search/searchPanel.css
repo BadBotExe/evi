@@ -123,6 +123,15 @@
     content: none;
 }
 
+a.global-search-result.ui-contextual-link:is(:hover, :focus-visible) {
+    text-decoration: none;
+}
+
+.global-search-result:is(:hover, :focus-visible) .global-search-name {
+    text-decoration: underline;
+    text-underline-offset: inherit;
+}
+
 .global-search-result:is(:hover, :focus-visible, [data-active]) {
     background: var(--bg-row);
 }
