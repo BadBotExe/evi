@@ -13,7 +13,6 @@
     position: relative;
 }
 
-.item-catalog h1 { margin-bottom: 12px; font-size: 20px; }
 .item-catalog a:where(:not(.ui-reference-link)) { color: var(--gold-lt); }
 .item-catalog [hidden] { display: none; }
 
@@ -23,11 +22,191 @@
     background: var(--bg-panel);
 }
 
-.catalog-controls .engineering-input { max-width: 100%; }
-
 @media (max-width: 900px) {
-    .catalog-controls { top: var(--app-mobile-header-height); }
-    .catalog-controls .item-search { flex: 1 1 100%; }
+    html:has(#shell-route-host > .item-catalog:not(.shell-hidden)),
+    body:has(#shell-route-host > .item-catalog:not(.shell-hidden)) {
+        background: var(--bg-panel);
+    }
+
+    body:has(#shell-route-host > .item-catalog:not(.shell-hidden))::before {
+        content: none;
+    }
+
+    .item-catalog {
+        width: 100%;
+        padding-inline: 16px;
+        padding-block-start: 0;
+        margin-block-start: var(--app-mobile-header-height);
+        margin-block-end: 0;
+        padding-block-end: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .catalog-controls {
+        top: var(--app-mobile-header-height);
+        padding-block-start: 16px;
+        gap: 8px;
+        background-image: none;
+    }
+    .catalog-controls .item-browser-toolbar {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .catalog-controls .item-search {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .catalog-mobile-filter-trigger {
+        display: inline-flex;
+        flex: none;
+        align-self: stretch;
+        align-items: center;
+        gap: 4px;
+        min-inline-size: 44px;
+        justify-content: center;
+    }
+
+    .catalog-mobile-filter-trigger > span:first-child { font-size: 1.25rem; }
+    .catalog-mobile-filter-trigger > span:empty { display: none; }
+
+    .catalog-controls .catalog-count {
+        width: 100%;
+        margin: 0 0 4px;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--muted);
+    }
+
+    .catalog-count > a { flex-basis: 100%; }
+
+    .catalog-mobile-filter-reset {
+        color: var(--link-accent);
+        padding: 4px;
+    }
+
+    .catalog-mobile-filter-sheet {
+        inline-size: min(100%, 430px);
+        margin-inline: auto;
+        max-block-size: 85vh;
+        max-block-size: min(85dvh, calc(100dvh - env(safe-area-inset-top)));
+        border: 1px solid var(--border);
+        border-block-end: 0;
+    }
+
+    .catalog-mobile-filter-sheet > .mobile-drawer-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 10px;
+        padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+    }
+
+    .catalog-mobile-filter-sheet .mobile-drawer-handle {
+        grid-column: 1 / -1;
+        margin-block-end: 4px;
+    }
+
+    .catalog-mobile-filter-sheet .mobile-drawer-title {
+        grid-row: 2;
+        grid-column: 1;
+        padding: 0;
+    }
+
+    .catalog-mobile-filter-sheet .mobile-drawer-close { position: static; }
+
+    .catalog-mobile-filter-sheet > .catalog-mobile-filter-body {
+        overflow: hidden;
+        padding: 14px max(16px, env(safe-area-inset-right))
+            max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        gap: 14px;
+    }
+
+    .catalog-mobile-filter-tab-rail {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        min-inline-size: 0;
+    }
+
+    .catalog-mobile-filter-tab-rail > button {
+        position: absolute;
+        z-index: 1;
+        inline-size: 24px;
+        min-block-size: 30px;
+    }
+
+    .catalog-mobile-filter-tab-rail > button:first-child { inset-inline-start: -8px; }
+    .catalog-mobile-filter-tab-rail > button:last-child { inset-inline-end: -8px; }
+    .catalog-mobile-filter-tab-rail > button:disabled { display: none; }
+
+    .catalog-mobile-filter-tab-rail:has(> button:first-child:enabled:not([hidden])) > .catalog-mobile-filter-tabs {
+        scroll-padding-inline-start: 20px;
+    }
+
+    .catalog-mobile-filter-tab-rail:has(> button:last-child:enabled:not([hidden])) > .catalog-mobile-filter-tabs {
+        scroll-padding-inline-end: 20px;
+    }
+
+    .catalog-mobile-filter-tabs {
+        display: flex;
+        flex: 1;
+        min-inline-size: 0;
+        align-items: center;
+        gap: 5px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-padding-inline: 3px;
+        padding: 3px;
+        touch-action: pan-x;
+        user-select: none;
+        cursor: grab;
+    }
+
+    .catalog-mobile-filter-tabs.is-dragging,
+    .catalog-mobile-filter-tabs.is-dragging button { cursor: grabbing; }
+
+    .catalog-mobile-filter-tabs > button {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .catalog-mobile-filter-tabs > .ui-vertical-separator {
+        block-size: 28px;
+        margin-inline: 8px;
+    }
+
+    .catalog-mobile-filter-tabs > [hidden] { display: none; }
+
+    .catalog-mobile-filter-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 6px;
+        min-block-size: 0;
+        overflow-y: auto;
+        padding: 3px;
+    }
+
+    .catalog-mobile-filter-chips > button {
+        max-inline-size: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .catalog-mobile-filter-footer {
+        flex: none;
+        border-block-start: 1px solid var(--border);
+        padding-block-start: 12px;
+    }
+
+    .catalog-mobile-filter-footer > button {
+        inline-size: 100%;
+        color: var(--bg-deep);
+        background: var(--gold);
+    }
 }
 
 .catalog-count {
@@ -162,7 +341,6 @@ a.catalog-group-link {
     color: var(--text);
 }
 .catalog-message { grid-column: 1 / -1; overflow-wrap: anywhere; }
-.catalog-count[hidden] + .catalog-results { margin-top: 12px; }
 .catalog-message .empty-sub { font-size: var(--catalog-min-font-size); }
 
 .catalog-popover-body :is(
@@ -184,7 +362,7 @@ a.catalog-group-link {
 }
 
 @media (max-width: 640px) {
-    .item-catalog { width: calc(100% - 2 * var(--app-mobile-gutter)); padding: 10px; }
+    .catalog-controls { padding-block-start: 10px; }
 }
 
 

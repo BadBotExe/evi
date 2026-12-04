@@ -315,6 +315,8 @@ export default {
     'nav.catalog': 'Item Catalog',
     'catalog.openAll': 'Full catalog',
     'catalog.filters': 'Catalog filters',
+    'catalog.mobileFilters': 'Filters',
+    'catalog.applyMobileFilters': 'Show {count} items',
     'catalog.filters.type': 'Types',
     'catalog.filters.mechanic': 'Mechanics',
     'catalog.reset': 'Reset',

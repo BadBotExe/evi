@@ -240,7 +240,7 @@ body:has(> .ui-overlay-centered) {
         display: block;
     }
 
-    .ui-overlay-modal {
+    .mobile-drawer.ui-overlay-modal {
         z-index: 600;
     }
 

@@ -65,7 +65,8 @@ async function browserScenario() {
 
     if (mobile) {
         check(!find('.catalog-desktop-layout'), 'desktop layout mounted on mobile');
-        check(shown('.catalog-controls') && all('.catalog-controls select').length === 2, 'mobile dropdown filters changed');
+        check(shown('.catalog-controls') && shown('.catalog-mobile-filter-trigger') &&
+            all('.catalog-controls select').length === 0, 'mobile filter trigger or toolbar is incorrect');
         check(cards().length === 8 && !find('.catalog-item-sheet'), 'mobile shared list or initial sheet changed');
         click('.catalog-card button');
         await until(() => shown('.catalog-item-sheet'), 'mobile item sheet');
@@ -81,20 +82,22 @@ async function browserScenario() {
         await until(() => cards().length > 8, 'mobile return to full catalog');
         search('Steam Belt');
         check(cards().length === 1, 'mobile search result count: ' + cards().length);
-        const dropdowns = all('.catalog-controls select');
-        check(dropdowns.length === 2, 'mobile filter controls changed after return');
+        const trigger = '.catalog-mobile-filter-trigger';
+        const chip = id => '.catalog-mobile-filter-chips [data-filter="' + id + '"]';
+        check(shown(trigger), 'mobile filter trigger missing after return');
         search('Opulent Spyglass');
         check(cards().length === 1, 'mobile spyglass search result missing');
         const label = cards()[0].querySelector('.catalog-item-label').textContent;
-        dropdowns[1].value = 'fishing';
-        dropdowns[1].dispatchEvent(new view.Event('change', { bubbles: true }));
+        click(trigger);
+        click('#catalog-mobile-filter-mechanic');
+        click(chip('fishing'));
         check(cards().length === 1 && cards()[0].querySelector('.catalog-item-label').textContent === label,
             'mechanic changed mobile item card text');
-        dropdowns[1].value = '';
-        dropdowns[1].dispatchEvent(new view.Event('change', { bubbles: true }));
+        click(chip('fishing'));
+        click('.catalog-mobile-filter-sheet .catalog-mobile-filter-reset');
+        click(chip('rune'));
+        click('.catalog-mobile-filter-footer button');
         search('Steam Belt');
-        dropdowns[0].value = 'rune';
-        dropdowns[0].dispatchEvent(new view.Event('change', { bubbles: true }));
         check(cards().length === 0, 'mobile item type did not filter the search result');
         frame.src = '/items?i=refe';
         await until(() => frame.contentDocument !== doc &&
@@ -326,6 +329,6 @@ async function runBrowser(t, mobile) {
 }
 
 test('desktop catalog filters, dock, complex details, and links', { timeout: 40000 }, t => runBrowser(t, false));
-test('mobile catalog retains dropdowns, item sheet, section tabs, and direct links',
+test('mobile catalog uses a filter sheet and retains item details, section tabs, and direct links',
     { timeout: 40000 }, t => runBrowser(t, true));
 

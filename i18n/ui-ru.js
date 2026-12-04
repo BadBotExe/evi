@@ -315,6 +315,8 @@ export default {
     'nav.catalog': 'Каталог предметов',
     'catalog.openAll': 'Весь каталог',
     'catalog.filters': 'Фильтры каталога',
+    'catalog.mobileFilters': 'Фильтры',
+    'catalog.applyMobileFilters': 'Показать предметы ({count})',
     'catalog.filters.type': 'Типы',
     'catalog.filters.mechanic': 'Механики',
     'catalog.reset': 'Сбросить',

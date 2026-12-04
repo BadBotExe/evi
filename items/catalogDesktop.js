@@ -1,4 +1,6 @@
 import { connectInlineDropdown } from '../shell/ui/overlays.js?v=35d2919766';
+import { connectTabNavigation, connectTabScrolling, createTabScrollButtons } from '../shell/ui/horizontalTabs.js';
+import { createCatalogFilterControls } from './catalogFilterControls.js';
 
 const MIN_DETAILS_WIDTH = 360;
 const DIVIDER_WIDTH = 9;
@@ -94,78 +96,6 @@ export function connectCatalogDivider(divider, layout, left) {
 
 
 
-function connectTabNavigation(tabs) {
-    tabs.addEventListener('keydown', event => {
-        if (!event.target.matches('[role="tab"]')) return;
-        const buttons = [...tabs.querySelectorAll('[role="tab"]')];
-        const index = buttons.indexOf(event.target);
-        const next = {
-            ArrowLeft: (index + buttons.length - 1) % buttons.length,
-            ArrowRight: (index + 1) % buttons.length,
-            Home: 0,
-            End: buttons.length - 1
-        }[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        buttons[next].click();
-        tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
-    });
-}
-
-function connectTabScrolling(tabs) {
-    const hasOverflow = () => tabs.scrollWidth > tabs.clientWidth;
-    tabs.addEventListener('wheel', event => {
-        const { deltaMode, deltaX, deltaY } = event;
-        if (event.defaultPrevented || event.ctrlKey || event.shiftKey || deltaX || !deltaY || !hasOverflow()) return;
-        const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(tabs).fontSize)
-            : deltaMode === WheelEvent.DOM_DELTA_PAGE ? tabs.clientWidth : 1;
-        const previous = tabs.scrollLeft;
-        tabs.scrollLeft += deltaY * unit;
-        if (tabs.scrollLeft !== previous) event.preventDefault();
-    }, { passive: false });
-
-    let press = null;
-    let suppressClick = false;
-    tabs.addEventListener('pointerdown', event => {
-        if (event.pointerType !== 'mouse' || event.button !== 0) return;
-        suppressClick = false;
-        if (hasOverflow()) press = { id: event.pointerId, x: event.clientX, offset: tabs.scrollLeft };
-    });
-    tabs.addEventListener('pointermove', event => {
-        if (press?.id !== event.pointerId) return;
-        if (!(event.buttons & 1)) {
-            finishDrag(event);
-            return;
-        }
-        const distance = event.clientX - press.x;
-        if (!suppressClick) {
-            if (Math.abs(distance) < 5) return;
-            tabs.setPointerCapture(event.pointerId);
-            suppressClick = true;
-            tabs.classList.add('is-dragging');
-        }
-        tabs.scrollLeft = press.offset - distance;
-    });
-
-    function finishDrag(event) {
-        if (press?.id !== event.pointerId) return;
-        press = null;
-        tabs.classList.remove('is-dragging');
-    }
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-        tabs.addEventListener(type, finishDrag);
-    }
-    tabs.addEventListener('pointerleave', event => {
-        if (!suppressClick) finishDrag(event);
-    });
-    tabs.addEventListener('click', event => {
-        if (!suppressClick || !event.detail) return;
-        suppressClick = false;
-        event.preventDefault();
-        event.stopPropagation();
-    }, true);
-}
-
 export function createCatalogDesktop(node, t, { activate, close, closeAll, keepCurrent, hide, changeCategory, toggle, reset }) {
     const layout = node('div', null, 'catalog-desktop-layout');
     const left = node('div', null, 'catalog-desktop-list ui-surface-panel ui-surface-radius-sm');
@@ -180,8 +110,6 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
     divider.setAttribute('aria-controls', right.id);
     const top = node('div', null, 'catalog-desktop-detail-top');
     const bar = node('div', null, 'catalog-desktop-bar catalog-desktop-tabbar');
-    const previous = node('button', '‹', 'ui-button-surface ui-button-compact');
-    const next = node('button', '›', 'ui-button-surface ui-button-compact');
     const allItems = node('button', null, 'ui-button-surface ui-button-compact ui-dropdown-trigger');
     const dropdown = node('div', null, 'ui-inline-dropdown ui-inline-dropdown-with-action');
     const dropdownOptions = node('div', null, 'ui-inline-dropdown-options');
@@ -201,8 +129,8 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
         keepCurrent();
     });
     dropdown.append(dropdownOptions, separator, keepCurrentButton, closeAllButton);
-    for (const button of [previous, next]) button.type = 'button';
     const tabs = node('div', null, 'catalog-desktop-tabs');
+    const { previous, next, updateLabels } = createTabScrollButtons(node, tabs);
     tabs.setAttribute('role', 'tablist');
     connectTabNavigation(tabs);
     connectTabScrolling(tabs);
@@ -248,8 +176,6 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
         updateScrollControls();
     }
 
-    previous.addEventListener('click', () => tabs.scrollBy({ left: -160, behavior: 'smooth' }));
-    next.addEventListener('click', () => tabs.scrollBy({ left: 160, behavior: 'smooth' }));
     tabs.addEventListener('scroll', updateScrollControls);
     new ResizeObserver(updateOverflow).observe(bar);
     top.append(bar, header);
@@ -260,83 +186,21 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
     connectCatalogDivider(divider, layout, left);
 
     const filterBar = node('div', null, 'catalog-desktop-bar');
-    const categories = node('div', null, 'catalog-desktop-categories');
-    categories.setAttribute('role', 'tablist');
-    connectTabNavigation(categories);
-    const chips = node('div', null, 'catalog-desktop-chips');
-    chips.id = 'catalog-desktop-filter-options';
-    chips.setAttribute('role', 'tabpanel');
+    const { categories, chips, renderFilters: renderChoices } = createCatalogFilterControls(node, t, {
+        idPrefix: 'catalog-desktop-filter',
+        tabClass: 'catalog-desktop-categories',
+        chipClass: 'catalog-desktop-chips',
+        changeCategory,
+        toggle
+    });
     const resetButton = node('button', null, 'ui-contextual-link catalog-desktop-reset');
     resetButton.type = 'button';
     resetButton.addEventListener('click', reset);
     filterBar.append(categories, resetButton);
-    const categoryButtons = new Map();
-    function addCategoryButton(id) {
-        const button = node('button', null, 'ui-button-surface ui-button-compact');
-        button.id = 'catalog-desktop-filter-' + id;
-        button.type = 'button';
-        button.setAttribute('role', 'tab');
-        button.setAttribute('aria-controls', chips.id);
-        button.addEventListener('click', () => changeCategory(id));
-        categoryButtons.set(id, button);
-        categories.append(button);
-        return button;
-    }
 
-    for (const id of ['type', 'mechanic']) addCategoryButton(id);
-    const categoryDivider = node('span', null, 'ui-vertical-separator');
-    categoryDivider.setAttribute('aria-hidden', 'true');
-    categoryDivider.hidden = true;
-    categories.append(categoryDivider);
-
-    function renderFilters(active, filterTabs, selectionFor, counts) {
-        categories.setAttribute('aria-label', t('catalog.filters'));
+    function renderFilters(...args) {
         resetButton.textContent = t('catalog.reset');
-        const visible = new Set(filterTabs.map(tab => tab.id));
-        const activeId = active.id;
-        let restoreFocus = false;
-        for (const [id, button] of categoryButtons) {
-            if (visible.has(id)) continue;
-            restoreFocus ||= document.activeElement === button;
-            button.remove();
-            categoryButtons.delete(id);
-        }
-        categoryDivider.hidden = !filterTabs.some(tab => tab.contextual);
-        let previous = categoryDivider;
-        for (const { id, label, contextual } of filterTabs) {
-            const button = categoryButtons.get(id) ?? addCategoryButton(id);
-            if (contextual) {
-                if (previous.nextElementSibling !== button) previous.after(button);
-                previous = button;
-            }
-            const count = selectionFor(id).size;
-            button.textContent = label + (count ? ' (' + count + ')' : '');
-            button.setAttribute('aria-selected', String(id === activeId));
-            button.tabIndex = id === activeId ? 0 : -1;
-        }
-        const activeButton = categoryButtons.get(activeId);
-        chips.setAttribute('aria-labelledby', activeButton.id);
-        const selection = selectionFor(activeId);
-
-        const focused = chips.contains(document.activeElement) ? document.activeElement.dataset.filter : null;
-        chips.replaceChildren(...active.choices.map(id => {
-            const count = counts.get(id) ?? 0;
-            const selected = selection.has(id);
-            const button = node('button', active.labelFor(id), 'ui-button-surface ui-button-compact');
-            button.append(' ', node('span', String(count), 'ui-control-count'));
-            button.type = 'button';
-            button.dataset.filter = id;
-            button.disabled = !count && !selected;
-            button.setAttribute('aria-pressed', String(selected));
-            button.addEventListener('click', () => toggle(activeId, id));
-            return button;
-        }));
-        if (focused !== null) {
-            const button = [...chips.children].find(button => button.dataset.filter === focused && !button.disabled);
-            (button ?? activeButton).focus({ preventScroll: true });
-        } else if (restoreFocus) {
-            activeButton.focus({ preventScroll: true });
-        }
+        renderChoices(...args);
     }
 
     function renderTabs(state, name) {
@@ -351,8 +215,7 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
             return;
         }
         const restoreFocus = tabs.contains(document.activeElement);
-        previous.setAttribute('aria-label', t('catalog.scrollTabsLeft'));
-        next.setAttribute('aria-label', t('catalog.scrollTabsRight'));
+        updateLabels(t('catalog.scrollTabsLeft'), t('catalog.scrollTabsRight'));
         allItems.textContent = String(state.ids.size);
         allItems.setAttribute('aria-label', t('catalog.listOpened', { count: state.ids.size }));
         divider.setAttribute('aria-label', t('catalog.resize'));

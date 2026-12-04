@@ -58,7 +58,10 @@ async function browserScenario() {
 
     await until(() => find('.catalog-results .catalog-card'), 'catalog');
     if (mobile) {
-        check(all('.catalog-controls select').length === 2, 'mobile filters changed');
+        check(find('.catalog-mobile-filter-trigger') && !find('.catalog-controls select'), 'mobile filter trigger missing');
+        click('.catalog-mobile-filter-trigger');
+        click('.catalog-mobile-filter-chips [data-filter="gear"]');
+        check(find('#catalog-mobile-filter-gear'), 'mobile contextual tab missing');
         check(!find('.catalog-desktop-categories') && !find(divider), 'desktop tabs appeared on mobile');
         return;
     }
@@ -162,4 +165,4 @@ async function runBrowser(t, mobile) {
 }
 
 test('desktop contextual subtype tabs preserve selections and history', { timeout: 40000 }, t => runBrowser(t, false));
-test('mobile catalog keeps its existing filter controls', { timeout: 40000 }, t => runBrowser(t, true));
+test('mobile catalog exposes contextual tabs in the filter sheet', { timeout: 40000 }, t => runBrowser(t, true));
