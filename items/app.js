@@ -35,20 +35,19 @@ function sortedFilterChoices(ids, labelFor) {
         .map(([id]) => id);
 }
 
-function sourceNavigationLink(name, href, desktop, variant = 'navigation') {
-    const style = desktop ? 'ui-contextual-link' : 'catalog-drop-link';
-    const link = node('a', name, style);
-    if (desktop) link.dataset.contextualLink = variant;
+function sourceNavigationLink(name, href, _desktop, variant = 'navigation') {
+    const link = node('a', name, 'ui-contextual-link');
+    link.dataset.contextualLink = variant;
     link.href = href;
     link.dataset.shellLink = '';
     return link;
 }
 
-function dropLink(drop, source, desktop) {
+function dropLink(drop, source) {
     const modeKeys = { normal: 'n', hard: 'h', nightmare: 'nm' };
     const params = new URLSearchParams({ c: drop.card.key ?? drop.card.id, t: 'd' });
     if (modeKeys[drop.modes[0]]) params.set('m', modeKeys[drop.modes[0]]);
-    const link = sourceNavigationLink(source, '/cards?' + params, desktop);
+    const link = sourceNavigationLink(source, '/cards?' + params, true);
     link.title = t('catalog.dropTable');
     link.setAttribute('aria-label', t('catalog.dropCard', { source }));
     return link;
@@ -80,10 +79,8 @@ function groupedSourceName(name, type) {
     return name?.toLowerCase().startsWith(prefix) ? name.slice(prefix.length) : name;
 }
 
-function sourceLists(groups, desktop) {
+function sourceLists(groups) {
     return [...groups].flatMap(([type, entries]) => {
-        if (!desktop) return [{ type, entries }];
-
         const contextualId = ({ source, drop }) => !drop && source?.name && source.during.length ? source.id : null;
         const counts = new Map();
         for (const entry of entries) {
@@ -104,13 +101,13 @@ function sourceLists(groups, desktop) {
     });
 }
 
-function itemSources(item, details, resolveRequirements, desktop, groupLabel, bonusData) {
+function itemSources(item, details, resolveRequirements, groupLabel, bonusData) {
     const section = node('section', null, 'catalog-acquisition');
     const groups = catalogSourceGroups(item);
     if (groups.size) {
         const list = node('ul', null, 'catalog-sources');
-        for (const { type, source: sharedSource, entries } of sourceLists(groups, desktop)) {
-            const grouped = desktop && entries.length > 1;
+        for (const { type, source: sharedSource, entries } of sourceLists(groups)) {
+            const grouped = entries.length > 1;
             const rows = grouped ? node('ul', null, 'ui-bulleted-list') : list;
             if (grouped) {
                 const group = node('li', null, 'catalog-source-group');
@@ -120,10 +117,10 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
                 list.append(group);
             }
             for (const { source, modes, drop } of entries) {
-                const row = node('li', null, desktop ? 'item-popover-row catalog-source-entry' : undefined);
-                const entry = desktop ? node('div', null, 'catalog-source-row') : row;
+                const row = node('li', null, 'item-popover-row catalog-source-entry');
+                const entry = node('div', null, 'catalog-source-row');
                 const isZone = source?.type === 'zone';
-                const hideQuestTown = desktop && source?.type === 'quest' && source.place === 'town';
+                const hideQuestTown = source?.type === 'quest' && source.place === 'town';
                 const location = hideQuestTown ? null : sourceLocation(source, drop);
                 const sourceName = isZone ? source.zone_name : source?.name;
                 const label = grouped ? groupedSourceName(sourceName, type) : sourceName;
@@ -136,10 +133,9 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
                 if (location || dropName) {
                     const heading = node('strong', null, 'catalog-source-heading');
                     if (location) {
-                        const style = desktop ? 'ui-location-label' : 'tag catalog-source-location';
-                        heading.append(node('span', location, style));
+                        heading.append(node('span', location, 'ui-location-label'));
                     }
-                    if (dropName) heading.append(dropLink(drop, dropName, desktop));
+                    if (dropName) heading.append(dropLink(drop, dropName));
                     entry.append(heading);
                 }
                 const description = source?.description ? translateLabel(source.description) : null;
@@ -147,7 +143,7 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
                 else if (!drop && name && !sharedSource) {
                     const href = catalogBonusSourceHref(source, bonusData);
                     if (href) {
-                        entry.append(sourceNavigationLink(name, href, desktop));
+                        entry.append(sourceNavigationLink(name, href, true));
                     } else {
                         entry.append(node(source.type === 'source_group' ? 'strong' : 'span', displayName));
                     }
@@ -161,7 +157,7 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
                     const difficulties = modes.map(mode => gameTerm('difficulty', mode)).join(', ');
                     entry.append(node('small', t('catalog.difficulty', { modes: difficulties }), 'catalog-source-difficulty'));
                 }
-                if (desktop) row.append(entry);
+                row.append(entry);
                 rows.append(row);
             }
         }
@@ -169,7 +165,6 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
     } else {
         const descriptions = [...new Set(details.map(entry => translateLabel(entry.where_to_get ?? entry.whereToGet)).filter(Boolean))];
         for (const description of descriptions) section.append(node('p', description));
-        if (!desktop && !descriptions.length) section.append(node('p', t('catalog.noSources')));
     }
     return section;
 }
@@ -213,7 +208,7 @@ function createItemCard(item, openItem, typeLabel, atlasAsset) {
     const title = itemTitle(item, 'button', typeLabel, atlasAsset);
     title.type = 'button';
     title.setAttribute('aria-haspopup', 'dialog');
-    title.addEventListener('click', () => openItem(item));
+    title.addEventListener('click', () => openItem(item, title));
     card.append(title);
     return card;
 }
@@ -261,9 +256,13 @@ export async function mountCatalog(root, getBonusesApp) {
     const count = node('span');
     summary.append(count, openAll);
     const results = node('ul', null, 'catalog-results');
-    const panels = new Map();
     const mobileLayout = window.matchMedia('(max-width: 900px)');
-    let topLayer = 410;
+    let mobileSession;
+    let mobileOverlay;
+    let mobileBack;
+    let mobileDetail;
+    let mobileCatalogSession;
+    let mobileClosing = false;
     let bonusesApp = initialBonuses;
     let smithData = initialSmith;
     let itemUsage = createUsageIndex();
@@ -390,13 +389,13 @@ export async function mountCatalog(root, getBonusesApp) {
 
     function arrangeLayout() {
         if (mobileLayout.matches) {
-            openAll.classList.remove('ui-contextual-link');
-            summary.append(mobileReset, openAll);
+            summary.append(mobileReset);
+            selectionHeader.replaceChildren(selectedHeading, openAll);
             query.classList.add('ui-input', 'ui-input-surface', 'ui-input-filled');
             query.classList.remove('global-search-input');
             toolbar.replaceChildren(query, filterTrigger);
             controls.replaceChildren(toolbar, summary);
-            root.replaceChildren(controls, results);
+            root.replaceChildren(controls, selectionHeader, results);
             return;
         }
         mobileReset.remove();
@@ -475,18 +474,22 @@ export async function mountCatalog(root, getBonusesApp) {
         return t('catalog.sourceGroup.' + type, {}, mechanicLabel(type));
     }
 
-    function updateUrl() {
-        clearTimeout(urlTimer);
-        if (location.pathname.replace(/\/$/, '') !== '/items') return;
-        const mobile = mobileLayout.matches;
-        const ids = route.shared ? route.ids : mobile ? [...panels.keys()]
-            : includeOpenedInUrl ? [...tabs.ids] : [];
-        const href = catalogHref(ids, keyById, {
+    function catalogLocation(ids) {
+        return catalogHref(route.shared ? route.ids : ids, keyById, {
             query: query.value,
             type: [...selections.type].at(-1),
             mechanic: [...selections.mechanic].at(-1),
             shared: route.shared
         }, filterKeys);
+    }
+
+    function updateUrl() {
+        clearTimeout(urlTimer);
+        if (location.pathname.replace(/\/$/, '') !== '/items') return;
+        const mobile = mobileLayout.matches;
+        const ids = mobile ? (mobileDetail ? [mobileDetail.item.id] : [])
+            : includeOpenedInUrl ? [...tabs.ids] : [];
+        const href = catalogLocation(ids);
         if (!mobile) {
             lastDesktopHref = href;
             history.replaceState({
@@ -507,7 +510,7 @@ export async function mountCatalog(root, getBonusesApp) {
         state.targets = [];
     }
 
-    function renderBonuses(body, state, sources, desktop = false) {
+    function renderBonuses(body, state, sources) {
         const links = new Map();
         for (const source of sources) {
             const target = node('div');
@@ -518,8 +521,7 @@ export async function mountCatalog(root, getBonusesApp) {
             if (link) links.set(link.href, link);
         }
         for (const { href, label, text } of links.values()) {
-            const link = desktop ? node('a', text, 'ui-contextual-link')
-                : node('a', text + ' \u2192', 'catalog-group-link price-breakdown-tab');
+            const link = node('a', text, 'ui-contextual-link');
             link.title = label;
             link.setAttribute('aria-label', label);
             link.href = href;
@@ -556,11 +558,7 @@ export async function mountCatalog(root, getBonusesApp) {
         return list;
     }
 
-    function renderRecipe(body, state, productionRecipe, desktop = false) {
-        if (productionRecipe && !desktop) {
-            body.append(ingredientCombination(ingredientLinks(productionRecipe)));
-            return;
-        }
+    function renderRecipe(body, state, productionRecipe) {
         if (productionRecipe) {
             body.append(renderFlatCatalogRecipe(productionRecipe.map(({ item: target, quantity }) => ({ target, quantity }))));
             return;
@@ -575,19 +573,17 @@ export async function mountCatalog(root, getBonusesApp) {
                 expandedPaths: state.expandedRecipePaths,
                 smelteryItemIds: smithData.smelteryItemIds
             });
-            if (desktop) {
-                const maxDepth = rows.reduce((depth, row) => Math.max(depth, row.depth), 0);
-                list.style.setProperty('--catalog-recipe-depth', String(maxDepth));
-            }
+            const maxDepth = rows.reduce((depth, row) => Math.max(depth, row.depth), 0);
+            list.style.setProperty('--catalog-recipe-depth', String(maxDepth));
             renderSmithRecipeRows(list, rows, smithData, path => {
                 if (!state.expandedRecipePaths.delete(path)) state.expandedRecipePaths.add(path);
                 renderRows();
             }, {
-                groupBranches: desktop,
-                renderName: desktop ? entry => requirementLink({
+                groupBranches: true,
+                renderName: entry => requirementLink({
                     item_id: entry.item_id,
                     name: entry.item?.name ?? entry.item_id
-                }, 1, { showIcon: false }) : undefined
+                }, 1, { showIcon: false })
             });
         }
         renderRows();
@@ -607,12 +603,11 @@ export async function mountCatalog(root, getBonusesApp) {
             link.prepend(icon);
         }
         link.href = catalogHref([item.id], keyById);
-        if (mobileLayout.matches) link.setAttribute('aria-haspopup', 'dialog');
-        else link.classList.add('ui-reference-link');
+        link.classList.add('ui-reference-link');
         link.addEventListener('click', event => {
             if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            openItem(item);
+            openItem(item, link);
         });
         if (!prefix) return link;
         const ingredient = document.createDocumentFragment();
@@ -624,7 +619,7 @@ export async function mountCatalog(root, getBonusesApp) {
         return bonusesApp?.data.sources.filter(source => (source.item_id ?? source.id) === item.id) ?? [];
     }
 
-    function renderAcquisition(item, sources, desktop = false) {
+    function renderAcquisition(item, sources) {
         const resolveRequirements = acquisitionSource => {
             const recipes = (acquisitionSource?.recipes ?? []).map(recipe => ({
                 chance: recipe.chance,
@@ -640,10 +635,10 @@ export async function mountCatalog(root, getBonusesApp) {
             });
             return [...recipes, ...required];
         };
-        return itemSources(item, sources, resolveRequirements, desktop, acquisitionGroupLabel, bonusesApp?.data);
+        return itemSources(item, sources, resolveRequirements, acquisitionGroupLabel, bonusesApp?.data);
     }
 
-    function renderDesktopDetail(state) {
+    function renderItemDetail(state) {
         const { item } = state;
         const sources = detailSources(item);
         const title = itemTitle(item, 'h2', typeLabel, smithData?.itemsById[item.id]?.image);
@@ -668,12 +663,12 @@ export async function mountCatalog(root, getBonusesApp) {
         }
         if (sources.length) {
             const stats = node('div', null, 'catalog-popover-body');
-            renderBonuses(stats, state, sources, true);
+            renderBonuses(stats, state, sources);
             section('characteristics', stats);
         } else if (!bonusesApp && (bonusesPromise || bonusDetailsError)) {
             body.append(node('p', t(bonusDetailsError ? 'catalog.statsError' : 'catalog.statsLoading')));
         }
-        const acquisition = renderAcquisition(item, sources, true);
+        const acquisition = renderAcquisition(item, sources);
         if (acquisition.childElementCount) {
             const content = node('div', null, 'catalog-popover-body');
             content.append(acquisition);
@@ -682,7 +677,7 @@ export async function mountCatalog(root, getBonusesApp) {
         const productionRecipe = bonusesApp?.data.production_recipes?.get(item.id);
         if (productionRecipe || hasSmithRecipe(smithData?.recipesByItemId, item.id)) {
             const recipe = node('div', null, 'catalog-popover-body');
-            renderRecipe(recipe, state, productionRecipe, true);
+            renderRecipe(recipe, state, productionRecipe);
             section('recipe', recipe);
         }
         const usage = renderItemUsage(item, itemUsage.get(item.id), {
@@ -708,7 +703,7 @@ export async function mountCatalog(root, getBonusesApp) {
         if (!active) {
             desktop.body.replaceChildren();
         } else {
-            if (refresh || !active.content || active.dirty) renderDesktopDetail(active);
+            if (refresh || !active.content || active.dirty) renderItemDetail(active);
             desktop.header.append(active.title);
             if (desktop.body.firstElementChild !== active.content) {
                 active.content.dataset.item = active.item.id;
@@ -728,9 +723,13 @@ export async function mountCatalog(root, getBonusesApp) {
         button.closest('.catalog-card').classList.toggle('catalog-card-opened', tabs.ids.has(id) && !active);
     }
 
+    function createItemDetailState(item) {
+        return { item, targets: [], expandedRecipePaths: new Set(), scroll: 0 };
+    }
+
     function addDesktopTab(item) {
         if (!desktopItems.has(item.id)) {
-            desktopItems.set(item.id, { item, targets: [], expandedRecipePaths: new Set(), scroll: 0 });
+            desktopItems.set(item.id, createItemDetailState(item));
         }
         tabs.open(item.id);
     }
@@ -772,68 +771,111 @@ export async function mountCatalog(root, getBonusesApp) {
         updateUrl();
     }
 
-    function renderItem(state) {
-        const { panel, item } = state;
-        const scroll = panel.querySelector('.catalog-popover-scroll')?.scrollTop ?? 0;
-        removeSharedContent(state);
-        const header = node('header', null, 'item-popover-header catalog-card-header');
-        const title = itemTitle(item, 'h2', typeLabel, smithData?.itemsById[item.id]?.image);
-        title.id = 'catalog-item-popover-' + item.id;
-        const label = title.querySelector('.catalog-item-label');
-        label.firstElementChild.classList.add('item-popover-name');
-        label.lastElementChild.classList.add('item-popover-type');
-        header.append(title);
-        const sources = detailSources(item);
-        const productionRecipe = bonusesApp?.data.production_recipes?.get(item.id);
-        const tabs = [
-            ...(sources.length ? [['bonuses', 'catalog.stats']] : []),
-            ['acquisition', 'catalog.acquisition'],
-            ...(productionRecipe || hasSmithRecipe(smithData?.recipesByItemId, item.id) ? [['recipe', 'catalog.recipe']] : [])
-        ];
-        const active = state.tab ?? tabs[0][0];
-        const navigation = node('div', null, 'price-breakdown-tabbar catalog-popover-tabs');
-        for (const [id, labelKey] of tabs) {
-            const tab = node('button', t(labelKey), 'price-breakdown-tab');
-            tab.type = 'button';
-            tab.classList.toggle('active', active === id);
-            tab.setAttribute('aria-pressed', String(active === id));
-            tab.addEventListener('click', () => {
-                state.tab = id;
-                renderItem(state);
+    function saveMobileDetail() {
+        if (mobileDetail && mobileOverlay?.body.isConnected) {
+            mobileDetail.scroll = mobileOverlay.body.scrollTop;
+        }
+    }
 
+    function releaseMobileDetailOverlay() {
+        if (!bonusesApp?.catalogDetailOverlay) return;
+        bonusesApp.closeTierPopover();
+        bonusesApp.catalogDetailOverlay = null;
+    }
+
+    function closeMobileDetails() {
+        saveMobileDetail();
+        releaseMobileDetailOverlay();
+        const overlay = mobileOverlay;
+        mobileOverlay = null;
+        mobileDetail = null;
+        overlay?.close({ restoreFocus: true });
+    }
+
+    function mobileCard(id) {
+        return [...results.querySelectorAll('button[data-catalog-item]')]
+            .find(button => button.dataset.catalogItem === id);
+    }
+
+    function showMobileDetail(index, trigger, refresh = false) {
+        const state = mobileSession.entries[index - 1];
+        if (!mobileOverlay) {
+            mobileOverlay = openOverlay(trigger, {
+                title: itemName(state.item),
+                closeLabel: t('catalog.close'),
+                panelClass: 'catalog-item-overlay',
+                bodyClass: 'catalog-desktop-body',
+                mobilePresentation: 'fullscreen',
+                onClose() {
+                    if (!mobileOverlay) return;
+                    saveMobileDetail();
+                    mobileOverlay = null;
+                    mobileDetail = null;
+                    releaseMobileDetailOverlay();
+                    const index = indexOfMobileEntry();
+                    if (!mobileLayout.matches || mobileClosing || !index) return;
+                    mobileClosing = true;
+                    history.go(-index);
+                }
             });
-            navigation.append(tab);
+            if (!mobileOverlay) return;
+            mobileBack = node('button', '\u2190', 'ui-overlay-close catalog-item-back');
+            mobileBack.type = 'button';
+            mobileBack.addEventListener('click', () => history.back());
+            mobileOverlay.header.prepend(mobileBack);
+            mobileOverlay.header.append(mobileOverlay.closeButton);
         }
 
-        const body = node('div', null, 'catalog-popover-body');
-        if (active === 'bonuses') renderBonuses(body, state, sources);
-        else if (active === 'recipe') renderRecipe(body, state, productionRecipe);
-        else {
-            if (!sources.length && item.description) body.append(node('p', translateLabel(item.description), 'item-popover-description'));
-            body.append(renderAcquisition(item, sources));
+        const { panel, header, body, closeButton } = mobileOverlay;
+        if (bonusesApp) {
+            bonusesApp.catalogDetailOverlay = panel;
+            if (mobileDetail !== state) bonusesApp.closeTierPopover();
         }
-        if (!bonusesApp && (bonusesPromise || bonusDetailsError)) {
-            body.prepend(node('p', t(bonusDetailsError ? 'catalog.statsError' : 'catalog.statsLoading')));
+        const focusWasInDetails = body.contains(document.activeElement);
+        saveMobileDetail();
+        mobileDetail = state;
+        if (refresh || state.dirty || !state.content) renderItemDetail(state);
+        panel.setAttribute('aria-label', itemName(state.item));
+        closeButton.setAttribute('aria-label', t('catalog.close'));
+        mobileBack.setAttribute('aria-label', t('catalog.back'));
+        mobileBack.hidden = index === 1;
+        header.querySelector('.mobile-drawer-title').replaceChildren(state.title);
+        body.replaceChildren(state.content);
+        body.scrollTop = state.scroll;
+        if (focusWasInDetails || (mobileBack.hidden && document.activeElement === mobileBack)) {
+            closeButton.focus({ preventScroll: true });
         }
-        const scrollContainer = node('div', null, 'catalog-popover-scroll');
-        scrollContainer.append(body);
-        panel.replaceChildren(header, navigation, scrollContainer);
-        scrollContainer.scrollTop = scroll;
     }
 
-    function removeItemPanel(state) {
-        removeSharedContent(state);
-        state.panel.remove();
+    function indexOfMobileEntry() {
+        const entry = history.state?.catalogItemOverlay;
+        return entry && entry.session === mobileSession?.id ? entry.index : 0;
     }
 
-    function dismissItem(state) {
-        if (panels.get(state.item.id) !== state) return;
-        removeItemPanel(state);
-        panels.delete(state.item.id);
-        updateUrl();
+    function restoreMobileEntry() {
+        const entry = history.state?.catalogItemOverlay;
+        if (!entry || entry.session !== mobileSession?.id) return false;
+        if (mobileCatalogSession !== mobileSession.id) {
+            route = parseCatalogSearch(mobileSession.search, idByKey);
+            const filters = parseCatalogFilters(mobileSession.search, types, visibleMechanics(), filterKeys);
+            restoreFilters(filters, mobileSession.filters);
+            render(mobileSession.search);
+            window.scrollTo(0, mobileSession.catalogScroll);
+            mobileCatalogSession = mobileSession.id;
+        }
+        mobileClosing = false;
+        if (entry.index === 0) {
+            closeMobileDetails();
+            mobileCard(mobileSession.entries[0].item.id)?.focus({ preventScroll: true });
+            window.scrollTo(0, mobileSession.catalogScroll);
+        } else {
+            const trigger = mobileCard(mobileSession.entries[0].item.id) ?? results;
+            showMobileDetail(entry.index, trigger);
+        }
+        return true;
     }
 
-    async function openItem(item) {
+    function openItem(item, trigger) {
         if (!mobileLayout.matches) {
             if (!tabs.ids.has(item.id)) includeOpenedInUrl = true;
             addDesktopTab(item);
@@ -842,36 +884,28 @@ export async function mountCatalog(root, getBonusesApp) {
             updateUrl();
             return;
         }
-        const existing = panels.get(item.id);
-        if (existing) {
-            existing.focusPanel();
-            return;
+        if (mobileClosing || mobileDetail?.item.id === item.id) return;
+        if (!mobileOverlay) {
+            for (const state of mobileSession?.entries ?? []) removeSharedContent(state);
+            updateUrl();
+            mobileSession = {
+                id: crypto.getRandomValues(new Uint32Array(2)).join('-'),
+                entries: [],
+                catalogScroll: window.scrollY,
+                search: location.search,
+                filters: filterHistory()
+            };
+            mobileCatalogSession = mobileSession.id;
+            history.replaceState({ ...history.state, catalogItemOverlay: { session: mobileSession.id, index: 0 } }, '');
         }
-        const panel = node('section', null, 'catalog-item-sheet');
-        panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-labelledby', 'catalog-item-popover-' + item.id);
-        const focusPanel = () => { panel.style.zIndex = String(bonusesApp?.nextZ() ?? ++topLayer); };
-        panel.addEventListener('click', event => {
-            if (!event.target.closest('a[data-shell-link]')) event.stopPropagation();
-        });
-        const state = { panel, item, focusPanel, targets: [], expandedRecipePaths: new Set() };
-        panels.set(item.id, state);
-        loadDetails();
-        await bonusesPromise;
-        if (!bonusesApp || panels.get(item.id) !== state) {
-            dismissItem(state);
-            return;
-        }
-        const previous = bonusesApp.catalogItemSheet;
-        if (previous) previous.onClose();
-        bonusesApp.closeMobilePopovers('item');
-        bonusesApp.catalogItemSheet = { onClose: () => dismissItem(state) };
-        bonusesApp.itemSheetOpen = true;
-        await bonusesApp.$nextTick();
-        if (panels.get(item.id) !== state) return;
-        bonusesApp.$refs.catalogItemSheetBody?.append(panel);
-        renderItem(state);
+        const index = indexOfMobileEntry() + 1;
+        for (const state of mobileSession.entries.splice(index - 1)) removeSharedContent(state);
+        mobileSession.entries.push(createItemDetailState(item));
+        const href = catalogLocation([item.id]);
+        history.pushState({ ...history.state, catalogItemOverlay: { session: mobileSession.id, index } }, '', href + location.hash);
+        showMobileDetail(index, trigger);
         updateUrl();
+        loadDetails();
     }
 
     function receiveBonuses(promise) {
@@ -913,10 +947,12 @@ export async function mountCatalog(root, getBonusesApp) {
     }
 
     function renderOpenItems() {
-        for (const state of panels.values()) {
-            if (!state.panel.isConnected) continue;
-            renderItem(state);
+        for (const state of mobileSession?.entries ?? []) {
+            state.item = itemsById.get(state.item.id);
+            state.dirty = true;
         }
+        const index = indexOfMobileEntry();
+        if (mobileOverlay && index) showMobileDetail(index, mobileOverlay.trigger, true);
         for (const [id, state] of desktopItems) {
             state.item = itemsById.get(id);
             if (id !== tabs.active || !tabs.visible) state.dirty = true;
@@ -928,7 +964,8 @@ export async function mountCatalog(root, getBonusesApp) {
         const mobile = mobileLayout.matches;
         const candidates = route.shared ? filterCatalog(items, route, searchNames) : items;
         let filtered;
-        if (!mobile && route.shared) {
+        const selectionOnly = route.shared && (!mobile || route.ids.length > 1);
+        if (selectionOnly) {
             filtered = candidates;
             selectedHeading.textContent = t('catalog.selectedItems', { count: filtered.length });
             openAll.textContent = t('catalog.showFull', { count: items.length });
@@ -955,9 +992,17 @@ export async function mountCatalog(root, getBonusesApp) {
         }
         count.textContent = t(mobile ? 'catalog.count' : 'catalog.found', { count: filtered.length });
         if (mobile) renderMobileFilterSummary(filtered.length);
-        if (!mobile) {
-            controls.hidden = route.shared;
-            selectionHeader.hidden = !route.shared;
+        controls.hidden = selectionOnly;
+        selectionHeader.hidden = !selectionOnly;
+        if (mobile) {
+            openAll.classList.toggle('ui-contextual-link', selectionOnly);
+            if (!selectionOnly) {
+                summary.append(openAll);
+                openAll.textContent = t('catalog.openAll');
+            } else {
+                selectionHeader.append(openAll);
+            }
+        } else {
             if (route.shared) selectedHeading.after(reopen);
             else toolbar.append(reopen);
         }
@@ -966,10 +1011,10 @@ export async function mountCatalog(root, getBonusesApp) {
         const missing = route.ids.filter(id => !itemsById.has(id));
         const cards = filtered.map(item => {
             const card = createItemCard(item, openItem, typeLabel, smithData?.itemsById[item.id]?.image);
+            const button = card.firstElementChild;
+            button.dataset.catalogItem = item.id;
             if (!mobile) {
-                const button = card.firstElementChild;
                 button.removeAttribute('aria-haspopup');
-                button.dataset.catalogItem = item.id;
                 updateCardState(button);
             }
             return card;
@@ -1043,7 +1088,7 @@ export async function mountCatalog(root, getBonusesApp) {
     });
 
     mobileLayout.addEventListener('change', () => {
-        const hadMobilePanel = panels.size > 0;
+        const hadMobilePanel = Boolean(mobileOverlay);
         const hadDesktopTabs = tabs.ids.size > 0;
         closeItem();
         arrangeLayout();
@@ -1093,28 +1138,33 @@ export async function mountCatalog(root, getBonusesApp) {
         filterSheet?.overlay.close();
         clearTimeout(urlTimer);
         clearTimeout(scrollTimer);
-        if (bonusesApp?.catalogItemSheet) {
-            bonusesApp.catalogItemSheet = null;
-            bonusesApp.closeItemPopover();
-        }
-        for (const state of panels.values()) removeItemPanel(state);
+        closeMobileDetails();
+        mobileClosing = false;
         bonusesApp?.closeTierPopover();
         bonusesApp?.closePriceBreakdownPopover();
-        panels.clear();
-        topLayer = 410;
         resetDesktopTabs();
     }
 
     return {
         closeItem,
+        restoreMobileOverlayHistory() {
+            return mobileLayout.matches && !root.classList.contains('shell-hidden') &&
+                mobileCatalogSession === mobileSession?.id && restoreMobileEntry();
+        },
         rememberRouteState() {
-            if (mobileLayout.matches || root.classList.contains('shell-hidden') || !lastDesktopHref) return;
+            if (mobileLayout.matches) {
+                saveMobileDetail();
+                return;
+            }
+            if (root.classList.contains('shell-hidden') || !lastDesktopHref) return;
             rememberedDesktop = { ...desktopHistory(), href: lastDesktopHref, shared: route.shared };
             if (history.state?.catalogDesktop?.href === lastDesktopHref && location.pathname + location.search === lastDesktopHref) {
                 history.replaceState({ ...history.state, catalogDesktop: rememberedDesktop }, '');
             }
         },
         syncRouteState(search, { restoreFromSectionState = false } = {}) {
+            if (mobileLayout.matches && restoreMobileEntry()) return;
+            mobileCatalogSession = undefined;
             closeItem();
             if (bonusesApp) bonusesApp.viewMode = 'item';
             const url = search ?? '';

@@ -58,6 +58,7 @@ const app = createApp({
         return {
             data: null,
             catalogItemPanels: new Map(),
+            catalogDetailOverlay: null,
             catalogItemSheet: null,
             isDataReady: false,
             isDataLoading: false,

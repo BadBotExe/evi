@@ -41,6 +41,13 @@
     border-radius: var(--surface-radius-sm);
 }
 
+@media (max-width: 900px) {
+    .item-catalog {
+        border: 0;
+        border-radius: 0;
+    }
+}
+
 .ui-surface-radius-md,
 .ui-surface-accented,
 .ui-surface-roomy,

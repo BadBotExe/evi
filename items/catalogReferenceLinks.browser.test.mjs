@@ -66,11 +66,19 @@ async function browserScenario() {
     frame.src = '/items?i=ruap';
     await until(() => find('.catalog-card button') && !find('.catalog-desktop-layout'), 'mobile item list');
     find('.catalog-card button').click();
-    await until(() => find('.catalog-popover-tabs button:nth-child(2)'), 'mobile sheet tabs');
-    find('.catalog-popover-tabs button:nth-child(2)').click();
-    const mobileLink = find('.catalog-item-sheet .catalog-source-requirements a');
-    check(mobileLink && !mobileLink.classList.contains('ui-reference-link') &&
-        view.getComputedStyle(mobileLink).textDecorationStyle === 'dotted', 'mobile reference styling changed');
+    const mobileReference = '.catalog-item-overlay .catalog-source-requirements a';
+    await until(() => find(mobileReference), 'mobile reference');
+    const mobileLink = find(mobileReference);
+    const overlay = find('.catalog-item-overlay');
+    check(mobileLink.classList.contains('ui-reference-link') &&
+        view.getComputedStyle(mobileLink).textDecorationStyle === 'dotted', 'mobile reference styling differs from desktop');
+    mobileLink.click();
+    await until(() => !mobileLink.isConnected, 'mobile reference navigation');
+    check(find('.catalog-item-overlay') === overlay && !find('.catalog-item-back').hidden, 'reference replaced overlay');
+    find('.catalog-item-back').click();
+    await until(() => find(mobileReference) === mobileLink, 'mobile return to reference');
+    check(find('.catalog-item-overlay') === overlay && find('.catalog-item-back').hidden, 'Back did not restore first item');
+
 }
 
 const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending"><script type="module">' +
@@ -115,4 +123,4 @@ async function runBrowser(t) {
     assert.equal(outcome, 'passed', outcome ?? 'Missing browser test result');
 }
 
-test('catalog uses shared dotted blue reference links on desktop', { timeout: 40000 }, runBrowser);
+test('catalog uses shared dotted blue reference links on desktop and mobile', { timeout: 40000 }, runBrowser);

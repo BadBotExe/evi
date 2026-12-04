@@ -341,6 +341,7 @@ export default {
     'catalog.allMechanics': 'Все механики',
     'catalog.count': 'Предметов в списке: {count}',
     'catalog.found': 'Найдено: {count}',
+    'catalog.back': 'Назад',
     'catalog.close': 'Закрыть',
     'catalog.stats': 'Бонусы',
     'catalog.recipe': 'Крафт',

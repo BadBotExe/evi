@@ -39,7 +39,7 @@ async function browserScenario() {
     const frame = document.createElement('iframe');
     frame.width = mobile ? 600 : 1200;
     frame.height = 680;
-    frame.src = mobile ? '/items?i=thor' : '/items?i=thb,thor,es';
+    frame.src = mobile ? '/items?i=thb' : '/items?i=thb,thor,es';
     document.body.append(frame);
     const find = selector => frame.contentDocument?.querySelector(selector);
     const usage = 'details[data-section="usedIn"]';
@@ -47,8 +47,12 @@ async function browserScenario() {
         await until(() => find('.catalog-card button'), 'mobile catalog');
         check(!find('.catalog-desktop-layout'), 'desktop layout mounted on mobile');
         find('.catalog-card button').click();
-        await until(() => find('.catalog-item-sheet'), 'mobile item sheet');
-        check(!find(usage), 'mobile detail has no usage disclosure');
+        const mobileUsage = '.catalog-item-overlay ' + usage;
+        await until(() => find(mobileUsage + ' .smith-recipe-list .smith-ingredient'), 'mobile usage recipe');
+        check(find(mobileUsage).open && find(mobileUsage).previousElementSibling.dataset.section === 'recipe',
+            'mobile usage does not follow Crafting as an open disclosure');
+        find(mobileUsage + ' summary').click();
+        check(!find(mobileUsage).open, 'mobile usage disclosure did not collapse');
         return;
     }
     const recipeRow = usage + ' .smith-recipe-list .smith-ingredient';
@@ -125,4 +129,4 @@ async function runBrowser(t, search = '') {
 }
 
 test('desktop item usage renders, localizes, and preserves navigation', { timeout: 40000 }, runBrowser);
-test('mobile item details retain their existing sections', { timeout: 40000 }, t => runBrowser(t, '?mobile'));
+test('mobile item details include the shared item usage section', { timeout: 40000 }, t => runBrowser(t, '?mobile'));

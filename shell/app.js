@@ -540,6 +540,9 @@ function installShellNavigation() {
     });
 
     window.addEventListener('popstate', () => {
+        const catalog = sectionCache.catalog;
+        if (resolveTopLevelRoute(location.pathname) === 'catalog' &&
+            catalog?.handle.restoreMobileOverlayHistory()) return;
         syncFromLocation().catch((error) => console.error(error));
     });
 }

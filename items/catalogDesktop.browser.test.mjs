@@ -38,8 +38,8 @@ async function browserScenario() {
     }
     const mobile = new URLSearchParams(location.search).has('mobile');
     const frame = document.createElement('iframe');
-    frame.width = mobile ? 390 : 1120;
-    frame.height = 720;
+    frame.width = mobile ? 320 : 1120;
+    frame.height = mobile ? 440 : 720;
     frame.src = '/items?items=stbe,ruan,ru1,elmo,refe,a1n,i1l,geco';
     document.body.append(frame);
     const view = frame.contentWindow;
@@ -65,23 +65,90 @@ async function browserScenario() {
 
     if (mobile) {
         check(!find('.catalog-desktop-layout'), 'desktop layout mounted on mobile');
-        check(shown('.catalog-controls') && shown('.catalog-mobile-filter-trigger') &&
-            all('.catalog-controls select').length === 0, 'mobile filter trigger or toolbar is incorrect');
-        check(cards().length === 8 && !find('.catalog-item-sheet'), 'mobile shared list or initial sheet changed');
+        const selection = '.catalog-desktop-selection';
+        const overlay = '.catalog-item-overlay';
+        const detail = section => overlay + ' [data-section="' + section + '"]';
+        check(!shown('.catalog-controls') && !shown('.catalog-mobile-filter-trigger'), 'shared list shows filters');
+        check(find(selection + ' h2').textContent === 'Selected items (8)' &&
+            /^Show full catalog \(\d+\)$/.test(find(selection + ' h2 + a').textContent), 'missing shared selection labels');
+        check(cards().length === 8 && !find(overlay), 'mobile shared list or initial overlay changed');
+        const headerTop = find(selection).getBoundingClientRect().top;
+        view.scrollTo(0, 100);
+        const catalogScroll = view.scrollY;
+        check(catalogScroll > 0 && find(selection).getBoundingClientRect().top === headerTop, 'selection header scrolled away');
         click('.catalog-card button');
-        await until(() => shown('.catalog-item-sheet'), 'mobile item sheet');
-        check(all('.catalog-popover-tabs button').length === 2, 'mobile section tabs missing');
-        click('.catalog-popover-tabs button:nth-child(2)');
-        check(find('.catalog-item-sheet .catalog-sources li'), 'mobile acquisition tab lost');
+        await until(() => shown(overlay + '.ui-overlay-fullscreen'), 'mobile item overlay');
+        check(!find('.catalog-popover-tabs') && find(detail('acquisition') + ' .catalog-sources li'),
+            'mobile detail does not use desktop sections');
         locale.setLocale('ru');
-        check(find('.catalog-popover-tabs').textContent.includes('Как получить'), 'mobile Russian acquisition label');
-        check(find('.catalog-popover-tabs').textContent.includes('Бонусы'), 'mobile Russian stats label changed');
-        click('.item-sheet:has(.catalog-item-sheet) .mobile-drawer-close');
-        await until(() => !find('.catalog-item-sheet'), 'mobile sheet close');
-        click('.catalog-count a');
+        check(find(detail('acquisition') + ' summary')?.textContent === 'Как получить', 'mobile Russian acquisition label: ' + find(detail('acquisition') + ' summary')?.textContent);
+        check(find(detail('characteristics') + ' summary').textContent === 'Характеристики', 'mobile Russian stats label');
+        check(find(selection + ' h2').textContent === 'Выбранные предметы (8)', 'Russian mobile selection heading');
+        click(overlay + ' .mobile-drawer-close');
+        await until(() => !find(overlay) && view.history.state?.catalogItemOverlay?.index === 0, 'mobile overlay close');
+        check(view.scrollY === catalogScroll && cards().length === 8, 'close did not restore the selection list');
+
+        locale.setLocale('en');
+        click('[data-catalog-item="curio_elden_monolith"]');
+        const tierRow = detail('characteristics') + ' .item-popover-row-tiers';
+        await until(() => find(tierRow), 'mobile curio stat tiers');
+        click(tierRow);
+        const tier = overlay + ' .tier-sheet.open';
+        await until(() => find(tier), 'mobile tier details');
+        check(!find(tier).closest('[inert]'), 'mobile tier details are inert');
+        click(tier + ' .mobile-drawer-close');
+        await until(() => !find(tier), 'mobile tier details close');
+        check(find(tierRow), 'closing tier details dismissed the item overlay');
+        click(overlay + ' > .mobile-drawer-header .mobile-drawer-close');
+        await until(() => !find(overlay) && view.history.state?.catalogItemOverlay?.index === 0, 'close curio');
+
+        const recipeCatalogScroll = view.scrollY;
+        click('[data-catalog-item="infinite_longsword_1"]');
+        const recipe = detail('recipe');
+        const body = find(overlay + ' .mobile-drawer-body');
+        const framePanel = find(overlay);
+        const header = find(overlay + ' .mobile-drawer-header');
+        const headerTopBeforeScroll = header.getBoundingClientRect().top;
+        const initialRows = all(recipe + ' .smith-ingredient').length;
+        click(recipe + ' .smith-subrecipe-badge');
+        const expandedRows = all(recipe + ' .smith-ingredient').length;
+        check(expandedRows > initialRows, 'mobile nested recipe did not expand');
+        const collapsed = find(detail('acquisition')) ?? find(detail('characteristics'));
+        check(collapsed, 'missing collapsible detail section');
+        collapsed.querySelector('summary').click();
+        body.scrollTop = body.scrollHeight;
+        const detailScroll = body.scrollTop;
+        check(body.scrollWidth === body.clientWidth, 'mobile details overflow the viewport');
+        check(detailScroll > 0 && header.getBoundingClientRect().top === headerTopBeforeScroll,
+            'mobile detail header scrolled with the content');
+        const recipeLink = find(recipe + ' .catalog-requirement-link');
+        recipeLink.click();
+        check(find(overlay) === framePanel && !recipeLink.isConnected, 'recipe reference opened a nested overlay');
+        check(find(overlay + ' .catalog-item-back').getAttribute('aria-label') === 'Back', 'missing Back label');
+        view.history.back();
+        await until(() => recipeLink.isConnected, 'browser Back to recipe');
+        check(find(overlay) === framePanel && body.scrollTop === detailScroll && !collapsed.open &&
+            all(recipe + ' .smith-ingredient').length === expandedRows, 'Back lost mobile detail state');
+        view.history.forward();
+        await until(() => !recipeLink.isConnected, 'browser Forward to referenced item');
+        click(overlay + ' .mobile-drawer-close');
+        await until(() => !find(overlay) && view.history.state?.catalogItemOverlay?.index === 0, 'close from referenced item');
+        check(view.scrollY === recipeCatalogScroll && cards().length === 8 &&
+            doc.documentElement.scrollWidth === doc.documentElement.clientWidth, 'close from a reference lost selection layout: ' +
+            [view.scrollY, recipeCatalogScroll, cards().length, doc.documentElement.scrollWidth].join(', '));
+        click(selection + ' a');
         await until(() => cards().length > 8, 'mobile return to full catalog');
+        view.history.back();
+        await until(() => cards().length === 8 && shown(selection), 'browser Back to mobile selection');
+        view.history.forward();
+        await until(() => cards().length > 8 && shown('.catalog-controls'), 'browser Forward to full catalog');
         search('Steam Belt');
         check(cards().length === 1, 'mobile search result count: ' + cards().length);
+        click('.catalog-card button');
+        check(new URLSearchParams(view.location.search).get('i') === 'stbe', 'opening an item changed the single-item URL format');
+        view.history.back();
+        await until(() => !find(overlay) && !new URLSearchParams(view.location.search).has('i'), 'browser Back to filtered catalog');
+        check(input.value === 'Steam Belt' && cards().length === 1, 'browser Back lost mobile search');
         const trigger = '.catalog-mobile-filter-trigger';
         const chip = id => '.catalog-mobile-filter-chips [data-filter="' + id + '"]';
         check(shown(trigger), 'mobile filter trigger missing after return');
@@ -102,7 +169,7 @@ async function browserScenario() {
         frame.src = '/items?i=refe';
         await until(() => frame.contentDocument !== doc &&
             frame.contentDocument?.querySelectorAll('.catalog-results .catalog-card').length === 1, 'mobile single-item link');
-        check(!frame.contentDocument.querySelector('.catalog-item-sheet'), 'mobile single-item link auto-opened the sheet');
+        check(!frame.contentDocument.querySelector('.catalog-item-overlay'), 'mobile single-item link auto-opened the sheet');
         return;
     }
 
@@ -329,6 +396,6 @@ async function runBrowser(t, mobile) {
 }
 
 test('desktop catalog filters, dock, complex details, and links', { timeout: 40000 }, t => runBrowser(t, false));
-test('mobile catalog uses a filter sheet and retains item details, section tabs, and direct links',
+test('mobile catalog uses the fullscreen details and preserves filters and direct links',
     { timeout: 40000 }, t => runBrowser(t, true));
 

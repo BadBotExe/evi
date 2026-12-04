@@ -707,7 +707,7 @@
         </div>
     </teleport>
 
-    <teleport to="body">
+    <teleport :to="catalogDetailOverlay || 'body'" :key="catalogDetailOverlay ? 'catalog-tier' : 'tier'">
         <div class="mobile-drawer-overlay" :class="{ open: !!tierSheetEntry }" @click="closeTierPopover()"></div>
         <div class="mobile-drawer tier-sheet" :class="{ open: !!tierSheetEntry }" @click.stop>
             <template v-if="tierSheetEntry">

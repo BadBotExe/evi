@@ -341,6 +341,7 @@ export default {
     'catalog.allMechanics': 'All mechanics',
     'catalog.count': 'Items shown: {count}',
     'catalog.found': 'Found: {count}',
+    'catalog.back': 'Back',
     'catalog.close': 'Close',
     'catalog.stats': 'Bonuses',
     'catalog.recipe': 'Crafting',

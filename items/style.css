@@ -39,8 +39,6 @@
         margin-block-start: var(--app-mobile-header-height);
         margin-block-end: 0;
         padding-block-end: 0;
-        border: 0;
-        border-radius: 0;
     }
 
     .catalog-controls {
@@ -256,40 +254,6 @@
 .catalog-card button:hover,
 .catalog-card button:focus-visible { color: var(--gold-lt); }
 
-.catalog-card-header { flex-shrink: 0; justify-content: space-between; }
-.catalog-popover-scroll {
-    min-height: 0;
-    overflow: auto;
-}
-.catalog-item-sheet-body,
-.catalog-item-sheet {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-}
-.catalog-item-sheet .item-popover-name { white-space: normal; }
-.catalog-item-sheet .item-popover-type { font-size: var(--catalog-min-font-size); }
-a.catalog-group-link {
-    max-width: 100%;
-    min-block-size: max-content;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    justify-self: start;
-    color: var(--text);
-    text-decoration: none;
-    font-size: var(--catalog-min-font-size);
-}
-.catalog-group-link:hover,
-.catalog-group-link:focus-visible { border-color: var(--gold); }
-.catalog-popover-tabs .price-breakdown-tab { font-size: 1rem; }
-.catalog-popover-body {
-    --catalog-content-inset: 8px;
-    padding: 10px 12px;
-    padding-inline-start: calc(12px + var(--catalog-content-inset));
-    display: grid;
-    gap: 8px;
-}
 .catalog-item-icon,
 .catalog-popover-body :is(.ui-reference-link-icon, .smith-ingredient-icon) {
     inline-size: var(--catalog-item-icon-size);
@@ -317,29 +281,7 @@ a.catalog-group-link {
     align-items: baseline;
     gap: 4px 8px;
 }
-.catalog-source-location {
-    display: inline-block;
-    max-width: 100%;
-    margin-inline-start: calc(-1 * var(--catalog-content-inset));
-    padding-inline: calc(var(--catalog-content-inset) - 1px);
-    border: 1px solid var(--hint-old);
-    background: var(--bg-row);
-    color: var(--text);
-    font-size: inherit;
-    white-space: normal;
-    vertical-align: middle;
-}
-.catalog-acquisition a.catalog-drop-link { color: var(--gold-lt); }
 .catalog-source-requirements a.catalog-requirement-link { white-space: nowrap; }
-.catalog-source-requirements a.catalog-requirement-link:not(.ui-reference-link) {
-    color: var(--gold-lt);
-    text-decoration-line: underline;
-    text-decoration-style: dotted;
-    text-underline-offset: 0.14em;
-}
-.catalog-source-requirements a.catalog-requirement-link:not(.ui-reference-link):is(:hover, :focus-visible) {
-    color: var(--text);
-}
 .catalog-message { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .catalog-message .empty-sub { font-size: var(--catalog-min-font-size); }
 
@@ -489,28 +431,6 @@ a.catalog-group-link {
         font-size: var(--catalog-min-font-size);
     }
 
-    .catalog-desktop-selection {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        justify-items: start;
-        gap: 8px;
-        margin-inline: 12px;
-        padding-block: 12px;
-    }
-
-    .catalog-desktop-selection a,
-    .catalog-desktop-selection::after { grid-column: 1 / -1; }
-    .catalog-desktop-selection h2 { font-size: 1rem; }
-
-    .catalog-desktop-selection::after {
-        content: '';
-        justify-self: stretch;
-        height: 1px;
-        margin-block-start: 4px;
-        background: var(--hint-old);
-    }
-
     .catalog-desktop-scroll {
         flex: 1;
         min-height: 0;
@@ -561,209 +481,268 @@ a.catalog-group-link {
     .catalog-desktop-tabbar > button { flex: none; }
 
     .catalog-desktop-bar > .ui-button-close { flex: none; }
-    .catalog-desktop-detail-top .catalog-item-name { padding-block: 8px; }
-    .catalog-desktop-detail-top .item-popover-name { white-space: normal; }
+}
 
-    .catalog-desktop-body { overflow-wrap: anywhere; }
-    .catalog-desktop-sections {
-        --catalog-row-padding-block: 7px;
-        display: grid;
-        gap: 12px;
+.catalog-desktop-selection {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: 8px;
+    margin-inline: 12px;
+    padding-block: 12px;
+}
+
+.catalog-desktop-selection a,
+.catalog-desktop-selection::after { grid-column: 1 / -1; }
+.catalog-desktop-selection h2 { font-size: 1rem; }
+
+.catalog-desktop-selection::after {
+    content: '';
+    justify-self: stretch;
+    height: 1px;
+    margin-block-start: 4px;
+    background: var(--hint-old);
+}
+
+:is(.catalog-desktop-detail-top, .catalog-item-overlay) .catalog-item-name { padding-block: 8px; }
+:is(.catalog-desktop-detail-top, .catalog-item-overlay) .item-popover-name { white-space: normal; }
+
+.catalog-desktop-body { overflow-wrap: anywhere; }
+.catalog-desktop-sections {
+    --catalog-row-padding-block: 7px;
+    display: grid;
+    gap: 12px;
+}
+.catalog-desktop-description { line-height: 1.5; }
+
+.catalog-desktop-sections .catalog-popover-body {
+    --catalog-section-padding-inline: 12px;
+    min-width: 0;
+    padding: 10px var(--catalog-section-padding-inline);
+    display: grid;
+    gap: 8px;
+}
+
+.catalog-desktop-sections .catalog-acquisition {
+    --catalog-source-line-gap: 8px;
+    gap: 0;
+    border: 0;
+    padding: 0;
+}
+
+.catalog-desktop-sections .catalog-sources { gap: 0; }
+.catalog-desktop-sections .catalog-source-entry {
+    --catalog-row-padding-block: calc(var(--catalog-source-line-gap) / 2);
+    --catalog-row-font-size: var(--ui-text-size);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.catalog-desktop-sections :is(.catalog-source-entry, .catalog-source-row) {
+    row-gap: var(--catalog-source-line-gap);
+}
+
+.catalog-desktop-sections .catalog-source-difficulty { flex-basis: 100%; }
+.catalog-desktop-sections .catalog-sources > .catalog-source-group { display: block; }
+
+.catalog-source-group > .ui-bulleted-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.catalog-source-group > .ui-bulleted-list > li + li { margin-block-start: 0; }
+
+.catalog-desktop-sections [data-section='characteristics'] .item-popover-description {
+    padding: 0 0 8px;
+    border-block-start: 0;
+}
+
+.catalog-desktop-sections .item-popover-row,
+.catalog-desktop-sections .smith-recipe-entry > .smith-ingredient {
+    min-block-size: calc(1lh + 2 * var(--catalog-row-padding-block));
+    font-size: var(--catalog-row-font-size, var(--catalog-min-font-size));
+}
+
+.catalog-desktop-sections [data-section='characteristics'] .item-popover-row:hover,
+.catalog-desktop-sections :is([data-section='recipe'], [data-section='usedIn']) .smith-recipe-entry > .smith-ingredient:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.catalog-desktop-sections .item-popover-bonus-section {
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tool-link-accent);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.catalog-sources > .catalog-source-group:not(:first-child) > .item-popover-bonus-section {
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--hint-old);
+}
+
+.catalog-desktop-sections .item-popover-row + .item-popover-bonus-section {
+    margin-block-start: 16px;
+}
+
+.catalog-source-group-accented,
+.catalog-gear-use + .catalog-equipment-stones { margin-block-start: 12px; }
+
+.catalog-desktop-sections .item-popover-row + .item-popover-bonus-section,
+.catalog-source-group-accented,
+.catalog-gear-use + .catalog-equipment-stones {
+    padding-block-start: 12px;
+    border-block-start: 1px solid #786640;
+}
+
+.catalog-equipment-stones > .item-popover-row + .item-popover-row::before { content: none; }
+
+.catalog-desktop-sections [data-section='recipe'] > summary { padding-block: 10px; }
+
+.catalog-desktop-sections [data-section='recipe'] > .catalog-popover-body {
+    overflow-x: auto;
+    padding-block: 8px 12px;
+}
+
+.catalog-desktop-sections .smith-recipe-list {
+    --catalog-recipe-indent: 37px;
+    --catalog-recipe-connector: var(--control-compact-border);
+    display: block;
+}
+
+.catalog-desktop-sections [data-section='recipe'] .smith-recipe-list {
+    min-inline-size: calc(13rem + var(--catalog-recipe-depth, 0) * var(--catalog-recipe-indent));
+}
+
+.catalog-desktop-sections .smith-recipe-entry > .smith-ingredient {
+    --catalog-ingredient-inset: calc(var(--catalog-section-padding-inline) + var(--smith-recipe-depth, 0) * var(--catalog-recipe-indent));
+    grid-template-columns: var(--catalog-item-icon-size) minmax(0, 1fr) auto;
+    padding-block: 0;
+    margin-inline: calc(-1 * var(--catalog-ingredient-inset)) calc(-1 * var(--catalog-section-padding-inline));
+    padding-inline: var(--catalog-ingredient-inset) var(--catalog-section-padding-inline);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: auto;
+}
+
+.catalog-desktop-sections .smith-recipe-entry + .smith-recipe-entry {
+    border-block-start: 1px solid var(--border);
+}
+
+.catalog-desktop-sections .smith-recipe-entry .smith-ingredient-name { overflow-wrap: anywhere; }
+.catalog-desktop-sections .smith-recipe-entry .smith-ingredient-quantity { gap: 10px; }
+
+.catalog-desktop-sections .smith-recipe-entry .smith-ingredient-quantity-value {
+    min-inline-size: 36px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.catalog-desktop-sections .smith-recipe-branch {
+    --catalog-recipe-branch-gutter: 23px;
+    margin-inline-start: calc(var(--catalog-recipe-indent) - var(--catalog-recipe-branch-gutter));
+    padding-inline-start: var(--catalog-recipe-branch-gutter);
+}
+
+.catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry,
+.catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry > .smith-ingredient {
+    position: relative;
+}
+
+.catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:not(:last-child)::before,
+.catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:last-child > .smith-ingredient::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * var(--catalog-recipe-branch-gutter));
+    border-inline-start: 1px solid var(--catalog-recipe-connector);
+}
+
+.catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:last-child > .smith-ingredient::before {
+    inset-block-end: 50%;
+    inset-inline-start: calc(var(--catalog-ingredient-inset) - var(--catalog-recipe-branch-gutter));
+}
+
+.catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry > .smith-ingredient::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(var(--catalog-ingredient-inset) + 1px - var(--catalog-recipe-branch-gutter));
+    inline-size: 15px;
+    border-block-start: 1px solid var(--catalog-recipe-connector);
+}
+
+.catalog-desktop-sections .smith-recipe-entry .smith-subrecipe-badge {
+    padding: 2px 9px;
+    border-color: var(--catalog-recipe-connector);
+    background: color-mix(in srgb, var(--bg-row) 88%, var(--text));
+    color: color-mix(in srgb, var(--text) 78%, var(--bg-row));
+    line-height: inherit;
+}
+
+.catalog-desktop-sections .smith-subrecipe-badge-chevron {
+    color: inherit;
+    font-size: var(--catalog-min-font-size);
+}
+
+.catalog-desktop-sections .smith-recipe-entry .smith-subrecipe-badge:focus-visible {
+    outline: 2px solid var(--link-accent);
+    outline-offset: 2px;
+}
+
+.catalog-desktop-sections .item-popover-row {
+    padding-block: var(--catalog-row-padding-block);
+    margin-inline: calc(-1 * var(--catalog-section-padding-inline));
+    padding-inline: var(--catalog-section-padding-inline);
+}
+
+.catalog-desktop-sections .item-popover-row + .item-popover-row::before {
+    inset-inline: var(--catalog-section-padding-inline);
+}
+.catalog-desktop-sections .item-popover-bonus-val { text-align: end; }
+
+:is(.catalog-desktop-layout, .catalog-item-overlay, .catalog-desktop-selection) a.ui-contextual-link {
+    justify-self: start;
+    color: var(--link-accent);
+}
+
+@media (max-width: 900px) {
+    .catalog-desktop-selection {
+        position: sticky;
+        inset-block-start: var(--app-mobile-header-height);
+        margin-inline: 0;
+        z-index: 1;
+        background: var(--bg-panel);
     }
-    .catalog-desktop-description { line-height: 1.5; }
 
-    .catalog-desktop-sections .catalog-popover-body {
-        --catalog-content-inset: 0px;
-        --catalog-section-padding-inline: 12px;
-        min-width: 0;
-        padding: 10px var(--catalog-section-padding-inline);
+    .catalog-item-overlay > .mobile-drawer-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
     }
 
-    .catalog-desktop-sections .catalog-acquisition {
-        --catalog-source-line-gap: 8px;
-        gap: 0;
-        border: 0;
-        padding: 0;
-    }
+    .catalog-item-overlay .mobile-drawer-handle,
+    .catalog-item-overlay .catalog-item-back[hidden] { display: none; }
 
-    .catalog-desktop-sections .catalog-sources { gap: 0; }
-    .catalog-desktop-sections .catalog-source-entry {
-        --catalog-row-padding-block: calc(var(--catalog-source-line-gap) / 2);
-        --catalog-row-font-size: var(--ui-text-size);
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .catalog-desktop-sections :is(.catalog-source-entry, .catalog-source-row) {
-        row-gap: var(--catalog-source-line-gap);
-    }
-
-    .catalog-desktop-sections .catalog-source-difficulty { flex-basis: 100%; }
-    .catalog-desktop-sections .catalog-sources > .catalog-source-group { display: block; }
-
-    .catalog-source-group > .ui-bulleted-list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .catalog-source-group > .ui-bulleted-list > li + li { margin-block-start: 0; }
-
-    .catalog-desktop-sections [data-section='characteristics'] .item-popover-description {
-        padding: 0 0 8px;
-        border-block-start: 0;
-    }
-
-    .catalog-desktop-sections .item-popover-row,
-    .catalog-desktop-sections .smith-recipe-entry > .smith-ingredient {
-        min-block-size: calc(1lh + 2 * var(--catalog-row-padding-block));
-        font-size: var(--catalog-row-font-size, var(--catalog-min-font-size));
-    }
-
-    .catalog-desktop-sections [data-section='characteristics'] .item-popover-row:hover,
-    .catalog-desktop-sections :is([data-section='recipe'], [data-section='usedIn']) .smith-recipe-entry > .smith-ingredient:hover {
-        background: color-mix(in srgb, var(--text) 6%, transparent);
-    }
-
-    .catalog-desktop-sections .item-popover-bonus-section {
-        margin: 0 0 8px;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: var(--tool-link-accent);
-        font-size: 1rem;
-        font-weight: 600;
+    .catalog-item-overlay .mobile-drawer-title {
+        flex: 1;
+        min-inline-size: 0;
         letter-spacing: normal;
         text-transform: none;
     }
 
-    .catalog-sources > .catalog-source-group:not(:first-child) > .item-popover-bonus-section {
-        padding-block-start: 6px;
-        border-block-start: 1px solid var(--hint-old);
-    }
+    .catalog-item-overlay .mobile-drawer-close { position: static; }
 
-    .catalog-desktop-sections .item-popover-row + .item-popover-bonus-section {
-        margin-block-start: 16px;
-    }
+    .catalog-item-overlay > .catalog-desktop-body { display: block; }
 
-    .catalog-source-group-accented,
-    .catalog-gear-use + .catalog-equipment-stones { margin-block-start: 12px; }
-
-    .catalog-desktop-sections .item-popover-row + .item-popover-bonus-section,
-    .catalog-source-group-accented,
-    .catalog-gear-use + .catalog-equipment-stones {
-        padding-block-start: 12px;
-        border-block-start: 1px solid #786640;
-    }
-
-    .catalog-equipment-stones > .item-popover-row + .item-popover-row::before { content: none; }
-
-    .catalog-desktop-sections [data-section='recipe'] > summary { padding-block: 10px; }
-
-    .catalog-desktop-sections [data-section='recipe'] > .catalog-popover-body {
-        overflow-x: auto;
-        padding-block: 8px 12px;
-    }
-
-    .catalog-desktop-sections .smith-recipe-list {
-        --catalog-recipe-indent: 37px;
-        --catalog-recipe-connector: var(--control-compact-border);
-        display: block;
-    }
-
-    .catalog-desktop-sections [data-section='recipe'] .smith-recipe-list {
-        min-inline-size: calc(13rem + var(--catalog-recipe-depth, 0) * var(--catalog-recipe-indent));
-    }
-
-    .catalog-desktop-sections .smith-recipe-entry > .smith-ingredient {
-        --catalog-ingredient-inset: calc(var(--catalog-section-padding-inline) + var(--smith-recipe-depth, 0) * var(--catalog-recipe-indent));
-        grid-template-columns: var(--catalog-item-icon-size) minmax(0, 1fr) auto;
-        padding-block: 0;
-        margin-inline: calc(-1 * var(--catalog-ingredient-inset)) calc(-1 * var(--catalog-section-padding-inline));
-        padding-inline: var(--catalog-ingredient-inset) var(--catalog-section-padding-inline);
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        cursor: auto;
-    }
-
-    .catalog-desktop-sections .smith-recipe-entry + .smith-recipe-entry {
-        border-block-start: 1px solid var(--border);
-    }
-
-    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-name { overflow-wrap: anywhere; }
-    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-quantity { gap: 10px; }
-
-    .catalog-desktop-sections .smith-recipe-entry .smith-ingredient-quantity-value {
-        min-inline-size: 36px;
-        text-align: end;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .catalog-desktop-sections .smith-recipe-branch {
-        --catalog-recipe-branch-gutter: 23px;
-        margin-inline-start: calc(var(--catalog-recipe-indent) - var(--catalog-recipe-branch-gutter));
-        padding-inline-start: var(--catalog-recipe-branch-gutter);
-    }
-
-    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry,
-    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry > .smith-ingredient {
-        position: relative;
-    }
-
-    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:not(:last-child)::before,
-    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:last-child > .smith-ingredient::before {
-        content: '';
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: calc(-1 * var(--catalog-recipe-branch-gutter));
-        border-inline-start: 1px solid var(--catalog-recipe-connector);
-    }
-
-    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry:last-child > .smith-ingredient::before {
-        inset-block-end: 50%;
-        inset-inline-start: calc(var(--catalog-ingredient-inset) - var(--catalog-recipe-branch-gutter));
-    }
-
-    .catalog-desktop-sections .smith-recipe-branch > .smith-recipe-entry > .smith-ingredient::after {
-        content: '';
-        position: absolute;
-        inset-block-start: 50%;
-        inset-inline-start: calc(var(--catalog-ingredient-inset) + 1px - var(--catalog-recipe-branch-gutter));
-        inline-size: 15px;
-        border-block-start: 1px solid var(--catalog-recipe-connector);
-    }
-
-    .catalog-desktop-sections .smith-recipe-entry .smith-subrecipe-badge {
-        padding: 2px 9px;
-        border-color: var(--catalog-recipe-connector);
-        background: color-mix(in srgb, var(--bg-row) 88%, var(--text));
-        color: color-mix(in srgb, var(--text) 78%, var(--bg-row));
-        line-height: inherit;
-    }
-
-    .catalog-desktop-sections .smith-subrecipe-badge-chevron {
-        color: inherit;
-        font-size: var(--catalog-min-font-size);
-    }
-
-    .catalog-desktop-sections .smith-recipe-entry .smith-subrecipe-badge:focus-visible {
-        outline: 2px solid var(--link-accent);
-        outline-offset: 2px;
-    }
-
-    .catalog-desktop-sections .item-popover-row {
-        padding-block: var(--catalog-row-padding-block);
-        margin-inline: calc(-1 * var(--catalog-section-padding-inline));
-        padding-inline: var(--catalog-section-padding-inline);
-    }
-
-    .catalog-desktop-sections .item-popover-row + .item-popover-row::before {
-        inset-inline: var(--catalog-section-padding-inline);
-    }
-    .catalog-desktop-sections .item-popover-bonus-val { text-align: end; }
-
-    .catalog-desktop-layout a.ui-contextual-link {
-        justify-self: start;
-        color: var(--link-accent);
+    .catalog-item-overlay .catalog-desktop-sections {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

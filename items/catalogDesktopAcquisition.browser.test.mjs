@@ -253,22 +253,32 @@ async function browserScenario() {
     checkTextSizes(find('.item-catalog'), 'full catalog');
 
     find('[data-catalog-item="grey_bream"]').click();
-    find(sourceLink).click();
+    const desktopSource = find(sourceLink);
+    const desktopStyle = style(desktopSource);
+    const sourceAppearance = [desktopStyle.fontWeight, desktopStyle.color, view.getComputedStyle(desktopSource, '::after').content];
+    const sourceHref = desktopSource.getAttribute('href');
+    desktopSource.click();
     await until(() => view.location.pathname === '/cards', 'navigation to pond drop table');
 
     frame.width = 390;
     frame.src = '/items?i=grbr,hk';
     await until(() => shown('.catalog-card button') && !find('.catalog-desktop-layout'), 'mobile catalog');
     find('.catalog-card button').click();
-    const mobileSource = '.catalog-item-sheet a.catalog-drop-link';
+    const overlay = '.catalog-item-overlay';
+    const mobileSource = overlay + ' .catalog-source-heading a.ui-contextual-link';
     await until(() => shown(mobileSource), 'mobile source link');
-    check(!find(mobileSource).classList.contains('ui-contextual-link') &&
-        style(find(mobileSource)).fontWeight === '700', 'mobile source link styling changed');
-    find('.catalog-card:nth-child(2) button').click();
-    const mobileList = '.catalog-item-sheet .catalog-sources';
-    await until(() => find(mobileList)?.children.length === 7, 'mobile Hunter Key sources');
-    check(!find(mobileList + ' .catalog-source-group') &&
-        find(mobileList).textContent.includes('(Quest) Use Hourglass to skip time'), 'mobile source list changed');
+    const link = find(mobileSource);
+    check([style(link).fontWeight, style(link).color, view.getComputedStyle(link, '::after').content].join('|') ===
+        sourceAppearance.join('|') && link.getAttribute('href') === sourceHref, 'mobile source link differs from desktop');
+    find(overlay + ' > .mobile-drawer-header .mobile-drawer-close').click();
+    await until(() => !find(overlay) && view.history.state?.catalogItemOverlay?.index === 0, 'return to selection');
+    find('[data-catalog-item="hunting_key"]').click();
+    const mobileList = overlay + ' .catalog-sources';
+    await until(() => find(mobileList)?.children.length === 3, 'mobile Hunter Key source groups');
+    const groups = [...find(mobileList).querySelectorAll('.catalog-source-group')];
+    check(groups.length === 2 && groups[0].querySelectorAll('li').length === 2 &&
+        groups[1].querySelector('h3')?.textContent === 'Quests' && groups[1].querySelectorAll('li').length === 4 &&
+        groups[1].querySelector('li').textContent === 'Use Hourglass to skip time', 'mobile source groups differ from desktop');
 }
 
 const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending"><script type="module">' +
