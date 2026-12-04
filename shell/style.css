@@ -1,7 +1,7 @@
 @import url('/shell/app-theme.css?v=b918aee152');
-@import url('/shell/ui/controls.css?v=919ade8050');
-@import url('/shell/ui/surfaces.css?v=6908f03d22');
-@import url('/shell/ui/overlays.css?v=3ebe22b12f');
+@import url('/shell/ui/controls.css?v=79cfa3ea1b');
+@import url('/shell/ui/surfaces.css?v=d065f974b5');
+@import url('/shell/ui/overlays.css?v=32d494f701');
 @import url('./search/searchPanel.css?v=c08444a3fd');
 
 :root {

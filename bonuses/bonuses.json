@@ -329,7 +329,7 @@
   ],
   "source_files": [
     "sources/base_stats.json?v=b1374bbe5d",
-    "sources/hunter_upgrades.json?v=7fd69aadc9",
+    "sources/hunter_upgrades.json?v=97215f2c1a",
     "sources/cards.json?v=9ca0eb013c",
     "sources/progression.json?v=8461ee2099",
     "sources/gear.json?v=466f3d61ce",
@@ -348,9 +348,9 @@
     "sources/lone_wolf.json?v=3f874faf90"
   ],
   "item_files": [
-    "../items/items.json?v=8665002232"
+    "../items/items.json?v=d58ed96fdf"
   ],
   "item_source_files": [
-    "../items/item-sources.json?v=58001591e2"
+    "../items/item-sources.json?v=cc4bd7b29f"
   ]
 }

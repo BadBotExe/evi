@@ -241,10 +241,10 @@
     },
     "items:usables": {
       "id": "items:usables",
-      "path": "../items/images/usables/__atlas.png?v=603bcc1969",
+      "path": "../items/images/usables/__atlas.png?v=c08f1280a8",
       "width": 168,
       "height": 330,
-      "count": 31
+      "count": 32
     },
     "cards": {
       "id": "cards",
@@ -9327,7 +9327,7 @@
     },
     "items:usables:canned_knowledge": {
       "atlas": "items:usables",
-      "x": 46,
+      "x": 86,
       "y": 290,
       "width": 32,
       "height": 31,
@@ -9457,7 +9457,7 @@
     },
     "items:usables:hunting_key": {
       "atlas": "items:usables",
-      "x": 8,
+      "x": 48,
       "y": 290,
       "width": 30,
       "height": 32,
@@ -9509,7 +9509,7 @@
     },
     "items:usables:infinite_enhance_stone_2": {
       "atlas": "items:usables",
-      "x": 86,
+      "x": 126,
       "y": 290,
       "width": 28,
       "height": 29,
@@ -9663,10 +9663,23 @@
         "extension": "png"
       }
     },
-    "items:usables:woodcutting_reset_potion": {
+    "items:usables:upgrade_flask": {
       "atlas": "items:usables",
       "x": 128,
       "y": 250,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/usables",
+        "name": "upgrade_flask",
+        "extension": "png"
+      }
+    },
+    "items:usables:woodcutting_reset_potion": {
+      "atlas": "items:usables",
+      "x": 8,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {

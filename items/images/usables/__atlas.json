@@ -52,7 +52,7 @@
       }
     },
     "items:usables:canned_knowledge": {
-      "x": 46,
+      "x": 86,
       "y": 290,
       "width": 32,
       "height": 31,
@@ -172,7 +172,7 @@
       }
     },
     "items:usables:hunting_key": {
-      "x": 8,
+      "x": 48,
       "y": 290,
       "width": 30,
       "height": 32,
@@ -220,7 +220,7 @@
       }
     },
     "items:usables:infinite_enhance_stone_2": {
-      "x": 86,
+      "x": 126,
       "y": 290,
       "width": 28,
       "height": 29,
@@ -363,9 +363,21 @@
         "extension": "png"
       }
     },
-    "items:usables:woodcutting_reset_potion": {
+    "items:usables:upgrade_flask": {
       "x": 128,
       "y": 250,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/usables",
+        "name": "upgrade_flask",
+        "extension": "png"
+      }
+    },
+    "items:usables:woodcutting_reset_potion": {
+      "x": 8,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {

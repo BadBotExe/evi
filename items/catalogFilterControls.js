@@ -1,4 +1,4 @@
-import { connectTabNavigation, connectTabScrolling, createTabScrollButtons, revealHorizontalTab } from '../shell/ui/horizontalTabs.js';
+import { connectTabNavigation, connectTabScrolling, createTabScrollButtons, revealHorizontalTab } from '../shell/ui/horizontalTabs.js?v=bb36030279';
 
 function createFilterTabRail(node, t, categories) {
     const rail = node('div', null, 'catalog-mobile-filter-tab-rail');

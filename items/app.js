@@ -1,18 +1,18 @@
 import { formatFixedNumber } from '../bonuses/lib/utils.js?v=cb138a904c';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=bd29705bf6';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=1070057b77';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=8405695299';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=1b1360e2c3';
-import { openOverlay } from '../shell/ui/overlays.js?v=35d2919766';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=186ead3281';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=30f10fc68a';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=179780c0b8';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=475e777a4a';
+import { openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=d4bf524264';
-import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=5fbfec2a87';
-import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=8797fba6bd';
+import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=7ca79b3c84';
+import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=74234881fc';
 
-import { createCatalogFilterControls } from './catalogFilterControls.js';
-import { buildItemUsage } from './itemUsage.js';
-import { renderItemUsage } from './itemUsageContent.js';
+import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
+import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
+import { renderItemUsage } from './itemUsageContent.js?v=3524dec0cd';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
@@ -215,7 +215,7 @@ function createItemCard(item, openItem, typeLabel, atlasAsset) {
 
 export async function mountCatalog(root, getBonusesApp) {
     const [data, initialBonuses, initialSmith] = await Promise.all([
-        Promise.all(['/items/items.json?v=8665002232', '/items/item-sources.json?v=58001591e2', '/cards/cards.json?v=877b3609d7'].map(readJson)),
+        Promise.all(['/items/items.json?v=d58ed96fdf', '/items/item-sources.json?v=cc4bd7b29f', '/cards/cards.json?v=877b3609d7'].map(readJson)),
         getBonusesApp().catch(error => { console.error(error); return null; }),
         loadSmithData().catch(error => { console.error(error); return null; })
     ]);
