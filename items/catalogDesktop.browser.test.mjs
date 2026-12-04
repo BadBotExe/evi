@@ -264,8 +264,12 @@ async function browserScenario() {
     click(card('curio_opulent_spyglass'));
     click('.catalog-desktop-tabbar .ui-dropdown-trigger');
     const closeAll = find('.catalog-close-all-tabs');
+    const keepCurrent = find('.catalog-keep-current-tab');
+    check(shown('.catalog-keep-current-tab') && keepCurrent.textContent === 'Keep current tab' &&
+        keepCurrent.previousElementSibling.matches('hr') && closeAll.previousElementSibling === keepCurrent,
+        'tab actions should be grouped below one separator');
     check(shown('.catalog-close-all-tabs') && closeAll.textContent === 'Close all tabs' &&
-        closeAll.previousElementSibling.matches('hr') && !closeAll.querySelector('svg') &&
+        !closeAll.querySelector('svg') &&
         view.getComputedStyle(closeAll, '::before').content === 'none', 'close-all action should use only its text label');
     closeAll.click();
     check(!shown(panel) && tabs().length === 0 && !shown('.catalog-reopen-items') && left.clientWidth === fullWidth,

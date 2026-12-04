@@ -10,14 +10,14 @@ const index = buildSearchIndex();
 const recordsOf = kind => index.records.filter(row => index.kinds[row[0]] === kind);
 const find = (kind, id) => recordsOf(kind).find(row => row[1] === id);
 
-test('current data produces 705 distinct, navigable records across the supported kinds', () => {
+test('current data produces 706 distinct, navigable records across the supported kinds', () => {
     assert.equal(index.v, 1);
     assert.deepEqual(index.kinds.map(kind => [kind, recordsOf(kind).length]), [
-        ['item', 493], ['stat', 112], ['monster', 46], ['resource', 10],
+        ['item', 494], ['stat', 112], ['monster', 46], ['resource', 10],
         ['pond', 9], ['card', 4], ['guide', 26], ['tool', 5]
     ]);
-    assert.equal(index.records.length, 705);
-    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 705);
+    assert.equal(index.records.length, 706);
+    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 706);
     assert(index.records.every(row => row[2] && row[4].startsWith('/')));
     assert.equal(find('tool', 'curio-gacha'), undefined);
     assert.deepEqual(recordsOf('tool').map(row => row[4]).sort(),
@@ -42,8 +42,12 @@ test('localized records preserve source artwork, location aliases, and Smithing 
     assert.deepEqual(sword[7].smith, ['/smith?a=a1&i=csw']);
     assert.equal(recordsOf('item').filter(row => row[7]?.smith).length, 101);
     assert.deepEqual(find('item', 'rune_rys').slice(2, 4), ['RYS', null]);
-    assert.deepEqual(find('guide', 'about-game').slice(2, 6),
-        ['What is Evitania Online?', 'Что такое Evitania Online?', '/#ag', '/shell/images/mechanics/evitania-online.png']);
+    const aboutGame = find('guide', 'about-game');
+    assert.deepEqual(aboutGame.slice(2, 5),
+        ['What is Evitania Online?', 'Что такое Evitania Online?', '/#ag']);
+    assert.match(aboutGame[5], /^\/shell\/images\/mechanics\/evitania-online\.png\?v=[0-9a-f]{10}$/);
+    assert.deepEqual(find('item', 'upgrade_flask').slice(2, 6),
+        ['Upgrade Flask', 'Флакон улучшения', '/items?i=ufl', '/items/images/usables/upgrade_flask.png']);
     assert.deepEqual(find('guide', 'fishing').slice(2, 5), ['Fishing', 'Рыбалка', '/#fi']);
     assert.deepEqual(find('tool', 'camp').slice(2, 5), ['Camp Calculator', 'Калькулятор лагеря', '/tools?x=c']);
 

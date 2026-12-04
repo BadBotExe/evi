@@ -17,6 +17,16 @@ export function catalogFilterTypes(items) {
     return [...types].filter(type => !typeFamilies.some(family => type.startsWith(family + '_')));
 }
 
+export function catalogSubtypeOptions(items, types) {
+    const options = new Map(types.map(type => [type, new Set()]));
+    for (const item of items) {
+        for (const [type, subtypes] of item.subtypes) {
+            for (const subtype of subtypes) options.get(type)?.add(subtype);
+        }
+    }
+    return new Map([...options].filter(([, subtypes]) => subtypes.size > 1));
+}
+
 function sourceLeaves(source, sourcesById, visited = new Set()) {
     if (!source || visited.has(source.id)) return [];
     visited.add(source.id);
@@ -89,11 +99,20 @@ export function buildCatalog(items, sourceData, cardsData, bonusSources = []) {
     const sourcesById = new Map(sourceData.sources.map(source => [source.id, source]));
     const dropIndex = indexDrops(cardsData, itemsById, sourcesById);
     const bonusesByItem = indexItemBonuses(bonusSources);
+    const gearSlots = new Map(bonusSources.filter(source => source.type === 'gear' && source.slot)
+        .map(source => [source.item_id ?? source.id, source.slot]));
     const bonusFilters = Object.entries(sourceData.mechanic_bonus_filters ?? {});
     const itemFilters = Object.entries(sourceData.mechanic_item_filters ?? {});
 
     return [...itemsById.values()].map(item => {
         const types = itemTypes(item);
+        const subtypes = new Map();
+        for (const family of typeFamilies) {
+            const members = types.filter(type => type.startsWith(family + '_'));
+            if (members.length) subtypes.set(family, members);
+        }
+        const gearSlot = gearSlots.get(item.id);
+        if (gearSlot && types.includes('gear')) subtypes.set('gear', [gearSlot]);
         const sources = (item.source_refs ?? []).map(ref => resolveSource(ref, sourcesById)).filter(Boolean);
         const drops = [...(dropIndex.get(item.id)?.values() ?? [])];
         const mechanics = new Set([
@@ -111,7 +130,7 @@ export function buildCatalog(items, sourceData, cardsData, bonusSources = []) {
                 mechanicBonuses.set(mechanic, matches);
             }
         }
-        return { ...item, types, sources, drops, mechanics, mechanicBonuses };
+        return { ...item, types, subtypes, sources, drops, mechanics, mechanicBonuses };
     });
 }
 
@@ -172,14 +191,17 @@ export function filterCatalog(items, { query = '', type = '', mechanic = '', ids
 }
 
 export function filterDesktopCatalog(items, query, selections, names) {
-    const matchesType = item => !selections.type.size || item.types.some(type => selections.type.has(type));
+    const matchesType = item => !selections.type.size || item.types.some(type => {
+        if (!selections.type.has(type)) return false;
+        const selected = selections.subtypes?.get(type);
+        return !selected?.size || item.subtypes?.get(type)?.some(id => selected.has(id));
+    });
     const matchesMechanic = item => !selections.mechanic.size ||
         [...item.mechanics].some(mechanic => selections.mechanic.has(mechanic));
-    const counts = { type: new Map(), mechanic: new Map() };
+    const counts = { type: new Map(), mechanic: new Map(), subtypes: new Map() };
     const filtered = [];
-    function count(category, values) {
+    function count(countsByValue, values) {
         for (const value of new Set(values)) {
-            const countsByValue = counts[category];
             countsByValue.set(value, (countsByValue.get(value) ?? 0) + 1);
         }
     }
@@ -187,8 +209,15 @@ export function filterDesktopCatalog(items, query, selections, names) {
     for (const item of filterCatalog(items, { query }, names)) {
         const type = matchesType(item);
         const mechanic = matchesMechanic(item);
-        if (type) count('mechanic', item.mechanics);
-        if (mechanic) count('type', item.types);
+        if (type) count(counts.mechanic, item.mechanics);
+        if (mechanic) {
+            count(counts.type, item.types);
+            for (const [parent, subtypes] of item.subtypes ?? []) {
+                if (!selections.type.has(parent)) continue;
+                if (!counts.subtypes.has(parent)) counts.subtypes.set(parent, new Map());
+                count(counts.subtypes.get(parent), subtypes);
+            }
+        }
         if (type && mechanic) filtered.push(item);
     }
     return { filtered, counts };

@@ -393,6 +393,11 @@ for (const mobile of [false, true]) {
         assert.ok(scrolled.scroll > 0);
         fixed(scrolled);
 
+        if (!mobile) {
+            await evaluate(send, 'window.dispatchEvent(new Event("resize"))');
+            fixed(await evaluate(send, '(' + inspectGuide + ')(' + encodeProtocol(selectors) + ')'));
+        }
+
         const historyLength = await evaluate(send, 'history.length');
         for (const index of [10, 5, 1, 2, 3, 4, 6, 7, 8, 9, 0]) {
             await click(send, '[data-guide-section="' + index + '"]', mobile);

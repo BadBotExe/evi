@@ -214,7 +214,7 @@
       "bonuses": [
         { "bonus": "smeltery_speed", "unit_type": "percent", "tiers_formula": { "coeff": 5 } }
       ],
-      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "iron_bar" } }
+      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "steel_bar" } }
     },
     {
       "id": "hunter_upgrades_movement_speed_training",
@@ -246,7 +246,7 @@
       "bonuses": [
         { "bonus": "mining_power", "unit_type": "flat", "tiers_formula": { "coeff": 1 } }
       ],
-      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "thorium_ore" } }
+      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "copper_ore" } }
     },
     {
       "id": "hunter_upgrades_woodcutting_power",
@@ -255,7 +255,7 @@
       "bonuses": [
         { "bonus": "woodcutting_power", "unit_type": "flat", "tiers_formula": { "coeff": 1 } }
       ],
-      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "ironwood_log" } }
+      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "ash_log" } }
     },
     {
       "id": "hunter_upgrades_mining_experience",
@@ -264,7 +264,7 @@
       "bonuses": [
         { "bonus": "mining_experience", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
       ],
-      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "beetleman_sting" } }
+      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "iron_ore" } }
     },
     {
       "id": "hunter_upgrades_woodcutting_experience",
@@ -273,7 +273,7 @@
       "bonuses": [
         { "bonus": "woodcutting_experience", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
       ],
-      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "palm_tree_log" } }
+      "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "pyrewood_log" } }
     },
     {
       "id": "hunter_upgrades_hunter_cost_reduction",

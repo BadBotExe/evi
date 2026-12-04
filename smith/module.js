@@ -610,7 +610,7 @@ function renderRecipe(listId, emptyId, recipe) {
     });
 }
 
-export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranches = false, renderName } = {}) {
+export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranches = false, renderName, showQuantity = true, showDescription = true } = {}) {
     list.replaceChildren();
     const branches = [list];
     rows.forEach((entry, index) => {
@@ -643,7 +643,7 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranche
         else name.textContent = smithItemName(entry.item, entry.item_id);
         body.appendChild(name);
 
-        if (entry.item?.description) {
+        if (showDescription && entry.item?.description) {
             const hint = document.createElement('div');
             hint.className = 'smith-ingredient-hint';
             hint.textContent = translateLabel(entry.item.description);
@@ -680,12 +680,15 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranche
             quantity.appendChild(badge);
         }
 
-        const quantityValue = document.createElement('span');
-        quantityValue.className = 'smith-ingredient-quantity-value';
-        quantityValue.textContent = formatRecipeQuantity(entry.effectiveQuantity);
-        quantity.appendChild(quantityValue);
+        if (showQuantity) {
+            const quantityValue = document.createElement('span');
+            quantityValue.className = 'smith-ingredient-quantity-value';
+            quantityValue.textContent = formatRecipeQuantity(entry.effectiveQuantity);
+            quantity.appendChild(quantityValue);
+        }
 
-        ingredient.append(icon, body, quantity);
+        ingredient.append(icon, body);
+        if (quantity.hasChildNodes()) ingredient.appendChild(quantity);
         if (!groupBranches) {
             list.appendChild(ingredient);
             return;

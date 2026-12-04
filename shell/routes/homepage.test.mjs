@@ -57,7 +57,7 @@ test('About the game opens from the first homepage card and uses responsive comp
     try {
         const homepage = renderAboutSectionMarkup(definitions);
         assert.equal(homepage.match(/data-home-card="0:0" data-home-detail="([^"]+)"/)?.[1], 'about-game');
-        assert.match(homepage, /<img class="home-sprite" src="\/shell\/images\/mechanics\/evitania-online\.png" alt="">/);
+        assert.match(homepage, /<img class="home-sprite" src="\/shell\/images\/mechanics\/evitania-online\.png\?v=[0-9a-f]{10}" alt="">/);
         assert.match(homepage, />Об игре<\/strong>/);
         assert.equal(resolveHomepageDetail('#ag'), 'about-game');
         const detail = homepageDetails['about-game'];

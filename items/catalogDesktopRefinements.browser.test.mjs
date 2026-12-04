@@ -67,7 +67,7 @@ async function browserScenario() {
     check(find(trigger).textContent === '20' && all(menu + ' button[aria-current]').length === 20, 'overflow list count at twenty');
     check(find(menu + ' button[aria-current="true"]').textContent === find(track + ' ' + active).textContent, 'active dropdown item');
     check(!find(menu).hidden && rect(find('.catalog-desktop-detail-top')).height === before, 'dropdown is not overlaid');
-    click(menu + ' button[aria-current]:has(+ hr)');
+    click(menu + ' .ui-inline-dropdown-options > button[aria-current]:last-child');
     check(find(menu).hidden && find(track + ' ' + active).id === 'catalog-tab-plentiful_bihorn', 'dropdown item activation');
     check(find(arrow('right')).disabled && !find(arrow('left')).disabled, 'active last tab not revealed');
     check(rect(strip).right - rect(strip.lastElementChild).right >= 1.5, 'the last tab border is clipped');

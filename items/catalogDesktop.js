@@ -166,7 +166,7 @@ function connectTabScrolling(tabs) {
     }, true);
 }
 
-export function createCatalogDesktop(node, t, { activate, close, closeAll, hide, changeCategory, toggle, reset }) {
+export function createCatalogDesktop(node, t, { activate, close, closeAll, keepCurrent, hide, changeCategory, toggle, reset }) {
     const layout = node('div', null, 'catalog-desktop-layout');
     const left = node('div', null, 'catalog-desktop-list ui-surface-panel ui-surface-radius-sm');
     const scroll = node('div', null, 'catalog-desktop-scroll');
@@ -183,9 +183,10 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
     const previous = node('button', '‹', 'ui-button-surface ui-button-compact');
     const next = node('button', '›', 'ui-button-surface ui-button-compact');
     const allItems = node('button', null, 'ui-button-surface ui-button-compact ui-dropdown-trigger');
-    const dropdown = node('div', null, 'ui-inline-dropdown');
+    const dropdown = node('div', null, 'ui-inline-dropdown ui-inline-dropdown-with-action');
+    const dropdownOptions = node('div', null, 'ui-inline-dropdown-options');
     dropdown.id = 'catalog-desktop-opened-items';
-    const itemList = connectInlineDropdown(allItems, dropdown);
+    const itemList = connectInlineDropdown(allItems, dropdown, { boundary: right });
     const separator = node('hr', null, 'ui-inline-dropdown-separator');
     const closeAllButton = node('button', null, 'ui-inline-dropdown-option ui-inline-dropdown-action catalog-close-all-tabs');
     closeAllButton.type = 'button';
@@ -193,6 +194,13 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
         itemList.close();
         closeAll();
     });
+    const keepCurrentButton = node('button', null, 'ui-inline-dropdown-option ui-inline-dropdown-action catalog-keep-current-tab');
+    keepCurrentButton.type = 'button';
+    keepCurrentButton.addEventListener('click', () => {
+        itemList.close();
+        keepCurrent();
+    });
+    dropdown.append(dropdownOptions, separator, keepCurrentButton, closeAllButton);
     for (const button of [previous, next]) button.type = 'button';
     const tabs = node('div', null, 'catalog-desktop-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -263,7 +271,7 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
     resetButton.addEventListener('click', reset);
     filterBar.append(categories, resetButton);
     const categoryButtons = new Map();
-    for (const id of ['type', 'mechanic']) {
+    function addCategoryButton(id) {
         const button = node('button', null, 'ui-button-surface ui-button-compact');
         button.id = 'catalog-desktop-filter-' + id;
         button.type = 'button';
@@ -272,35 +280,62 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
         button.addEventListener('click', () => changeCategory(id));
         categoryButtons.set(id, button);
         categories.append(button);
+        return button;
     }
 
-    function renderFilters(category, selections, choices, counts, labelFor) {
+    for (const id of ['type', 'mechanic']) addCategoryButton(id);
+    const categoryDivider = node('span', null, 'ui-vertical-separator');
+    categoryDivider.setAttribute('aria-hidden', 'true');
+    categoryDivider.hidden = true;
+    categories.append(categoryDivider);
+
+    function renderFilters(active, filterTabs, selectionFor, counts) {
         categories.setAttribute('aria-label', t('catalog.filters'));
         resetButton.textContent = t('catalog.reset');
+        const visible = new Set(filterTabs.map(tab => tab.id));
+        const activeId = active.id;
+        let restoreFocus = false;
         for (const [id, button] of categoryButtons) {
-            const count = selections[id].size;
-            button.textContent = t('catalog.filters.' + id) + (count ? ' (' + count + ')' : '');
-            button.setAttribute('aria-selected', String(id === category));
-            button.tabIndex = id === category ? 0 : -1;
+            if (visible.has(id)) continue;
+            restoreFocus ||= document.activeElement === button;
+            button.remove();
+            categoryButtons.delete(id);
         }
-        chips.setAttribute('aria-labelledby', categoryButtons.get(category).id);
+        categoryDivider.hidden = !filterTabs.some(tab => tab.contextual);
+        let previous = categoryDivider;
+        for (const { id, label, contextual } of filterTabs) {
+            const button = categoryButtons.get(id) ?? addCategoryButton(id);
+            if (contextual) {
+                if (previous.nextElementSibling !== button) previous.after(button);
+                previous = button;
+            }
+            const count = selectionFor(id).size;
+            button.textContent = label + (count ? ' (' + count + ')' : '');
+            button.setAttribute('aria-selected', String(id === activeId));
+            button.tabIndex = id === activeId ? 0 : -1;
+        }
+        const activeButton = categoryButtons.get(activeId);
+        chips.setAttribute('aria-labelledby', activeButton.id);
+        const selection = selectionFor(activeId);
 
         const focused = chips.contains(document.activeElement) ? document.activeElement.dataset.filter : null;
-        chips.replaceChildren(...choices.map(id => {
+        chips.replaceChildren(...active.choices.map(id => {
             const count = counts.get(id) ?? 0;
-            const selected = selections[category].has(id);
-            const button = node('button', labelFor(id), 'ui-button-surface ui-button-compact');
+            const selected = selection.has(id);
+            const button = node('button', active.labelFor(id), 'ui-button-surface ui-button-compact');
             button.append(' ', node('span', String(count), 'ui-control-count'));
             button.type = 'button';
             button.dataset.filter = id;
             button.disabled = !count && !selected;
             button.setAttribute('aria-pressed', String(selected));
-            button.addEventListener('click', () => toggle(category, id));
+            button.addEventListener('click', () => toggle(activeId, id));
             return button;
         }));
         if (focused !== null) {
             const button = [...chips.children].find(button => button.dataset.filter === focused && !button.disabled);
-            (button ?? categoryButtons.get(category)).focus({ preventScroll: true });
+            (button ?? activeButton).focus({ preventScroll: true });
+        } else if (restoreFocus) {
+            activeButton.focus({ preventScroll: true });
         }
     }
 
@@ -310,7 +345,7 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
             itemList.close();
             if (!state.ids.size) {
                 tabs.replaceChildren();
-                dropdown.replaceChildren();
+                dropdownOptions.replaceChildren();
                 body.removeAttribute('aria-labelledby');
             }
             return;
@@ -357,7 +392,7 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
         body.setAttribute('aria-labelledby', activeButton.id);
         tabs.scrollLeft = offset;
         if (restoreFocus) activeButton.focus({ preventScroll: true });
-        dropdown.replaceChildren(...[...state.ids].map(id => {
+        dropdownOptions.replaceChildren(...[...state.ids].map(id => {
             const option = node('button', name(id), 'ui-inline-dropdown-option');
             option.type = 'button';
             option.setAttribute('aria-current', String(id === state.active));
@@ -368,8 +403,9 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, hide,
             });
             return option;
         }));
+        keepCurrentButton.textContent = t('catalog.keepCurrentTab');
+        keepCurrentButton.disabled = state.ids.size < 2;
         closeAllButton.textContent = t('catalog.closeAllTabs');
-        dropdown.append(separator, closeAllButton);
         updateOverflow();
         revealActive();
         updateScrollControls();

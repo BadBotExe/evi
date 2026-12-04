@@ -54,12 +54,12 @@ async function browserScenario() {
     }
 
     await until(() => cards().length === 4 && visible('.catalog-desktop-details'), 'shared desktop view');
-    iconSizes(iconSelector, 36, 'shared desktop');
-    iconSizes('.catalog-desktop-detail-top .catalog-item-icon', 40, 'details header');
+    iconSizes(iconSelector, 30, 'shared desktop');
+    iconSizes('.catalog-desktop-detail-top .catalog-item-icon', 30, 'details header');
     find('.catalog-desktop-selection a').click();
     await until(() => cards().length > 4 && find('.catalog-card svg.catalog-item-icon') &&
         find('.catalog-card img.catalog-item-icon'), 'full catalog with both icon types');
-    iconSizes(iconSelector, 36, 'full desktop');
+    iconSizes(iconSelector, 30, 'full desktop');
     check(find('.catalog-card svg.catalog-item-icon').getAttribute('preserveAspectRatio') === 'xMidYMid meet',
         'atlas sprite aspect ratio changed');
     check(frame.contentWindow.getComputedStyle(find('.catalog-card img.catalog-item-icon')).objectFit === 'contain',
@@ -68,7 +68,7 @@ async function browserScenario() {
     frame.width = 390;
     await until(() => frame.contentWindow.innerWidth === 390 && visible(iconSelector) &&
         !find('.catalog-desktop-layout'), 'mobile catalog');
-    iconSizes(iconSelector, 24, 'mobile');
+    iconSizes(iconSelector, 30, 'mobile');
 }
 
 const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending"><script type="module">' +
@@ -113,4 +113,4 @@ async function runBrowser(t) {
     assert.equal(outcome, 'passed', outcome ?? 'Missing browser test result');
 }
 
-test('catalog enlarges desktop list sprites while retaining detail and mobile sizes', { timeout: 40000 }, runBrowser);
+test('catalog uses consistent sprite sizes in lists and item details', { timeout: 40000 }, runBrowser);

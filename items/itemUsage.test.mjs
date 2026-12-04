@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { buildItemUsage } from './itemUsage.js';
+
+const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const ingredient = (item_id, quantity) => ({ item_id, quantity });
+
+test('Smith requirements use only direct edges, including the recorded smelting cost', () => {
+    const items = readJson('./items.json');
+    const { recipes } = readJson('../smith/smith.json');
+    const normalized = Object.fromEntries(Object.entries(recipes).map(([id, recipe]) => [
+        id, { ingredients: recipe.ingredients.map(entry => ingredient(entry.$ref.slice(5), entry.quantity)) }
+    ]));
+    const usage = buildItemUsage(items, { recipes: normalized });
+    assert.deepEqual(usage.get('thorium_ore').crafting.map(({ target, quantity }) => [target, quantity]), [
+        ['thorium_bar', 42]
+    ]);
+    assert.ok(usage.get('thorium_bar').crafting.some(({ target }) => target === 'thorium_longsword'));
+    assert.deepEqual(usage.get('curio_essence'), { crafting: [], other: [] });
+});
+
+test('duplicate ingredients add together, while self-edges and unresolved inputs are ignored', () => {
+    const items = [{ id: 'a' }, { id: 'b' }];
+    const usage = buildItemUsage(items, {
+        recipes: {
+            a: { ingredients: [ingredient('b', 2), ingredient('b', 3), ingredient('a', 1)] },
+            b: { ingredients: [ingredient('a', 4), ingredient('missing', 5), ingredient('a', -1)] }
+        }
+    });
+    assert.equal(usage.get('a').crafting[0].target, 'b');
+    assert.equal(usage.get('a').crafting[0].quantity, 4);
+    assert.equal(usage.get('b').crafting.length, 1);
+    assert.equal(usage.get('b').crafting[0].quantity, 5);
+    assert.equal(usage.has('missing'), false);
+});
+
+test('engineering, cycling costs, per-level costs, fusion variants and socket counts keep distinct meanings', () => {
+    const input = { id: 'input' };
+    const ingredients = [{ item: 'input', quantity: 3 }];
+    const output = { id: 'output', sources: [{ id: 'rune_merge', recipes: [
+        { chance: 50, ingredients }, { chance: 100, ingredients: [{ item: 'input', quantity: 6 }] },
+        { chance: 50, ingredients }
+    ] }] };
+    const usage = buildItemUsage([input, output, { id: 'word' }], {
+        production: new Map([['output', ingredients]]),
+        sources: [
+            { id: 'input_rune', item_id: 'input', type: 'runes' },
+            { id: 'word_source', item_id: 'word', type: 'runes', runes: ['input_rune', 'input_rune'] },
+            { id: 'upgrade', enhancement: { segments: [
+                { cycling_items: ['input'], costs: [{ amount: 12 }] },
+                { per_level: [[{ item: 'input', amount: 20 }]] }
+            ] } },
+            { id: 'example', type: 'cost_example', enhancement: { segments: [{ costs: [{ item: 'input', amount: 42 }] }] } }
+        ]
+    });
+    assert.deepEqual(usage.get('input').crafting, []);
+    assert.deepEqual(usage.get('input').other.map(({ kind, quantity, chance }) => [kind, quantity, chance]), [
+        ['production', 3, undefined], ['fusion', 3, 50], ['fusion', 6, 100],
+        ['role', undefined, undefined], ['runeword', 2, undefined], ['enhancement', undefined, undefined]
+    ]);
+});
+
+
+test('Awakening uses the first Act 3 monster drops and the additional recorded materials', () => {
+    const items = readJson('./items.json');
+    const { categories } = readJson('../cards/cards.json');
+    const usage = buildItemUsage(items, { cards: categories });
+    const awakeningItems = [...usage].filter(([, entries]) => entries.other.some(entry => entry.kind === 'awakening'));
+    assert.equal(awakeningItems.length, 16);
+    for (const id of ['palm_tree_log', 'sunstone_ore', 'gate_building_blocks', 'prism_beacon', 'bow_tie']) {
+        assert.equal(usage.get(id).other.filter(entry => entry.kind === 'awakening').length, 1, id);
+    }
+    for (const id of ['orange_chroma', 'sunstone_bar', 'palm_face', 'boar_meat']) {
+        assert.ok(!usage.get(id).other.some(entry => entry.kind === 'awakening'), id);
+    }
+});

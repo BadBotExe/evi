@@ -225,6 +225,15 @@ a.ui-reference-link {
     text-underline-offset: 0.14em;
 }
 
+.ui-reference-link-icon {
+    inline-size: var(--guide-inline-icon-size);
+    block-size: var(--guide-inline-icon-size);
+    margin-inline-end: var(--guide-inline-icon-gap);
+    object-fit: contain;
+    image-rendering: pixelated;
+    vertical-align: middle;
+}
+
 .ui-calculator-link {
     display: inline-grid;
     grid-template-columns: var(--guide-inline-icon-size) minmax(0, 1fr);
@@ -381,13 +390,28 @@ a.ui-reference-link {
     inset-block-start: 100%;
     inset-inline-end: 0;
     width: min(320px, 100%);
-    max-height: min(300px, 50dvh);
+    max-height: max(0px, calc(var(--ui-inline-dropdown-available-height, 50dvh) - 8px));
     overflow: auto;
     padding: 5px;
     border: 1px solid var(--hint-old);
     border-radius: var(--control-compact-radius);
     background: var(--bg-row);
     box-shadow: 0 8px 24px var(--bg-stat);
+}
+
+.ui-inline-dropdown-with-action:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ui-inline-dropdown-with-action > .ui-inline-dropdown-options {
+    min-block-size: 0;
+    overflow: auto;
+}
+
+.ui-inline-dropdown-with-action > :is(.ui-inline-dropdown-separator, .ui-inline-dropdown-action) {
+    flex: none;
 }
 
 .ui-inline-dropdown-option {
@@ -404,9 +428,16 @@ a.ui-reference-link {
     cursor: pointer;
 }
 
-.ui-inline-dropdown-option:is(:hover, :focus-visible) { background: var(--bg-panel); }
+.ui-inline-dropdown-option:enabled:is(:hover, :focus-visible) { background: var(--bg-panel); }
+.ui-inline-dropdown-option:disabled { color: var(--hint); cursor: default; }
 .ui-inline-dropdown-option[aria-current="true"] { color: var(--tool-link-accent); }
 .ui-inline-dropdown-option[aria-current="true"]::before { content: '✓ '; }
+
+.ui-vertical-separator {
+    align-self: center;
+    flex: none;
+    border-inline-start: 2px solid var(--hint-old);
+}
 
 .ui-inline-dropdown-separator {
     margin: 5px 2px;

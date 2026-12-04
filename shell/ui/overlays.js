@@ -178,7 +178,10 @@ function configureAnchoredOverlay({ doc, view, panel, header, trigger, overlay, 
     installPopoverDrag(panel, header, clampPosition, onDrag, options);
 }
 
-function clampPanel(panel, view, bounds, left = panel.offsetLeft, top = panel.offsetTop) {
+function clampPanel(panel, view, bounds, left, top) {
+    const position = panel.getBoundingClientRect();
+    left ??= position.left;
+    top ??= position.top;
     let minTop = EDGE_GAP;
     let bottom = view.innerHeight - EDGE_GAP;
     if (bounds) {
@@ -199,10 +202,11 @@ function installPopoverDrag(panel, header, clampPosition, onDrag, options) {
 
     header.addEventListener('pointerdown', event => {
         if (event.button !== 0 || drag || event.target.closest('button')) return;
+        const position = panel.getBoundingClientRect();
         drag = {
             id: event.pointerId,
-            x: event.clientX - panel.offsetLeft,
-            y: event.clientY - panel.offsetTop
+            x: event.clientX - position.left,
+            y: event.clientY - position.top
         };
         header.setPointerCapture(event.pointerId);
         header.classList.add('shell-popover-dragging');
@@ -258,13 +262,20 @@ function isolateModal(doc, view, panel, backdrop, closeButton, options) {
 }
 
 
-export function connectInlineDropdown(trigger, panel) {
+export function connectInlineDropdown(trigger, panel, { boundary } = {}) {
     const doc = trigger.ownerDocument;
     let listeners;
     trigger.type = 'button';
     trigger.setAttribute('aria-controls', panel.id);
     trigger.setAttribute('aria-expanded', 'false');
     panel.hidden = true;
+
+    function fitHeight() {
+        const viewportBottom = doc.documentElement.clientHeight;
+        const bottom = boundary ? Math.min(viewportBottom, boundary.getBoundingClientRect().bottom) : viewportBottom;
+        const height = bottom - panel.getBoundingClientRect().top;
+        panel.style.setProperty('--ui-inline-dropdown-available-height', Math.max(0, height) + 'px');
+    }
 
     function close(restoreFocus = false) {
         if (panel.hidden) return;
@@ -283,6 +294,14 @@ export function connectInlineDropdown(trigger, panel) {
         trigger.setAttribute('aria-expanded', 'true');
         listeners = new AbortController();
         const options = { signal: listeners.signal };
+        fitHeight();
+        doc.defaultView.addEventListener('resize', fitHeight, options);
+        doc.defaultView.addEventListener('scroll', fitHeight, options);
+        if (boundary) {
+            const observer = new ResizeObserver(fitHeight);
+            observer.observe(boundary);
+            options.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+        }
         doc.addEventListener('pointerdown', event => {
             if (!panel.contains(event.target) && !trigger.contains(event.target)) close();
         }, options);

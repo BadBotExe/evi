@@ -6,8 +6,11 @@ import { searchIcon } from '../shell/layout/shellLayout.js?v=1b1360e2c3';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=d4bf524264';
-import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=5fbfec2a87';
+import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=5fbfec2a87';
 import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=8797fba6bd';
+
+import { buildItemUsage } from './itemUsage.js';
+import { renderItemUsage } from './itemUsageContent.js';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
@@ -32,10 +35,10 @@ function populateSelect(select, options, labelFor, emptyLabel) {
     select.value = current;
 }
 
-function sourceNavigationLink(name, href, desktop) {
+function sourceNavigationLink(name, href, desktop, variant = 'navigation') {
     const style = desktop ? 'ui-contextual-link' : 'catalog-drop-link';
     const link = node('a', name, style);
-    if (desktop) link.dataset.contextualLink = 'navigation';
+    if (desktop) link.dataset.contextualLink = variant;
     link.href = href;
     link.dataset.shellLink = '';
     return link;
@@ -112,13 +115,13 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
             if (grouped) {
                 const group = node('li', null, 'catalog-source-group');
                 const label = sharedSource ? translateLabel(sharedSource.name) : groupLabel(type);
-                const heading = node('h3', label, 'ui-section-heading');
+                const heading = node('h3', label, 'item-popover-bonus-section');
                 group.append(heading, rows);
                 list.append(group);
             }
             for (const { source, modes, drop } of entries) {
-                const row = node('li');
-                const entry = grouped ? node('div', null, 'catalog-source-row') : row;
+                const row = node('li', null, desktop ? 'item-popover-row catalog-source-entry' : undefined);
+                const entry = desktop ? node('div', null, 'catalog-source-row') : row;
                 const isZone = source?.type === 'zone';
                 const hideQuestTown = desktop && source?.type === 'quest' && source.place === 'town';
                 const location = hideQuestTown ? null : sourceLocation(source, drop);
@@ -158,7 +161,7 @@ function itemSources(item, details, resolveRequirements, desktop, groupLabel, bo
                     const difficulties = modes.map(mode => gameTerm('difficulty', mode)).join(', ');
                     entry.append(node('small', t('catalog.difficulty', { modes: difficulties }), 'catalog-source-difficulty'));
                 }
-                if (grouped) row.append(entry);
+                if (desktop) row.append(entry);
                 rows.append(row);
             }
         }
@@ -226,6 +229,7 @@ export async function mountCatalog(root, getBonusesApp) {
     let itemsById = new Map(items.map(item => [item.id, item]));
     const hiddenTypes = new Set(data[1].hidden_type_filters ?? []);
     const types = catalogFilterTypes(items).filter(type => !hiddenTypes.has(type));
+    let subtypeOptions = catalogSubtypeOptions(items, types);
     const hiddenMechanics = new Set(data[1].hidden_mechanic_filters ?? []);
     const filterKeys = data[1].filter_keys;
     const visibleMechanics = () => [...new Set(items.flatMap(item => [...item.mechanics]))]
@@ -257,6 +261,16 @@ export async function mountCatalog(root, getBonusesApp) {
     let topLayer = 410;
     let bonusesApp = initialBonuses;
     let smithData = initialSmith;
+    let itemUsage = createUsageIndex();
+
+    function createUsageIndex() {
+        return buildItemUsage(items, {
+            recipes: smithData?.recipesByItemId,
+            production: bonusesApp?.data.production_recipes,
+            sources: bonusesApp?.data.sources,
+            cards: data[2].categories
+        });
+    }
     let bonusesPromise;
     let smithPromise;
     let bonusDetailsError = !bonusesApp;
@@ -264,7 +278,7 @@ export async function mountCatalog(root, getBonusesApp) {
     let scrollTimer;
     const tabs = createCatalogTabs();
     const desktopItems = new Map();
-    const selections = { type: new Set(), mechanic: new Set() };
+    const selections = { type: new Set(), mechanic: new Set(), subtypes: new Map() };
     let category = 'type';
     let fullCatalogTabs;
     let lastDesktopHref;
@@ -274,6 +288,7 @@ export async function mountCatalog(root, getBonusesApp) {
         activate: id => openItem(itemsById.get(id)),
         close: closeDesktopTab,
         closeAll: closeAllDesktopTabs,
+        keepCurrent: keepCurrentDesktopTab,
         hide: () => {
             tabs.hide();
             renderDesktopPanel();
@@ -285,13 +300,23 @@ export async function mountCatalog(root, getBonusesApp) {
             renderResults();
             updateUrl();
         },
-        toggle: (category, id) => {
-            if (!selections[category].delete(id)) selections[category].add(id);
+        toggle: (group, id) => {
+            const selected = filterSelection(group);
+            if (!selected.delete(id)) {
+                selected.add(id);
+                if (subtypeOptions.has(group)) selections.subtypes.set(group, selected);
+            } else if (group === 'type') {
+                selections.subtypes.delete(id);
+            } else if (!selected.size && subtypeOptions.has(group)) {
+                selections.subtypes.delete(group);
+            }
             commitFilters();
         },
         reset: () => {
             selections.type.clear();
             selections.mechanic.clear();
+            selections.subtypes.clear();
+            category = 'type';
             query.value = '';
             commitFilters();
         }
@@ -353,6 +378,7 @@ export async function mountCatalog(root, getBonusesApp) {
             }]),
             types: [...selections.type],
             mechanics: [...selections.mechanic],
+            subtypes: [...selections.subtypes].map(([parent, selected]) => [parent, [...selected]]),
             category,
             ids: [...tabs.ids],
             active: tabs.active,
@@ -368,6 +394,19 @@ export async function mountCatalog(root, getBonusesApp) {
         const category = bonusesApp?.data.categories?.find(category => category.id === id);
         const fallback = category ? translateLabel(category.label) : t('catalog.unknownType');
         return t('catalog.type.' + id, {}, fallback);
+    }
+
+    function filterSelection(group) {
+        return group === 'type' || group === 'mechanic'
+            ? selections[group]
+            : selections.subtypes.get(group) ?? new Set();
+    }
+
+    function subtypeLabel(parent, id) {
+        const definitions = parent === 'gear' ? bonusesApp?.data.slot_types : bonusesApp?.data.categories;
+        const label = definitions?.find(definition => definition.id === id)?.label;
+        const key = parent === 'gear' ? 'catalog.slot.' : 'catalog.type.';
+        return t(key + id, {}, label ? translateLabel(label) : id);
     }
 
     function mechanicLabel(id) {
@@ -433,26 +472,41 @@ export async function mountCatalog(root, getBonusesApp) {
         return ingredients.map(ingredient => requirementLink({ item_id: ingredient.item }, ingredient.quantity));
     }
 
+    function catalogItemImage(item) {
+        const asset = item?.icon ?? item?.image;
+        return smithData?.itemsById[item?.id]?.image ?? (asset && '/items/' + asset);
+    }
+
+    function catalogRecipeRow(itemId) {
+        const item = itemsById.get(itemId);
+        return { item_id: itemId, item: item && { ...item, image: catalogItemImage(item) }, depth: 0 };
+    }
+
+    function renderFlatCatalogRecipe(entries, { showQuantity = true, showDescription = true } = {}) {
+        const list = node('div', null, 'smith-root smith-recipe-list');
+        const rows = entries.map(({ target, quantity }) => ({
+            ...catalogRecipeRow(target), effectiveQuantity: quantity
+        }));
+        renderSmithRecipeRows(list, rows, smithData, null, {
+            groupBranches: true,
+            renderName: entry => requirementLink(entry, 1, { showIcon: false }),
+            showQuantity,
+            showDescription
+        });
+        return list;
+    }
+
     function renderRecipe(body, state, productionRecipe, desktop = false) {
         if (productionRecipe && !desktop) {
             body.append(ingredientCombination(ingredientLinks(productionRecipe)));
             return;
         }
-        const list = node('div', null, 'smith-root smith-recipe-list');
-        body.append(list);
         if (productionRecipe) {
-            const rows = productionRecipe.map(({ item: itemId, quantity }) => {
-                const item = itemsById.get(itemId);
-                const asset = item?.icon ?? item?.image;
-                const image = smithData?.itemsById[itemId]?.image ?? (asset && '/items/' + asset);
-                return { item_id: itemId, item: item && { ...item, image }, effectiveQuantity: quantity, depth: 0 };
-            });
-            renderSmithRecipeRows(list, rows, smithData, null, {
-                groupBranches: true,
-                renderName: entry => requirementLink(entry)
-            });
+            body.append(renderFlatCatalogRecipe(productionRecipe.map(({ item: target, quantity }) => ({ target, quantity }))));
             return;
         }
+        const list = node('div', null, 'smith-root smith-recipe-list');
+        body.append(list);
         function renderRows() {
             const rows = buildFlattenedSmithRecipeRows({
                 itemId: state.item.id,
@@ -473,19 +527,25 @@ export async function mountCatalog(root, getBonusesApp) {
                 renderName: desktop ? entry => requirementLink({
                     item_id: entry.item_id,
                     name: entry.item?.name ?? entry.item_id
-                }) : undefined
+                }, 1, { showIcon: false }) : undefined
             });
         }
         renderRows();
     }
 
-    function requirementLink(component, quantity = 1) {
+    function requirementLink(component, quantity = 1, { showIcon = true } = {}) {
         const item = itemsById.get(component.item_id ?? component.id);
         const name = item ? itemName(item) : translateLabel(component.name);
         const prefix = quantity > 1 ? '\u00d7' + formatFixedNumber(quantity) + ' ' : '';
         if (!item) return node('span', prefix + name);
 
         const link = node('a', name, 'catalog-requirement-link');
+        const image = showIcon && catalogItemImage(item);
+        if (image) {
+            const icon = createAssetNode(image, '', 'ui-reference-link-icon');
+            icon.setAttribute('aria-hidden', 'true');
+            link.prepend(icon);
+        }
         link.href = catalogHref([item.id], keyById);
         if (mobileLayout.matches) link.setAttribute('aria-haspopup', 'dialog');
         else link.classList.add('ui-reference-link');
@@ -565,6 +625,14 @@ export async function mountCatalog(root, getBonusesApp) {
             renderRecipe(recipe, state, productionRecipe, true);
             section('recipe', recipe);
         }
+        const usage = renderItemUsage(item, itemUsage.get(item.id), {
+            node, requirementLink, sourceNavigationLink, bonusesApp, renderFlatCatalogRecipe
+        });
+        if (usage) {
+            const content = node('div', null, 'catalog-popover-body');
+            content.append(usage);
+            section('usedIn', content);
+        }
         state.content = body;
         state.dirty = false;
     }
@@ -607,10 +675,14 @@ export async function mountCatalog(root, getBonusesApp) {
         tabs.open(item.id);
     }
 
-    function closeDesktopTab(id) {
+    function removeDesktopTab(id) {
         removeSharedContent(desktopItems.get(id));
         desktopItems.delete(id);
         tabs.close(id);
+    }
+
+    function closeDesktopTab(id) {
+        removeDesktopTab(id);
         renderDesktopPanel();
         if (!tabs.visible) results.querySelector('[data-catalog-item]')?.focus({ preventScroll: true });
         updateUrl();
@@ -621,6 +693,16 @@ export async function mountCatalog(root, getBonusesApp) {
         desktopItems.clear();
         tabs.clear();
         renderDesktopPanel();
+    }
+
+    function keepCurrentDesktopTab() {
+        const current = tabs.active;
+        for (const id of tabs.ids) {
+            if (id !== current) removeDesktopTab(id);
+        }
+        renderDesktopPanel();
+        desktop.tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+        updateUrl();
     }
 
     function closeAllDesktopTabs() {
@@ -738,7 +820,9 @@ export async function mountCatalog(root, getBonusesApp) {
             bonusDetailsError = !app;
             if (app) {
                 items = buildCatalog(...data, app.data.sources);
+                subtypeOptions = catalogSubtypeOptions(items, types);
                 itemsById = new Map(items.map(item => [item.id, item]));
+                itemUsage = createUsageIndex();
                 render();
             }
         }).finally(() => {
@@ -750,6 +834,7 @@ export async function mountCatalog(root, getBonusesApp) {
     function receiveSmith(promise) {
         smithPromise = promise.then(data => {
             smithData = data;
+            itemUsage = createUsageIndex();
             if (data) renderResults();
         }).finally(() => {
             smithPromise = null;
@@ -793,10 +878,22 @@ export async function mountCatalog(root, getBonusesApp) {
             openAll.textContent = t('catalog.showFull', { count: items.length });
         } else {
             const result = filterDesktopCatalog(items, query.value, selections, searchNames);
-            const choices = category === 'type' ? type : mechanic;
-            const labelFor = category === 'type' ? typeLabel : mechanicLabel;
-            desktop.renderFilters(category, selections, [...choices.options].slice(1).map(option => option.value),
-                result.counts[category], labelFor);
+            const contextualTabs = [...subtypeOptions.keys()].filter(parent => selections.type.has(parent));
+            const filterTabs = [
+                { id: 'type', label: t('catalog.filters.type'), choices: [...type.options].slice(1).map(option => option.value), labelFor: typeLabel },
+                { id: 'mechanic', label: t('catalog.filters.mechanic'), choices: [...mechanic.options].slice(1).map(option => option.value), labelFor: mechanicLabel },
+                ...contextualTabs.map(parent => ({
+                    id: parent,
+                    label: typeLabel(parent),
+                    choices: [...subtypeOptions.get(parent)],
+                    labelFor: id => subtypeLabel(parent, id),
+                    contextual: true
+                }))
+            ];
+            const active = filterTabs.find(tab => tab.id === category) ?? filterTabs[0];
+            category = active.id;
+            const counts = active.contextual ? result.counts.subtypes.get(category) ?? new Map() : result.counts[category];
+            desktop.renderFilters(active, filterTabs, filterSelection, counts);
             filtered = result.filtered;
         }
         if (!route.shared) filtered.sort((a, b) => itemName(a).localeCompare(itemName(b)));
@@ -905,6 +1002,9 @@ export async function mountCatalog(root, getBonusesApp) {
         for (const [id, values] of Object.entries({ type: saved?.types, mechanic: saved?.mechanics })) {
             selections[id] = new Set((values ?? [filters[id]]).filter(value => valid[id].includes(value)));
         }
+        selections.subtypes = new Map((saved?.subtypes ?? [])
+            .filter(([parent]) => selections.type.has(parent) && subtypeOptions.has(parent))
+            .map(([parent, ids]) => [parent, new Set(ids.filter(id => subtypeOptions.get(parent).has(id)))]));
         category = saved?.category ?? 'type';
     }
 

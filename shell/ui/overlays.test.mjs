@@ -21,8 +21,8 @@ class Element extends EventTarget {
 
     get firstElementChild() { return this.children[0]; }
     get isConnected() { return this === this.ownerDocument.body || !!this.parent?.isConnected; }
-    get offsetLeft() { return parseFloat(this.style.left) || 0; }
-    get offsetTop() { return parseFloat(this.style.top) || 0; }
+    get offsetLeft() { return Math.round(parseFloat(this.style.left) || 0); }
+    get offsetTop() { return Math.round(parseFloat(this.style.top) || 0); }
     get classList() {
         return {
             add: token => { this.className += ' ' + token; },
@@ -46,7 +46,11 @@ class Element extends EventTarget {
     }
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
-    getBoundingClientRect() { return { left: 270, bottom: 190, height: this.offsetHeight }; }
+    getBoundingClientRect() {
+        const left = parseFloat(this.style.left) || 0;
+        const top = parseFloat(this.style.top) || 0;
+        return { left, top, bottom: top + this.offsetHeight, height: this.offsetHeight };
+    }
     querySelector(selector) { return this.children[selector === 'button' ? 1 : 0]; }
     querySelectorAll() { return this.tabbable ?? []; }
     contains(child) { return child === this || this.children.some(element => element.contains(child)); }
@@ -80,6 +84,8 @@ function fixture(mobile = false) {
     doc.createElement = () => new Element(doc);
     doc.body = doc.createElement();
     const trigger = doc.createElement();
+    trigger.style.left = '270px';
+    trigger.style.top = '110px';
     doc.body.append(trigger);
     return { doc, view, viewport, observers, trigger };
 }
@@ -143,9 +149,11 @@ test('opt-in desktop bounds follow the navigation edge and constrain height on r
     assert.equal(panel.style.top, '124px');
     assert.equal(panel.style.left, '192px');
 
+    panel.style.left = '100.5px';
     panel.style.top = '-30px';
     observers[0].callback();
     assert.equal(panel.style.top, '80px');
+    assert.equal(panel.style.left, '100.5px');
 
     navBottom = 100;
     observers[0].callback();

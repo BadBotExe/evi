@@ -45,7 +45,8 @@ async function browserScenario() {
     const shown = selector => Boolean(find(selector)?.getClientRects().length);
     const style = element => view.getComputedStyle(element);
     const panel = '.catalog-desktop-details';
-    const sourceLink = panel + ' .catalog-source-heading a';
+    const acquisition = panel + ' details[data-section="acquisition"]';
+    const sourceLink = acquisition + ' .catalog-source-heading a';
 
     function checkTextSizes(root, label) {
         const doc = root.ownerDocument;
@@ -98,17 +99,17 @@ async function browserScenario() {
         'Jun 2026, Dec 2026', 'monthly rewards should have their own heading and date-only entries');
     find('#catalog-tab-fruit').click();
     checkSource('gn');
-    check(!find(panel + ' .catalog-source-group'), 'standalone combat source was grouped');
+    check(!find(acquisition + ' .catalog-source-group'), 'standalone combat source was grouped');
 
     find('#catalog-tab-yellow_feather').click();
-    const combat = find(panel + ' .catalog-source-group');
+    const combat = find(acquisition + ' .catalog-source-group');
     check(combat?.firstElementChild.textContent === 'Combat', 'repeated drops lack their semantic group header');
     check(combat.querySelectorAll('.catalog-source-heading a[data-shell-link]').length === 4 &&
         combat.querySelectorAll('.ui-location-label').length === 4 &&
         combat.querySelectorAll('.catalog-source-difficulty').length === 4, 'grouped combat lost acquisition details');
 
     find('#catalog-tab-hunting_key').click();
-    const hunterList = panel + ' .catalog-sources';
+    const hunterList = acquisition + ' .catalog-sources';
     const group = hunterList + ' > .catalog-source-group';
     const hunterQuests = group + ':last-child';
     const groupTexts = () => [...frame.contentDocument.querySelectorAll(hunterQuests + ' .ui-bulleted-list > li')]
@@ -134,8 +135,8 @@ async function browserScenario() {
         topRows[1].querySelector('h3')?.textContent === 'Награды' && !topRows[0].querySelector('h3') &&
         [...topRows[1].querySelectorAll('li')].map(row => row.textContent).join('|') ===
             'Награда за ежедневные задания|Частая награда игровых событий', 'Hunter Key reward grouping changed');
-    check(style(find(group + ' .ui-bulleted-list')).listStyleType === 'disc' &&
-        style(find(group + ' .ui-bulleted-list')).listStylePosition === 'outside', 'grouped source markers do not hang');
+    check(style(find(group + ' .ui-bulleted-list')).listStyleType === 'none' &&
+        style(find(group + ' .ui-bulleted-list > li')).display === 'grid', 'grouped sources should use flat, markerless rows');
     check(style(find(group + ' h3')).borderTopWidth === '1px', 'group after standalone sources needs a divider');
     checkTextSizes(find('.item-catalog'), 'grouped sources');
 
@@ -150,10 +151,10 @@ async function browserScenario() {
     check(find(group + ' h3')?.textContent === 'Магазин события', 'repeated shops must use their common source name');
     const groupHeading = find(group + ' h3');
     const groupStyle = style(groupHeading);
-    const sectionStyle = style(groupHeading.closest('details').querySelector('summary'));
-    for (const property of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight']) {
-        check(groupStyle[property] === sectionStyle[property], 'acquisition heading typography differs: ' + property);
-    }
+    const rootStyle = style(groupHeading.ownerDocument.documentElement);
+    check(groupHeading.classList.contains('item-popover-bonus-section') && groupStyle.fontSize === rootStyle.fontSize &&
+        groupStyle.fontWeight === '600' && groupStyle.letterSpacing === 'normal' && groupStyle.textTransform === 'none',
+        'acquisition headings should use the shared item subsection typography');
     check(groupStyle.borderTopWidth === '0px', 'first source group must not have a top divider');
     const russianEvents = 'Групповые подземелья 2026|Хэллоуин 2026|Праздник урожая 2026';
     check(groupTexts().join('|') === russianEvents, 'shop rows must contain only their events');
@@ -170,7 +171,8 @@ async function browserScenario() {
     check(ingredient && style(ingredient).textDecorationStyle === 'dotted' &&
         !ingredient.classList.contains('ui-contextual-link'), 'item reference styling changed');
     checkTextSizes(find('.item-catalog'), 'rune fusion');
-    const adjacentStats = panel + ' .item-popover-row + .item-popover-row';
+    const characteristics = panel + ' details[data-section="characteristics"]';
+    const adjacentStats = characteristics + ' .item-popover-row + .item-popover-row';
     find('#catalog-tab-sunstone_chestplate').click();
     await until(() => shown(adjacentStats), 'Sunstone Chestplate stats');
     const chestplateRow = find(adjacentStats);
@@ -183,8 +185,8 @@ async function browserScenario() {
     check(chestplateDivider.content !== 'none' && chestplateDivider.borderTopWidth === '1px', 'missing chestplate row divider');
     for (const id of ['generous_cornucopia', 'luminor']) {
         find('#catalog-tab-' + id).click();
-        await until(() => shown(panel + ' .item-popover-bonus-section'), 'random characteristic groups for ' + id);
-        const headings = [...frame.contentDocument.querySelectorAll(panel + ' .item-popover-bonus-section')];
+        await until(() => shown(characteristics + ' .item-popover-bonus-section'), 'random characteristic groups for ' + id);
+        const headings = [...frame.contentDocument.querySelectorAll(characteristics + ' .item-popover-bonus-section')];
         check(headings.length > 1, 'expected multiple characteristic groups: ' + id);
         const adjacentRow = find(adjacentStats);
         const divider = view.getComputedStyle(adjacentRow, '::before');
