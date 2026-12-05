@@ -1,13 +1,13 @@
 import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=186ead3281';
+import { gameTerm, translateLabel } from '../../i18n/locale.js?v=c9556ac913';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
-import { fishingDropRows, fishingLandingChanceAtWeight } from '../../cards/app/fishingOdds.js?v=ccc30c26e7';
+import { fishingDropRows, fishingLandingChanceAtWeight } from '../../cards/app/fishingOdds.js?v=cc9c5f19a2';
 import {
     FISHING_BUCKET_COUNT, FISHING_BUCKET_SECONDS, FISHING_FOCUS_INTERVAL_SECONDS, FISHING_FOCUS_MAX_STACKS,
     fishWeightModel, fishingExperience, fishingFocus, fishingLimit, fishingMultiloot,
     rollFishWeight, speciesLanding, trophyChance, trophyWeightBonus
-} from './homepageFishingMath.js?v=52448779d3';
+} from './homepageFishingMath.js?v=cf61e855a8';
 
 const isRussian = () => localeState.current === 'ru';
 export const copy = (en, ru) => isRussian() ? ru : en;

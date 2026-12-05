@@ -12,9 +12,9 @@ const GEM_SHOP_DATA_URL = new URL('../../bonuses/sources/gem_shop.json?v=9d586e3
 const CURIOS_DATA_URL = new URL('../../bonuses/sources/curios.json?v=190a9468fc', import.meta.url);
 const GEAR_DATA_URL = new URL('../../bonuses/sources/gear.json?v=466f3d61ce', import.meta.url);
 const ITEMS_DATA_URL = new URL('../../items/items.json?v=d58ed96fdf', import.meta.url);
-const CARDS_DATA_URL = new URL('../../cards/cards.json?v=877b3609d7', import.meta.url);
+const CARDS_DATA_URL = new URL('../../cards/cards.json?v=cd795da8b2', import.meta.url);
 const IMAGE_ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json?v=7b29c5cee2', import.meta.url);
-const SMITH_MODULE_URL = new URL('../../smith/module.js?v=179780c0b8', import.meta.url).toString();
+const SMITH_MODULE_URL = new URL('../../smith/module.js?v=155bd23413', import.meta.url).toString();
 
 function buildItemsMap(rawItems, curioAtlasManifest = null) {
     return new Map(

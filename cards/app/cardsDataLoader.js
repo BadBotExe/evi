@@ -1,5 +1,5 @@
 import { sourceMechanics } from '../../items/catalog.js?v=7ca79b3c84';
-import { t, translateLabel } from '../../i18n/locale.js?v=186ead3281';
+import { t, translateLabel } from '../../i18n/locale.js?v=c9556ac913';
 function mapItemAssetPath(assetPath) {
     if (typeof assetPath !== 'string') return null;
     const trimmed = assetPath.trim();
@@ -242,7 +242,7 @@ export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, ra
 }
 
 export function resolveCardsDataUrl(moduleUrl = import.meta.url) {
-    return new URL('./cards.json?v=877b3609d7', moduleUrl).toString();
+    return new URL('./cards.json?v=cd795da8b2', moduleUrl).toString();
 }
 
 export function resolveCardsBonusDataUrl(moduleUrl = import.meta.url) {

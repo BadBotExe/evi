@@ -1,10 +1,10 @@
-import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=186ead3281';
+import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=c9556ac913';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { renderGlobalSearchField } from '../layout/shellLayout.js?v=475e777a4a';
+import { renderGlobalSearchField } from '../layout/shellLayout.js?v=0f5b4d932e';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js?v=a54272b00b';
 import { openOverlay } from '../ui/overlays.js?v=826a2e6671';
-import { createAssetNode } from '../../smith/module.js?v=179780c0b8';
+import { createAssetNode } from '../../smith/module.js?v=155bd23413';
 import { loadSearchEngine } from './searchLoader.js?v=f29bbaac14';
 
 const categoryLabels = {

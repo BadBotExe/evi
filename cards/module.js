@@ -1,8 +1,8 @@
 import { closeShellTextPopover, openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
-import { createLocalizedCardsData } from './app/localizedCardsData.js?v=842d56e0d0';
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=186ead3281';
-import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=09ac9ebc88';
-import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=506d04d240';
+import { createLocalizedCardsData } from './app/localizedCardsData.js?v=cf9160c2f5';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=c9556ac913';
+import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=1f3403431e';
+import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=9c7d727ab2';
 import {
     buildCardIndex,
     buildFooterItems,
@@ -15,12 +15,12 @@ import {
 } from './app/cardDataModel.js?v=528bdb6394';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=a6b2b77f67';
+} from './app/cardsDataLoader.js?v=3b3a482750';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,
     serializeCardsRouteState
-} from './app/urlState.js?v=758d231aeb';
+} from './app/urlState.js?v=f10cab5577';
 import {
     buildDesktopBrowserSections,
     buildMobileBrowserSections,
@@ -31,7 +31,7 @@ import {
     desktopCardCategories,
     desktopCategorySelection,
     normalizeCardSearchQuery
-} from './app/browserModel.js?v=a2a719d391';
+} from './app/browserModel.js?v=b5b89a0831';
 import {
     atlasSourcePathToImageAsset,
     isAtlasImageAsset,

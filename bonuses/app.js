@@ -1,8 +1,8 @@
 import { createApp, nextTick } from 'vue';
-import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=d2ce2d7908';
+import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=88f50e49cc';
 import { bonusMethods } from './app/bonuses.js?v=294dee4998';
 import { displayMethods } from './app/display.js?v=581af1ba87';
-import { itemBonusMethods } from './app/ItemBonus.js?v=f9939b6f31';
+import { itemBonusMethods } from './app/ItemBonus.js?v=859cc9a7ad';
 import { resourceBreakdownMethods } from './app/resourceBreakdown.js?v=54fb3306d4';
 import { actionsMethods } from './app/actions.js?v=dc7e4dd9c6';
 import { formulaMethods } from './app/formula.js?v=19c6809b85';
