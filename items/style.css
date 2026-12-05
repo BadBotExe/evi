@@ -312,9 +312,6 @@
     .item-catalog:has(.catalog-desktop-layout) {
         max-width: calc(var(--app-page-max-content) - 2 * var(--app-page-gutter));
         padding-inline: 0;
-        height: calc(100dvh - var(--app-panel-sticky-offset) - var(--app-page-bottom));
-        display: flex;
-        flex-direction: column;
         background: transparent;
         border: 0;
     }
@@ -329,24 +326,35 @@
     .catalog-desktop-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        flex: 1;
-        overflow: hidden;
-        background: var(--bg-panel);
-        border-radius: var(--surface-radius-sm);
-        min-height: 0;
+        align-items: start;
+        --catalog-surface-gap: 12px;
+        /* Leave room for the catalog surface's 16px block padding on both edges. */
+        --catalog-panel-max-height: calc(100dvh - var(--app-panel-sticky-offset) - var(--app-page-bottom) - 2 * 16px);
     }
 
     .catalog-desktop-layout:has(.catalog-desktop-divider:not([hidden])) {
         --catalog-details-default: 520px;
         --catalog-details-minimum: 360px;
-        --catalog-divider-width: 9px;
-        --catalog-list-default: calc(100% - var(--catalog-details-default) - var(--catalog-divider-width));
-        --catalog-list-maximum: calc(100% - var(--catalog-details-minimum) - var(--catalog-divider-width));
+        --catalog-list-default: calc(100% - var(--catalog-details-default) - var(--catalog-surface-gap));
+        --catalog-list-maximum: calc(100% - var(--catalog-details-minimum) - var(--catalog-surface-gap));
         grid-template-columns: clamp(260px, var(--catalog-list-width, var(--catalog-list-default)), var(--catalog-list-maximum))
-            var(--catalog-divider-width) minmax(0, 1fr);
+            var(--catalog-surface-gap) minmax(0, 1fr);
     }
 
     .catalog-desktop-list,
+    .catalog-desktop-details {
+        max-block-size: var(--catalog-panel-max-height);
+    }
+
+    .catalog-desktop-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--catalog-surface-gap);
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .catalog-desktop-results,
     .catalog-desktop-details {
         display: flex;
         flex-direction: column;
@@ -355,41 +363,36 @@
         overflow: hidden;
     }
 
+    .catalog-desktop-results { flex: 0 1 auto; }
+
     .catalog-desktop-divider {
-        position: relative;
+        align-self: center;
         display: grid;
         place-items: center;
         cursor: col-resize;
         touch-action: none;
     }
 
-    .catalog-desktop-divider::before {
-        content: '';
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: calc((100% - 1px) / 2);
-        width: 1px;
-        background: var(--hint-old);
-    }
-
     .catalog-desktop-divider::after {
         content: '';
-        position: relative;
         width: 3px;
         height: 40px;
         border-radius: 3px;
         background: var(--hint);
     }
 
-    .catalog-desktop-divider:is(:hover, :focus-visible, .is-resizing)::before,
     .catalog-desktop-divider:is(:hover, :focus-visible, .is-resizing)::after {
         background: var(--link-accent);
     }
 
     .catalog-desktop-list .catalog-controls {
+        flex: none;
+        max-block-size: calc(var(--catalog-panel-max-height) - var(--catalog-surface-gap));
         position: static;
         padding: 0;
         background-image: none;
+        border-radius: var(--surface-radius-sm);
+        overflow: auto;
     }
 
     .catalog-desktop-list .item-browser-panel {
@@ -425,14 +428,20 @@
     .catalog-desktop-reset::after { display: none; }
     .catalog-search-field { flex: 1 1 230px; min-width: 0; }
 
-    .catalog-desktop-list .catalog-count {
+    .catalog-desktop-results .catalog-count {
         margin: 6px 0 0 5px;
+        padding-inline: 12px;
         color: color-mix(in srgb, var(--text) 66%, var(--bg-panel));
         font-size: var(--catalog-min-font-size);
     }
 
+    .catalog-desktop-results:has(.catalog-desktop-selection:not([hidden])) > .catalog-count { display: none; }
+
+    .catalog-desktop-results > :not(.catalog-desktop-scroll),
+    .catalog-desktop-detail-top { flex: none; }
+
     .catalog-desktop-scroll {
-        flex: 1;
+        flex: 0 1 auto;
         min-height: 0;
         overflow: auto;
         padding: 12px;

@@ -74,7 +74,7 @@ test('closing an active item returns to the last active tab still open', () => {
 test('desktop splitter leaves room for both panes', () => {
     assert.equal(catalogSplitWidth(80, 1000), 260);
     assert.equal(catalogSplitWidth(430, 1000), 430);
-    assert.equal(catalogSplitWidth(800, 1000), 631);
-    assert.equal(catalogSplitWidth(630, 880), 511);
+    assert.equal(catalogSplitWidth(800, 1000), 628);
+    assert.equal(catalogSplitWidth(630, 880), 508);
 });
 

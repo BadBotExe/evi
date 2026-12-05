@@ -405,9 +405,10 @@ export async function mountCatalog(root, getBonusesApp) {
         toolbar.replaceChildren(searchField);
         openAll.classList.add('ui-contextual-link');
         selectionHeader.append(selectedHeading, openAll);
-        filterPanel.replaceChildren(toolbar, desktop.filterBar, desktop.chips, summary);
+        filterPanel.replaceChildren(toolbar, desktop.filterBar, desktop.chips);
         controls.replaceChildren(filterPanel);
-        desktop.left.prepend(controls, selectionHeader);
+        desktop.left.prepend(controls);
+        desktop.resultsPanel.prepend(summary, selectionHeader);
         desktop.scroll.append(results);
         root.replaceChildren(desktop.layout);
     }

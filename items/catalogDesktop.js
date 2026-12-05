@@ -3,7 +3,7 @@ import { connectTabNavigation, connectTabScrolling, createTabScrollButtons } fro
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 
 const MIN_DETAILS_WIDTH = 360;
-const DIVIDER_WIDTH = 9;
+const DIVIDER_WIDTH = 12;
 const RESIZE_SPACE = MIN_DETAILS_WIDTH + DIVIDER_WIDTH;
 
 export function createCatalogTabs() {
@@ -98,7 +98,8 @@ export function connectCatalogDivider(divider, layout, left) {
 
 export function createCatalogDesktop(node, t, { activate, close, closeAll, keepCurrent, hide, changeCategory, toggle, reset }) {
     const layout = node('div', null, 'catalog-desktop-layout');
-    const left = node('div', null, 'catalog-desktop-list ui-surface-panel ui-surface-radius-sm');
+    const left = node('div', null, 'catalog-desktop-list');
+    const resultsPanel = node('div', null, 'catalog-desktop-results ui-surface-panel ui-surface-radius-sm');
     const scroll = node('div', null, 'catalog-desktop-scroll');
     const divider = node('div', null, 'catalog-desktop-divider');
     divider.tabIndex = 0;
@@ -180,7 +181,8 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
     new ResizeObserver(updateOverflow).observe(bar);
     top.append(bar, header);
     right.append(top, body);
-    left.append(scroll);
+    resultsPanel.append(scroll);
+    left.append(resultsPanel);
     layout.append(left, divider, right);
     divider.hidden = right.hidden = true;
     connectCatalogDivider(divider, layout, left);
@@ -274,5 +276,5 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
         updateScrollControls();
     }
 
-    return { layout, left, scroll, header, body, tabs, filterBar, chips, renderFilters, renderTabs };
+    return { layout, left, resultsPanel, scroll, header, body, tabs, filterBar, chips, renderFilters, renderTabs };
 }

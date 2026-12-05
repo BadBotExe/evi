@@ -98,15 +98,38 @@ async function browserScenario() {
 
     const divider = find(dividerSelector);
     const layout = find('.catalog-desktop-layout');
-    check(rect(divider).height === rect(layout).height, 'divider does not span the workspace');
-    check(dividerStyle('::before').width === '1px' && dividerStyle('::after').height === '40px', 'divider or handle missing');
-    const normalLine = dividerStyle('::before').backgroundColor;
+    const filters = find('.catalog-controls');
+    const resultsPanel = find('.catalog-desktop-results');
+    const details = find(panel);
+    const detailsScroll = find('.catalog-desktop-body');
+    const catalog = find('.item-catalog');
+    const maxBottom = view.innerHeight - parseFloat(style(catalog).marginBottom) - parseFloat(style(catalog).paddingBottom);
+    check(rect(details).top === rect(layout).top, 'selection-only details are not top-aligned');
+    const sections = all(panel + ' details[data-section]');
+    const openSections = sections.filter(section => section.open);
+    check(openSections.length > 0, 'fixture needs an expanded detail section');
+    const expandedHeight = rect(details).height;
+    for (const section of openSections) section.open = false;
+    check(rect(details).height < expandedHeight && detailsScroll.scrollHeight === detailsScroll.clientHeight,
+        'collapsed details did not shrink to fit without scrolling');
+    check(rect(details).bottom < rect(resultsPanel).bottom, 'short details stretch to the height of shared results');
+    for (const section of openSections) section.open = true;
+    check(rect(details).height === expandedHeight && rect(details).bottom <= maxBottom + 1,
+        'expanded details did not resize within the viewport limit');
+    check(filters.hidden && !find('.catalog-count').getClientRects().length, 'selection-only view shows catalog controls or count');
+    check(rect(resultsPanel).top === rect(layout).top, 'selection-only results leave a gap above the surface');
+    check(rect(details).left - rect(resultsPanel).right === 12, 'selection-only view needs a 12px column gap');
+    check(rect(divider).left === rect(resultsPanel).right && rect(divider).right === rect(details).left,
+        'resize handle is outside the column gap');
+    check(rect(divider).height === 40 && dividerStyle('::before').content === 'none' &&
+        dividerStyle('::after').height === '40px', 'expected a short resize grip without a full-height line');
+    const normalGrip = dividerStyle('::after').backgroundColor;
     const originalWidth = rect(find(panel)).width;
     const capture = divider.setPointerCapture;
     divider.setPointerCapture = () => {};
     divider.dispatchEvent(new view.PointerEvent('pointerdown', { button: 0, pointerId: 1, clientX: 100 }));
     divider.dispatchEvent(new view.PointerEvent('pointermove', { pointerId: 1, clientX: 130 }));
-    check(divider.classList.contains('is-resizing') && dividerStyle('::before').backgroundColor !== normalLine,
+    check(divider.classList.contains('is-resizing') && dividerStyle('::after').backgroundColor !== normalGrip,
         'divider does not highlight during resize');
     check(rect(find(panel)).width === originalWidth - 30, 'divider did not resize the workspace');
     divider.dispatchEvent(new view.PointerEvent('lostpointercapture', { pointerId: 1 }));
@@ -121,7 +144,22 @@ async function browserScenario() {
         'Russian selection heading or layout is wrong');
     click(selected + ' a');
     await until(() => !find('.catalog-controls').hidden && all(results).length > 20, 'full catalog');
-    check(rect(divider).height === rect(layout).height, 'full catalog divider does not span the workspace');
+    check(style(layout).backgroundColor === 'rgba(0, 0, 0, 0)', 'workspace hides the game background');
+    check(rect(resultsPanel).top - rect(filters).bottom === 12, 'expected a 12px gap below the filters');
+    check(rect(details).left - rect(resultsPanel).right === 12, 'expected a 12px column gap');
+    check(rect(divider).top + rect(divider).bottom === rect(layout).top + rect(layout).bottom,
+        'resize handle is not vertically centered');
+    for (const surface of [filters, resultsPanel, details]) {
+        check(style(surface).backgroundColor === style(details).backgroundColor &&
+            style(surface).borderTopLeftRadius === '12px', 'surface fill or radius differs from the details panel');
+    }
+    check(rect(details).top === rect(filters).top, 'full catalog columns are not top-aligned');
+    check(Math.abs(rect(resultsPanel).bottom - maxBottom) <= 1, 'long results do not use the available height');
+    const fullResultsHeight = rect(resultsPanel).height;
+    const detailsOffset = detailsScroll.scrollTop;
+    list.scrollTop = 320;
+    check(list.scrollTop > 0 && detailsScroll.scrollTop === detailsOffset, 'results and details do not scroll independently');
+    list.scrollTop = 0;
     inactive('rune_ang');
     check(cardStyle('steam_belt').borderTopColor === activeBorder, 'full catalog lost the active style');
     check(count() === 'Найдено: ' + all(results).length, 'Russian result count');
@@ -150,8 +188,21 @@ async function browserScenario() {
     input.value = 'Steam Belt';
     input.dispatchEvent(new view.Event('input', { bubbles: true }));
     check(count() === 'Found: 1' && all(results).length === 1, 'counter did not follow search');
+    check(rect(resultsPanel).height < fullResultsHeight && list.scrollHeight === list.clientHeight,
+        'filtered results did not shrink to fit without scrolling');
+    const oneResultHeight = rect(resultsPanel).height;
+    input.value = 'no matching catalog item 123456789';
+    input.dispatchEvent(new view.Event('input', { bubbles: true }));
+    check(count() === 'Found: 0' && find('.catalog-results .empty-state'), 'empty result state is missing');
+    check(rect(resultsPanel).height !== oneResultHeight && rect(resultsPanel).height < fullResultsHeight &&
+        list.scrollHeight === list.clientHeight, 'empty results did not fit the empty state');
+    input.value = 'Steam Belt';
+    input.dispatchEvent(new view.Event('input', { bubbles: true }));
+    check(rect(resultsPanel).height === oneResultHeight, 'results height did not recover when the query changed');
     click('.catalog-desktop-tabbar > .ui-button-close');
     check(divider.hidden && find(panel).hidden && input.value === 'Steam Belt', 'closing panel affected divider or search');
+    check(rect(resultsPanel).width === rect(layout).width && rect(filters).width === rect(layout).width,
+        'filters and results did not expand to full width');
     click('.catalog-reopen-items');
     check(!divider.hidden && !find(panel).hidden, 'reopen lost the divider');
 }
