@@ -1,4 +1,4 @@
-import { cardFilterCategories } from './browserModel.js?v=a2a719d391';
+import { cardFilterCategories, desktopCardCategories } from './browserModel.js?v=a2a719d391';
 
 const SHORT_PARAM_KEYS = {
     card: 'c',
@@ -80,7 +80,7 @@ function buildRouteValueMaps(data = null, cardIndex = null) {
 
     const filterIdByKey = new Map();
     const filterKeyById = new Map();
-    [...cardFilterCategories, ...(data?.bonus_types ?? [])].forEach(entry => {
+    [...(data?.bonus_types ?? []), ...desktopCardCategories, ...cardFilterCategories].forEach(entry => {
         if (!entry?.id) return;
         const key = entry.key ?? entry.id;
         filterIdByKey.set(key, entry.id);

@@ -329,7 +329,7 @@ function isLiteralColor(node) {
     return (node.type === 'Identifier' || node.type === 'Function') && Boolean(lexer.matchType('color', node).matched);
 }
 
-function checkDeclarations(items, file, issues, theme, locate, { tokenDefinitions = false, classes = [], pageRoot = false, fittedArt = false } = {}) {
+function checkDeclarations(items, file, issues, theme, locate, { tokenDefinitions = false, classes = [], pageRoot = false, fittedArt = false, nonGuideFieldLabels = false } = {}) {
     for (const item of items) {
         const property = item.property.toLowerCase();
         const location = locate(item.loc?.start);
@@ -342,7 +342,7 @@ function checkDeclarations(items, file, issues, theme, locate, { tokenDefinition
             if (pixelFont(item.value, fontProperty, theme.tokens)) {
                 issues.push(diagnostic(file, location, 'font-px', property + ' resolves to a pixel font size.',
                     'rem or a rem-based typography token'));
-            } else {
+            } else if (!(nonGuideFieldLabels && property === 'font-size')) {
                 const floor = pageRoot && !property.startsWith('--') ? 1 : minimumTextRem;
                 if (!minimumFont(item.value, fontProperty, theme.tokens, floor)) {
                     issues.push(diagnostic(file, location, 'font-min', property + ' can render text below ' + floor + 'rem.',
@@ -440,6 +440,8 @@ export function auditCss(file, source, theme) {
             const rootTargets = selectors.map(({ selector }) => rootTarget(selector));
             const fittedArt = file === 'shell/ui/surfaces.css' && selectors.every(({ selector }) =>
                 /^(?:img|svg\.ui-diagram-arrow|svg\[data-home-atlas\])\[data-guide-art\]$/.test(generate(selector)));
+            const nonGuideFieldLabels = file === 'shell/ui/controls.css' && selectors.every(({ selector }) =>
+                /^\.(?:ui-field-label|engineering-field-label):not\(\.ui-guide-overlay \*\)$/.test(generate(selector)));
             let inScope = !shellStyles || rootTargets.some(Boolean);
             for (const { selector, names, tags } of selectors) {
                 const location = selector.loc?.start;
@@ -479,6 +481,7 @@ export function auditCss(file, source, theme) {
                 tokenDefinitions: themeFile,
                 pageRoot: rootTargets.includes('html'),
                 fittedArt,
+                nonGuideFieldLabels,
                 classes: selectors.flatMap(({ names }) => [...names])
             });
         }

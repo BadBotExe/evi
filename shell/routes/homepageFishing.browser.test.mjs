@@ -33,7 +33,8 @@ async function startServer() {
     const server = createServer(async (request, response) => {
         try {
             const pathname = new URL(request.url, 'http://localhost').pathname;
-            const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
+            const pages = { '/': '/index.html', '/cards': '/cards/index.html' };
+            const file = resolve(root, '.' + (pages[pathname] ?? decodeURIComponent(pathname)));
             if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
             const extension = extname(file);
             const content = await readFile(file, textExtensions.has(extension) ? 'utf8' : undefined);
@@ -377,10 +378,14 @@ async function verifyFishingSpotsNavigation(send, link, lang) {
         assert.ok(await evaluate(send, 'Boolean(' + element('#' + prefix + 'river_shallows') + ')'));
         assert.equal(await evaluate(send, 'Boolean(' + element('#' + prefix + 'boar') + ')'), false);
     }
-    const option = element('#m-filter-options input[value="fishing"]');
-    assert.equal(await evaluate(send, option + '.checked'), true);
-    assert.equal(await evaluate(send, option + '.closest("label").querySelector(".filter-option-label").textContent'),
-        lang === 'ru' ? 'Рыбалка' : 'Fishing');
+    const mobile = await evaluate(send, "Boolean(document.querySelector('.cards-layout-mobile'))");
+    const selector = mobile ? '.ui-action-sheet-chips' : '#cards-category-chips';
+    if (mobile) await evaluate(send, element('#m-filter-btn') + '.click()');
+    const option = element(selector + ' [data-category="fishing"]');
+    assert.equal(await evaluate(send, option + '.getAttribute("aria-pressed")'), 'true');
+    assert.equal(await evaluate(send, option + '.firstChild.textContent'),
+        lang === 'ru' ? "Рыбалка" : 'Fishing');
+    if (mobile) await evaluate(send, element('.ui-action-sheet .ui-overlay-close') + '.click()');
 }
 
 async function testFishingGuide(send, url, mobile, lang) {
@@ -710,5 +715,380 @@ test('Fishing browser regressions in both languages and both layouts', { timeout
             await t.test(`${mobile ? 'mobile' : 'desktop'} ${lang}`, () => testFishingGuide(send, url, mobile, lang));
         }
         await t.test(`catch more fish goal on ${mobile ? 'mobile' : 'desktop'}`, () => testFishingGoal(send, url, mobile));
+    }
+});
+
+test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50000 }, async t => {
+    const { server, url } = await startServer();
+    t.after(() => server.close());
+    const send = await startBrowser(t);
+    await send('Page.enable');
+    await send('Runtime.enable');
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: 1440, height: 800, deviceScaleFactor: 1, mobile: false
+    });
+    const check = async (condition, label) => {
+        assert.equal(await evaluate(send, `Boolean(${condition})`), true, label);
+    };
+    const click = selector => evaluate(send, element(selector) + '.click()');
+    const card = id => '#thumb-' + id;
+    const chip = id => '#cards-category-chips [data-category="' + id + '"]';
+    const mode = id => '#mode-group [data-id="' + id + '"]';
+    const dropQuantity = '#cards-calculation [data-drop-dr]';
+    const settings = '#cards-calculation';
+    const summary = settings + ' summary';
+    const summaryLabel = summary + ' [data-i18n]';
+    const visible = selector => `${element(selector)}?.checkVisibility({ visibilityProperty: true }) === true`;
+    const dropRate = selector => evaluate(send, element(selector + ' .drop-rate') + '.textContent');
+    const state = name => evaluate(send, `new URLSearchParams(location.search).get("${name}")`);
+    const status = () => evaluate(send, element('#cards-calculation-status') + '.textContent');
+    const load = async (query, selected) => {
+        await send('Page.navigate', { url: url + '/cards' + query });
+        await until(() => evaluate(send, `Boolean(${element(selected)})`), 'selected card ' + selected)
+            .catch(error => { throw new Error([error.message, ...send.diagnostics].join('\n')); });
+    };
+
+    await load('?card=boar&mode=hard&stars=2&filter=monsters-mp&tab=drops', card('boar') + '.selected');
+    await until(() => evaluate(send, visible('.cards-desktop')), 'desktop layout');
+    assert.equal(await state('c'), 'bo');
+    assert.equal(await state('m'), 'h');
+    assert.equal(await state('s'), '2');
+    assert.equal(await state('f'), 'mo-mp');
+    assert.equal(await state('t'), 'd');
+    for (const id of ['act1', 'act2', 'act3']) await check(visible(chip(id) + '[aria-pressed=true]'), id + ' legacy mapping');
+    await check(`!${element(card('copper_vein'))}`, 'legacy monster filter excludes mining');
+    await check(`!${element('.thumb-placeholder')}`, 'catalog omits empty slots');
+    const columns = await evaluate(send, `[...document.querySelector('.cards-desktop').children].map(node => {
+        const { left, right, top, height } = node.getBoundingClientRect();
+        return { left, right, top, height };
+    })`);
+    assert.equal(columns.length, 3);
+    assert.ok(columns.every(column => column.top === columns[0].top), 'columns are top-aligned');
+    assert.ok(Math.abs(columns[1].left - columns[0].right - 12) < 1 && Math.abs(columns[2].left - columns[1].right - 12) < 1,
+        'column gaps are 12px');
+    assert.notEqual(columns[0].height, columns[2].height, 'loot panel uses natural height');
+    await check(`${element('.cards-desktop .drop-title')}.nextElementSibling.id === 'mode-group'`, 'difficulty follows loot heading');
+    await check(`!${element(settings)}.open && !(${visible(dropQuantity)})`, 'settings start collapsed');
+    assert.equal(await status(), 'Base drop chances');
+    await check(`(() => {
+        const heading = ${element(summary)};
+        const style = getComputedStyle(heading);
+        return style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+            style.padding === '0px' && style.color === 'rgb(155, 197, 255)' &&
+            heading.querySelector('[aria-hidden="true"]').textContent === String.fromCodePoint(9783) &&
+            getComputedStyle(heading, '::after').transform !== 'none';
+    })()`, 'calculation disclosure matches the template link treatment');
+
+    const hardStats = await evaluate(send, element('#stats') + '.textContent');
+    assert.deepEqual(await evaluate(send, '[...document.querySelectorAll("#stats .stat-lbl")].map(label => label.textContent)'),
+        ['Health', 'Attack']);
+    const hardLoot = await evaluate(send, element('#drop-list') + '.textContent');
+    await click(mode('normal'));
+    assert.equal(await state('m'), 'n');
+    assert.notEqual(await evaluate(send, element('#stats') + '.textContent'), hardStats);
+    assert.notEqual(await evaluate(send, element('#drop-list') + '.textContent'), hardLoot);
+    const collected = await evaluate(send, element('#collected') + '.textContent');
+    await click('#star-sel .star-btn:nth-of-type(2)');
+    assert.equal(await state('s'), '1');
+    assert.notEqual(await evaluate(send, element('#collected') + '.textContent'), collected);
+
+    await click(summary);
+    const baseline = await dropRate('#drop-list .drop-row:nth-child(2)');
+    await change(send, dropQuantity, '50');
+    assert.equal(await status(), 'Personalized calculation');
+    await check(`${visible('#cards-reset-calculation')} &&
+        ${element('#cards-reset-calculation')}.previousElementSibling.id === 'cards-calculation-status' &&
+        !${element(settings + ' #cards-reset-calculation')}`, 'calculation reset appears alongside personalized status');
+    assert.notEqual(await dropRate('#drop-list .drop-row:nth-child(2)'), baseline);
+    await click(summary);
+    await check(`!${element(settings)}.open && ${element(dropQuantity)}.value === '50'`, 'collapse retains calculation');
+    await click(summary);
+    await click('#cards-reset-calculation');
+    assert.equal(await status(), 'Base drop chances');
+    await check(`!(${visible('#cards-reset-calculation')}) && ${visible('#cards-reset-catalog')}`,
+        'calculation reset hides at baseline and catalog reset remains available');
+    assert.equal(await dropRate('#drop-list .drop-row:nth-child(2)'), baseline);
+    await click(summary);
+
+    await click('#cards-reset-catalog');
+    await click(chip('act1'));
+    await click(chip('ore'));
+    assert.equal(await state('f'), 'mp-act1-or');
+    await check(`${element(card('boar'))} && ${element(card('copper_vein'))} && !${element(card('iceboar'))}`, 'OR across selected chips');
+    await change(send, '#browser-search-input', ' COppER ');
+    assert.equal(await evaluate(send, element(chip('ore') + ' .ui-control-count') + '.textContent'), '1');
+    assert.equal(await evaluate(send, element(chip('act1') + ' .ui-control-count') + '.textContent'), '0');
+    assert.equal(await evaluate(send, 'document.querySelectorAll("#browser .thumb-card").length'), 1);
+    await check(visible(card('copper_vein')), 'search intersects category chips');
+    await click(card('copper_vein'));
+    await check(`document.querySelectorAll('#drop-footer .footer-pill').length === 1`, 'mining shows a single experience tile');
+    await check(`${element('#drop-footer .footer-pill')}.getBoundingClientRect().width ===
+        ${element('#drop-footer')}.getBoundingClientRect().width`, 'experience tile fills the footer');
+    await click('#cards-reset-catalog');
+    await check(`${element('#browser-search-input')}.value === '' && !${element('#cards-category-chips [aria-pressed=true]')}`,
+        'catalog reset clears search and chips');
+    await click(card('act_1_hard'));
+    await check(`${element(card('act_1_hard'))}.classList.contains('selected') &&
+        ${visible(mode('normal') + ':disabled')} && ${visible(mode('nightmare') + ':disabled')} &&
+        ${visible(mode('hard') + ':enabled[aria-pressed=true]')}`,
+        'single-difficulty card leaves unavailable difficulties visible and disabled');
+    assert.equal(await state('m'), 'h');
+
+    await click(card('pond_shallows'));
+    const personalizedFish = '#drop-list .fish-personalized-metric';
+    const powerInput = settings + ' [data-fishing-field] input[type=number]';
+    const weightInput = settings + ' [data-fishing-field] input[type=text]';
+    await check(`document.querySelectorAll('#drop-list .fish-section').length === 2 &&
+        ${element('#drop-list .fish-section:last-of-type + .drop-row')} && !(${visible(personalizedFish)})`,
+        'fish sections precede ordinary loot and baseline details are collapsed');
+    const hardPower = await evaluate(send, element('.fish-metrics strong') + '.textContent');
+    await click(mode('normal'));
+    assert.notEqual(await evaluate(send, element('.fish-metrics strong') + '.textContent'), hardPower);
+    await click(summary);
+    await until(() => evaluate(send, visible(personalizedFish)), 'expanded baseline fishing forecast');
+    await check(`${element(powerInput)}.value === '1' && ${element(weightInput)}.value === '0'`, 'existing fishing defaults');
+    const offline = await evaluate(send, element(personalizedFish + ' strong') + '.textContent');
+    await change(send, powerInput, '10000');
+    await change(send, weightInput, '12,5');
+    assert.equal(await status(), 'Personalized calculation');
+    assert.notEqual(await evaluate(send, element(personalizedFish + ' strong') + '.textContent'), offline);
+    await click(summary);
+    await check(visible(personalizedFish), 'personalized fishing forecast remains visible while collapsed');
+    await click(summary);
+    await check(`${element(powerInput)}.value === '10000' && ${element(weightInput)}.value === '12,5'`, 'fishing inputs survive collapse');
+    await click('#cards-reset-calculation');
+    assert.equal(await status(), 'Base drop chances');
+    await check(`${element(powerInput)}.value === '1' && ${element(weightInput)}.value === '0'`, 'fishing reset restores defaults');
+    await check(`${element('#cards-calculation-notes')}.children.length === 2 &&
+        !${element('#drop-list .drop-note')} && ${element(settings + ' .fishing-mechanics-button')}`, 'fishing notes and help live inside settings');
+
+    await evaluate(send, `(() => {
+        const select = document.querySelector('.site-language-desktop');
+        select.value = 'ru';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await until(() => evaluate(send, element('#cards-calculation-status') + ".textContent === 'Базовые шансы выпадения'"),
+        'Russian calculation status');
+    await check(`${element(summaryLabel)}.textContent === 'Настроить расчёт' &&
+        ${element(chip('ore'))}.firstChild.textContent === 'Руда' && ${element(settings)}.open`, 'locale refresh preserves settings state');
+    assert.equal(await evaluate(send, element("#mode-group") + ".getAttribute('aria-label')"), 'Сложность');
+    assert.equal(await evaluate(send, element(".cards-desktop .drop-title") + ".textContent"), 'Таблица добычи');
+    assert.equal(await evaluate(send, element("#cards-category-chips [data-category=trees]") + ".firstChild.textContent"), 'Рубка');
+    assert.equal(await evaluate(send, element(".fish-selection-label") + ".textContent"), 'Шанс выбора');
+    assert.equal(await evaluate(send, element(".fish-metrics > div:first-child > span") + ".textContent"), 'Сила для 100% офлайн (оценка)');
+    assert.equal(await evaluate(send, element(".fish-personalized-metric > span") + ".textContent"), 'Шанс поимки офлайн (оценка)');
+    assert.equal(await evaluate(send, element(".fish-personalized-metric:last-child > span") + ".textContent"), 'Гарантированно до');
+    assert.match(await evaluate(send, element('.fish-personalized-metric:last-child strong') + '.textContent'), / кг$/);
+    await change(send, powerInput, '10000');
+    assert.equal(await status(), 'Персональный расчёт');
+    assert.equal(await state('c'), 'ps');
+    assert.equal(await state('t'), 'd');
+
+    await evaluate(send, `(() => {
+        history.pushState(null, '', '?c=bo&m=nm&s=2&f=act1&t=c');
+        dispatchEvent(new PopStateEvent('popstate'));
+    })()`);
+    await until(() => evaluate(send, `Boolean(${element(card('boar') + '.selected')})`), 'same-page card deep link');
+    assert.equal(await state('s'), '2');
+    assert.equal(await state('m'), 'nm');
+    assert.equal(await state('t'), 'c');
+
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: 1000, height: 480, deviceScaleFactor: 1, mobile: false
+    });
+    await until(() => evaluate(send, 'innerWidth === 1000 && innerHeight === 480'), 'short desktop viewport');
+    await check(`['#browser', '.card-panel', '.drop-panel'].every(selector => {
+        const panel = document.querySelector(selector);
+        return panel.scrollHeight > panel.clientHeight && /auto|scroll/.test(getComputedStyle(panel).overflowY);
+    })`, 'desktop columns scroll independently when their content exceeds the viewport');
+    await check(`document.querySelector('.cards-desktop').getBoundingClientRect().right <= innerWidth`,
+        'desktop layout fits at the existing breakpoint');
+
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: 360, height: 780, deviceScaleFactor: 1, mobile: true
+    });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await load('?f=or-mp&t=b', '#m-thumb-copper_vein.selected');
+    await check(`${visible('.mobile-root')} && !(${visible('.cards-desktop')})`, 'existing mobile layout is retained');
+    await check("document.querySelectorAll('#m-browse-content .m-thumb').length === 2",
+        'legacy mobile bonus filter remains active');
+    assert.equal(await state('t'), 'b');
+    await click('#m-filter-btn');
+    const sheet = '.ui-action-sheet';
+    const sheetReset = sheet + ' .ui-action-sheet-reset';
+    const sheetClose = sheet + ' .ui-overlay-close';
+    const fishingChip = sheet + ' [data-category="fishing"]';
+    await check(`${element(sheet)}.classList.contains('mobile-drawer') &&
+        ${element(sheetReset)}.nextElementSibling === ${element(sheetClose)} &&
+        document.querySelectorAll('${sheet} [data-category]').length === 7`, 'mobile category sheet and header controls');
+    await check(`${element(sheet + ' [data-category="ore"]')}.getAttribute('aria-pressed') === 'true'`,
+        'legacy category URL selects the matching chip');
+    await click(sheetReset);
+    await click(fishingChip);
+    await check("document.querySelectorAll('#m-browse-content .m-thumb').length === 9", 'mobile category results update');
+    const show = sheet + ' .ui-action-sheet-footer button';
+    assert.match(await evaluate(send, element(show) + '.textContent'), /9/);
+    await click(show);
+    await check(`!${element(sheet)}`, 'show cards closes the filter sheet');
+    const searchTrigger = element('.mobile-header-bar .global-search-trigger');
+    const browseSearchEdge = await evaluate(send, searchTrigger + '.getBoundingClientRect().right');
+    await click('#m-thumb-pond_shallows');
+    await click('.m-tab[data-tab="drops"]');
+    const headerLayout = await evaluate(send, `(() => {
+        const menu = document.getElementById('shell-mobile-open').getBoundingClientRect();
+        const modes = document.getElementById('m-mode-group').getBoundingClientRect();
+        const search = ${searchTrigger}.getBoundingClientRect();
+        return {
+            searchEdge: search.right,
+            modeCenter: modes.x + modes.width / 2,
+            availableCenter: (menu.right + search.left) / 2,
+            modeRight: modes.right,
+            searchLeft: search.left
+        };
+    })()`);
+    assert.equal(headerLayout.searchEdge, browseSearchEdge, 'search stays at the same right edge when difficulty appears');
+    assert.ok(Math.abs(headerLayout.modeCenter - headerLayout.availableCenter) < 1, 'difficulty is centered between menu and search');
+    assert.ok(headerLayout.modeRight <= headerLayout.searchLeft, 'difficulty does not overlap search');
+    await check(`${visible('#m-drop-title')} && ${visible('#shell-mobile-inline-actions #m-mode-group')} &&
+        !${element('.m-drops-tab .mode-group')} &&
+        document.querySelectorAll('#m-drop-list .fish-section').length === 2`, 'mobile loot keeps difficulty in the header');
+    await click('#m-calculation-trigger');
+    const mobilePower = sheet + ' [data-fishing-field] input[type=number]';
+    const mobileQuantity = sheet + ' [data-drop-dr]';
+    await check(`${visible(mobileQuantity)} && ${visible(mobilePower)} &&
+        ${element(sheetReset)}.nextElementSibling === ${element(sheetClose)}`,
+        'mobile calculator opens in a sheet with a separate reset button');
+    await change(send, mobilePower, '8000');
+    await change(send, mobileQuantity, '50');
+    await click(sheetClose);
+    await check(`${visible('#m-drop-list .fish-personalized-metric')} &&
+        !(${visible('#m-calculation-controls')})`, 'mobile forecast uses saved settings after closing the sheet');
+    await click('#m-calculation-trigger');
+    assert.equal(await evaluate(send, element(mobilePower) + '.value'), '8000');
+    assert.equal(await evaluate(send, element(mobileQuantity) + '.value'), '50');
+    await click(sheetReset);
+    assert.equal(await evaluate(send, element(mobilePower) + '.value'), '1');
+    assert.equal(await evaluate(send, element(mobileQuantity) + '.value'), '0');
+    await click(sheetClose);
+    await check(`!(${visible('#m-drop-list .fish-personalized-metric')})`, 'calculator reset restores baseline');
+});
+
+test('desktop Cards thumbnails preserve original artwork framing and captions', { timeout: 50000 }, async t => {
+    const { server, url } = await startServer();
+    t.after(() => server.close());
+    const send = await startBrowser(t);
+    await send('Page.enable');
+
+    const data = JSON.parse(await readFile(new URL('../../cards/cards.json', import.meta.url), 'utf8'));
+    const cards = data.categories.flatMap(group => group.cards.filter(card => !card.placeholder));
+    const spriteSizes = Object.fromEntries(cards.map(card => {
+        const path = new URL(card.image_thumb ?? card.image_card, 'https://cards.test/cards/');
+        const asset = atlasSourcePathToImageAsset(atlasManifest, path.pathname);
+        return [card.id, [asset?.width ?? 0, asset?.height ?? 0, card.thumb_x ?? 50]];
+    }));
+    const expectedIds = cards.map(card => card.id);
+    const setViewport = async width => {
+        await send('Emulation.setDeviceMetricsOverride', {
+            width, height: 800, deviceScaleFactor: 1, mobile: false
+        });
+        await until(() => evaluate(send, 'innerWidth === ' + width), 'desktop viewport ' + width);
+    };
+
+    await setViewport(1440);
+    await send('Page.navigate', { url: url + '/cards?c=bo' });
+    await until(() => evaluate(send, `document.querySelector('.cards-layout-desktop #browser')?.checkVisibility() &&
+        document.querySelectorAll('#browser .thumb-card').length === ${cards.length}`), 'complete desktop catalog');
+
+    for (const locale of ['en', 'ru']) {
+        await evaluate(send, `(() => {
+            const select = document.querySelector('.site-language-desktop');
+            select.value = "${locale}";
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        })()`);
+        await until(() => evaluate(send, `document.documentElement.lang === "${locale}" &&
+            document.querySelectorAll('#browser .thumb-card').length === ${cards.length}`), 'localized catalog ' + locale);
+        for (const width of [1440, 1280, 1000]) {
+            await setViewport(width);
+            const layout = await evaluate(send, `(() => {
+                const catalog = document.querySelector('#browser');
+                const dimensions = node => {
+                    const { width, height } = node.getBoundingClientRect();
+                    return [Math.round(width), Math.round(height)];
+                };
+                const expected = ${encodeProtocol(spriteSizes)};
+                const tiles = [...catalog.querySelectorAll('.thumb-card')];
+                const issues = [];
+                for (const tile of tiles) {
+                    const id = tile.id.slice(6);
+                    const sprite = tile.querySelector(':scope > .thumb-img');
+                    const name = tile.querySelector('.thumb-name-lbl');
+                    const rect = name.getBoundingClientRect();
+                    const nameStyle = getComputedStyle(name);
+                    if (!name.textContent.trim() || nameStyle.position !== 'absolute' ||
+                        nameStyle.bottom !== '0px' || nameStyle.backgroundColor !== 'rgba(10, 8, 28, 0.78)' ||
+                        nameStyle.fontSize !== '15px') {
+                        issues.push([id, 'original caption styling']);
+                    }
+                    if (!sprite) {
+                        issues.push([id, 'missing sprite']);
+                        continue;
+                    }
+                    const style = getComputedStyle(sprite);
+                    const artRect = sprite.getBoundingClientRect();
+                    const tileRect = tile.getBoundingClientRect();
+                    if (Math.abs(tileRect.height - tileRect.width * 1.5) > 0.1 ||
+                        Math.abs(artRect.width - tileRect.width + 6) > 0.1 ||
+                        Math.abs(artRect.height - tileRect.height + 6) > 0.1 ||
+                        Math.abs(rect.bottom - artRect.bottom) > 0.1 ||
+                        style.objectFit !== 'cover' || style.imageRendering !== 'pixelated') {
+                        issues.push([id, 'sprite fit']);
+                    }
+                    const [width, height, focusX] = expected[id];
+                    if (width) {
+                        const box = sprite.viewBox.baseVal;
+                        const matrix = sprite.getScreenCTM();
+                        const clip = sprite.querySelector('clipPath rect');
+                        const cropWidth = Math.min(width, height * 2 / 3);
+                        const cropHeight = Math.min(height, width * 1.5);
+                        if (Math.abs(box.width - cropWidth) > 1 || Math.abs(box.height - cropHeight) > 1 ||
+                            Number(clip.getAttribute('width')) !== box.width ||
+                            Number(clip.getAttribute('height')) !== box.height ||
+                            sprite.getAttribute('preserveAspectRatio') !== 'xMidYMid slice' ||
+                            Math.abs(matrix.a - matrix.d) > 0.001 ||
+                            box.width * matrix.a < artRect.width - 0.1 || box.height * matrix.d < artRect.height - 0.1) {
+                            issues.push([id, 'atlas artwork leaves a gap or stretches']);
+                        }
+                    } else if (sprite.tagName !== 'IMG' || sprite.naturalWidth === 0 ||
+                        style.objectPosition !== focusX + '% 50%') {
+                        issues.push([id, 'fallback image unavailable or misaligned']);
+                    }
+                }
+                const sizes = selector => [...new Set(tiles.map(tile => dimensions(selector ? tile.querySelector(selector) : tile).join()))];
+                const selected = catalog.querySelector('.thumb-card.selected');
+                return {
+                    ids: tiles.map(tile => tile.id.slice(6)),
+                    columns: [...catalog.querySelectorAll('.thumb-grid')].map(grid =>
+                        getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+                    fullWidth: [...catalog.querySelectorAll('.thumb-grid')].every(grid =>
+                        Math.abs(grid.getBoundingClientRect().width - catalog.clientWidth + 8) < 1),
+                    cardSizes: sizes(),
+                    imageSizes: sizes('.thumb-img'),
+                    selected: selected?.id,
+                    highlighted: selected && getComputedStyle(selected).boxShadow !== 'none',
+                    bordersPreserved: tiles.every(tile => tile.className.includes('cards-thumb-border-') &&
+                        getComputedStyle(tile).borderTopWidth === '3px'),
+                    issues
+                };
+            })()`);
+            const context = locale + ' at ' + width;
+            assert.deepEqual(layout.ids, expectedIds, context);
+            assert.equal(layout.columns.length, data.categories.length, context);
+            assert.ok(layout.fullWidth, context);
+            assert.ok(layout.columns.every(count => count > 0), context);
+            for (const sizes of [layout.cardSizes, layout.imageSizes]) assert.equal(sizes.length, 1, context);
+            assert.deepEqual(layout.issues, [], context);
+            assert.equal(layout.selected, 'thumb-boar', context);
+            assert.ok(layout.highlighted && layout.bordersPreserved, context);
+        }
     }
 });

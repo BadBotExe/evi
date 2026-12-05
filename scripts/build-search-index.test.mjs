@@ -46,8 +46,12 @@ test('localized records preserve source artwork, location aliases, and Smithing 
     assert.deepEqual(aboutGame.slice(2, 5),
         ['What is Evitania Online?', 'Что такое Evitania Online?', '/#ag']);
     assert.match(aboutGame[5], /^\/shell\/images\/mechanics\/evitania-online\.png\?v=[0-9a-f]{10}$/);
-    assert.deepEqual(find('item', 'upgrade_flask').slice(2, 6),
-        ['Upgrade Flask', 'Флакон улучшения', '/items?i=ufl', '/items/images/usables/upgrade_flask.png']);
+    const flask = find('item', 'upgrade_flask');
+    assert.deepEqual(flask.slice(2, 5), ['Upgrade Flask', 'Флакон улучшения', '/items?i=ufl']);
+    const items = JSON.parse(readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'));
+    const flaskArtwork = items.find(item => item.id === 'upgrade_flask').icon;
+    assert.equal(new URL(flask[5], 'https://test.invalid').pathname, '/items/images/usables/upgrade_flask.png');
+    assert.equal(flask[5], '/items/' + flaskArtwork);
     assert.deepEqual(find('guide', 'fishing').slice(2, 5), ['Fishing', 'Рыбалка', '/#fi']);
     assert.deepEqual(find('tool', 'camp').slice(2, 5), ['Camp Calculator', 'Калькулятор лагеря', '/tools?x=c']);
 

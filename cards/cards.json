@@ -44,7 +44,6 @@
   "statDefs": [
     { "key": "hp",   "label": "Health",     "icon": "images/heart.png?v=8dee9f3b6e" },
     { "key": "atk",  "label": "Attack",     "icon": "images/sword.png?v=ea8722bc73" },
-    { "key": "arm",  "label": "Armor",      "icon": "images/shield.png?v=14d69f507f", "wide": true },
     { "key": "dur",  "label": "Durability", "icon": "images/durability.png?v=9675b5878b", "wide": true },
     { "key": "tier", "label": "Tier",       "icon": "images/tier.png?v=a3a5ba5261", "wide": true }
   ],
@@ -54,14 +53,14 @@
       "label": "Act 1",
       "modes": {
         "hard": {
-          "stats": { "hp": "3M", "atk": "1.4K", "arm": "0" },
+          "stats": { "hp": "3M", "atk": "1.4K" },
           "footer": [
             { "item": "gold", "value": "28"   },
             { "item": "exp",  "value": "990K" }
           ]
         },
         "nightmare": {
-          "stats": { "hp": "300M", "atk": "4.1K", "arm": "0" },
+          "stats": { "hp": "300M", "atk": "4.1K" },
           "footer": [
             { "item": "gold", "value": "39"  },
             { "item": "exp",  "value": "99M" }
@@ -78,7 +77,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "3", "atk": "0", "arm": "0" },
+              "stats": { "hp": "3", "atk": "0" },
               "drops": [
                 { "item": "boar_meat", "baseRate": 0.25 },
                 { "item": "boar_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -122,7 +121,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "6", "atk": "1", "arm": "0" },
+              "stats": { "hp": "6", "atk": "1" },
               "drops": [
                 { "item": "honeycomb", "baseRate": 0.25 },
                 { "item": "wasp_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -165,7 +164,7 @@
           "image_thumb": "images/pebble.png?v=d5d0f7eb15",
           "modes": {
             "normal": {
-              "stats": { "hp": "21", "atk": "1", "arm": "0" },
+              "stats": { "hp": "21", "atk": "1" },
               "drops": [
                 { "item": "stoney_mcstoneface", "baseRate": 0.25 },
                 { "item": "solid_fuel", "baseRate": 0.0002, "affectedByDr": true },
@@ -211,7 +210,7 @@
           "image_thumb": "images/stump.png?v=81a73924f2",
           "modes": {
             "normal": {
-              "stats": { "hp": "40", "atk": "10", "arm": "0" },
+              "stats": { "hp": "40", "atk": "10" },
               "drops": [
                 { "item": "leaf", "baseRate": 0.25 },
                 { "item": "stump_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -255,7 +254,7 @@
           "thumb_x": 50,
           "modes": {
             "normal": {
-              "stats": { "hp": "80", "atk": "13", "arm": "0" },
+              "stats": { "hp": "80", "atk": "13" },
               "drops": [
                 { "item": "mini_plants", "baseRate": 0.25 },
                 { "item": "plant_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -299,7 +298,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "480", "atk": "25", "arm": "0" },
+              "stats": { "hp": "480", "atk": "25" },
               "drops": [
                 { "item": "wolf_fang", "baseRate": 0.25 },
                 { "item": "blue_essence", "baseRate": 0.005, "affectedByDr": true },
@@ -349,7 +348,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "1000", "atk": "35", "arm": "0" },
+              "stats": { "hp": "1000", "atk": "35" },
               "drops": [
                 { "item": "fruit", "baseRate": 0.25 },
                 { "item": "red_essence", "baseRate": 0.005, "affectedByDr": true },
@@ -398,7 +397,7 @@
           "image_thumb": "images/animated_armor.png?v=2977d5a20a",
           "modes": {
             "normal": {
-              "stats": { "hp": "2000", "atk": "100", "arm": "0" },
+              "stats": { "hp": "2000", "atk": "100" },
               "drops": [
                 { "item": "ectoplasm", "baseRate": 0.25 },
                 { "item": "pink_essence", "baseRate": 0.005, "affectedByDr": true },
@@ -448,7 +447,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "4000", "atk": "140", "arm": "0" },
+              "stats": { "hp": "4000", "atk": "140" },
               "drops": [
                 { "item": "crab_claw", "baseRate": 0.25 },
                 { "item": "black_essence", "baseRate": 0.005, "affectedByDr": true },
@@ -501,7 +500,7 @@
           "thumb_x": 30,
           "modes": {
             "normal": {
-              "stats": { "hp": "7000", "atk": "85", "arm": "0" },
+              "stats": { "hp": "7000", "atk": "85" },
               "drops": [
                 { "item": "bat_dust", "baseRate": 0.25 },
                 { "item": "bat_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -545,7 +544,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "9000", "atk": "95", "arm": "0" },
+              "stats": { "hp": "9000", "atk": "95" },
               "drops": [
                 { "item": "candle", "baseRate": 0.25 },
                 { "item": "kobold_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -589,7 +588,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "12000", "atk": "95", "arm": "0" },
+              "stats": { "hp": "12000", "atk": "95" },
               "drops": [
                 { "item": "weird_page", "baseRate": 0.25 },
                 { "item": "weird_book_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -633,7 +632,7 @@
           "thumb_x": 35,
           "modes": {
             "normal": {
-              "stats": { "hp": "15000", "atk": "105", "arm": "0" },
+              "stats": { "hp": "15000", "atk": "105" },
               "drops": [
                 { "item": "d20_dice", "baseRate": 0.25 },
                 { "item": "slime_cube_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -677,7 +676,7 @@
           "thumb_x": 40,
           "modes": {
             "normal": {
-              "stats": { "hp": "20000", "atk": "115", "arm": "0" },
+              "stats": { "hp": "20000", "atk": "115" },
               "drops": [
                 { "item": "fire_essence", "baseRate": 0.25 },
                 { "item": "fire_elemental_card", "baseRate": 0.0001, "affectedByDr": true },
@@ -720,7 +719,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "2000", "atk": "26", "arm": "0" },
+              "stats": { "hp": "2000", "atk": "26" },
               "drops": [
                 { "item": "deaths_flower", "baseRate": 1.0 },
                 { "item": "boss_amulet", "baseRate": 0.18, "affectedByDr": true },
@@ -734,7 +733,7 @@
               ]
             },
             "hard": {
-              "stats": { "hp": "100000000", "atk": "2000", "arm": "0" },
+              "stats": { "hp": "100000000", "atk": "2000" },
               "drops": [
                 { "item": "deaths_flower", "baseRate": 100.0 },
                 { "item": "grassy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -750,7 +749,7 @@
               ]
             },
             "nightmare": {
-              "stats": { "hp": "1000000000000000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1000000000000000000", "atk": "4500" },
               "drops": [
                 { "item": "deaths_flower", "baseRate": 100.0 },
                 { "item": "grassy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -773,7 +772,7 @@
           "thumb_x": 30,
           "modes": {
             "normal": {
-              "stats": { "hp": "80000", "atk": "175", "arm": "0" },
+              "stats": { "hp": "80000", "atk": "175" },
               "drops": [
                 { "item": "the_crabs_pickaxe", "baseRate": 1.0 },
                 { "item": "solid_fuel", "baseRate": 0.2, "affectedByDr": true },
@@ -786,7 +785,7 @@
               ]
             },
             "hard": {
-              "stats": { "hp": "100000000", "atk": "2000", "arm": "0" },
+              "stats": { "hp": "100000000", "atk": "2000" },
               "drops": [
                 { "item": "the_crabs_pickaxe", "baseRate": 100.0 },
                 { "item": "grassy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -801,7 +800,7 @@
               ]
             },
             "nightmare": {
-              "stats": { "hp": "1000000000000000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1000000000000000000", "atk": "4500" },
               "drops": [
                 { "item": "the_crabs_pickaxe", "baseRate": 100.0 },
                 { "item": "grassy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -824,7 +823,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "400000", "atk": "350", "arm": "0" },
+              "stats": { "hp": "400000", "atk": "350" },
               "drops": [
                 { "item": "dragon_horn", "baseRate": 1.0 },
                 { "item": "dragon_soul", "baseRate": 1.0 },
@@ -840,7 +839,7 @@
               ]
             },
             "hard": {
-              "stats": { "hp": "100000000", "atk": "2000", "arm": "0" },
+              "stats": { "hp": "100000000", "atk": "2000" },
               "drops": [
                 { "item": "dragon_horn", "baseRate": 100.0 },
                 { "item": "grassy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -856,7 +855,7 @@
               ]
             },
             "nightmare": {
-              "stats": { "hp": "1000000000000000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1000000000000000000", "atk": "4500" },
               "drops": [
                 { "item": "dragon_horn", "baseRate": 100.0 },
                 { "item": "grassy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -878,14 +877,14 @@
       "label": "Act 2",
       "modes": {
         "hard": {
-          "stats": { "hp": "25M", "atk": "3K", "arm": "0" },
+          "stats": { "hp": "25M", "atk": "3K" },
           "footer": [
             { "item": "gold", "value": "34" },
             { "item": "exp",  "value": "8.25M" }
           ]
         },
         "nightmare": {
-          "stats": { "hp": "450M", "atk": "5.1K", "arm": "0" },
+          "stats": { "hp": "450M", "atk": "5.1K" },
           "footer": [
             { "item": "gold", "value": "40" },
             { "item": "exp",  "value": "148.5M" }
@@ -902,7 +901,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "40000", "atk": "200", "arm": "0" },
+              "stats": { "hp": "40000", "atk": "200" },
               "drops": [
                 { "item": "icy_needles", "baseRate": 0.25 },
                 { "item": "furry_fur", "baseRate": 0.005, "affectedByDr": true },
@@ -956,7 +955,7 @@
           "thumb_x": 47,
           "modes": {
             "normal": {
-              "stats": { "hp": "80000", "atk": "200", "arm": "0" },
+              "stats": { "hp": "80000", "atk": "200" },
               "drops": [
                 { "item": "helmet_helmet", "baseRate": 0.25 },
                 { "item": "furry_fur", "baseRate": 0.005, "affectedByDr": true },
@@ -1010,7 +1009,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "140000", "atk": "200", "arm": "0" },
+              "stats": { "hp": "140000", "atk": "200" },
               "drops": [
                 { "item": "iceghost_doll", "baseRate": 0.25 },
                 { "item": "norse_essence", "baseRate": 0.0001, "affectedByDr": true },
@@ -1061,7 +1060,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "240000", "atk": "262.851", "arm": "0" },
+              "stats": { "hp": "240000", "atk": "262.851" },
               "drops": [
                 { "item": "distinguished_glasses", "baseRate": 0.25 },
                 { "item": "furry_fur", "baseRate": 0.005, "affectedByDr": true },
@@ -1115,7 +1114,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "320868", "atk": "277.453", "arm": "0" },
+              "stats": { "hp": "320868", "atk": "277.453" },
               "drops": [
                 { "item": "nut", "baseRate": 0.25 },
                 { "item": "norse_essence", "baseRate": 0.0001, "affectedByDr": true },
@@ -1166,7 +1165,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "382574", "atk": "327.103", "arm": "0" },
+              "stats": { "hp": "382574", "atk": "327.103" },
               "drops": [
                 { "item": "pocketwatch", "baseRate": 0.25 },
                 { "item": "norse_essence", "baseRate": 0.0001, "affectedByDr": true },
@@ -1217,7 +1216,7 @@
           "thumb_x": 30,
           "modes": {
             "normal": {
-              "stats": { "hp": "456620", "atk": "365.07", "arm": "0" },
+              "stats": { "hp": "456620", "atk": "365.07" },
               "drops": [
                 { "item": "carrot", "baseRate": 0.25 },
                 { "item": "norse_essence", "baseRate": 0.0001, "affectedByDr": true },
@@ -1268,7 +1267,7 @@
           "thumb_x": 30,
           "modes": {
             "normal": {
-              "stats": { "hp": "567690", "atk": "438.084", "arm": "0" },
+              "stats": { "hp": "567690", "atk": "438.084" },
               "drops": [
                 { "item": "troll_idol", "baseRate": 0.25 },
                 { "item": "norse_essence", "baseRate": 0.0001, "affectedByDr": true },
@@ -1319,7 +1318,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "624459", "atk": "600", "arm": "0" },
+              "stats": { "hp": "624459", "atk": "600" },
               "drops": [
                 { "item": "monocle", "baseRate": 0.25 },
                 { "item": "cryolite_ore", "baseRate": 0.0005000000237487257, "affectedByDr": true },
@@ -1373,7 +1372,7 @@
           "thumb_x": 30,
           "modes": {
             "normal": {
-              "stats": { "hp": "686905", "atk": "800", "arm": "0" },
+              "stats": { "hp": "686905", "atk": "800" },
               "drops": [
                 { "item": "slightly_damaged_glass", "baseRate": 0.25 },
                 { "item": "cryolite_ore", "baseRate": 0.0005000000237487257, "affectedByDr": true },
@@ -1427,7 +1426,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "755595", "atk": "1000", "arm": "0" },
+              "stats": { "hp": "755595", "atk": "1000" },
               "drops": [
                 { "item": "matryoska_doll", "baseRate": 0.25 },
                 { "item": "cryolite_ore", "baseRate": 0.0005, "affectedByDr": true },
@@ -1481,7 +1480,7 @@
           "thumb_x": 60,
           "modes": {
             "normal": {
-              "stats": { "hp": "831155", "atk": "1200", "arm": "0" },
+              "stats": { "hp": "831155", "atk": "1200" },
               "drops": [
                 { "item": "spearhead", "baseRate": 0.25 },
                 { "item": "cryolite_ore", "baseRate": 0.0005000000237487257, "affectedByDr": true },
@@ -1534,7 +1533,7 @@
           "thumb_x": 20,
           "modes": {
             "normal": {
-              "stats": { "hp": "840000", "atk": "700", "arm": "0" },
+              "stats": { "hp": "840000", "atk": "700" },
               "drops": [
                 { "item": "mammoth_bitusk", "baseRate": 1.0 },
                 { "item": "1_hour_hourglass", "baseRate": 0.1, "affectedByDr": true },
@@ -1552,7 +1551,7 @@
               ]
             },
             "hard": {
-              "stats": { "hp": "1250000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1250000000", "atk": "4500" },
               "drops": [
                 { "item": "mammoth_bitusk", "baseRate": 100.0 },
                 { "item": "icy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -1567,7 +1566,7 @@
               ]
             },
             "nightmare": {
-              "stats": { "hp": "1000000000000000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1000000000000000000", "atk": "4500" },
               "drops": [
                 { "item": "mammoth_bitusk", "baseRate": 100.0 },
                 { "item": "icy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -1595,7 +1594,7 @@
           "image_thumb": "images/jotunn.png?v=98af04efb6",
           "modes": {
             "normal": {
-              "stats": { "hp": "4800000", "atk": "900", "arm": "0" },
+              "stats": { "hp": "4800000", "atk": "900" },
               "drops": [
                 { "item": "jotunn_eye", "baseRate": 1.0 },
                 { "item": "1_hour_hourglass", "baseRate": 0.1, "affectedByDr": true },
@@ -1613,7 +1612,7 @@
               ]
             },
             "hard": {
-              "stats": { "hp": "1250000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1250000000", "atk": "4500" },
               "drops": [
                 { "item": "jotunn_eye", "baseRate": 100.0 },
                 { "item": "icy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -1628,7 +1627,7 @@
               ]
             },
             "nightmare": {
-              "stats": { "hp": "1000000000000000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1000000000000000000", "atk": "4500" },
               "drops": [
                 { "item": "jotunn_eye", "baseRate": 100.0 },
                 { "item": "icy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -1657,7 +1656,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "50000000", "atk": "1900", "arm": "0" },
+              "stats": { "hp": "50000000", "atk": "1900" },
               "drops": [
                 { "item": "maevaths_horn", "baseRate": 1.0 },
                 { "item": "1_hour_hourglass", "baseRate": 0.1, "affectedByDr": true },
@@ -1674,7 +1673,7 @@
               ]
             },
             "hard": {
-              "stats": { "hp": "1250000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1250000000", "atk": "4500" },
               "drops": [
                 { "item": "maevaths_horn", "baseRate": 100.0 },
                 { "item": "icy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -1689,7 +1688,7 @@
               ]
             },
             "nightmare": {
-              "stats": { "hp": "1000000000000000000", "atk": "4500", "arm": "0" },
+              "stats": { "hp": "1000000000000000000", "atk": "4500" },
               "drops": [
                 { "item": "maevaths_horn", "baseRate": 100.0 },
                 { "item": "icy_enhance_stone_1", "baseRate": 0.5, "affectedByDr": true },
@@ -1723,7 +1722,7 @@
           "image_thumb": "images/sun_boy.png?v=947c73e6f6",
           "modes": {
             "normal": {
-              "stats": { "hp": "1500000", "atk": "1500", "arm": "0" },
+              "stats": { "hp": "1500000", "atk": "1500" },
               "drops": [
                 { "item": "sun_essence", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1748,7 +1747,7 @@
           "image_thumb": "images/dung_beetle.png?v=949b648313",
           "modes": {
             "normal": {
-              "stats": { "hp": "2500000", "atk": "1700", "arm": "0" },
+              "stats": { "hp": "2500000", "atk": "1700" },
               "drops": [
                 { "item": "poop_ball", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1773,7 +1772,7 @@
           "image_thumb": "images/cactus_mommy.png?v=62d5f7c385",
           "modes": {
             "normal": {
-              "stats": { "hp": "4500000", "atk": "1900", "arm": "0" },
+              "stats": { "hp": "4500000", "atk": "1900" },
               "drops": [
                 { "item": "cactus", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1799,7 +1798,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "8000000", "atk": "2100", "arm": "0" },
+              "stats": { "hp": "8000000", "atk": "2100" },
               "drops": [
                 { "item": "kangaroo_boomerang", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1824,7 +1823,7 @@
           "image_thumb": "images/fez.png?v=d37a74b455",
           "modes": {
             "normal": {
-              "stats": { "hp": "11500000", "atk": "2500", "arm": "0" },
+              "stats": { "hp": "11500000", "atk": "2500" },
               "drops": [
                 { "item": "fez_fez", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1850,7 +1849,7 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
-              "stats": { "hp": "15800000", "atk": "2700", "arm": "0" },
+              "stats": { "hp": "15800000", "atk": "2700" },
               "drops": [
                 { "item": "serpent_feather", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1876,7 +1875,7 @@
           "thumb_x": 20,
           "modes": {
             "normal": {
-              "stats": { "hp": "22300000", "atk": "2900", "arm": "0" },
+              "stats": { "hp": "22300000", "atk": "2900" },
               "drops": [
                 { "item": "bandiff_star", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1902,7 +1901,7 @@
           "thumb_x": 40,
           "modes": {
             "normal": {
-              "stats": { "hp": "31500000", "atk": "3100", "arm": "0" },
+              "stats": { "hp": "31500000", "atk": "3100" },
               "drops": [
                 { "item": "beetleman_sting", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1928,7 +1927,7 @@
           "thumb_x": 40,
           "modes": {
             "normal": {
-              "stats": { "hp": "44300000", "atk": "3100", "arm": "0" },
+              "stats": { "hp": "44300000", "atk": "3100" },
               "drops": [
                 { "item": "bow_tie", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1954,7 +1953,7 @@
           "thumb_x": 80,
           "modes": {
             "normal": {
-              "stats": { "hp": "62500000", "atk": "3300", "arm": "0" },
+              "stats": { "hp": "62500000", "atk": "3300" },
               "drops": [
                 { "item": "mummy_wraps", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -1980,7 +1979,7 @@
           "thumb_x": 20,
           "modes": {
             "normal": {
-              "stats": { "hp": "88200000", "atk": "3500", "arm": "0" },
+              "stats": { "hp": "88200000", "atk": "3500" },
               "drops": [
                 { "item": "djinn_lamp", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -2006,7 +2005,7 @@
           "thumb_x": 45,
           "modes": {
             "normal": {
-              "stats": { "hp": "124650000", "atk": "3700", "arm": "0" },
+              "stats": { "hp": "124650000", "atk": "3700" },
               "drops": [
                 { "item": "horus_idle", "baseRate": 0.25 },
                 { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
@@ -2031,7 +2030,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "400000000", "atk": "5000", "arm": "0" },
+              "stats": { "hp": "400000000", "atk": "5000" },
               "drops": [
                 { "item": "gate_building_blocks", "baseRate": 1.0 },
                 { "item": "1_hour_hourglass", "baseRate": 0.1, "affectedByDr": true },
@@ -2055,7 +2054,7 @@
           "thumb_x": 10,
           "modes": {
             "normal": {
-              "stats": { "hp": "3.15B", "atk": "5K", "arm": "0" },
+              "stats": { "hp": "3.15B", "atk": "5K" },
               "drops": [
                 { "item": "prism_beacon", "baseRate": 1.0 },
                 { "item": "choissiadyr_card", "baseRate": 0.5, "affectedByDr": true },

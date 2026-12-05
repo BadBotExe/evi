@@ -3,8 +3,19 @@ import { gameTerm, t } from '../../i18n/locale.js?v=186ead3281';
 import { formatDropRate } from './dropRates.js?v=09ac9ebc88';
 import { fishingDropRows, fishingLandChance, guaranteedFishingWeight, minimumFishingPower } from './fishingOdds.js?v=ccc30c26e7';
 
-let fishingPower = 1;
-let weightBonusPercent = 0;
+const BASE_FISHING_POWER = 1;
+const BASE_WEIGHT_BONUS = 0;
+let fishingPower = BASE_FISHING_POWER;
+let weightBonusPercent = BASE_WEIGHT_BONUS;
+
+export function hasPersonalizedFishing() {
+    return fishingPower !== BASE_FISHING_POWER || weightBonusPercent !== BASE_WEIGHT_BONUS;
+}
+
+export function resetFishingCalculation() {
+    fishingPower = BASE_FISHING_POWER;
+    weightBonusPercent = BASE_WEIGHT_BONUS;
+}
 let fishingFieldId = 0;
 const percent = chance => `${Number((chance * 100).toFixed(6))}%`;
 
@@ -25,7 +36,42 @@ function createFishingField(labelText, value, type) {
     return { wrapper, input, label };
 }
 
-export function appendFishingDrops(root, controls, fishing, pond, cardItem, drops, mode, dr, appendDropRows) {
+function appendFishMetric(container, label, value, personalized = false) {
+    const row = document.createElement('div');
+    if (personalized) row.className = 'fish-personalized-metric';
+    const name = document.createElement('span');
+    const metric = document.createElement('strong');
+    name.textContent = t(label);
+    metric.textContent = value;
+    row.append(name, metric);
+    container.append(row);
+}
+
+function appendFishingRows(list, rows, settings, weightMultiplier, appendDropRows) {
+    const fishRows = rows.filter(row => row.fishKg != null);
+    const sureKg = guaranteedFishingWeight(settings, fishingPower);
+    for (const row of fishRows) {
+        const section = document.createElement('section');
+        section.className = 'fish-section';
+        appendDropRows(section, [{ ...row, rate: formatDropRate(row.rollChance) }], {
+            rateLabel: t('cards.fishSelectionChance')
+        });
+        const metrics = document.createElement('div');
+        metrics.className = 'fish-metrics';
+        appendFishMetric(metrics, 'cards.fishPowerEstimate',
+            minimumFishingPower(settings, row.fishKg, weightMultiplier, weightBonusPercent));
+        appendFishMetric(metrics, 'cards.fishOfflineEstimate',
+            percent(fishingLandChance(settings, row.fishKg, fishingPower, weightMultiplier, weightBonusPercent)), true);
+        appendFishMetric(metrics, 'cards.fishGuaranteedWeight', t('cards.fishWeightKg', { kg: sureKg }), true);
+        section.append(metrics);
+        list.append(section);
+    }
+    appendDropRows(list, rows.filter(row => row.fishKg == null)
+        .map(row => ({ ...row, rate: formatDropRate(row.rollChance) })));
+}
+
+export function appendFishingDrops(root, controls, fishing, pond, cardItem, drops, mode, dr, appendDropRows,
+    { notes, inlineFishingHelp, onCalculationChange }) {
     const { settings, weightByDifficulty } = fishing;
     const weightMultiplier = weightByDifficulty[mode] ?? 1;
     const rows = fishingDropRows(settings, pond, cardItem, drops, dr);
@@ -37,23 +83,25 @@ export function appendFishingDrops(root, controls, fishing, pond, cardItem, drop
     bonus.input.inputMode = 'decimal';
     bonus.input.pattern = '[0-9]*[.,]?[0-9]+|[0-9]+[.,]';
 
-    const heading = document.createElement('div');
-    heading.className = 'fishing-weight-heading';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'fishing-mechanics-button';
-    button.textContent = 'i';
-    const title = t('cards.fishingMechanicsTitle');
-    button.setAttribute('aria-label', title);
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', () => toggleShellTextPopover(button, {
-        title,
-        text: t('cards.fishingMechanics'),
-        closeLabel: t('catalog.close')
-    }));
-    bonus.label.before(heading);
-    heading.append(bonus.label, button);
+    if (!inlineFishingHelp) {
+        const heading = document.createElement('div');
+        heading.className = 'fishing-weight-heading';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'fishing-mechanics-button';
+        button.textContent = 'i';
+        const title = t('cards.fishingMechanicsTitle');
+        button.setAttribute('aria-label', title);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', () => toggleShellTextPopover(button, {
+            title,
+            text: t('cards.fishingMechanics'),
+            closeLabel: t('catalog.close')
+        }));
+        bonus.label.before(heading);
+        heading.append(bonus.label, button);
+    }
 
     const note = document.createElement('small');
     note.className = 'drop-note';
@@ -61,18 +109,9 @@ export function appendFishingDrops(root, controls, fishing, pond, cardItem, drop
     const list = document.createElement('div');
     list.className = 'drop-list fishing-drop-rows';
     function updateOdds() {
-        const sureKg = guaranteedFishingWeight(settings, fishingPower);
         list.replaceChildren();
-        appendDropRows(list, rows.map(row => ({
-            ...row,
-            rate: row.fishKg == null
-                ? `${formatDropRate(row.rollChance)}`
-                : `${formatDropRate(row.rollChance)}\n${t('cards.fishingOdds', {
-                    chance: percent(fishingLandChance(settings, row.fishKg, fishingPower, weightMultiplier, weightBonusPercent)),
-                    kg: sureKg,
-                    power: minimumFishingPower(settings, row.fishKg, weightMultiplier, weightBonusPercent)
-                })}`
-        })));
+        appendFishingRows(list, rows, settings, weightMultiplier, appendDropRows);
+        onCalculationChange();
     }
 
     power.input.addEventListener('input', () => {
@@ -91,6 +130,19 @@ export function appendFishingDrops(root, controls, fishing, pond, cardItem, drop
     const xpNote = document.createElement('small');
     xpNote.className = 'drop-note';
     xpNote.textContent = t('cards.fishingXp');
-    root.append(note, list, xpNote);
+    notes.append(note);
+    if (inlineFishingHelp) {
+        const help = document.createElement('details');
+        help.className = 'ui-disclosure ui-disclosure-plain';
+        const summary = document.createElement('summary');
+        summary.textContent = t('cards.fishingMechanicsTitle');
+        const text = document.createElement('small');
+        text.className = 'drop-note';
+        text.textContent = t('cards.fishingMechanics');
+        help.append(summary, text);
+        notes.append(help);
+    }
+    notes.append(xpNote);
+    root.append(list);
     updateOdds();
 }

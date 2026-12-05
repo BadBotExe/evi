@@ -8,6 +8,7 @@ import {
     buildDesktopBrowserSections,
     buildMobileBrowserSections,
     cardMatchesBrowserFilters,
+    countDesktopCardCategories,
     matchesCardSearchQuery,
     normalizeCardSearchQuery
 } from './browserModel.js';
@@ -44,8 +45,8 @@ const desktopDefault = buildDesktopBrowserSections(categories, {
     selectedId: 'alpha'
 });
 assert.equal(desktopDefault.sections.length, 2);
-assert.deepEqual(desktopDefault.sections[0].entries.map(entry => entry.kind), ['placeholder', 'card', 'card']);
-assert.equal(desktopDefault.sections[0].entries[1].isSelected, true);
+assert.deepEqual(desktopDefault.sections[0].entries.map(entry => entry.kind), ['card', 'card']);
+assert.equal(desktopDefault.sections[0].entries[0].isSelected, true);
 assert.equal(desktopDefault.showEmptyMessage, false);
 
 const desktopFiltered = buildDesktopBrowserSections(categories, {
@@ -53,8 +54,8 @@ const desktopFiltered = buildDesktopBrowserSections(categories, {
     query: '',
     selectedId: null
 });
-assert.deepEqual(desktopFiltered.sections.map(section => section.label), ['Forest']);
-assert.deepEqual(desktopFiltered.sections[0].entries.map(entry => entry.card.id), ['alpha']);
+assert.deepEqual(desktopFiltered.sections.map(section => section.label), ['Forest', 'Desert']);
+assert.deepEqual(desktopFiltered.sections[0].entries.map(entry => entry.card.id), ['alpha', 'beta']);
 
 const mobileSearch = buildMobileBrowserSections(categories, {
     activeFilters: new Set(),
@@ -94,8 +95,27 @@ test('card category filters use catalog sources and combine with bonus filters',
         assert.ok(monsters.includes('boar') && monsters.includes('the_crab'));
         assert.ok(monsters.every(id => !expectedOre.includes(id)));
         assert.deepEqual(ids('?f=monsters-ore').sort(), [...monsters, ...expectedOre].sort());
-        assert.deepEqual(ids('?f=ore-mp'), ['copper_vein', 'thorium_vein']);
+        assert.deepEqual(ids('?f=ore-mp'), buildSections === buildDesktopBrowserSections
+            ? expectedOre
+            : ['copper_vein', 'thorium_vein']);
     }
+    const desktop = (search, query = '') => buildDesktopBrowserSections(data.categories, {
+        ...stateFor(search), query
+    });
+    assert.deepEqual(desktop('?f=act2-act1', 'boar').sections.flatMap(section =>
+        section.entries.map(entry => entry.card.id)), ['boar', 'iceboar']);
+    assert.deepEqual(desktop('?f=act2-ore', 'copper').sections.flatMap(section =>
+        section.entries.map(entry => entry.card.id)), ['copper_vein']);
+    assert.equal(desktop('?f=act1', 'copper').showEmptyMessage, true);
+    assert.deepEqual(Object.fromEntries(countDesktopCardCategories(data.categories, 'copper')), {
+        act1: 0, act2: 0, act3: 0, ore: 1, trees: 0, fishing: 0, modes: 0
+    });
+    const categoryCounts = countDesktopCardCategories(data.categories, '');
+    assert.equal(categoryCounts.get('ore'), expectedOre.length);
+    assert.equal(categoryCounts.get('modes'),
+        data.categories.find(group => group.id === 'modes').cards.filter(card => !card.placeholder).length);
+    assert.deepEqual(desktop('?f=tr').sections.map(section => section.label), ['Resources']);
+    assert.deepEqual(desktop('?f=modes').sections.map(section => section.label), ['Modes']);
     assert.equal(cardMatchesBrowserFilters({ id: 'unrelated_vein' }, new Set(['ore']), ''), false);
     assert.equal(cardMatchesBrowserFilters({ id: 'unnamed_deposit', sourceMechanics: ['vein'] },
         new Set(['ore']), ''), true);

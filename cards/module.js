@@ -1,12 +1,11 @@
-import { closeShellTextPopover } from '../shell/layout/shellLayout.js?v=475e777a4a';
+import { closeShellTextPopover, openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
 import { createLocalizedCardsData } from './app/localizedCardsData.js?v=842d56e0d0';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=186ead3281';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=09ac9ebc88';
-import { appendFishingDrops } from './app/fishingDrops.js?v=506d04d240';
+import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=506d04d240';
 import {
     buildCardIndex,
     buildFooterItems,
-    countCardsForBonus,
     findFirstCardForMode,
     resolveActiveModeId,
     resolveCardField,
@@ -27,6 +26,10 @@ import {
     buildMobileBrowserSections,
     cardFilterCategories,
     cardMatchesBrowserFilters,
+    cardMatchesDesktopCategories,
+    countDesktopCardCategories,
+    desktopCardCategories,
+    desktopCategorySelection,
     normalizeCardSearchQuery
 } from './app/browserModel.js?v=a2a719d391';
 import {
@@ -36,39 +39,27 @@ import {
 } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 
-const TEMPLATE = `
-    <div class="global-bar">
-        <div class="global-bar-left"></div>
-        <div class="global-bar-center">
-            <div class="mode-group" id="mode-group"></div>
-        </div>
-        <div class="global-bar-right">
-            <div class="filter-wrap" id="filter-wrap">
-                <button class="filter-trigger" id="filter-trigger">
-                    <div class="filter-trigger-left">
-                        <span data-i18n="cards.filter">Filters</span>
-                        <span class="filter-count-badge" id="filter-count-badge"></span>
-                    </div>
-                    <div class="filter-trigger-right">
-                        <span class="filter-clear-x" id="filter-clear-x" title="Clear filter" data-i18n-title="cards.clearFilter">&times;</span>
-                        <span class="filter-chevron">&#x25BC;</span>
-                    </div>
-                </button>
-            </div>
-        </div>
-    </div>
+const DROP_QUANTITY_FIELD = `<label class="ui-field">
+    <span class="ui-field-label" data-i18n="stat:drop_quantity">Drop Quantity</span>
+    <input class="ui-input ui-number-input ui-input-full" data-drop-dr type="number" min="0" step="any" value="0">
+</label>`;
 
-    <div class="app">
-        <div class="drop-panel">
-            <div class="drop-title" data-i18n="cardsUi:dropTable">Drop Table</div>
-            <div class="drop-input-controls">
-                <label class="drop-input-field">
-                    <span data-i18n="stat:drop_quantity">Drop Quantity</span>
-                    <input class="browser-search-input" data-drop-dr type="number" min="0" step="any" value="0">
-                </label>
-            </div>
-            <div class="drop-list" id="drop-list"></div>
-            <div class="drop-footer" id="drop-footer"></div>
+const TEMPLATE = `
+    <div class="app cards-desktop">
+        <div class="cards-catalog-column">
+            <section class="cards-catalog-controls ui-surface-panel ui-surface-radius-sm ui-surface-pad-md">
+                <input id="browser-search-input" class="ui-input ui-input-surface ui-input-filled ui-input-full"
+                    type="search" aria-label="Search cards" data-i18n-aria-label="cards.search"
+                    placeholder="Search cards" data-i18n-placeholder="cards.search" autocomplete="off" spellcheck="false">
+                <div id="cards-category-chips" class="cards-category-toolbar" role="group"
+                    aria-label="Categories" data-i18n-aria-label="cards.filterCategories">
+                    <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="cards-reset-catalog"
+                        data-i18n-aria-label="cards.resetCatalog" data-i18n="catalog.reset">Reset</button>
+                </div>
+            </section>
+            <section class="browser-panel" aria-label="Cards" data-i18n-aria-label="cards.browse">
+                <div id="browser"></div>
+            </section>
         </div>
 
         <div class="card-panel">
@@ -91,10 +82,6 @@ const TEMPLATE = `
                     <div class="stat-box">
                         <div class="stat-swatch stat-swatch-attack"></div>
                         <div><span class="stat-val">-</span><span class="stat-lbl" data-i18n="cardStat:atk">Attack</span></div>
-                    </div>
-                    <div class="stat-box wide">
-                        <div class="stat-swatch stat-swatch-armor"></div>
-                        <div><span class="stat-val">-</span><span class="stat-lbl" data-i18n="cardStat:arm">Armor</span></div>
                     </div>
                 </div>
                 <div class="bonus-area">
@@ -119,27 +106,29 @@ const TEMPLATE = `
             </div>
         </div>
 
-        <div class="browser-panel">
-            <div class="browser-search-wrap">
-                <input
-                    class="browser-search-input"
-                    id="browser-search-input"
-                    type="search"
-                    placeholder="Search cards&mldr;" data-i18n-placeholder="cards.search"
-                    autocomplete="off"
-                    spellcheck="false"
-                >
+        <section class="drop-panel cards-loot">
+            <h2 class="drop-title" data-i18n="cards.lootTable">Loot Table</h2>
+            <div class="mode-group" id="mode-group" role="group"
+                aria-label="Difficulty" data-i18n-aria-label="cards.difficulty"></div>
+            <details class="ui-disclosure ui-disclosure-plain" id="cards-calculation">
+                <summary>
+                    <span><span aria-hidden="true">&#9783;</span> <span data-i18n="cards.configureCalculation">Configure calculation</span></span>
+                </summary>
+                <div class="cards-calculation-body cards-calculation-fields ui-surface-row ui-surface-pad-sm">
+                    <div class="drop-input-controls" id="cards-calculation-controls">
+                        ${DROP_QUANTITY_FIELD}
+                    </div>
+                    <div class="cards-calculation-notes" id="cards-calculation-notes"></div>
+                </div>
+            </details>
+            <div class="cards-calculation-status-row" id="cards-calculation-status-row" hidden>
+                <p class="cards-calculation-status" id="cards-calculation-status" role="status"></p>
+                <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="cards-reset-calculation"
+                    data-i18n-aria-label="cards.resetCalculation" data-i18n="catalog.reset" hidden>Reset</button>
             </div>
-            <div id="browser"></div>
-        </div>
-    </div>
-
-    <div class="filter-dropdown" id="filter-dropdown">
-        <div class="filter-actions">
-            <button class="filter-action-btn" id="filter-select-all" data-i18n="cards.selectAll">Select all</button>
-            <button class="filter-action-btn" id="filter-clear" data-i18n="cards.clear">Clear</button>
-        </div>
-        <div class="filter-options-scroll" id="filter-options"></div>
+            <div class="drop-list ui-surface-row ui-surface-radius-sm" id="drop-list"></div>
+            <div class="drop-footer" id="drop-footer"></div>
+        </section>
     </div>
 
     <div class="mobile-root">
@@ -152,22 +141,29 @@ const TEMPLATE = `
                 </div>
             </div>
 
-            <div class="m-panel m-drops-tab" data-panel="drops">
-                <div class="drop-panel-title" id="m-drop-title" data-i18n="cardsUi:dropTable">Drop Table</div>
-                <div class="drop-input-controls">
-                    <label class="drop-input-field">
-                        <span data-i18n="stat:drop_quantity">Drop Quantity</span>
-                        <input class="browser-search-input" data-drop-dr type="number" min="0" step="any" value="0">
-                    </label>
+            <div class="m-panel m-drops-tab cards-loot" data-panel="drops">
+                <h2 class="drop-panel-title ui-surface-panel ui-surface-bordered ui-surface-radius-sm" id="m-drop-title" hidden></h2>
+                <button type="button" class="ui-button-text ui-contextual-link" id="m-calculation-trigger"
+                    data-contextual-link="plain" aria-haspopup="dialog" aria-expanded="false" hidden>
+                    <span aria-hidden="true">&#9783;</span> <span data-i18n="cards.configureCalculation">Configure calculation</span>
+                </button>
+                <div class="cards-calculation-status-row" id="m-calculation-status-row" hidden>
+                    <p class="cards-calculation-status" id="m-calculation-status" role="status"></p>
                 </div>
-                <div class="drop-list" id="m-drop-list"></div>
+                <div class="drop-list ui-surface-row ui-surface-radius-sm" id="m-drop-list"></div>
                 <div class="drop-footer" id="m-drop-footer"></div>
+                <div id="m-calculation-storage" hidden>
+                    <div class="cards-calculation-fields" id="m-calculation-content">
+                        <div class="drop-input-controls" id="m-calculation-controls">${DROP_QUANTITY_FIELD}</div>
+                        <div class="cards-calculation-notes" id="m-calculation-notes"></div>
+                    </div>
+                </div>
             </div>
 
             <div class="m-panel m-browse-tab active" data-panel="browse">
                 <div class="browse-search-bar">
                     <div class="icon-btn-wrap" id="m-filter-btn-wrap">
-                        <button class="icon-btn" id="m-filter-btn" title="Filters" data-i18n-title="cards.filter">&#9879;</button>
+                        <button class="icon-btn" id="m-filter-btn" title="Filters" data-i18n-title="cards.filter" aria-haspopup="dialog" aria-expanded="false">&#9879;</button>
                         <span class="filter-badge-dot" id="m-filter-badge"></span>
                     </div>
                     <input
@@ -199,13 +195,6 @@ const TEMPLATE = `
         </nav>
     </div>
 
-    <div class="mobile-filter-dropdown" id="m-filter-dropdown">
-        <div class="filter-actions">
-            <button class="filter-action-btn" id="m-filter-select-all" data-i18n="cards.selectAll">Select all</button>
-            <button class="filter-action-btn" id="m-filter-clear" data-i18n="cards.clear">Clear</button>
-        </div>
-        <div class="filter-options-scroll" id="m-filter-options"></div>
-    </div>
 `;
 
 function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
@@ -290,13 +279,16 @@ let DATA = null;
 let cardIndex = {};
 let selectedId = null;
 let currentMode = null;
-let currentDr = 0;
+const BASE_DROP_QUANTITY = 0;
+let currentDr = BASE_DROP_QUANTITY;
 let currentStars = 0;
 let maxStars = 0;
 let isInitialLoad = true;
 let activeFilters = new Set();
 let initPromise = null;
 let currentTab = 'browse';
+let mobileFilterSheet = null;
+let mobileCalculationSheet = null;
 let mobileAdopted = false;
 let hostApi = null;
 let hostContainer = null;
@@ -325,7 +317,7 @@ function updateHostRouteState() {
         mode: currentMode ?? '',
         stars: currentStars ? String(currentStars) : '',
         filter: activeFilters.size ? [...activeFilters].join(',') : '',
-        tab: isMobile() ? currentTab : ''
+        tab: isMobile() || routeStateFromHost().tab ? currentTab : ''
     };
 
     if (hostApi.onRouteChange) {
@@ -544,13 +536,14 @@ function createAtlasThumbSprite(asset, alt, {
     decorative = false,
     focusX = 50,
     focusY = 50,
-    targetAspectRatio = 2 / 3
+    targetAspectRatio = 2 / 3,
+    preserveAspectRatio = 'none'
 } = {}) {
     const viewBox = resolveAtlasCropRect(asset, { targetAspectRatio, focusX, focusY });
     const svg = createAtlasSprite(asset, alt, {
         className,
         decorative,
-        preserveAspectRatio: 'none',
+        preserveAspectRatio,
         targetAspectRatio,
         focusX,
         focusY
@@ -667,245 +660,196 @@ function initAppNav() {
     }
 }
 
-function cardPassesFilter(card) {
-    return cardMatchesBrowserFilters(card, activeFilters);
-}
-
-function countForBonus(bonusId) {
-    return countCardsForBonus(DATA.categories, bonusId);
-}
-
 function firstForMode(modeId) {
-    return findFirstCardForMode(DATA.categories, modeId, cardPassesFilter);
-}
-
-function buildFilterOptions(container) {
-    container.innerHTML = '';
-    const categoryOptions = cardFilterCategories.map(({ id, label }) => {
-        const selection = new Set([id]);
-        const count = DATA.categories.flatMap(category => category.cards)
-            .filter(card => cardMatchesBrowserFilters(card, selection)).length;
-        return { id, label: t(label), count };
-    });
-    const bonusOptions = [...DATA.bonus_types].sort((a, b) => a.id.localeCompare(b.id))
-        .map(bonus => ({ ...bonus, count: countForBonus(bonus.id) })).filter(({ count }) => count);
-    for (const [label, options] of [['cards.filterCategories', categoryOptions], ['cards.filterBonuses', bonusOptions]]) {
-        const group = document.createElement('div');
-        group.className = 'cards-filter-group';
-        group.setAttribute('role', 'group');
-        group.setAttribute('aria-label', t(label));
-        for (const option of options) group.append(createFilterOption(option));
-        container.append(group);
+    if (isMobile()) {
+        return findFirstCardForMode(DATA.categories, modeId,
+            card => cardMatchesBrowserFilters(card, activeFilters, '', cardIndex[card.id]?.cat.id));
     }
+    const selection = desktopCategorySelection(activeFilters);
+    return findFirstCardForMode(DATA.categories, modeId,
+        card => cardMatchesDesktopCategories(card, cardIndex[card.id]?.cat.id, selection));
 }
 
-function createFilterOption({ id, label, count }) {
-    const opt = document.createElement('label');
-    opt.className = 'filter-option';
-
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.value = id;
-    cb.checked = activeFilters.has(id);
-    cb.addEventListener('change', () => {
-        if (cb.checked) activeFilters.add(id);
-        else activeFilters.delete(id);
-        onFilterChange();
-    });
-
-    const lbl = document.createElement('span');
-    lbl.className = 'filter-option-label';
-    lbl.textContent = label;
-
-    const cnt = document.createElement('span');
-    cnt.className = 'filter-option-count';
-    cnt.textContent = count;
-
-    opt.append(cb, lbl, cnt);
-    return opt;
+function buildCategoryChips(chips, { reset = null, onChange = replaceCategoryFilters } = {}) {
+    chips.querySelectorAll('[data-category]').forEach(button => button.remove());
+    for (const { id, label } of desktopCardCategories) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ui-button-surface ui-button-compact';
+        button.dataset.category = id;
+        const text = label ? t(label) : DATA.categories.find(group => group.id === id)?.label;
+        const count = document.createElement('span');
+        count.className = 'ui-control-count';
+        button.append(text, ' ', count);
+        button.addEventListener('click', () => {
+            const selection = desktopCategorySelection(activeFilters);
+            if (selection.has(id)) selection.delete(id);
+            else selection.add(id);
+            onChange(selection);
+        });
+        chips.insertBefore(button, reset);
+    }
 }
 
 function buildDesktopFilterUI() {
-    buildFilterOptions(document.getElementById('filter-options'));
-}
-
-function syncFilterCheckboxes(container) {
-    if (!container) return;
-    container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.checked = activeFilters.has(cb.value);
+    buildCategoryChips(document.getElementById('cards-category-chips'), {
+        reset: document.getElementById('cards-reset-catalog')
     });
 }
 
-function updateFilterBadge() {
-    const badge = document.getElementById('filter-count-badge');
-    const trigger = document.getElementById('filter-trigger');
-    if (badge && trigger) {
-        if (activeFilters.size > 0) {
-            badge.textContent = activeFilters.size;
-            badge.classList.add('visible');
-            trigger.classList.add('active');
-        } else {
-            badge.classList.remove('visible');
-            trigger.classList.remove('active');
-        }
-    }
+function syncCategoryChips(container, query) {
+    const selection = desktopCategorySelection(activeFilters);
+    const counts = countDesktopCardCategories(DATA.categories, query);
+    container.querySelectorAll('[data-category]').forEach(button => {
+        const id = button.dataset.category;
+        button.setAttribute('aria-pressed', String(selection.has(id)));
+        button.querySelector('.ui-control-count').textContent = counts.get(id);
+    });
+}
 
+function replaceCategoryFilters(selection) {
+    for (const { id } of desktopCardCategories) activeFilters.delete(id);
+    activeFilters.delete('monsters');
+    for (const id of selection) activeFilters.add(id);
+    onFilterChange();
+}
+
+function updateFilterBadge() {
     const dot = document.getElementById('m-filter-badge');
     const button = document.getElementById('m-filter-btn');
-    if (dot && button) {
-        dot.textContent = activeFilters.size || '';
-        dot.classList.toggle('visible', activeFilters.size > 0);
-        button.classList.toggle('active', activeFilters.size > 0);
-    }
+    const count = desktopCategorySelection(activeFilters).size || activeFilters.size;
+    dot.textContent = count || '';
+    dot.classList.toggle('visible', count > 0);
+    button.classList.toggle('active', count > 0);
 }
 
 function onFilterChange() {
-    syncFilterCheckboxes(document.getElementById('filter-options'));
-    syncFilterCheckboxes(document.getElementById('m-filter-options'));
     updateFilterBadge();
     renderBrowser();
     renderMobileBrowse();
     pushParams();
 }
 
-function initDesktopFilterDropdown() {
-    const wrap = document.getElementById('filter-wrap');
-    const trigger = document.getElementById('filter-trigger');
-    const dropdown = document.getElementById('filter-dropdown');
-    if (!wrap || !trigger || !dropdown) return;
-
-    function openDropdown() {
-        const rect = trigger.getBoundingClientRect();
-        applyDynamicNodeClass(
-            dropdown,
-            'desktopDropdownPlacement',
-            'cards-desktop-dropdown-placement',
-            `${rect.bottom + 6}-${rect.left}-${rect.width}`,
-            `top: ${rect.bottom + 6}px; left: ${rect.left}px; width: ${rect.width}px;`
-        );
-        dropdown.classList.add('open');
-        wrap.classList.add('open');
-    }
-
-    function closeDropdown() {
-        dropdown.classList.remove('open');
-        wrap.classList.remove('open');
-    }
-
-    trigger.addEventListener('click', e => {
-        e.stopPropagation();
-        dropdown.classList.contains('open') ? closeDropdown() : openDropdown();
+function openCardsActionSheet(trigger, { title, resetLabel, onReset, onClose }) {
+    const overlay = openOverlay(trigger, {
+        title,
+        closeLabel: t('catalog.close'),
+        panelClass: 'ui-action-sheet',
+        bodyClass: 'ui-action-sheet-body',
+        mobileViewport: 'all',
+        onClose
     });
-
-    dropdown.addEventListener('click', e => e.stopPropagation());
-    document.addEventListener('click', closeDropdown);
-
-    document.getElementById('filter-select-all').addEventListener('click', () => {
-        DATA.bonus_types.forEach(bt => {
-            if (countForBonus(bt.id) > 0) activeFilters.add(bt.id);
-        });
-        onFilterChange();
-    });
-
-    document.getElementById('filter-clear').addEventListener('click', () => {
-        activeFilters.clear();
-        onFilterChange();
-    });
+    const reset = document.createElement('button');
+    reset.className = 'ui-button-text ui-action-sheet-reset';
+    reset.type = 'button';
+    reset.textContent = t('catalog.reset');
+    reset.setAttribute('aria-label', t(resetLabel));
+    reset.addEventListener('click', onReset);
+    overlay.closeButton.before(reset);
+    return overlay;
 }
 
-function initMobileFilter() {
-    const button = document.getElementById('m-filter-btn');
-    const dropdown = document.getElementById('m-filter-dropdown');
-    if (!button || !dropdown) return;
-
-    buildFilterOptions(document.getElementById('m-filter-options'));
-
-    function openFilter() {
-        const rect = button.getBoundingClientRect();
-        applyDynamicNodeClass(
-            dropdown,
-            'mobileDropdownPlacement',
-            'cards-mobile-dropdown-placement',
-            `${rect.bottom + 6}`,
-            `top: ${rect.bottom + 6}px;`
-        );
-        dropdown.classList.add('open');
-    }
-
-    function closeFilter() {
-        dropdown.classList.remove('open');
-    }
-
-    button.addEventListener('click', e => {
-        e.stopPropagation();
-        dropdown.classList.contains('open') ? closeFilter() : openFilter();
+function openMobileFilter(event) {
+    const overlay = openCardsActionSheet(event.currentTarget, {
+        title: t('catalog.mobileFilters'),
+        resetLabel: 'cards.resetCatalog',
+        onReset: () => {
+            document.getElementById('m-search-input-panel').value = '';
+            activeFilters.clear();
+            onFilterChange();
+        },
+        onClose: () => { mobileFilterSheet = null; }
     });
-
-    dropdown.addEventListener('click', e => e.stopPropagation());
-    document.addEventListener('click', closeFilter);
-
-    document.getElementById('m-filter-select-all').addEventListener('click', () => {
-        DATA.bonus_types.forEach(bt => {
-            if (countForBonus(bt.id) > 0) activeFilters.add(bt.id);
-        });
-        onFilterChange();
+    const chips = document.createElement('div');
+    chips.className = 'ui-action-sheet-chips';
+    chips.setAttribute('role', 'group');
+    chips.setAttribute('aria-label', t('cards.filterCategories'));
+    buildCategoryChips(chips, {
+        onChange: selection => {
+            activeFilters.clear();
+            replaceCategoryFilters(selection);
+        }
     });
+    const footer = document.createElement('div');
+    footer.className = 'ui-action-sheet-footer';
+    const show = document.createElement('button');
+    show.className = 'ui-button-surface ui-button-action';
+    show.type = 'button';
+    show.addEventListener('click', () => overlay.close({ restoreFocus: true }));
+    footer.append(show);
+    overlay.body.append(chips, footer);
+    mobileFilterSheet = { overlay, chips, show };
+    renderMobileBrowse();
+}
 
-    document.getElementById('m-filter-clear').addEventListener('click', () => {
-        activeFilters.clear();
-        onFilterChange();
+function openMobileCalculation(event) {
+    if (!selectedId) return;
+    renderMobileDrops();
+    const storage = document.getElementById('m-calculation-storage');
+    const content = document.getElementById('m-calculation-content');
+    mobileCalculationSheet = openCardsActionSheet(event.currentTarget, {
+        title: t('cards.configureCalculation'),
+        resetLabel: 'cards.resetCalculation',
+        onReset: resetCalculation,
+        onClose: () => {
+            storage.appendChild(content);
+            mobileCalculationSheet = null;
+            if (storage.isConnected) {
+                renderDrops();
+                updateCalculationStatus();
+            }
+        }
     });
+    mobileCalculationSheet.body.append(content);
+    updateCalculationStatus();
 }
 
 function updateModeBtns() {
+    const desktopGroup = document.getElementById('mode-group');
     document.querySelectorAll('.gmode-btn').forEach(button => {
         const mode = mc(button.dataset.id);
         const hasMode = !selectedId || cardIndex[selectedId].card.modes[button.dataset.id];
         button.disabled = !hasMode;
+        if (button.parentElement === desktopGroup) {
+            button.setAttribute('aria-pressed', String(button.dataset.id === currentMode));
+        }
         button.classList.toggle('active', button.dataset.id === currentMode);
         replaceDynamicClass(
             button,
             'modeColor',
             button.dataset.id === currentMode
-                ? ensureDynamicClass('cards-mode-color', mode.color, `background: ${mode.color};`)
+                ? ensureDynamicClass('cards-mode-color', mode.color, `background: ${mode.color}; --cards-mode-color: ${mode.color};`)
                 : null
         );
     });
 }
 
-function buildModeBar({ activate = true } = {}) {
+function buildModeBar() {
     document.querySelectorAll('.mode-group').forEach(group => {
         group.innerHTML = '';
         for (const mode of DATA.modes || []) {
             const button = document.createElement('button');
-            button.className = 'gmode-btn';
+            button.type = 'button';
+            button.className = group.id === 'mode-group' ? 'gmode-btn ui-button-choice' : 'gmode-btn';
             button.textContent = mode.label;
             button.dataset.id = mode.id;
             button.addEventListener('click', () => setGlobalMode(mode.id));
             group.appendChild(button);
         }
     });
-    if (activate) setGlobalMode(DATA.modes?.[0]?.id || 'normal');
 }
 
 function setGlobalMode(id) {
     currentMode = id;
-    document.querySelectorAll('.gmode-btn').forEach(button => {
-        const mode = mc(button.dataset.id);
-        button.classList.toggle('active', button.dataset.id === id);
-        replaceDynamicClass(
-            button,
-            'modeColor',
-            button.dataset.id === id
-                ? ensureDynamicClass('cards-mode-color', mode.color, `background: ${mode.color};`)
-                : null
-        );
-    });
     if (selectedId) {
         const { card } = cardIndex[selectedId];
         if (!card.modes[currentMode]) {
             const firstCard = firstForMode(currentMode);
-            firstCard ? selectCard(firstCard.id) : clearCard();
+            if (firstCard) selectCard(firstCard.id);
+            else {
+                clearCard();
+                pushParams();
+            }
             return;
         }
     }
@@ -917,56 +861,54 @@ function setGlobalMode(id) {
     updateModeBtns();
 }
 
-function createDesktopPlaceholderThumb(grid) {
-    const placeholder = document.createElement('div');
-    placeholder.className = 'thumb-card thumb-placeholder';
-    grid.appendChild(placeholder);
-}
-
 function createDesktopThumbCard(entry) {
     const { card, isSelected } = entry;
     const colors = sc(0);
-    const cardEl = document.createElement('div');
+    const cardEl = document.createElement('button');
+    cardEl.type = 'button';
     cardEl.className = `thumb-card${isSelected ? ' selected' : ''}`;
     cardEl.id = `thumb-${card.id}`;
+    cardEl.setAttribute('aria-pressed', String(isSelected));
     applyDynamicNodeClass(cardEl, 'thumbBorder', 'cards-thumb-border', colors.border, `border-color: ${colors.border};`);
 
     const src = card.image_thumb || card.image_card;
     const name = card.short_name || card.name;
+    const showPlaceholder = () => {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'thumb-ph';
+        placeholder.textContent = name;
+        cardEl.prepend(placeholder);
+    };
     if (src) {
-        const shiftX = card.thumb_x ?? 50;
-        const assetNode = createAssetNode(src, name, {
+        const focusX = card.thumb_x ?? 50;
+        const assetNode = createAssetNode(src, '', {
             className: 'thumb-img',
-            preserveAspectRatio: 'xMidYMid slice',
+            decorative: true,
             targetAspectRatio: 2 / 3,
-            focusX: shiftX
+            preserveAspectRatio: 'xMidYMid slice',
+            focusX
         });
         if (!isAtlasImageAsset(src)) {
-            applyDynamicNodeClass(assetNode, 'thumbPosition', 'cards-thumb-position', shiftX, `object-position: ${shiftX}% 50%;`);
-            assetNode.onerror = function onThumbError() {
-                this.remove();
-                const ph = document.createElement('div');
-                ph.className = 'thumb-ph';
-                ph.textContent = name;
-                cardEl.prepend(ph);
+            applyDynamicNodeClass(assetNode, 'thumbPosition', 'cards-thumb-position', focusX,
+                `object-position: ${focusX}% 50%;`);
+            assetNode.onerror = () => {
+                assetNode.remove();
+                showPlaceholder();
             };
         }
         cardEl.appendChild(assetNode);
     } else {
-        const ph = document.createElement('div');
-        ph.className = 'thumb-ph';
-        ph.textContent = name;
-        cardEl.appendChild(ph);
+        showPlaceholder();
     }
 
-    const nameLabel = document.createElement('div');
+    const nameLabel = document.createElement('span');
     nameLabel.className = 'thumb-name-lbl';
     nameLabel.textContent = name;
     cardEl.appendChild(nameLabel);
 
     const allModes = Object.keys(card.modes || {});
     if (allModes.length === 1 && allModes[0] !== 'normal') {
-        const badge = document.createElement('div');
+        const badge = document.createElement('span');
         badge.className = 'mode-badge';
         const modeColor = mc(allModes[0]).color;
         applyDynamicNodeClass(badge, 'modeBadgeColor', 'cards-mode-badge-color', modeColor, `color: ${modeColor};`);
@@ -992,7 +934,6 @@ function createMobileThumbCard(entry) {
         const shiftX = card.thumb_x ?? 50;
         const assetNode = createAssetNode(src, name, {
             className: 'thumb-img',
-            preserveAspectRatio: 'xMidYMid slice',
             targetAspectRatio: 2 / 3,
             focusX: shiftX
         });
@@ -1032,6 +973,7 @@ function renderBrowser() {
     if (!el) return;
     el.innerHTML = '';
     const query = normalizeCardSearchQuery(document.getElementById('browser-search-input').value);
+    syncCategoryChips(document.getElementById('cards-category-chips'), query);
     const browserState = buildDesktopBrowserSections(DATA.categories, {
         activeFilters,
         query,
@@ -1041,7 +983,7 @@ function renderBrowser() {
     for (const section of browserState.sections) {
         const block = document.createElement('div');
         block.className = 'cat-block';
-        const label = document.createElement('div');
+        const label = document.createElement('h3');
         label.className = 'cat-lbl';
         label.textContent = section.label;
         block.appendChild(label);
@@ -1049,10 +991,6 @@ function renderBrowser() {
         grid.className = 'thumb-grid';
 
         for (const entry of section.entries) {
-            if (entry.kind === 'placeholder') {
-                createDesktopPlaceholderThumb(grid);
-                continue;
-            }
             grid.appendChild(createDesktopThumbCard(entry));
         }
 
@@ -1078,6 +1016,12 @@ function renderMobileBrowse() {
         query,
         selectedId
     });
+
+    if (mobileFilterSheet) {
+        syncCategoryChips(mobileFilterSheet.chips, query);
+        const count = browserState.sections.reduce((total, section) => total + section.entries.length, 0);
+        mobileFilterSheet.show.textContent = t('cards.showCards', { count });
+    }
 
     for (const section of browserState.sections) {
         const block = document.createElement('div');
@@ -1109,22 +1053,20 @@ function selectCard(id) {
     if (selectedId) {
         const previousDesktopThumb = document.getElementById(`thumb-${selectedId}`);
         if (previousDesktopThumb) previousDesktopThumb.classList.remove('selected');
+        previousDesktopThumb?.setAttribute('aria-pressed', 'false');
         const previousMobileThumb = document.getElementById(`m-thumb-${selectedId}`);
         if (previousMobileThumb) previousMobileThumb.classList.remove('selected');
     }
 
     selectedId = id;
-    const { card, cat } = cardIndex[selectedId];
+    const { card } = cardIndex[selectedId];
 
-    if (!card.modes[currentMode]) {
-        const availableMode = Object.keys(card.modes)[0];
-        setGlobalMode(availableMode);
-        return;
-    }
+    if (!card.modes[currentMode]) currentMode = Object.keys(card.modes)[0];
 
     const desktopThumb = document.getElementById(`thumb-${id}`);
     if (desktopThumb) {
         desktopThumb.classList.add('selected');
+        desktopThumb.setAttribute('aria-pressed', 'true');
         if (isInitialLoad) {
             desktopThumb.scrollIntoView({ block: 'center', behavior: 'smooth' });
             isInitialLoad = false;
@@ -1135,10 +1077,6 @@ function selectCard(id) {
     if (mobileThumb) {
         mobileThumb.classList.add('selected');
     }
-
-    const md = card.modes[currentMode];
-    const newMax = resolve('stars', md, card, cat) ?? 0;
-    currentStars = Math.min(currentStars, newMax);
 
     renderStars();
     renderCard();
@@ -1158,6 +1096,9 @@ function clearCard() {
     if (document.getElementById('drop-footer')) document.getElementById('drop-footer').innerHTML = '';
     document.getElementById('star-sel').querySelectorAll('.star-btn').forEach(button => button.remove());
     renderMobileDrops();
+    updateModeBtns();
+    updateCalculationStatus();
+    document.getElementById('cards-calculation-notes').replaceChildren();
 }
 
 function applyLayoutClass(layoutName) {
@@ -1182,7 +1123,7 @@ function renderDropRate(element, text = '') {
     element.append(match[1], fraction, text.slice(match[0].length));
 }
 
-function appendDropRows(listEl, drops) {
+function appendDropRows(listEl, drops, { rateLabel } = {}) {
     for (const ref of drops ?? []) {
         const drop = resolveItem(ref);
         const row = document.createElement('div');
@@ -1206,6 +1147,12 @@ function appendDropRows(listEl, drops) {
         const rate = document.createElement('div');
         rate.className = 'drop-rate';
         renderDropRate(rate, drop.baseRate == null ? drop.rate : formatDropRate(adjustedDropRate(drop, currentDr)));
+        if (rateLabel) {
+            const label = document.createElement('span');
+            label.className = 'fish-selection-label';
+            label.textContent = rateLabel;
+            rate.prepend(label);
+        }
         row.append(iconWrap, name, rate);
         listEl.appendChild(row);
     }
@@ -1273,6 +1220,7 @@ function renderStars() {
         const { card, cat } = cardIndex[selectedId];
         const md = card.modes[currentMode];
         maxStars = resolve('stars', md, card, cat) ?? 0;
+        currentStars = Math.min(currentStars, maxStars);
 
         for (let i = 0; i <= maxStars; i++) {
             const button = document.createElement('button');
@@ -1427,30 +1375,95 @@ function renderCard() {
     document.title = `Evitania - ${card.name}`;
 }
 
-function renderDropList(list, card, category, drops) {
-    const controls = list.previousElementSibling;
+function renderDropList(list, card, category, drops, { controls, notes, inlineFishingHelp = false }) {
+    notes.replaceChildren();
     closeShellTextPopover(false, controls);
     controls.querySelectorAll('[data-fishing-field]').forEach(field => field.remove());
     const pond = DATA.fishing?.ponds?.[card.id];
-    const quantity = controls.querySelector('[data-drop-dr]');
-    quantity.classList.toggle('browser-search-input', !pond);
-    quantity.classList.toggle('engineering-input', Boolean(pond));
-    quantity.classList.toggle('tools-number-input', Boolean(pond));
-    quantity.parentElement.classList.toggle('drop-input-field', !pond);
-    quantity.parentElement.classList.toggle('engineering-field', Boolean(pond));
-    quantity.previousElementSibling.classList.toggle('engineering-field-label', Boolean(pond));
     if (pond) {
-        appendFishingDrops(list, controls, DATA.fishing, pond, card.item_id, drops, currentMode, currentDr, appendDropRows);
+        appendFishingDrops(list, controls, DATA.fishing, pond, card.item_id, drops, currentMode, currentDr, appendDropRows, {
+            notes,
+            inlineFishingHelp,
+            onCalculationChange: updateCalculationStatus
+        });
         return;
     }
     const note = document.createElement('small');
     note.className = 'drop-note';
-    const combatNote = category.id.startsWith('act')
-        ? t('cards.combatNote') + ' '
-        : '';
+    const combatNote = category.id.startsWith('act') ? t('cards.combatNote') + ' ' : '';
     note.textContent = combatNote + t('cards.dropNote');
-    list.appendChild(note);
+    notes.appendChild(note);
     appendDropRows(list, drops);
+}
+
+function selectedFishingPond() {
+    return DATA.fishing?.ponds?.[selectedId];
+}
+
+function updateCalculationStatus() {
+    const calculation = document.getElementById('cards-calculation');
+    const personalized = currentDr !== BASE_DROP_QUANTITY ||
+        (Boolean(selectedFishingPond()) && hasPersonalizedFishing());
+    calculation.hidden = !selectedId;
+    document.getElementById('cards-reset-calculation').hidden = !personalized;
+    document.getElementById('m-calculation-trigger').hidden = !selectedId;
+    const label = t(personalized ? 'cards.personalizedCalculation' : 'cards.baseDropChances');
+    for (const [prefix, expanded] of [['cards-', calculation.open], ['m-', Boolean(mobileCalculationSheet)]]) {
+        const status = document.getElementById(prefix + 'calculation-status');
+        status.parentElement.hidden = !selectedId;
+        if (status.textContent !== label) status.textContent = label;
+        const list = document.getElementById(prefix === 'm-' ? 'm-drop-list' : 'drop-list');
+        list.classList.toggle('show-personalized-fish', expanded || personalized);
+    }
+}
+
+function dropQuantityInputs() {
+    return document.querySelectorAll('#cards-calculation-controls [data-drop-dr], #m-calculation-controls [data-drop-dr]');
+}
+
+function setDropQuantity(value, source) {
+    currentDr = value;
+    for (const input of dropQuantityInputs()) {
+        if (input !== source) input.value = String(value);
+    }
+    renderDrops();
+    renderMobileDrops();
+}
+
+function resetCalculation() {
+    if (selectedFishingPond()) resetFishingCalculation();
+    setDropQuantity(BASE_DROP_QUANTITY);
+}
+
+function initCalculationControls() {
+    document.getElementById('cards-calculation').addEventListener('toggle', event => {
+        if (!event.currentTarget.open) closeShellTextPopover(false, event.currentTarget);
+        updateCalculationStatus();
+    });
+    for (const input of dropQuantityInputs()) {
+        input.value = String(currentDr);
+        input.addEventListener('input', () => {
+            const value = input.value === '' ? BASE_DROP_QUANTITY : input.valueAsNumber;
+            if (Number.isFinite(value) && input.validity.valid) setDropQuantity(value, input);
+        });
+    }
+    document.getElementById('cards-reset-calculation').addEventListener('click', event => {
+        if (document.activeElement === event.currentTarget) {
+            document.querySelector('#cards-calculation > summary').focus();
+        }
+        resetCalculation();
+    });
+    document.getElementById('m-calculation-trigger').addEventListener('click', openMobileCalculation);
+}
+
+function initCatalogControls() {
+    const search = document.getElementById('browser-search-input');
+    search.addEventListener('input', renderBrowser);
+    document.getElementById('cards-reset-catalog').addEventListener('click', () => {
+        search.value = '';
+        replaceCategoryFilters(new Set());
+    });
+    document.getElementById('m-filter-btn').addEventListener('click', openMobileFilter);
 }
 
 function renderDrops() {
@@ -1460,7 +1473,11 @@ function renderDrops() {
     const list = document.getElementById('drop-list');
     if (!list) return;
     list.innerHTML = '';
-    renderDropList(list, card, cat, md.drops);
+    renderDropList(list, card, cat, md.drops, {
+        controls: document.getElementById('cards-calculation-controls'),
+        notes: document.getElementById('cards-calculation-notes')
+    });
+    updateCalculationStatus();
 
     const footer = document.getElementById('drop-footer');
     if (footer) {
@@ -1471,28 +1488,35 @@ function renderDrops() {
 }
 
 function renderMobileDrops() {
-    const titleEl = document.getElementById('m-drop-title');
-    const listEl = document.getElementById('m-drop-list');
-    const footerEl = document.getElementById('m-drop-footer');
-    if (!titleEl || !listEl || !footerEl) return;
-
+    const title = document.getElementById('m-drop-title');
+    title.hidden = !selectedId;
+    title.textContent = selectedId ? cardIndex[selectedId].card.name : '';
+    const list = document.getElementById('m-drop-list');
+    const footer = document.getElementById('m-drop-footer');
+    const notes = document.getElementById('m-calculation-notes');
+    list.replaceChildren();
+    footer.replaceChildren();
     if (!selectedId) {
-        titleEl.textContent = gameTerm('cardsUi', 'dropTable');
-        listEl.innerHTML = '';
-        footerEl.innerHTML = '';
+        mobileCalculationSheet?.close();
+        notes.replaceChildren();
+        updateCalculationStatus();
         return;
     }
 
     const { card, cat } = cardIndex[selectedId];
     const md = card.modes[currentMode];
+    renderDropList(list, card, cat, md.drops, {
+        controls: document.getElementById('m-calculation-controls'),
+        notes,
+        inlineFishingHelp: true
+    });
+    updateCalculationStatus();
+    appendFooterPills(footer, buildFooterItems(md, resolveFooter(md, card, cat)));
+}
 
-    titleEl.textContent = card.name;
-    listEl.innerHTML = '';
-    footerEl.innerHTML = '';
-    renderDropList(listEl, card, cat, md.drops);
-
-    const footerItemsRef = resolveFooter(md, card, cat);
-    appendFooterPills(footerEl, buildFooterItems(md, footerItemsRef));
+function closeMobileSheetsOutside(tab) {
+    if (tab !== 'browse') mobileFilterSheet?.overlay.close();
+    if (tab !== 'drops') mobileCalculationSheet?.close();
 }
 
 function switchTab(tab) {
@@ -1510,9 +1534,7 @@ function switchTab(tab) {
 
     syncMobileChrome();
 
-    if (tab !== 'browse') {
-        document.getElementById('m-filter-dropdown').classList.remove('open');
-    }
+    closeMobileSheetsOutside(tab);
 
     pushParams();
 }
@@ -1552,7 +1574,7 @@ function initMobileSwipe() {
             });
 
             syncMobileChrome();
-            if (tab !== 'browse') document.getElementById('m-filter-dropdown').classList.remove('open');
+            closeMobileSheetsOutside(tab);
 
             pushParams();
         }, 80);
@@ -1578,6 +1600,7 @@ function applyLayoutMode() {
 
 
 function onResize() {
+    if (!isMobile()) closeMobileSheetsOutside(null);
     applyLayoutMode();
     adoptCardForMobile();
     syncMobilePanelPosition(currentTab, 'auto');
@@ -1614,8 +1637,14 @@ function syncMobileChrome() {
 
 function routeCardId(requestedCard, modeId) {
     const id = resolveSelectedCardId(DATA, cardIndex, requestedCard);
-    if (!requestedCard && cardFilterCategories.some(({ id }) => activeFilters.has(id))) {
-        return firstForMode(modeId)?.id;
+    const categoryFiltered = isMobile()
+        ? [...cardFilterCategories, ...desktopCardCategories].some(({ id }) => activeFilters.has(id))
+        : desktopCategorySelection(activeFilters).size > 0;
+    if (!requestedCard && categoryFiltered) {
+        const matchingCard = firstForMode(modeId);
+        if (matchingCard) return matchingCard.id;
+        const buildSections = isMobile() ? buildMobileBrowserSections : buildDesktopBrowserSections;
+        return buildSections(DATA.categories, { activeFilters, query: '' }).sections[0]?.entries[0]?.card.id;
     }
     return id;
 }
@@ -1626,21 +1655,15 @@ function applyRouteState(state) {
 
     const params = getParams();
     activeFilters = new Set(params.filter);
-    const modeId = resolveActiveModeId(DATA, params.mode);
-    const nextSelected = routeCardId(params.card, modeId);
-
+    currentMode = resolveActiveModeId(DATA, params.mode);
     currentStars = params.stars;
+    currentTab = params.tab;
+    const nextSelected = routeCardId(params.card, currentMode);
     renderBrowser();
     renderMobileBrowse();
-    setGlobalMode(modeId);
-    if (nextSelected) {
-        selectCard(nextSelected);
-    } else {
-        clearCard();
-    }
-    switchTab(resolveMobileTab(params.tab));
-    syncFilterCheckboxes(document.getElementById('filter-options'));
-    syncFilterCheckboxes(document.getElementById('m-filter-options'));
+    if (nextSelected) selectCard(nextSelected);
+    else clearCard();
+    switchTab(currentTab);
     updateFilterBadge();
     syncMobileChrome();
 }
@@ -1651,13 +1674,13 @@ let cardsLanguageDirty = false;
 function refreshCardsLanguage() {
     if (!cardsLanguageDirty) return;
     cardsLanguageDirty = false;
+    closeMobileSheetsOutside(null);
     DATA = buildLocalizedCardsData();
     cardIndex = buildCardIndex(DATA);
     translateMarkup(hostContainer);
-    buildModeBar({ activate: false });
+    buildModeBar();
     updateModeBtns();
     buildDesktopFilterUI();
-    buildFilterOptions(document.getElementById('m-filter-options'));
     renderBrowser();
     renderMobileBrowse();
     if (selectedId) renderCard();
@@ -1702,64 +1725,20 @@ async function init() {
 
             const params = getParams();
             activeFilters = new Set(params.filter);
-            const startMode = resolveActiveModeId(DATA, params.mode);
 
             applyLayoutMode();
             syncShellMobileModeMount();
             buildModeBar();
             buildDesktopFilterUI();
-            initDesktopFilterDropdown();
-            initMobileFilter();
             initMobileTabs();
             initMobileSwipe();
             updateFilterBadge();
 
-            document.getElementById('filter-clear-x').addEventListener('click', e => {
-                e.stopPropagation();
-                activeFilters.clear();
-                onFilterChange();
-            });
-
-            const drInputs = hostContainer.querySelectorAll('[data-drop-dr]');
-            for (const input of drInputs) {
-                input.value = String(currentDr);
-                input.addEventListener('input', () => {
-                    const value = input.value === '' ? 0 : input.valueAsNumber;
-                    if (!Number.isFinite(value) || !input.validity.valid) return;
-                    currentDr = value;
-                    for (const other of drInputs) {
-                        if (other !== input) other.value = String(currentDr);
-                    }
-                    renderDrops();
-                    renderMobileDrops();
-                });
-            }
-
-            document.getElementById('browser-search-input').addEventListener('input', renderBrowser);
+            initCatalogControls();
+            initCalculationControls();
             document.getElementById('m-search-input-panel').addEventListener('input', renderMobileBrowse);
 
             window.addEventListener('resize', onResize);
-
-            renderBrowser();
-            renderMobileBrowse();
-            setGlobalMode(startMode);
-
-            if (isMobile()) {
-                switchTab(resolveMobileTab(params.tab));
-            } else {
-                switchTab('browse');
-            }
-
-            requestAnimationFrame(() => syncMobilePanelPosition(currentTab, 'auto'));
-
-            syncMobileChrome();
-
-            const startCard = routeCardId(params.card, startMode);
-
-            if (startCard) {
-                currentStars = params.stars;
-                requestAnimationFrame(() => requestAnimationFrame(() => selectCard(startCard)));
-            }
         })();
 
     return initPromise;
@@ -1771,13 +1750,14 @@ export async function mountCardsApp({ container, initialRouteState, onRouteChang
 
     container.classList.add('cards-root');
 
-    if (!container.querySelector('.global-bar')) {
+    if (!container.querySelector('.cards-desktop')) {
         container.innerHTML = TEMPLATE;
         translateMarkup(container);
     }
 
     await init();
     applyRouteState(initialRouteState ?? {});
+    requestAnimationFrame(() => syncMobilePanelPosition(currentTab, 'auto'));
 
     return {
         updateRouteState(nextState) {

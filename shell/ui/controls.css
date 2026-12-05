@@ -31,7 +31,6 @@
 .engineering-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
     min-width: 0;
 }
 
@@ -40,8 +39,12 @@
     color: var(--hint);
     font-size: var(--ui-min-text-size);
     font-weight: 800;
-    letter-spacing: 0.04em;
     text-transform: uppercase;
+}
+
+.ui-field-label:not(.ui-guide-overlay *),
+.engineering-field-label:not(.ui-guide-overlay *) {
+    font-size: 0.8rem;
 }
 
 .ui-button-help,
@@ -358,6 +361,25 @@ a.ui-reference-link {
 :is(.ui-button-compact, .ui-tab > button, .ui-disclosure > summary):focus-visible {
     outline: 2px solid var(--link-accent);
     outline-offset: -2px;
+}
+
+.ui-disclosure.ui-disclosure-plain,
+.ui-disclosure-plain > summary {
+    background: transparent;
+}
+
+.ui-disclosure-plain > summary {
+    padding: 0;
+    color: var(--link-accent);
+    font-weight: 400;
+}
+
+.ui-disclosure-plain[open] > summary {
+    border: 0;
+}
+
+.ui-disclosure-plain > summary:focus-visible {
+    outline-offset: 2px;
 }
 
 

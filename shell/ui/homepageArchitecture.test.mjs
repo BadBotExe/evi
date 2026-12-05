@@ -201,6 +201,14 @@ test('minimum typography rejects direct, inherited, token and calculated undersi
         '.home-guide{font-size:clamp(.95rem,2vw,1.2rem)} .home-title{font:700 calc(1rem - .02rem)/1.4 system-ui}', theme));
 });
 
+test('compact shared field labels must explicitly exclude guide overlays', () => {
+    const file = 'shell/ui/controls.css';
+    const outsideGuide = '.ui-field-label:not(.ui-guide-overlay *)';
+    assertClean(auditCss(file, outsideGuide + '{font-size:.8rem}', theme));
+    expectRule(auditCss(file, outsideGuide + '{font-size:12px}', theme), 'font-px', 'pixel');
+    expectRule(auditCss(file, outsideGuide + ',.engineering-field-label{font-size:.8rem}', theme), 'font-min', 'below 0.95rem');
+});
+
 test('text scaling rejects direct CSS, nested SVG and responsive viewport shrinkage', () => {
     for (const declaration of ['scale:.9', 'zoom:80%', 'transform:translateX(1px) scaleX(.9)',
         'transform:matrix(.8,0,0,1,0,0)', 'text-size-adjust:90%', '-webkit-text-size-adjust:85%',

@@ -143,4 +143,15 @@ assert.equal(
     }
 }
 
+{
+    const options = { data, cardIndex };
+    const state = decodeCardsRouteState(resolveCardsRouteState(
+        '?card=wolf&mode=hard&stars=2&filter=act1-or-modes-a&tab=drops'
+    ), options);
+    assert.deepEqual(state, {
+        card: 'wolf', mode: 'hard', stars: '2', filter: 'act1,ore,modes,attack', tab: 'drops'
+    });
+    assert.equal(serializeCardsRouteState(state, options).toString(), 'c=wo&m=h&s=2&f=act1-or-modes-a&t=d');
+}
+
 console.log('cards/app/urlState.test.mjs passed');

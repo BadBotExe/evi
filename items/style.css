@@ -85,43 +85,6 @@
         padding: 4px;
     }
 
-    .catalog-mobile-filter-sheet {
-        inline-size: min(100%, 430px);
-        margin-inline: auto;
-        max-block-size: 85vh;
-        max-block-size: min(85dvh, calc(100dvh - env(safe-area-inset-top)));
-        border: 1px solid var(--border);
-        border-block-end: 0;
-    }
-
-    .catalog-mobile-filter-sheet > .mobile-drawer-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        align-items: center;
-        gap: 10px;
-        padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
-    }
-
-    .catalog-mobile-filter-sheet .mobile-drawer-handle {
-        grid-column: 1 / -1;
-        margin-block-end: 4px;
-    }
-
-    .catalog-mobile-filter-sheet .mobile-drawer-title {
-        grid-row: 2;
-        grid-column: 1;
-        padding: 0;
-    }
-
-    .catalog-mobile-filter-sheet .mobile-drawer-close { position: static; }
-
-    .catalog-mobile-filter-sheet > .catalog-mobile-filter-body {
-        overflow: hidden;
-        padding: 14px max(16px, env(safe-area-inset-right))
-            max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-        gap: 14px;
-    }
-
     .catalog-mobile-filter-tab-rail {
         position: relative;
         display: flex;
@@ -179,32 +142,7 @@
 
     .catalog-mobile-filter-tabs > [hidden] { display: none; }
 
-    .catalog-mobile-filter-chips {
-        display: flex;
-        flex-wrap: wrap;
-        align-content: flex-start;
-        gap: 6px;
-        min-block-size: 0;
-        overflow-y: auto;
-        padding: 3px;
-    }
 
-    .catalog-mobile-filter-chips > button {
-        max-inline-size: 100%;
-        overflow-wrap: anywhere;
-    }
-
-    .catalog-mobile-filter-footer {
-        flex: none;
-        border-block-start: 1px solid var(--border);
-        padding-block-start: 12px;
-    }
-
-    .catalog-mobile-filter-footer > button {
-        inline-size: 100%;
-        color: var(--bg-deep);
-        background: var(--gold);
-    }
 }
 
 .catalog-count {
