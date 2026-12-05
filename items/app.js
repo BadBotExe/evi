@@ -8,7 +8,7 @@ import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=d4bf524264';
 import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=7ca79b3c84';
-import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=74234881fc';
+import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=3dabb2b93a';
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
