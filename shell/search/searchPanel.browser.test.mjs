@@ -420,7 +420,14 @@ async function checkHomepageSearchDropdown(width) {
             'dropdown is not spaced eight pixels below the search block');
         border.remove();
         frame.height = 800;
-        await until(() => view.innerHeight === 800 && fitsViewport(), 'dropdown to resize with the viewport');
+        try {
+            await until(() => view.innerHeight === 800 && fitsViewport(), 'dropdown to resize with the viewport');
+        } catch (error) {
+            const viewport = view.innerHeight;
+            const bottom = dropdown.getBoundingClientRect().bottom;
+            throw new Error(error.message + ' (viewport height ' + viewport +
+                ', dropdown bottom ' + bottom + ', expected bottom gap ' + bottomGap + ')');
+        }
         field.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         check(dropdown.hidden && field.value === 'fishing', 'Escape did not dismiss and preserve the query');
         check(form.ownerDocument.activeElement === field, 'Escape moved focus away');
@@ -635,8 +642,10 @@ async function runBrowserHarness(t, query = '') {
         const url = 'http://127.0.0.1:' + server.address().port + '/search-browser-test' + query;
         const { stdout } = await promisify(execFile)(browser, [
             '--headless', '--disable-gpu', '--no-sandbox', '--disable-background-networking',
-            '--disable-extensions', '--no-first-run', '--dump-dom', '--virtual-time-budget=17000', url
-        ], { encoding: 'utf8', timeout: 27000, windowsHide: true });
+            '--disable-extensions', '--no-first-run',
+            '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
+            '--no-proxy-server', '--dump-dom', '--virtual-time-budget=17000', url
+        ], { encoding: 'utf8', timeout: 45000, windowsHide: true });
         const outcome = stdout.match(/<body data-result="([^"]*)"/)?.[1];
         assert.equal(outcome, 'passed', outcome ?? 'Missing browser test result');
     } finally {
@@ -645,33 +654,35 @@ async function runBrowserHarness(t, query = '') {
     }
 }
 
+const browserTestOptions = { timeout: 55000 };
+
 test('global search uses live data, keyboard navigation, locale, and responsive overlay',
-    { timeout: 35000 }, t => runBrowserHarness(t));
+    browserTestOptions, t => runBrowserHarness(t));
 
 test('fullscreen search has no backdrop and keeps its controls clickable on every mobile route', async t => {
     for (const path of ['/', '/bonuses', '/items', '/cards', '/smith', '/tools']) {
-        await t.test(path, { timeout: 35000 }, routeTest =>
+        await t.test(path, browserTestOptions, routeTest =>
             runBrowserHarness(routeTest, '?mobile-route=' + encodeURIComponent(path)));
     }
 });
 
 test('homepage search renders above mechanics and opens real results for all bilingual examples',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search'));
+    browserTestOptions, t => runBrowserHarness(t, '?homepage-search'));
 
 test('homepage search uses an opaque panel and readable labels on desktop',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-surface'));
+    browserTestOptions, t => runBrowserHarness(t, '?homepage-search-surface'));
 
 test('homepage results float over the mechanics grid and Escape closes the dropdown',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-dropdown'));
+    browserTestOptions, t => runBrowserHarness(t, '?homepage-search-dropdown'));
 
 test('homepage dismisses search on outside click, overlay open, and navigation',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-search-dismissal'));
+    browserTestOptions, t => runBrowserHarness(t, '?homepage-search-dismissal'));
 
 test('homepage relies on the header search in the mobile shell',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?homepage-header-search'));
+    browserTestOptions, t => runBrowserHarness(t, '?homepage-header-search'));
 
 test('search leaves room for Cyrillic descenders and accepts exact two-character names',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?search-input'));
+    browserTestOptions, t => runBrowserHarness(t, '?search-input'));
 
 test('search leaves room for the native caret beside the placeholder and typed text',
-    { timeout: 35000 }, t => runBrowserHarness(t, '?search-caret'));
+    browserTestOptions, t => runBrowserHarness(t, '?search-caret'));

@@ -667,7 +667,7 @@ async function testFishingGoal(send, url, mobile) {
         assert.deepEqual(guide.headings, lang === 'ru' ? [
             'Увеличить силу рыбалки', 'Увеличить скорость рыбалки', 'Увеличить бонусы к добыче',
             'Улучшить трофейные рекорды', 'Выбрать подходящее место ловли', 'Увеличить онлайн-добычу',
-            'Увеличить AFK', 'Связанные ресурсы'
+            'Увеличить офлайн-доход рыбалки', 'Связанные ресурсы'
         ] : [
             'Increase Fishing Power', 'Increase Fishing Speed', 'Increase loot bonuses', 'Improve trophy records',
             'Choose the right fishing spot', 'Increase online catches', 'Increase Fishing AFK', 'Related resources'
@@ -739,6 +739,12 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     const summary = settings + ' summary';
     const summaryLabel = summary + ' [data-i18n]';
     const visible = selector => `${element(selector)}?.checkVisibility({ visibilityProperty: true }) === true`;
+    const waitForMobileTab = tab => until(() => evaluate(send, `(() => {
+        const viewport = document.querySelector('.mobile-panel-wrap');
+        const panel = viewport.querySelector('[data-panel="${tab}"]');
+        return panel.classList.contains('active') &&
+            Math.abs(panel.getBoundingClientRect().left - viewport.getBoundingClientRect().left) < 1;
+    })()`), 'mobile tab in view ' + tab);
     const dropRate = selector => evaluate(send, element(selector + ' .drop-rate') + '.textContent');
     const state = name => evaluate(send, `new URLSearchParams(location.search).get("${name}")`);
     const status = () => evaluate(send, element('#cards-calculation-status') + '.textContent');
@@ -910,6 +916,9 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     await load('?f=or-mp&t=b', '#m-thumb-copper_vein.selected');
     await check(`${visible('.mobile-root')} && !(${visible('.cards-desktop')})`, 'existing mobile layout is retained');
+    assert.deepEqual(await evaluate(send, `Array.from(
+        document.querySelectorAll('.mobile-tab-bar .m-tab [data-i18n]'), label => label.textContent
+    )`), ['Карточка', 'Добыча', 'Список'], 'mobile card tabs are localized in Russian');
     await check("document.querySelectorAll('#m-browse-content .m-thumb').length === 2",
         'legacy mobile bonus filter remains active');
     assert.equal(await state('t'), 'b');
@@ -933,7 +942,9 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     const searchTrigger = element('.mobile-header-bar .global-search-trigger');
     const browseSearchEdge = await evaluate(send, searchTrigger + '.getBoundingClientRect().right');
     await click('#m-thumb-pond_shallows');
+    await waitForMobileTab('card');
     await click('.m-tab[data-tab="drops"]');
+    await waitForMobileTab('drops');
     const headerLayout = await evaluate(send, `(() => {
         const menu = document.getElementById('shell-mobile-open').getBoundingClientRect();
         const modes = document.getElementById('m-mode-group').getBoundingClientRect();
@@ -955,17 +966,47 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     await click('#m-calculation-trigger');
     const mobilePower = sheet + ' [data-fishing-field] input[type=number]';
     const mobileQuantity = sheet + ' [data-drop-dr]';
-    await check(`${visible(mobileQuantity)} && ${visible(mobilePower)} &&
-        ${element(sheetReset)}.nextElementSibling === ${element(sheetClose)}`,
+    await until(() => evaluate(send, `${visible(mobileQuantity)} && ${visible(mobilePower)} &&
+        ${element(sheetReset)}.nextElementSibling === ${element(sheetClose)}`),
         'mobile calculator opens in a sheet with a separate reset button');
     await change(send, mobilePower, '8000');
     await change(send, mobileQuantity, '50');
+    const helpTrigger = sheet + ' .cards-fishing-help-trigger';
+    const helpPanel = sheet + ' .cards-fishing-help';
+    const helpBack = sheet + ' .cards-fishing-help-back';
+    await evaluate(send, `window.cardsCalculationSheet = ${element(sheet)}`);
+    await click(helpTrigger);
+    await check(`${element(sheet)} === window.cardsCalculationSheet &&
+        ${visible(helpPanel)} && !(${visible(mobilePower)}) && !(${visible(sheetReset)}) &&
+        ${element(sheet)}.getAttribute('aria-label') === ${element(helpTrigger)}.firstElementChild.textContent &&
+        document.activeElement === ${element(helpBack)}`, 'mobile fishing mechanics replace settings in the same sheet');
+    await check(`(() => {
+        const back = ${element(helpBack)};
+        const title = ${element(sheet + ' .mobile-drawer-title')};
+        const close = ${element(sheetClose)};
+        const backRect = back.getBoundingClientRect();
+        const titleRect = title.getBoundingClientRect();
+        const closeRect = close.getBoundingClientRect();
+        return backRect.width >= 34 && backRect.height >= 34 &&
+            backRect.right < titleRect.left && titleRect.right < closeRect.left &&
+            Math.abs(backRect.top + backRect.height / 2 - titleRect.top - titleRect.height / 2) < 1;
+    })()`, 'fishing mechanics header aligns the back arrow, title, and close button');
+    await click(helpBack);
+    await check(`${visible(mobilePower)} && ${visible(sheetReset)} && !(${visible(helpPanel)}) &&
+        document.activeElement === ${element(helpTrigger)}`, 'back restores calculator settings and focus');
+    assert.equal(await evaluate(send, element(mobilePower) + '.value'), '8000');
+    assert.equal(await evaluate(send, element(mobileQuantity) + '.value'), '50');
+    await click(helpTrigger);
     await click(sheetClose);
     await check(`${visible('#m-drop-list .fish-personalized-metric')} &&
         !(${visible('#m-calculation-controls')})`, 'mobile forecast uses saved settings after closing the sheet');
     await click('#m-calculation-trigger');
     assert.equal(await evaluate(send, element(mobilePower) + '.value'), '8000');
     assert.equal(await evaluate(send, element(mobileQuantity) + '.value'), '50');
+    await click('#m-calculation-show');
+    await check(`!${element(sheet)} && ${visible('#m-drop-list .fish-personalized-metric')}`,
+        'show loot closes settings and keeps the calculated forecast');
+    await click('#m-calculation-trigger');
     await click(sheetReset);
     assert.equal(await evaluate(send, element(mobilePower) + '.value'), '1');
     assert.equal(await evaluate(send, element(mobileQuantity) + '.value'), '0');

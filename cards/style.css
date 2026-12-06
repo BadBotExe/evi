@@ -239,6 +239,63 @@
 }
 .cards-calculation-fields .fishing-weight-field { grid-column: auto; }
 .cards-calculation-fields .engineering-input { min-width: 0; }
+.ui-action-sheet #m-calculation-content[hidden] { display: none; }
+#m-calculation-content > .ui-action-sheet-footer { margin-block-start: 14px; }
+
+.cards-calculation-notes > .cards-fishing-help-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 40px;
+  color: var(--link-accent);
+}
+
+.cards-fishing-help-trigger > [aria-hidden] {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ui-action-sheet.cards-fishing-help-open > .mobile-drawer-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.cards-fishing-help-open .mobile-drawer-header > .mobile-drawer-title {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.cards-fishing-help-back:not([hidden]) {
+  grid-area: 2 / 1;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  color: var(--link-accent);
+}
+
+.cards-fishing-help-back:is(:hover, :focus-visible) { background: var(--bg-panel); }
+
+.cards-fishing-help {
+  display: grid;
+  gap: 14px;
+}
+
+.cards-fishing-help .drop-note {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.cards-fishing-help > .cards-fishing-help-return {
+  background: var(--bg-comparison-panel);
+  border-color: var(--hint-old);
+  color: var(--text);
+}
+
+.cards-fishing-help > .cards-fishing-help-return:focus-visible {
+  border-color: var(--link-accent);
+}
 
 .cards-calculation-notes {
   display: grid;

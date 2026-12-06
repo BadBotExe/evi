@@ -239,7 +239,7 @@ test('pilot articles keep the reference structure, localized copy, and exact des
     assert.equal(resolveHomepageDetail(''), null);
 
     const combat = renderHomepageDetailMarkup(homepageDetails.combat, definitions);
-    assert.match(combat, /href="\/cards\?f=mo"[^>]*><span data-i18n="home.pilot.monsters"/);
+    assert.match(combat, /href="\/cards\?f=act1-act2-act3"[^>]*><span data-i18n="home.pilot.monsters"/);
     assert.equal((combat.match(/class="ui-guide-pair ui-guide-pair-spaced"/g) ?? []).length, 2);
     assert.equal((combat.match(/class="ui-guide-panel ui-guide-panel-flow"/g) ?? []).length, 4);
     assert.equal((combat.match(/class="home-detail-checks"/g) ?? []).length, 2);
@@ -401,8 +401,8 @@ test('homepage cards links apply their URL without restoring the last cards filt
         ...['combat', 'monster-loot', 'mining', 'mine-more-ore'].map(id =>
             renderHomepageDetailMarkup(homepageDetails[id], definitions))
     ].join('');
-    const links = [...markup.matchAll(/<a\b[^>]*href="(\/cards\?f=(?:mo|or))"[^>]*>/g)];
-    assert.equal(links.filter(([, href]) => href === '/cards?f=mo').length, 3);
+    const links = [...markup.matchAll(/<a\b[^>]*href="(\/cards\?f=(?:act1-act2-act3|or))"[^>]*>/g)];
+    assert.equal(links.filter(([, href]) => href === '/cards?f=act1-act2-act3').length, 3);
     assert.equal(links.filter(([, href]) => href === '/cards?f=or').length, 3);
     for (const [tag] of links) {
         assert.match(tag, /data-shell-link/);
@@ -416,7 +416,7 @@ test('monster loot reuses the compact guide card with a direct cards link', () =
         .map(([, content]) => content)
         .find(content => content.includes('data-home-detail="monster-loot"'));
     assert.ok(card);
-    assert.match(card, /data-i18n="home.loot"[\s\S]*data-i18n="home.lootCopy"[\s\S]*data-i18n="home.loot.details"[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards\?f=mo"/);
+    assert.match(card, /data-i18n="home.loot"[\s\S]*data-i18n="home.lootCopy"[\s\S]*data-i18n="home.loot.details"[\s\S]*home-goal-pilot-divider[\s\S]*href="\/cards\?f=act1-act2-act3"/);
     assert.doesNotMatch(card, /href="\/tools|home-goal-stats/);
     assert.equal(resolveHomepageDetail('?detail=monster-loot'), 'monster-loot');
 });
@@ -424,7 +424,7 @@ test('monster loot reuses the compact guide card with a direct cards link', () =
 test('monster loot links localized stats and shows four proportional drop-frequency bars', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails['monster-loot'], definitions);
     assert.match(markup, /href="\/#kf"/);
-    assert.match(markup, /href="\/cards\?f=mo"/);
+    assert.match(markup, /href="\/cards\?f=act1-act2-act3"/);
     assert.match(markup, /href="\/tools\?x=a"/);
     const stats = [...markup.matchAll(/<a class="ui-stat-link" href="\/bonuses\?b=(\w+)"[^>]*><span data-i18n="stat:(\w+)"/g)]
         .map(([, key, stat]) => [key, stat]);

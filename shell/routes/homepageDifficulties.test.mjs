@@ -41,6 +41,6 @@ test('the popover keeps the template section order and ends with both contextual
         ['quantity', 'unique', 'selection']);
     assert.match(sections[0], /quantityCopy[\s\S]*?home-difficulty-bar[\s\S]*?otherLoot/);
     assert.match(sections[1], /uniqueCopy[\s\S]*?bossLoot/);
-    assert.deepEqual([...sections[2].matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/cards', '/tools?x=a']);
+    assert.deepEqual([...sections[2].matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/cards?f=act1-act2-act3', '/tools?x=a']);
     assert.equal([...markup.matchAll(/href=/g)].length, 2);
 });

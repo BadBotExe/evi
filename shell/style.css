@@ -709,7 +709,7 @@
     z-index: 20;
     inset-inline: 0;
     inset-block-start: calc(100% + 8px);
-    max-height: max(0px, calc(var(--home-search-available-height, 100dvh) - 0.75rem));
+    max-height: max(0px, calc(100dvh - var(--home-search-viewport-inset, 0px) - 0.75rem));
     overflow: hidden;
     padding-block-end: 0.75rem;
     border-color: var(--hint);

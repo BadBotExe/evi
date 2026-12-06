@@ -156,6 +156,10 @@ const TEMPLATE = `
                     <div class="cards-calculation-fields" id="m-calculation-content">
                         <div class="drop-input-controls" id="m-calculation-controls">${DROP_QUANTITY_FIELD}</div>
                         <div class="cards-calculation-notes" id="m-calculation-notes"></div>
+                        <div class="ui-action-sheet-footer">
+                            <button type="button" class="ui-button-surface ui-button-action"
+                                id="m-calculation-show" data-i18n="cards.showLoot">Show loot</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -181,16 +185,16 @@ const TEMPLATE = `
 
         <nav class="mobile-tab-bar">
             <button class="m-tab" data-tab="card">
-                <span class="m-tab-icon">&#127183;</span>
-                Card
+                <span class="m-tab-icon" aria-hidden="true">&#127183;</span>
+                <span data-i18n="cards.card">Card</span>
             </button>
             <button class="m-tab" data-tab="drops">
-                <span class="m-tab-icon">&#128230;</span>
-                Drop Table
+                <span class="m-tab-icon" aria-hidden="true">&#128230;</span>
+                <span data-i18n="cards.dropTableTab">Drop Table</span>
             </button>
             <button class="m-tab active" data-tab="browse">
-                <span class="m-tab-icon">&#128203;</span>
-                Browse
+                <span class="m-tab-icon" aria-hidden="true">&#128203;</span>
+                <span data-i18n="cards.browse">Browse</span>
             </button>
         </nav>
     </div>
@@ -792,6 +796,7 @@ function openMobileCalculation(event) {
         resetLabel: 'cards.resetCalculation',
         onReset: resetCalculation,
         onClose: () => {
+            content.hidden = false;
             storage.appendChild(content);
             mobileCalculationSheet = null;
             if (storage.isConnected) {
@@ -800,7 +805,58 @@ function openMobileCalculation(event) {
             }
         }
     });
-    mobileCalculationSheet.body.append(content);
+    const { panel, header, body, closeButton } = mobileCalculationSheet;
+    const heading = header.querySelector('.shell-popover-title');
+    const reset = closeButton.previousElementSibling;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'ui-button-text cards-fishing-help-back';
+    back.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    back.setAttribute('aria-label', t('catalog.back'));
+    back.hidden = true;
+    heading.before(back);
+    const help = document.createElement('section');
+    help.className = 'cards-fishing-help';
+    const text = document.createElement('p');
+    text.className = 'drop-note';
+    text.textContent = t('cards.fishingMechanics');
+    const returnButton = document.createElement('button');
+    returnButton.type = 'button';
+    returnButton.className = 'ui-button-surface ui-button-action cards-fishing-help-return';
+    returnButton.textContent = t('cards.returnToSettings');
+    help.append(text, returnButton);
+    body.append(content);
+
+    let settingsScroll = 0;
+    function showSettings() {
+        help.remove();
+        content.hidden = false;
+        back.hidden = true;
+        reset.hidden = false;
+        panel.classList.remove('cards-fishing-help-open');
+        heading.textContent = t('cards.configureCalculation');
+        panel.setAttribute('aria-label', heading.textContent);
+        body.scrollTop = settingsScroll;
+        content.querySelector('.cards-fishing-help-trigger')?.focus({ preventScroll: true });
+    }
+
+    back.addEventListener('click', showSettings);
+    returnButton.addEventListener('click', showSettings);
+    body.addEventListener('click', event => {
+        if (!event.target.closest('.cards-fishing-help-trigger')) return;
+        settingsScroll = body.scrollTop;
+        content.hidden = true;
+        body.append(help);
+        back.hidden = false;
+        reset.hidden = true;
+        panel.classList.add('cards-fishing-help-open');
+        heading.textContent = t('cards.fishingMechanicsTitle');
+        panel.setAttribute('aria-label', heading.textContent);
+        body.scrollTop = 0;
+        back.focus({ preventScroll: true });
+    });
     updateCalculationStatus();
 }
 
@@ -1375,7 +1431,7 @@ function renderCard() {
     document.title = `Evitania - ${card.name}`;
 }
 
-function renderDropList(list, card, category, drops, { controls, notes, inlineFishingHelp = false }) {
+function renderDropList(list, card, category, drops, { controls, notes, mobileFishingHelp = false }) {
     notes.replaceChildren();
     closeShellTextPopover(false, controls);
     controls.querySelectorAll('[data-fishing-field]').forEach(field => field.remove());
@@ -1383,7 +1439,7 @@ function renderDropList(list, card, category, drops, { controls, notes, inlineFi
     if (pond) {
         appendFishingDrops(list, controls, DATA.fishing, pond, card.item_id, drops, currentMode, currentDr, appendDropRows, {
             notes,
-            inlineFishingHelp,
+            mobileFishingHelp,
             onCalculationChange: updateCalculationStatus
         });
         return;
@@ -1454,6 +1510,9 @@ function initCalculationControls() {
         resetCalculation();
     });
     document.getElementById('m-calculation-trigger').addEventListener('click', openMobileCalculation);
+    document.getElementById('m-calculation-show').addEventListener('click', () => {
+        mobileCalculationSheet?.close({ restoreFocus: true });
+    });
 }
 
 function initCatalogControls() {
@@ -1508,7 +1567,7 @@ function renderMobileDrops() {
     renderDropList(list, card, cat, md.drops, {
         controls: document.getElementById('m-calculation-controls'),
         notes,
-        inlineFishingHelp: true
+        mobileFishingHelp: true
     });
     updateCalculationStatus();
     appendFooterPills(footer, buildFooterItems(md, resolveFooter(md, card, cat)));

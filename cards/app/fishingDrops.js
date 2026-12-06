@@ -71,7 +71,7 @@ function appendFishingRows(list, rows, settings, weightMultiplier, appendDropRow
 }
 
 export function appendFishingDrops(root, controls, fishing, pond, cardItem, drops, mode, dr, appendDropRows,
-    { notes, inlineFishingHelp, onCalculationChange }) {
+    { notes, mobileFishingHelp, onCalculationChange }) {
     const { settings, weightByDifficulty } = fishing;
     const weightMultiplier = weightByDifficulty[mode] ?? 1;
     const rows = fishingDropRows(settings, pond, cardItem, drops, dr);
@@ -83,7 +83,7 @@ export function appendFishingDrops(root, controls, fishing, pond, cardItem, drop
     bonus.input.inputMode = 'decimal';
     bonus.input.pattern = '[0-9]*[.,]?[0-9]+|[0-9]+[.,]';
 
-    if (!inlineFishingHelp) {
+    if (!mobileFishingHelp) {
         const heading = document.createElement('div');
         heading.className = 'fishing-weight-heading';
         const button = document.createElement('button');
@@ -131,15 +131,16 @@ export function appendFishingDrops(root, controls, fishing, pond, cardItem, drop
     xpNote.className = 'drop-note';
     xpNote.textContent = t('cards.fishingXp');
     notes.append(note);
-    if (inlineFishingHelp) {
-        const help = document.createElement('details');
-        help.className = 'ui-disclosure ui-disclosure-plain';
-        const summary = document.createElement('summary');
-        summary.textContent = t('cards.fishingMechanicsTitle');
-        const text = document.createElement('small');
-        text.className = 'drop-note';
-        text.textContent = t('cards.fishingMechanics');
-        help.append(summary, text);
+    if (mobileFishingHelp) {
+        const help = document.createElement('button');
+        help.type = 'button';
+        help.className = 'ui-button-text cards-fishing-help-trigger';
+        const label = document.createElement('span');
+        label.textContent = t('cards.fishingMechanicsTitle');
+        const arrow = document.createElement('span');
+        arrow.textContent = '›';
+        arrow.setAttribute('aria-hidden', 'true');
+        help.append(label, arrow);
         notes.append(help);
     }
     notes.append(xpNote);

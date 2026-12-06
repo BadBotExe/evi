@@ -39,6 +39,12 @@ body:has(> .ui-overlay-centered) {
     width: 340px;
 }
 
+:is(.shell-popover-panel, .popover, .item-popover, .tier-popover, .mobile-drawer,
+    .tools-smeltery-calc-popover, .smith-smeltery-calc-popover)
+    button:enabled:hover:not(:is(.ui-contextual-link, .ui-stat-link, .ui-calculator-link, [role="link"])) {
+    filter: brightness(1.2);
+}
+
 @media (min-width: 901px) {
     :is(
         .floating-panel:is(.popover, .item-popover, .tier-popover),

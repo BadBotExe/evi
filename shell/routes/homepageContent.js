@@ -31,7 +31,7 @@ const detailLink = (label, detail) => ({ ...link(label, homepageDetailHref(detai
 const items = route('catalog', 'nav.catalog');
 const cardsLink = (label, filter) =>
     link(label, `${resolveShellRoute('cards').href}?${serializeCardsRouteState({ filter })}`);
-const monsterLoot = cardsLink('home.loot.monsters', 'monsters');
+const monsterLoot = cardsLink('home.loot.monsters', 'act1-act2-act3');
 const smithPath = resolveShellRoute('smith').href;
 const smithRecipes = link('home.smith.recipes', `${smithPath}?a=a1`);
 const smelteryRecipes = link('home.smith.smelteryRecipes', `${smithPath}?a=sm`);
@@ -1139,7 +1139,7 @@ export const homepageDetails = {
             ]),
             section(difficultyHeading('unique', { icon: 'difficulties' }), [difficultyText('uniqueCopy'), difficultyText('bossLoot')]),
             section(difficultyHeading('selection', { icon: 'armor' }), [
-                difficultyText('selectionCopy'), resourceBox(route('cards', 'home.difficulties.monsters')), resourceBox(afk)
+                difficultyText('selectionCopy'), resourceBox({ ...monsterLoot, label: 'home.difficulties.monsters' }), resourceBox(afk)
             ])
         ]
     },

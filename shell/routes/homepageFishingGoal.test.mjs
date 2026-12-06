@@ -21,11 +21,39 @@ test('the fishing goal presents four localized trophy paragraphs before its char
 
     try {
         for (const [locale, phrases] of Object.entries({
-            ru: [/95%.*68%.*148%/, /с каждым новым рекордом/, /0%/, /достаточный Fishing Power/],
+            ru: [/95%.*68%.*148%/, /с каждым новым рекордом/, /0%/, /достаточную силу рыбалки/],
             en: [/95%.*68%.*148%/, /every new record/, /0%/, /enough Fishing Power/]
         })) {
             setLocale(locale);
             keys.forEach((key, index) => assert.match(t(key), phrases[index]));
+        }
+    } finally {
+        setLocale('en');
+    }
+});
+
+
+test('the fishing goal localizes fishing stats and explanations in Russian', () => {
+    try {
+        setLocale('ru');
+        const label = 'Офлайн-доход рыбалки';
+        assert.equal(t('home.fishGoal.stat.fishing_offline_gains'), label);
+        assert.equal(t('home.fishGoal.afk'), 'Увеличить офлайн-доход рыбалки');
+        assert.ok(t('home.fishGoal.afkCopy').startsWith(label));
+        assert.doesNotMatch(t('home.fishGoal.afkCopy'), /Fishing AFK/i);
+        assert.equal(t('home.fishGoal.stat.drop_quantity'), 'Кол-во трофеев');
+        assert.match(t('home.fishGoal.magicFindCopy'), /Кол-во трофеев/);
+        for (const [stat, expected] of Object.entries({
+            fishing_power: 'Сила рыбалки',
+            fishing_speed: 'Скорость рыбалки',
+            fishing_multiloot: 'Мульт. рыбалки',
+            fishing_weight: 'Вес рыбы'
+        })) {
+            assert.equal(t('home.fishGoal.stat.' + stat), expected);
+        }
+        for (const key of ['powerCopy', 'powerWeight', 'powerExample', 'lootCopy', 'trophyAdvice',
+            'onlineCopy', 'multiloot', 'weight']) {
+            assert.doesNotMatch(t('home.fishGoal.' + key), /Fishing|Fish Weight|Multiloot/i);
         }
     } finally {
         setLocale('en');

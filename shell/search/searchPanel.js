@@ -94,8 +94,8 @@ function fitDropdownToViewport(dropdown) {
     const view = dropdown.ownerDocument.defaultView;
     const viewport = view.visualViewport;
     const bottom = viewport ? viewport.offsetTop + viewport.height : view.innerHeight;
-    const height = Math.max(0, bottom - dropdown.getBoundingClientRect().top);
-    dropdown.style.setProperty('--home-search-available-height', height + 'px');
+    const inset = view.innerHeight - bottom + dropdown.getBoundingClientRect().top;
+    dropdown.style.setProperty('--home-search-viewport-inset', inset + 'px');
 }
 
 function bindSearchResults(container, input, { id, dropdown, load }) {
