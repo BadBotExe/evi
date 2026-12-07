@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { actionsMethods } from '../../bonuses/app/actions.js';
 import { BonusUrlState } from '../../bonuses/app/urlState.js';
 import { renderHomepageDetailMarkup } from './aboutSection.js';
 import { homepageDetails } from './homepageContent.js';
@@ -22,18 +23,18 @@ for (const [profession, key] of [['mining', 'pi'], ['woodcutting', 'pw']]) {
         ));
         assert.ok(sections[index + 1]?.includes('data-i18n="home.mining.relatedStats"'));
 
-        const itemSubfilterEntries = data.categories.filter(category => category.id.startsWith('progression_'));
+        const itemSectionCatalog = data.categories.filter(category => category.id.startsWith('progression_'));
         const app = {
             data,
             itemSubfilterMode: 'category',
-            itemSubfilterEntries,
-            normalizeHiddenItemSections: hidden => hidden
+            itemSectionCatalog,
+            setItemSection: actionsMethods.setItemSection
         };
         new BonusUrlState(app).applyItemViewState(new URL(href, 'https://example.test').searchParams);
 
         assert.equal(app.itemType, 'progression');
         assert.deepEqual(
-            itemSubfilterEntries.filter(({ id }) => !app.hiddenItemSections.has(id)).map(({ id }) => id),
+            itemSectionCatalog.filter(({ id }) => !app.hiddenItemSections.has(id)).map(({ id }) => id),
             [`progression_${profession}`]
         );
     });

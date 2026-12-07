@@ -114,6 +114,7 @@ The library must provide:
 ### Rules for new development
 
 - Before implementing UI changes, inspect the existing shared components, utilities, styles, and design tokens. Follow the [shared UI library reference](shell/ui/README.md) for component classes, tokens, and overlay usage.
+- Inspect shared implementations for scrollbars, controls, buttons, panels, overlays, and other common UI elements before adding or restyling them. Reuse applicable shared components and styles directly. Do not copy their declarations or add page-specific equivalents.
 - Reuse suitable shared implementations across Vue and DOM-rendered sections. Extend shared components when additional capabilities are required. If a targeted search finds no suitable shared implementation, record that finding and create the implementation in the shared UI library.
 - Inspect established controls before adding chevrons, badges, toggles, chips, popover triggers, row layouts, or visual hierarchy treatments. Follow the shared behavior, orientation, spacing, and colors.
 - Do not create duplicate components, CSS rules, layout primitives, or styling systems. Do not copy shared styles into feature-specific classes or use temporary local styles in place of shared implementations.

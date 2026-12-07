@@ -1,7 +1,41 @@
 import { campCatReferencePanel } from './campCatReference.js?v=a73f2411d3';
+import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
 } from '../lib/utils.js?v=cb138a904c';
+
+function itemSubfilters(app, sources) {
+    if (app.itemSubfilterMode === 'category') {
+        const entries = (app.data.categories ?? [])
+            .map(category => ({
+                id: category.id,
+                label: category.label,
+                color: category.color,
+                count: sources.filter(src => src.category === category.id).length
+            }))
+            .filter(entry => entry.count);
+        const defaultCount = sources.filter(src => !src.category).length;
+        if (defaultCount) {
+            entries.push({
+                id: DEFAULT_ITEM_CATEGORY_ID,
+                label: app.itemTypeLabel(app.activeItemType),
+                color: app.typeColor(app.activeItemType),
+                count: defaultCount
+            });
+        }
+        return entries;
+    }
+    if (app.itemSubfilterMode === 'slot') {
+        return [...new Set(sources.map(src => src.slot).filter(Boolean))]
+            .map(slot => ({
+                id: slot,
+                label: app.slotLabel(slot),
+                color: app.slotColor(slot),
+                count: sources.filter(src => src.slot === slot).length
+            }));
+    }
+    return [];
+}
 
 export const viewStateComputed = {
     appRef() {
@@ -96,7 +130,17 @@ export const viewStateComputed = {
     },
 
     activeItemType() {
-        return this.itemType ?? this.itemTypeEntries[0]?.type ?? null;
+        return this.itemType ?? defaultItemType(this.itemTypeEntries);
+    },
+
+    itemNavigation() {
+        if (!this.data) return { groups: [], destinations: [] };
+        return buildItemNavigation(this.data, this.itemTypeEntries, label => this.$label(label));
+    },
+
+    activeItemNavigation() {
+        return activeItemNavigation(this.itemNavigation.destinations, this.activeItemType,
+            this.itemSubfilterMode, this.selectedItemSectionIds);
     },
 
     itemSubfilterMode() {
@@ -108,39 +152,16 @@ export const viewStateComputed = {
     },
 
     itemSubfilterEntries() {
-        const sources = this.filteredItemSources;
-        if (!sources.length) return [];
-        if (this.itemSubfilterMode === 'category') {
-            const entries = (this.data.categories ?? [])
-                .map(category => ({
-                    id: category.id,
-                    label: category.label,
-                    color: category.color,
-                    count: sources.filter(src => src.category === category.id).length
-                }))
-                .filter(entry => entry.count);
-            const defaultCount = sources.filter(src => !src.category).length;
-            if (defaultCount) {
-                entries.push({
-                    id: DEFAULT_ITEM_CATEGORY_ID,
-                    label: this.itemTypeLabel(this.activeItemType),
-                    color: this.typeColor(this.activeItemType),
-                    count: defaultCount
-                });
-            }
-            return entries;
-        }
-        if (this.itemSubfilterMode === 'slot') {
-            return [...new Set(sources.map(src => src.slot).filter(Boolean))]
-                .map(slot => ({
-                    id: slot,
-                    label: this.slotLabel(slot),
-                    color: this.slotColor(slot),
-                    count: sources.filter(src => src.slot === slot).length
-                }))
-                .filter(entry => entry.count);
-        }
-        return [];
+        return itemSubfilters(this, this.filteredItemSources);
+    },
+
+    itemSectionCatalog() {
+        return itemSubfilters(this, this.data?.sources?.filter(src => src.type === this.activeItemType) ?? []);
+    },
+
+    selectedItemSectionIds() {
+        if (this.itemSectionAllMode) return [];
+        return this.itemSectionCatalog.filter(entry => !this.hiddenItemSections.has(entry.id)).map(entry => entry.id);
     },
 
     filteredItemSources() {

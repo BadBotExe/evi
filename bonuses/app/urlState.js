@@ -1,4 +1,5 @@
 import { nextTick } from 'vue';
+import { defaultItemType } from './itemNavigation.js';
 import { DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=cb138a904c';
 
 export function resolveSelectedClassId(classes, requestedClass = null) {
@@ -113,7 +114,7 @@ export class BonusUrlState {
         const itemTypeId = itemTypeParam
             ? Object.entries(this.app.data.types).find(([, def]) => def.key === itemTypeParam)?.[0]
             : null;
-        this.app.itemType = itemTypeId && this.app.data.types[itemTypeId] ? itemTypeId : (this.app.itemTypeEntries[0]?.type ?? null);
+        this.app.itemType = itemTypeId ?? defaultItemType(this.app.itemTypeEntries);
 
         this.app.hiddenItemSections = new Set();
         this.app.itemSectionAllMode = true;
@@ -138,15 +139,8 @@ export class BonusUrlState {
             .filter(Boolean)
             .map(id => this.resolveItemSectionId(id))
             .filter(Boolean);
-        const selectedId = visibleIds.find(id =>
-            this.app.itemSubfilterEntries.some(entry => entry.id === id)
-        );
-        const visible = new Set(selectedId ? [selectedId] : []);
-        const hidden = this.app.itemSubfilterEntries
-            .map(entry => entry.id)
-            .filter(id => !visible.has(id));
-        this.app.hiddenItemSections = this.app.normalizeHiddenItemSections(new Set(hidden));
-        this.app.itemSectionAllMode = visible.size === 0 || this.app.hiddenItemSections.size === 0;
+        const selectedId = visibleIds.find(id => this.app.itemSectionCatalog.some(entry => entry.id === id));
+        this.app.setItemSection(selectedId ?? null);
     }
 
     applyResourceBreakdownModifierState(params) {

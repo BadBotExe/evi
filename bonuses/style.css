@@ -1553,6 +1553,94 @@
         margin-block-start: 8px;
     }
 
+    .item-sidebar-nav {
+        --item-sidebar-label-inset: 8px;
+        padding: 6px;
+    }
+    .item-sidebar-nav ul { list-style: none; }
+    .item-sidebar-nav > ul > .item-sidebar-group + .item-sidebar-group {
+        margin-top: 10px;
+    }
+
+    .item-sidebar-heading {
+        margin-inline: 8px;
+        padding-block: 8px 5px;
+        border-block-end: 1px solid #60566F;
+        color: color-mix(in srgb, var(--text) 65%, var(--bg-panel));
+        font-size: var(--ui-text-size);
+    }
+
+    .item-sidebar-submenu {
+        margin-inline-start: 14px;
+        padding-inline-start: 8px;
+        border-inline-start: 1px solid #49415C;
+    }
+
+    .item-sidebar-submenu > .item-sidebar-group + .item-sidebar-group { margin-top: 5px; }
+
+    .item-sidebar-row {
+        display: flex;
+        position: relative;
+        isolation: isolate;
+        border-radius: var(--control-compact-radius);
+        color: var(--text);
+    }
+
+    .item-sidebar-row.is-selected {
+        color: var(--tool-link-accent);
+    }
+
+    .item-sidebar-row:is(.is-selected, :hover)::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline: calc(var(--item-sidebar-label-inset) - 5px);
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--bg-row);
+    }
+
+    .item-sidebar-row.is-selected::before {
+        background: color-mix(in srgb, var(--gold) 5%, var(--bg-row));
+    }
+
+    .item-sidebar-row .item-nav-btn {
+        border: 0;
+        border-radius: inherit;
+        color: inherit;
+        font-size: var(--ui-text-size);
+        font-weight: 400;
+        padding: 5px var(--item-sidebar-label-inset);
+        gap: 7px;
+        min-height: 36px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .item-sidebar-row .item-sidebar-disclosure { grid-template-columns: minmax(0, 1fr) auto; }
+    .item-sidebar-row .item-nav-btn:hover { background: transparent; }
+
+    .item-sidebar-toggle {
+        flex: 0 0 32px;
+        display: grid;
+        place-items: center;
+        color: var(--text);
+        background: transparent;
+        border: 0;
+    }
+
+    .item-sidebar-row button[aria-disabled="true"] { cursor: default; }
+
+    .item-sidebar-chevron {
+        width: 7px;
+        height: 7px;
+        border: solid currentColor;
+        border-width: 0 1px 1px 0;
+        transform: rotate(-45deg);
+        margin-inline-end: 3px;
+    }
+
+    [aria-expanded="true"] > .item-sidebar-chevron { transform: rotate(45deg); }
+
     .mobile-topbar,
     .mobile-tabbar,
     .mobile-header-bar,

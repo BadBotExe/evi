@@ -134,7 +134,7 @@
   "slot_types": [
     { "id": "weapon",      "label": "Weapon",       "max": 1, "color": "#c06060" },
     { "id": "helmet",      "label": "Helmet",       "max": 1, "color": "#6090c0" },
-    { "id": "chest",       "label": "Chest",        "max": 1, "color": "#60a060" },
+    { "id": "chest",       "label": "Chest",        "label_key": "catalog.slot.chest", "max": 1, "color": "#60a060" },
     { "id": "gloves",      "label": "Gloves",       "max": 1, "color": "#60a060" },
     { "id": "boots",       "label": "Boots",        "max": 1, "color": "#60a060" },
     { "id": "ring",        "label": "Ring",         "max": 2, "color": "#60a060" },
@@ -168,7 +168,7 @@
     { "id": "rune_gold_multiplier",   "label": "Gold Multiplier",   "color": "#d0d4dc", "key": "gm" },
     { "id": "rune_all_experience",    "label": "All Experience",    "color": "#d0d4dc", "key": "ae" },
     { "id": "rune_hp",                "label": "HP",                "color": "#d0d4dc", "key": "rh" },
-    { "id": "rune_pre",               "label": "Premium",           "color": "#d0d4dc", "key": "ae" },
+    { "id": "rune_pre",               "label": "Premium",           "color": "#d0d4dc", "key": "rp" },
     { "id": "camp_hall", "label": "Town Hall", "color": "#d8b45a", "key": "cphall" },
     { "id": "camp_mine", "label": "Mine", "color": "#d8b45a", "key": "cpmine" },
     { "id": "camp_lumber", "label": "Nursery", "color": "#d8b45a", "key": "cplumber" },

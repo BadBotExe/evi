@@ -27,7 +27,9 @@ export const SITE_LOCALES = Object.freeze(
 function displayLabels(entry) {
     if (entry === catalog.en) return new Map();
     return new Map([
-        ...Object.entries(en).map(([key, value]) => [value, entry.messages[key]]),
+        ...Object.entries(en)
+            .filter(([key]) => !key.startsWith('bonuses.itemNav.'))
+            .map(([key, value]) => [value, entry.messages[key]]),
         ...Object.entries(entry.sectionLabels ?? {}),
         ...Object.entries(entry.game.display ?? {}),
         ...Object.entries(entry.petDisplayNames ?? {}),

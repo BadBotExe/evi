@@ -1,4 +1,10 @@
 import { formatVal, formatValFixed, normalizeValue, unitFor } from '../lib/utils.js?v=cb138a904c';
+import { t } from '../../i18n/locale.js?v=7f2f57edf3';
+
+export function resolveDisplayLabel(definition, fallback, translate = label => label) {
+    const label = definition?.label ?? fallback;
+    return translate(definition?.label_key ? t(definition.label_key, {}, label) : label);
+}
 
 /**
  * Display helpers mixin.
@@ -17,7 +23,10 @@ export const displayMethods = {
     conditionLabel(id) { return this.data?.conditions?.find(c => c.id === id)?.label ?? id; },
     typeColor(type)    { return this.data?.types[type]?.tag_style?.color ?? '#888'; },
     slotMax(slotId)    { return this.data?.slot_types.find(s => s.id === slotId)?.max ?? 1; },
-    slotLabel(slotId)  { return this.data?.slot_types.find(s => s.id === slotId)?.label ?? slotId; },
+    slotLabel(slotId) {
+        const slot = this.data?.slot_types.find(s => s.id === slotId);
+        return resolveDisplayLabel(slot, slotId, slot?.label_key ? this.$label : undefined);
+    },
     slotColor(slotId)  { return this.data?.slot_types.find(s => s.id === slotId)?.color ?? '#888'; },
     categoryLabel(id)  { return this.data?.categories?.find(c => c.id === id)?.label ?? id; },
     categoryColor(id)  { return this.data?.categories?.find(c => c.id === id)?.color ?? '#888'; },

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { BonusUrlState, createRouteSyncBuffer, resolveSelectedClassId } from './urlState.js';
 import { actionsMethods } from './actions.js';
+import { viewStateComputed } from './viewState.js';
 
 {
     const classes = [
@@ -204,8 +205,12 @@ assert.throws(() => createRouteSyncBuffer(null), /applyRouteState function/);
         data: { types: { gear: { key: 'g' } }, slot_types: [{ id: 'pickaxe', key: 'px' }] },
         itemTypeEntries: [{ type: 'gear' }],
         itemSubfilterMode: 'slot',
-        itemSubfilterEntries: [{ id: 'pickaxe' }, { id: 'weapon' }],
-        normalizeHiddenItemSections: sections => sections
+        itemSectionCatalog: [{ id: 'pickaxe' }, { id: 'weapon' }],
+        get selectedItemSectionIds() {
+            return viewStateComputed.selectedItemSectionIds.call(this);
+        },
+        setItemSection: actionsMethods.setItemSection,
+        itemSectionUrlKey: actionsMethods.itemSectionUrlKey
     };
     const urlState = new BonusUrlState(app);
     for (const key of ['px', 'pickaxe']) {

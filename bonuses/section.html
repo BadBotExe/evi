@@ -19,7 +19,7 @@
             <div class="mobile-header-bar">
                 <button class="mobile-header-burger" type="button" @click="openMobileNav()" aria-label="Open menu">&#9776;</button>
                 <div class="mobile-header-title">
-                    {{ viewMode === 'bonus' ? 'Bonuses' : viewMode === 'item' ? 'Items and Stats' : 'Calculators' }}
+                    {{ viewMode === 'bonus' ? 'Bonuses' : viewMode === 'item' ? 'Mechanics' : 'Calculators' }}
                 </div>
                 <div class="mobile-header-actions">
                     <button v-if="viewMode === 'bonus' || viewMode === 'item'"
@@ -42,7 +42,7 @@
             <nav class="app-nav">
                 <button class="app-nav-link" type="button" @click="goToAboutRoute()">About</button>
                 <button class="app-nav-link" :class="{ active: viewMode === 'bonus' && sectionKind !== 'tools' }" type="button" @click="setViewMode('bonus')">Bonuses</button>
-                <button class="app-nav-link" :class="{ active: viewMode === 'item' && sectionKind !== 'tools' }" type="button" @click="setViewMode('item')">Items and Stats</button>
+                <button class="app-nav-link" :class="{ active: viewMode === 'item' && sectionKind !== 'tools' }" type="button" @click="setViewMode('item')">Mechanics</button>
                 <button class="app-nav-link" type="button" @click="goToCardsRoute()">Cards</button>
                 <button class="app-nav-link" :class="{ active: viewMode === 'calc' || sectionKind === 'tools' }" type="button" @click="setViewMode('calc')">Calculators</button>
             </nav>
@@ -118,17 +118,9 @@
                 </div>
                 </template>
                 <template v-else-if="viewMode === 'item'">
-                    <div class="item-nav-panel" v-if="itemTypeEntries?.length">
-                        <button v-for="entry in itemTypeEntries" :key="entry.type"
-                                class="item-nav-btn"
-                                :class="{ active: activeItemType === entry.type }"
-                                @click="selectItemType(entry.type)">
-                            <span class="item-nav-dot" :style="{ background: entry.def.tag_style.color }"></span>
-                            <span class="item-nav-label">{{ entry.def.label }}</span>
-                            <span class="item-nav-count">{{ entry.count }}</span>
-                        </button>
-                    </div>
-
+                    <item-navigation v-if="!isMobileViewport && itemNavigation.groups.length"
+                                     :navigation="itemNavigation" :active="activeItemNavigation"
+                                     @select="selectItemNavigation"></item-navigation>
                 </template>
                 <template v-else>
                     <div class="item-nav-panel" v-if="calcEntries?.length">
@@ -467,7 +459,7 @@
             <div class="mobile-drawer-nav">
                 <button class="mobile-drawer-nav-btn" type="button" @click="goToAboutRoute()">About</button>
                 <button class="mobile-drawer-nav-btn" :class="{ active: viewMode === 'bonus' && sectionKind !== 'tools' }" type="button" @click="setViewMode('bonus'); mobileNavOpen = false">Bonuses</button>
-                <button class="mobile-drawer-nav-btn" :class="{ active: viewMode === 'item' && sectionKind !== 'tools' }" type="button" @click="setViewMode('item'); mobileNavOpen = false">Items and Stats</button>
+                <button class="mobile-drawer-nav-btn" :class="{ active: viewMode === 'item' && sectionKind !== 'tools' }" type="button" @click="setViewMode('item'); mobileNavOpen = false">Mechanics</button>
                 <button class="mobile-drawer-nav-btn" type="button" @click="goToCardsRoute()">Cards</button>
                 <button class="mobile-drawer-nav-btn" :class="{ active: viewMode === 'calc' || sectionKind === 'tools' }" type="button" @click="setViewMode('calc'); mobileNavOpen = false">Calculators</button>
             </div>

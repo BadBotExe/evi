@@ -16,6 +16,7 @@ import { MaxPanel } from './components/MaxPanel.js?v=84787e29c2';
 import { ItemPopoverContent } from './components/ItemPopoverContent.js?v=07f542b5fd';
 import { PriceBreakdownPopover } from './components/PriceBreakdownPopover.js?v=6e08c64a78';
 import { ItemSectionPanel } from './components/ItemSectionPanel.js?v=7f5750d445';
+import { ItemNavigation } from './components/ItemNavigation.js';
 import { DataTablePopover } from './components/DataTablePopover.js?v=d43fee9a42';
 import { QuantityPopover } from './components/QuantityPopover.js?v=6b2ea974ac';
 import { FormulaSections } from './components/FormulaSections.js?v=f786e8fe7c';
@@ -39,7 +40,10 @@ const BONUSES_BASE_URL = new URL('./', import.meta.url);
 function createBonusesApp({ sectionKind = 'bonuses', hostContainer = document.body, useShellChrome = false } = {}) {
 const app = createApp({
     mixins: [TooltipMixin],
-    components: localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage }),
+    components: {
+        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage }),
+        ItemNavigation
+    },
 
     directives: {
         clampPopoverOnResize,

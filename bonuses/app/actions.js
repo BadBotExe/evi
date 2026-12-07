@@ -187,7 +187,7 @@ export const actionsMethods = {
         this.dropdownOpen = false;
         this.itemTypeDropdownOpen = false;
         if (mode === 'item' && !this.itemType) {
-            this.itemType = this.itemTypeEntries[0]?.type ?? null;
+            this.itemType = this.activeItemType;
         }
         if (mode === 'calc' && !this.selectedCalc) {
             this.selectedCalc = this.calcEntries[0]?.id ?? null;
@@ -216,21 +216,29 @@ export const actionsMethods = {
         this.syncUrl({ push: shouldPush });
     },
 
-    async selectItemType(type) {
+    selectItemNavigation(target) {
+        return this.selectItemType(target.typeId, { sectionId: target.section?.id, pushSectionChange: true });
+    },
+
+    async selectItemType(type, { sectionId = null, pushSectionChange = false } = {}) {
         const loaded = await this.ensureDataLoaded();
         if (!loaded) return;
-        const shouldPush = this.viewMode !== 'item' || this.itemType !== type;
+        const selected = this.selectedItemSectionIds;
+        const sectionChanged = sectionId === null
+            ? !this.itemSectionAllMode
+            : selected.length !== 1 || selected[0] !== sectionId;
+        const shouldPush = this.viewMode !== 'item' || this.activeItemType !== type ||
+            (pushSectionChange && sectionChanged);
         this.viewMode = 'item';
         this.itemType = type;
         this.closeMobilePanels();
         this.itemTypeDropdownOpen = false;
-        this.hiddenItemSections = new Set();
-        this.itemSectionAllMode = true;
+        this.setItemSection(sectionId);
         this.syncUrl({ push: shouldPush });
     },
 
     normalizeHiddenItemSections(hiddenIds) {
-        const validIds = new Set(this.itemSubfilterEntries.map(entry => entry.id));
+        const validIds = new Set(this.itemSectionCatalog.map(entry => entry.id));
         const normalized = new Set(
             [...hiddenIds].filter(id => validIds.has(id))
         );
@@ -240,29 +248,21 @@ export const actionsMethods = {
         return normalized;
     },
 
+    setItemSection(id) {
+        const sectionIds = this.itemSectionCatalog.map(entry => entry.id);
+        this.itemSectionAllMode = !sectionIds.includes(id);
+        this.hiddenItemSections = this.itemSectionAllMode
+            ? new Set()
+            : new Set(sectionIds.filter(sectionId => sectionId !== id));
+    },
+
     toggleItemSection(id) {
-        if (this.itemSectionAllMode) {
-            this.hiddenItemSections = this.normalizeHiddenItemSections(new Set(
-                this.itemSubfilterEntries
-                    .map(entry => entry.id)
-                    .filter(entryId => entryId !== id)
-            ));
-            this.itemSectionAllMode = false;
-            this.syncUrl();
-            return;
-        }
-        this.hiddenItemSections = this.normalizeHiddenItemSections(new Set(
-            this.itemSubfilterEntries
-                .map(entry => entry.id)
-                .filter(entryId => entryId !== id)
-        ));
-        this.itemSectionAllMode = false;
+        this.setItemSection(id);
         this.syncUrl();
     },
 
     showAllItemSections() {
-        this.hiddenItemSections = new Set();
-        this.itemSectionAllMode = true;
+        this.setItemSection(null);
         this.syncUrl();
     },
 
@@ -388,22 +388,24 @@ export const actionsMethods = {
         params.set('v', 'i');
         if (this.itemSearch) params.set('iq', this.itemSearch);
         if (this.itemType) params.set('iy', this.data.types[this.itemType]?.key);
-        const visibleItemSections = this.itemSubfilterEntries
-            .map(entry => entry.id)
-            .filter(id => !this.hiddenItemSections.has(id));
-        if (!this.itemSectionAllMode && visibleItemSections.length) {
-            const selectedItemSectionKey = (() => {
-                const id = visibleItemSections[0];
-                if (this.itemSubfilterMode === 'slot') {
-                    return this.data.slot_types?.find(slot => slot.id === id)?.key ?? id;
-                }
-                if (this.itemSubfilterMode !== 'category') return id;
-                if (id === DEFAULT_ITEM_CATEGORY_ID) return DEFAULT_ITEM_CATEGORY_KEY;
-                return this.data.categories?.find(category => category.id === id)?.key;
-            })();
+        const selected = this.selectedItemSectionIds;
+        if (selected.length === 1) {
+            const selectedItemSectionKey = this.itemSectionUrlKey(selected[0]);
             if (selectedItemSectionKey) params.set('is', selectedItemSectionKey);
+        } else if (selected.length > 1) {
+            const hidden = [...this.hiddenItemSections].map(id => this.itemSectionUrlKey(id)).filter(Boolean);
+            if (hidden.length) params.set('ih', hidden.join('-'));
         }
         return params;
+    },
+
+    itemSectionUrlKey(id) {
+        if (this.itemSubfilterMode === 'slot') {
+            return this.data.slot_types?.find(slot => slot.id === id)?.key ?? id;
+        }
+        if (this.itemSubfilterMode !== 'category') return id;
+        if (id === DEFAULT_ITEM_CATEGORY_ID) return DEFAULT_ITEM_CATEGORY_KEY;
+        return this.data.categories?.find(category => category.id === id)?.key;
     },
 
     _buildCalcViewParams() {
