@@ -161,7 +161,7 @@ export default {
     "Chance per cast: {0}": "Шанс за заброс: {0}",
     "Base weight: {0}": "Базовый вес вида: {0}",
     "Weight ×{0}": "Вес ×{0}",
-    "Other outcomes (cards, items and junk): {0}": "Карточки, предметы и мусор: {0} всех забросов.",
+    "Expected quantity over the period": "Среднее количество за период",
     "Base weight is the species reference weight for trophies. The chance shown is to hook the fish. Fishing Power determines whether you can land it.": "Базовый вес вида служит ориентиром для трофеев. Шанс за заброс показывает вероятность поклёвки. Сила рыбалки определяет, удастся ли вытащить рыбу.",
     "Enter your current record for each fish. New records raise the weight of later catches of that species.": "Укажите текущий рекорд каждой рыбы. Каждый новый рекорд повышает вес следующих поклёвок этого вида.",
     "One day means 24 hours of offline fishing.": "Сутки соответствуют 24 часам офлайн-рыбалки.",

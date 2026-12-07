@@ -652,6 +652,7 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${fish}')].map(node => node.dataset.fishingSpecies)`),
         ['grey_bream', 'orange_snapper']);
     assert.equal(await evaluate(send, `document.querySelectorAll('${fish} :is(img, svg image)').length`), 2);
+    assert.equal(await evaluate(send, `Boolean(${element(panel + ' form [data-fishing-drop]')})`), false);
     assert.ok(await evaluate(send,
         `${element(panel + ' [name="power"]')}.getBoundingClientRect().width <= 9 * parseFloat(getComputedStyle(document.documentElement).fontSize)`));
     assert.deepEqual(await evaluate(send, `[...${pond}.options].map(option => option.value)`), [
@@ -672,6 +673,10 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     await evaluate(send, `${element(panel + ' form')}.requestSubmit()`);
     await until(() => evaluate(send, `${element(panel)}.querySelectorAll('canvas').length === 2`),
         'record charts for both fish');
+    const itemCount = id => evaluate(send, `${element(panel + ' [data-fishing-drop="' + id + '"]')}.cells[1].textContent`);
+    assert.equal(await itemCount('recipe'), '0');
+    assert.ok(Number(await itemCount('pond_shallows_card')) > 2.88);
+    assert.ok(Number(await itemCount('old_boot')) > 28.8);
     const chart = panel + ' [data-fishing-chart="grey_bream"]';
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] canvas')]
         .map(node => node.getAttribute('aria-label'))`),
@@ -682,7 +687,7 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] .tools-fishing-chart + p')]
         .map(label => label.textContent.trim())`),
         ['Предел веса в игре: 10.8 кг', 'Предел веса в игре: 21.6 кг']);
-    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} table tbody tr')].map(row =>
+    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} table:first-of-type tbody tr')].map(row =>
         [row.cells[0].textContent.trim(), row.cells[0].querySelectorAll('img, svg image').length])`),
         [['Серый лещ', 1], ['Оранжевый луциан', 1], ['Вся рыба', 0]]);
     assert.equal(await evaluate(send, `Boolean(${element(panel + ' table')}.compareDocumentPosition(${element(chart)}) &
@@ -730,6 +735,7 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
     await until(() => evaluate(send, `Boolean(${element(panel + ' [data-fishing-chart="yellowfin_tang"] canvas')})`),
         'new pond replaces results after recalculation');
+    assert.ok(Number(await itemCount('recipe_pier_2')) > 0);
     assert.equal(await evaluate(send, `Boolean(${element(chart)})`), false);
     await change(send, panel + ' [name="days"]', '350');
     await change(send, panel + ' [name="power"]', '0');

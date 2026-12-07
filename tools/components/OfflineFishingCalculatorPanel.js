@@ -4,7 +4,7 @@ import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec84
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 import { paintGuidePlots } from '../../shell/ui/guidePlots.js?v=7824861aa3';
 import { persistOfflineFishingInputs } from '../app/offlineFishingState.js?v=07ba43de9f';
-import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondFish } from '../lib/offlineFishing.js?v=c020a11103';
+import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondDrops } from '../lib/offlineFishing.js?v=c020a11103';
 import {
     formatFishingChance, formatFishingTime, formatFishingWeight, nearestRecordPoint, offlineFishingResults, offlineRecordPlot,
     recordPlotBounds
@@ -44,8 +44,8 @@ export const OfflineFishingCalculatorPanel = {
         ponds() {
             this.$label('Offline Fishing Calculator');
             const cards = this.catalog.categories.find(category => category.id === 'fishing').cards;
-            return cards.filter(({ id }) => Object.hasOwn(this.fishing.ponds, id)).map(({ id, name }) => ({
-                id,
+            return cards.filter(({ id }) => Object.hasOwn(this.fishing.ponds, id)).map(({ id, name, item_id }) => ({
+                id, cardItem: item_id,
                 label: this.$label('Act {0} {1}', [this.fishing.ponds[id].act, gameTerm('card', id, name)])
             }));
         },
@@ -54,15 +54,17 @@ export const OfflineFishingCalculatorPanel = {
             return offlineFishingPlan(this.fishing, {
                 ...this.inputs,
                 ...Object.fromEntries(fields.map(({ key }) => [key, Number(this.inputs[key])])),
+                cardItem: this.ponds.find(spot => spot.id === this.inputs.pond)?.cardItem,
                 records: recordFields.map(key => Number(this.inputs[key]))
             });
         },
-        pondFish() {
-            return offlinePondFish(this.fishing, this.inputs.pond, Number(this.inputs.dr));
+        pondDrops() {
+            const spot = this.ponds.find(pond => pond.id === this.inputs.pond);
+            return spot ? offlinePondDrops(this.fishing, spot.id, Number(this.inputs.dr), spot.cardItem) : [];
         },
         fishAtSpot() {
             this.$label('Offline Fishing Calculator');
-            return this.pondFish.map(({ id, base, chance }, index) => {
+            return this.pondDrops.filter(drop => drop.base !== undefined).map(({ id, base, chance }, index) => {
                 const item = this.catalog.items.get(id);
                 const name = gameTerm('item', id, item?.name ?? id);
                 return {
@@ -71,11 +73,6 @@ export const OfflineFishingCalculatorPanel = {
                     chance: formatFishingChance(chance), record: recordFields[index]
                 };
             });
-        },
-        otherChance() {
-            this.$label('Offline Fishing Calculator');
-            const chance = Math.max(0, 1 - this.pondFish.reduce((sum, fish) => sum + fish.chance, 0));
-            return formatFishingChance(chance);
         },
         castRate() {
             this.$label('Offline Fishing Calculator');
@@ -236,7 +233,6 @@ export const OfflineFishingCalculatorPanel = {
                         </article>
                     </div>
                     <template v-if="fishAtSpot.length">
-                        <p>{{ $label('Other outcomes (cards, items and junk): {0}', [otherChance]) }}</p>
                         <p>Base weight is the species reference weight for trophies. The chance shown is to hook the fish. Fishing Power determines whether you can land it.</p>
                         <p>Enter your current record for each fish. New records raise the weight of later catches of that species.</p>
                     </template>
@@ -276,6 +272,22 @@ export const OfflineFishingCalculatorPanel = {
                                     <td>{{ fish.chance }}</td><td>{{ fish.catchWeight }}</td><td>{{ fish.record }}</td>
                                 </tr>
                                 <tr><td>All fish</td><td></td><td>{{ catchResults.totalWeight }}</td><td></td></tr>
+                            </tbody>
+                        </table>
+                        <table class="ui-comparison-table ui-comparison-table-start ui-comparison-table-mobile-compact">
+                            <thead><tr><th>Item</th><th>Expected quantity over the period</th></tr></thead>
+                            <tbody>
+                                <tr v-for="item in catchResults.items" :key="item.id" :data-fishing-drop="item.id">
+                                    <td>
+                                        <span class="tools-fishing-fish-heading">
+                                            <span v-if="item.image" class="tools-fishing-result-icon">
+                                                <sprite-image :image="item.image" alt="" img-class="tools-item-image"></sprite-image>
+                                            </span>
+                                            <span>{{ item.name }}</span>
+                                        </span>
+                                    </td>
+                                    <td>{{ item.count }}</td>
+                                </tr>
                             </tbody>
                         </table>
                         <div class="tools-result-grid">

@@ -93,8 +93,18 @@ export function offlineFishingResults(plan, runs, data) {
             record: formatFishingWeight(median(runs.map(run => run.history.at(-1)[i])))
         };
     });
+    const items = plan.items.map(({ id, expectedCount }) => {
+        const item = data.items.get(id);
+        return {
+            id, name: gameTerm('item', id, item?.name ?? id), image: item?.image,
+            count: formatFixedNumber(expectedCount, { maximumFractionDigits: 6 })
+        };
+    });
+    if (!items.some(({ id }) => id.startsWith('recipe_'))) {
+        items.push({ id: 'recipe', name: translateLabel('Recipe'), count: formatFixedNumber(0) });
+    }
     return {
-        fish,
+        fish, items,
         totalWeight: formatFishingWeight(median(runs.map(run => run.totals[0] + run.totals[1]))),
         summary: `${formatFixedNumber(plan.rate)} ${copy('casts/hour', 'забросов в час')} · ${formatFixedNumber(runs.length)} ${copy('simulations', 'прогонов')}`
     };

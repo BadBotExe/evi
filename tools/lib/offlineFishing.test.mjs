@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun } from './offlineFishing.js';
+import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondDrops } from './offlineFishing.js';
 
 const { fishing } = JSON.parse(readFileSync(new URL('../../cards/cards.json', import.meta.url), 'utf8'));
 const inputs = {
@@ -16,6 +16,20 @@ test('DR redistributes bite chances between both species and AFK controls the ca
     assert.equal(baseline.casts, 2880);
     assert.ok(boosted.fish[0].chance < baseline.fish[0].chance);
     assert.ok(boosted.fish[1].chance > baseline.fish[1].chance);
+});
+
+test('offline fishing uses the same drop pool for cards, recipes and boots', () => {
+    const drops = dr => offlinePondDrops(fishing, 'river_shallows', dr, 'river_shallows_card');
+    const base = drops(0);
+    const items = Object.fromEntries(base.filter(row => row.base === undefined).map(row => [row.id, row.chance]));
+    assert.deepEqual(items, { river_shallows_card: 0.0004, recipe_pier_2: 0.00002, old_boot: 0.01 });
+    const boosted = drops(300);
+    assert.ok(boosted.filter(row => row.base === undefined).every(row => row.chance > items[row.id]));
+    assert.ok(Math.abs(boosted.reduce((sum, row) => sum + row.chance, 0) - 1) < 1e-12);
+    const plan = offlineFishingPlan(fishing, { ...inputs, pond: 'river_shallows', cardItem: 'river_shallows_card' });
+    assert.deepEqual(plan.items.map(row => [row.id, Number(row.expectedCount.toFixed(4))]), [
+        ['river_shallows_card', 1.152], ['recipe_pier_2', 0.0576], ['old_boot', 28.8]
+    ]);
 });
 
 test('offline fishing tracks both haul weights and progressive records over the given duration', async () => {

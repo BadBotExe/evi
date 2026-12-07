@@ -22,25 +22,28 @@ export function offlineLandingChance(settings, power, weight) {
     return Math.max(0, Math.min(1, (pullCount * (1 + pullSpread) - needed) / (2 * pullCount * pullSpread)));
 }
 
-export function offlinePondFish(fishing, pondId, dr) {
+export function offlinePondDrops(fishing, pondId, dr, cardItem = pondId) {
     const pond = fishing.ponds[pondId];
     if (!pond) return [];
-    const drops = Object.keys(pond.fish).map(item => ({ item }));
-    return fishingDropRows(fishing.settings, pond, pondId, drops, dr)
-        .filter(row => Object.hasOwn(pond.fish, row.item))
+    const drops = [...Object.keys(pond.fish), cardItem].map(item => ({ item }));
+    return fishingDropRows(fishing.settings, pond, cardItem, drops, dr)
         .map(row => ({ id: row.item, base: row.fishKg, chance: row.rollChance }));
 }
 
 export function offlineFishingPlan(fishing, values) {
     const { settings, weightByDifficulty } = fishing;
     const difficulty = weightByDifficulty[values.difficulty];
-    const fish = offlinePondFish(fishing, values.pond, values.dr).map(({ id, base, chance }, index) => {
+    const drops = offlinePondDrops(fishing, values.pond, values.dr, values.cardItem);
+    const fishDrops = drops.filter(drop => drop.base !== undefined);
+    const fish = fishDrops.map(({ id, base, chance }, index) => {
         const record = values.records[index];
         const model = fishWeightModel(settings, base, difficulty, values.weight, record, 0);
         return { id, record, model, chance };
     });
     const rate = offlineCastsPerHour(values.speed, values.efficiency);
     const casts = Math.floor(values.days * 24 * rate);
+    const items = drops.filter(drop => drop.base === undefined)
+        .map(({ id, chance }) => ({ id, expectedCount: casts * chance }));
     const hourly = Math.ceil(Math.min(values.days, HOURLY_CHART_DAYS) * 24);
     const daily = Math.ceil(Math.max(0, values.days - HOURLY_CHART_DAYS));
     const count = hourly + daily;
@@ -50,7 +53,7 @@ export function offlineFishingPlan(fishing, values) {
             return { day, casts: Math.min(casts, Math.floor(day * 24 * rate)) };
         })
         : [];
-    return { settings, values, difficulty, rate, casts, checkpoints, fish };
+    return { settings, values, difficulty, rate, casts, checkpoints, fish, items };
 }
 
 function fishingRandom(seed) {
