@@ -1,10 +1,10 @@
-import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=e825a7b9b2';
+import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=05776ac5e5';
 import { ToolsMobileTabs, TOOLS_TAB_ICONS } from './ToolsMobileTabs.js?v=b07e21c9a1';
 import { ToolsField } from './ToolsField.js?v=2eb2cb50a8';
 import { ToolsDisclosure, ToolsResultsTable, ToolsSplitLayout } from './ToolsResults.js?v=bebca14eca';
-import { fishingUnitsToKg, formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
-import { CAMP } from '../lib/campData.js?v=c51ac3dd24';
-import { calculateCamp, campHiringGuide, campResourceMultiplier, campStars, campTargets, createCampState } from '../lib/campCalculator.js?v=43fb503695';
+import { fishingUnitsToKg, formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
+import { CAMP } from '../lib/campData.js?v=b2ced74d90';
+import { calculateCamp, campHiringGuide, campResourceMultiplier, campStars, campTargets, createCampState } from '../lib/campCalculator.js?v=31e543edd9';
 
 const PERK_NAMES = { '': 'None', ...CAMP.perkNames };
 

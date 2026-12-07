@@ -1,4 +1,4 @@
-import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=e825a7b9b2';
+import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=05776ac5e5';
 
 export const EngineeringPlannerPanel = {
     props: ['app'],

@@ -1,4 +1,4 @@
-import { FormulaSections } from './FormulaSections.js?v=f786e8fe7c';
+import { FormulaSections } from './FormulaSections.js?v=c12ef4c725';
 
 export const DataTablePopover = {
     components: { FormulaSections },

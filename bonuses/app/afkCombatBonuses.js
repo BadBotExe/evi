@@ -1,6 +1,6 @@
-import { bonusMethods } from './bonuses.js?v=294dee4998';
+import { bonusMethods } from './bonuses.js?v=98f640fd6a';
 import { BonusDataLoader } from './dataLoader.js?v=6874866b5c';
-import { resourceBreakdownMethods } from './resourceBreakdown.js?v=54fb3306d4';
+import { resourceBreakdownMethods } from './resourceBreakdown.js?v=8fde397dd2';
 import { BonusSourceResolver } from './sourceResolver.js?v=3791270bc8';
 import { optimizeAdditivePair } from '../lib/optimizer.v2.js?v=b72ef6935b';
 

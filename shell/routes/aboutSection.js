@@ -1,10 +1,10 @@
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=59e90c045f';
-import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=cb138a904c';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=07a3536d13';
+import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=826a2e6671';
 import { createGuideAtlasSprite, getGuideCardIconSource, getGuideSpriteFit, renderGuideIcon } from '../ui/guideIcons.js?v=cb3830cff6';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=4d0ae80bba';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=2555812056';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=7b29c5cee2', import.meta.url);
 

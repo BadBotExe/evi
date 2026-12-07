@@ -1,6 +1,6 @@
 import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
-import { FormulaSections } from './FormulaSections.js?v=f786e8fe7c';
-import { TotalsCalculator } from './TotalsCalculator.js?v=44f35739ab';
+import { FormulaSections } from './FormulaSections.js?v=c12ef4c725';
+import { TotalsCalculator } from './TotalsCalculator.js?v=1d46e05bde';
 
 export const PriceBreakdownPopover = {
     components: { SpriteImage, FormulaSections, TotalsCalculator },

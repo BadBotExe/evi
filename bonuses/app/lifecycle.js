@@ -1,4 +1,4 @@
-import { clampPopover, observePopoverResize } from '../lib/utils.js?v=cb138a904c';
+import { clampPopover, observePopoverResize } from '../lib/utils.js?v=29d356a9d8';
 import { installTabRestoreRecovery } from '../lib/restore.js?v=eb86b87c5d';
 import { SAVE_TOOL_TOGGLE_CODE } from './saveMappings.js?v=7ca4c9a86b';
 

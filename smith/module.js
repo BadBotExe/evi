@@ -1,6 +1,6 @@
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=59e90c045f';
-import { bindStaticLabels } from '../i18n/staticLocale.js?v=fc0d5a0848';
+import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=07a3536d13';
+import { bindStaticLabels } from '../i18n/staticLocale.js?v=0996c065ac';
 import {
     buildSmithGridEntries,
     buildSmithMobileBrowseSections,
@@ -8,7 +8,7 @@ import {
     resolveSelectedSmithActId,
     resolveSelectedSmithItemId
 } from './app/browserModel.js?v=78835da585';
-import { makeDraggable } from '../bonuses/lib/utils.js?v=cb138a904c';
+import { makeDraggable } from '../bonuses/lib/utils.js?v=29d356a9d8';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
 import { loadSmithData } from './app/dataLoader.js?v=0d2299be3b';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=83b7b7f436';
@@ -22,7 +22,7 @@ import {
     parseSmelteryMeasuredDuration
 } from './app/smelteryModel.js?v=af4efceeda';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
-import { formatCompactNumber } from '../bonuses/lib/utils.js?v=cb138a904c';
+import { formatCompactNumber } from '../bonuses/lib/utils.js?v=29d356a9d8';
 
 const TEMPLATE = `
     <div class="smith-page">

@@ -1,5 +1,5 @@
-import { CAMP } from './campData.js?v=c51ac3dd24';
-import { fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=cb138a904c';
+import { CAMP } from './campData.js?v=b2ced74d90';
+import { fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 
 const DIFFICULTY = { N: 0, H: 1, NM: 2 };
 
