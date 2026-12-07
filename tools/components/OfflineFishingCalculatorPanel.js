@@ -3,12 +3,12 @@ import { gameTerm } from '../../i18n/locale.js?v=b19221c185';
 import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 import { paintGuidePlots } from '../../shell/ui/guidePlots.js?v=7824861aa3';
-import { persistOfflineFishingInputs } from '../app/offlineFishingState.js';
+import { persistOfflineFishingInputs } from '../app/offlineFishingState.js?v=07ba43de9f';
 import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondFish } from '../lib/offlineFishing.js?v=c020a11103';
 import {
     formatFishingChance, formatFishingTime, formatFishingWeight, nearestRecordPoint, offlineFishingResults, offlineRecordPlot,
     recordPlotBounds
-} from './offlineFishingResults.js?v=54def44892';
+} from './offlineFishingResults.js?v=fd8d918c38';
 import { ToolsField } from './ToolsField.js?v=2eb2cb50a8';
 
 const fields = [

@@ -3,7 +3,7 @@ import { CampCalculatorPanel } from './components/CampCalculatorPanel.js?v=7766a
 import { persistCampState, restoreCampState } from './app/campState.js?v=18141ae7fd';
 import { HourglassRebirthCalculatorPanel } from './components/HourglassRebirthCalculatorPanel.js?v=b08ab70658';
 import { restoreHourglassState } from './app/hourglassRebirthState.js?v=02a53a2b83';
-import { restoreOfflineFishingInputs } from './app/offlineFishingState.js';
+import { restoreOfflineFishingInputs } from './app/offlineFishingState.js?v=07ba43de9f';
 import { buildHourglassBoard, calculateHourglassChain } from './lib/hourglassRebirthCalculator.js?v=dfc6a45030';
 import { createApp, nextTick } from 'vue';
 import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=c059132236';
@@ -19,7 +19,7 @@ import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js
 import { SmithCalculatorPanel } from './components/SmithCalculatorPanel.js?v=c395975dbf';
 import { CurioGachaPanel } from './components/CurioGachaPanel.js?v=7352573252';
 import { AfkCombatCalculatorPanel } from './components/AfkCombatCalculatorPanel.js?v=ea8b213ed4';
-import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js?v=a31699c11b';
+import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js?v=35ca1d2bf2';
 import {
     calculateSmelteryGemshopMultiplier,
     calculateSmelterySpeedFromMeasuredSeconds,
