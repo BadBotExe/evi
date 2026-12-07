@@ -1,8 +1,8 @@
 import { formatFixedNumber } from '../bonuses/lib/utils.js?v=29d356a9d8';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=ab6d6831fc';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=b19221c185';
 import { loadSmithData } from '../smith/app/dataLoader.js?v=0d2299be3b';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=ecc6fc25b5';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=83650be449';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=4e77dd8dcf';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=f479647651';
 import { openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
@@ -12,7 +12,7 @@ import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=3
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
-import { renderItemUsage } from './itemUsageContent.js?v=7cb008a9ca';
+import { renderItemUsage } from './itemUsageContent.js?v=4193ace1f4';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });

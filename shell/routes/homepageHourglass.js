@@ -1,5 +1,5 @@
 import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, t } from '../../i18n/locale.js?v=ab6d6831fc';
+import { gameTerm, t } from '../../i18n/locale.js?v=b19221c185';
 
 const productionLabel = 'home.hourglassGuide.0.the-two-production-systems-reinforce';
 const productionLabels = [
