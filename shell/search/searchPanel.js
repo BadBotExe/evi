@@ -1,11 +1,11 @@
-import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=07a3536d13';
+import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=ab6d6831fc';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { renderGlobalSearchField } from '../layout/shellLayout.js?v=05776ac5e5';
+import { renderGlobalSearchField } from '../layout/shellLayout.js?v=83650be449';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js?v=a54272b00b';
 import { openOverlay } from '../ui/overlays.js?v=826a2e6671';
-import { createAssetNode } from '../../smith/module.js?v=afbc2594bc';
-import { loadSearchEngine } from './searchLoader.js?v=f29bbaac14';
+import { createAssetNode } from '../../smith/module.js?v=ecc6fc25b5';
+import { loadSearchEngine } from './searchLoader.js?v=f8d035cc41';
 
 const categoryLabels = {
     item: 'search.item', stat: 'search.stat', monster: 'cards.filterMonsters', resource: 'search.resource',

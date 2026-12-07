@@ -1,7 +1,7 @@
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=07a3536d13';
-import { copy, plot } from '../../shell/routes/homepageFishingResults.js?v=6ca8261cb7';
-import { fishingPercentiles } from '../lib/offlineFishing.js';
+import { gameTerm, translateLabel } from '../../i18n/locale.js?v=ab6d6831fc';
+import { copy, plot } from '../../shell/routes/homepageFishingResults.js?v=a99918ff97';
+import { fishingPercentiles } from '../lib/offlineFishing.js?v=25588b309f';
 
 export const recordPlotBounds = { width: 350, left: 52, right: 324 };
 const { width, left, right } = recordPlotBounds;

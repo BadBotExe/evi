@@ -5,7 +5,7 @@ const ROUTE_STYLE_HREFS = Object.freeze({
     cards: '/cards/style.css?v=9d327750ee',
     catalog: '/items/style.css?v=d5d1ca4ad8',
     smith: '/smith/style.css?v=ba5fee33cf',
-    tools: '/tools/style.css?v=ccd675186b'
+    tools: '/tools/style.css?v=03673b1755'
 });
 
 function resolveRouteStyleHref(routeId) {

@@ -2,7 +2,7 @@
 import {
     FISHING_BUCKET_COUNT, FISHING_BUCKET_SECONDS, FISHING_FOCUS_INTERVAL_SECONDS,
     FISHING_FOCUS_MAX_STACKS, FISHING_MANUAL_LIMIT
-} from './homepageFishingMath.js?v=9282fdc6d5';
+} from './homepageFishingMath.js?v=f0b0ccdfdf';
 
 const focusIntervalMinutes = FISHING_FOCUS_INTERVAL_SECONDS / 60;
 

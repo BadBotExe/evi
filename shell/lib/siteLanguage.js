@@ -1,4 +1,4 @@
-import { setLocale, SITE_LOCALES } from '../../i18n/locale.js?v=07a3536d13';
+import { setLocale, SITE_LOCALES } from '../../i18n/locale.js?v=ab6d6831fc';
 
 export { SITE_LOCALES };
 

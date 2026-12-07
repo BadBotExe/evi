@@ -1,8 +1,8 @@
 import { createApp, nextTick } from 'vue';
-import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=95231391a2';
+import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=13c1281a7e';
 import { bonusMethods } from './app/bonuses.js?v=98f640fd6a';
-import { displayMethods } from './app/display.js?v=959b25d4a9';
-import { itemBonusMethods } from './app/ItemBonus.js?v=81a7591ba8';
+import { displayMethods } from './app/display.js?v=595d7a0a7e';
+import { itemBonusMethods } from './app/ItemBonus.js?v=d670ff80fa';
 import { resourceBreakdownMethods } from './app/resourceBreakdown.js?v=8fde397dd2';
 import { actionsMethods } from './app/actions.js?v=55ed600537';
 import { formulaMethods } from './app/formula.js?v=19c6809b85';
@@ -24,12 +24,12 @@ import { TotalsCalculator } from './components/TotalsCalculator.js?v=1d46e05bde'
 import { SpriteImage } from './components/SpriteImage.js?v=a6508ec846';
 import { BonusSourceResolver } from './app/sourceResolver.js?v=3791270bc8';
 import { BonusDataLoader } from './app/dataLoader.js?v=6874866b5c';
-import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=ae9ae1a52c';
+import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=d146ffc9e6';
 import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=08acf35622';
 import { BonusSaveIntegration } from './app/saveIntegration.js?v=5d4ab029c9';
 import { saveActionMethods } from './app/saveActions.js?v=26f957f1f6';
 import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=032d2c35d2';
-import { viewStateComputed } from './app/viewState.js?v=2aa6bec794';
+import { viewStateComputed } from './app/viewState.js?v=c388f32a56';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 
 const BONUSES_BASE_URL = new URL('./', import.meta.url);
