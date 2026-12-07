@@ -1,5 +1,5 @@
 import { campCatReferencePanel } from './campCatReference.js?v=a73f2411d3';
-import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js';
+import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=4038cad268';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
 } from '../lib/utils.js?v=cb138a904c';

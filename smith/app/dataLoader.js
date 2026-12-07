@@ -289,7 +289,7 @@ export function resolveGemShopDataUrl(moduleUrl = SMITH_BASE_URL) {
 }
 
 export function resolveBonusesCatalogUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../bonuses/bonuses.json?v=6521f8e1b9', moduleUrl).toString();
+    return new URL('../bonuses/bonuses.json?v=fcd7e49911', moduleUrl).toString();
 }
 
 export async function loadSmithAtlasManifest({
