@@ -3,6 +3,7 @@ import { gameTerm } from '../../i18n/locale.js?v=b19221c185';
 import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 import { paintGuidePlots } from '../../shell/ui/guidePlots.js?v=7824861aa3';
+import { persistOfflineFishingInputs } from '../app/offlineFishingState.js';
 import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondFish } from '../lib/offlineFishing.js?v=c020a11103';
 import {
     formatFishingChance, formatFishingTime, formatFishingWeight, nearestRecordPoint, offlineFishingResults, offlineRecordPlot,
@@ -26,15 +27,14 @@ export const OfflineFishingCalculatorPanel = {
     components: { SpriteImage, ToolsField },
     data() {
         return {
-            inputs: {
-                pond: '', difficulty: '', days: '', power: '', weight: '', multiloot: '',
-                dr: '', efficiency: '', speed: '', primaryRecord: '', secondaryRecord: ''
-            },
             revision: 0, busy: false, error: '', result: null, selectedPoints: [], inputsChanged: false
         };
     },
     computed: {
         fields: () => fields,
+        inputs() {
+            return this.app.offlineFishingInputs;
+        },
         catalog() {
             return { ...this.app.data.cards, items: this.app.data.items };
         },
@@ -110,6 +110,14 @@ export const OfflineFishingCalculatorPanel = {
             });
         }
     },
+    created() {
+        if (!Object.hasOwn(this.fishing.ponds, this.inputs.pond)) {
+            this.inputs.pond = '';
+            this.inputs.primaryRecord = '';
+            this.inputs.secondaryRecord = '';
+        }
+        if (!this.difficulties.some(mode => mode.id === this.inputs.difficulty)) this.inputs.difficulty = '';
+    },
     updated() {
         paintGuidePlots(this.$el);
     },
@@ -120,6 +128,7 @@ export const OfflineFishingCalculatorPanel = {
         markInputsChanged() {
             this.error = '';
             this.inputsChanged = this.busy || Boolean(this.result);
+            persistOfflineFishingInputs(this.inputs);
         },
         changePond() {
             if (!this.difficulties.some(mode => mode.id === this.inputs.difficulty)) this.inputs.difficulty = '';

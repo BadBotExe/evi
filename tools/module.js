@@ -3,6 +3,7 @@ import { CampCalculatorPanel } from './components/CampCalculatorPanel.js?v=7766a
 import { persistCampState, restoreCampState } from './app/campState.js?v=18141ae7fd';
 import { HourglassRebirthCalculatorPanel } from './components/HourglassRebirthCalculatorPanel.js?v=b08ab70658';
 import { restoreHourglassState } from './app/hourglassRebirthState.js?v=02a53a2b83';
+import { restoreOfflineFishingInputs } from './app/offlineFishingState.js';
 import { buildHourglassBoard, calculateHourglassChain } from './lib/hourglassRebirthCalculator.js?v=dfc6a45030';
 import { createApp, nextTick } from 'vue';
 import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=c059132236';
@@ -244,6 +245,7 @@ export function createToolsApp({
                 selectedCalc: 'engineering-planner',
                 hourglassState: restoreHourglassState(),
                 campState: restoreCampState(),
+                offlineFishingInputs: restoreOfflineFishingInputs(),
                 calcDropdownOpen: false,
                 isMobileViewport: false,
                 saveToolsVisible: false,

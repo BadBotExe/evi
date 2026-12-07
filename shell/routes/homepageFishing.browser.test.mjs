@@ -676,10 +676,12 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] canvas')]
         .map(node => node.getAttribute('aria-label'))`),
         ['Рост трофейного рекорда · Серый лещ', 'Рост трофейного рекорда · Оранжевый луциан']);
-    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart]')]
-        .map(row => [row.querySelector('.home-fishing-accent').textContent.trim(),
-            row.querySelector('canvas').dataset.guidePlot.includes('path||--gold-lt|1||4 3|')])`),
-        [['Предел веса в игре: 10.8 кг', true], ['Предел веса в игре: 21.6 кг', true]]);
+    const hasLimitLine = selector => evaluate(send, `${element(selector + ' canvas')}
+        .dataset.guidePlot.includes('path||--gold-lt|1||4 3|')`);
+    assert.equal(await hasLimitLine(chart), false);
+    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] .tools-fishing-chart + p')]
+        .map(label => label.textContent.trim())`),
+        ['Предел веса в игре: 10.8 кг', 'Предел веса в игре: 21.6 кг']);
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} table tbody tr')].map(row =>
         [row.cells[0].textContent.trim(), row.cells[0].querySelectorAll('img, svg image').length])`),
         [['Серый лещ', 1], ['Оранжевый луциан', 1], ['Вся рыба', 0]]);
@@ -735,6 +737,27 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     const longRun = panel + ' [data-fishing-chart="yellowfin_tang"] .tools-fishing-chart';
     await until(() => evaluate(send, `${element(longRun)}.getAttribute('aria-label').includes('350 д рыбалки')`),
         'calculation above one million casts');
+    await evaluate(send, `${pond}.value = 'pond_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    await change(send, panel + ' [name="primaryRecord"]', '10.8');
+    await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
+    await until(() => evaluate(send, `Boolean(${element(chart + ' canvas')})`), 'chart with a record at the game limit');
+    assert.equal(await hasLimitLine(chart), true);
+    const weightLabels = selector => evaluate(send, `[...${element(selector)}.querySelectorAll('.ui-diagram-label')]
+        .map(label => label.textContent.trim()).filter(label => /^\\d+(?:\\.\\d+)?$/.test(label))`);
+    assert.deepEqual(await weightLabels(chart), ['0', '3', '6', '9', '12']);
+    assert.deepEqual(await weightLabels(panel + ' [data-fishing-chart="orange_snapper"]'), ['0', '0.25', '0.5', '0.75', '1']);
+    assert.match(await evaluate(send, `${element(chart + ' canvas')}.dataset.guidePlot`), /M52 47\.5 H324/);
+
+    await change(send, panel + ' [name="days"]', '53.625');
+    await change(send, panel + ' [name="speed"]', '0');
+    await change(send, panel + ' [name="dr"]', '');
+    const readInputs = () => evaluate(send, `Object.fromEntries(
+        [...document.querySelectorAll('${panel} form :is(input, select)')].map(field => [field.name, field.value]))`);
+    const entered = await readInputs();
+    await send('Page.reload');
+    await until(() => evaluate(send, `Boolean(${element(panel + ' form')}) && !${element(panel + ' canvas')}`),
+        'form restored without recalculating');
+    assert.deepEqual(await readInputs(), entered);
 });
 
 test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50000 }, async t => {

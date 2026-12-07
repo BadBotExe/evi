@@ -39,9 +39,10 @@ export function offlineRecordPlot(plan, runs, index, name) {
     const duration = plan.values.days;
     const records = checkpoints.map((_, point) => fishingPercentiles(runs.map(run => run.history[point][index])));
     const gameWeightLimit = fishingUnitsToKg(fishingWeightUnits(plan.fish[index].model.max));
-    const rawStep = Math.max(gameWeightLimit, records.at(-1)[2]) / 4;
+    const highestRecord = records.at(-1)[2];
+    const rawStep = (highestRecord ? highestRecord * 1.1 : 1) / 4;
     const order = 10 ** Math.floor(Math.log10(rawStep));
-    const interval = [1, 2, 2.5, 3, 4, 5, 6, 8, 10].find(value => value >= rawStep / order) * order;
+    const interval = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(value => value >= rawStep / order) * order;
     const max = interval * 4;
     const x = step => left + (right - left) * (duration ? checkpoints[step].day / duration : 0);
     const y = weight => plotBottom - (plotBottom - plotTop) * weight / max;
@@ -55,9 +56,11 @@ export function offlineRecordPlot(plan, runs, index, name) {
         ...weightTicks.slice(1).map(weight => ['path', '', '--muted', .65, .32, '', `M${left} ${y(weight)} H${right}`]),
         ['path', '--guide-positive', '', '', .18, '', `M${points(2)} L${points(0, true)} Z`],
         ['path', '', '--muted', .65, '', '', `M${left} ${plotTop} V${plotBottom} H${right}`],
-        ['path', '', '--guide-positive', 1, '', '', medianPath],
-        ['path', '', '--gold-lt', 1, '', '4 3', `M${left} ${y(gameWeightLimit)} H${right}`]
+        ['path', '', '--guide-positive', 1, '', '', medianPath]
     ];
+    if (gameWeightLimit < max) {
+        shapes.push(['path', '', '--gold-lt', 1, '', '4 3', `M${left} ${y(gameWeightLimit)} H${right}`]);
+    }
     const labels = [
         [left, 22, copy('Weight, kg', 'Вес, кг')],
         ...weightTicks.map(weight => [left / 2, y(weight) + 6, formatFixedNumber(weight)]),
