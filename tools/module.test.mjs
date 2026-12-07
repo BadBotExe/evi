@@ -297,6 +297,7 @@ const { methods } = createToolsApp()._component;
             ['engineering-planner', 'e', 'Engineering Planner'],
             ['smith-calculator', 's', 'Craft Planner'],
             ['afk-combat', 'a', 'AFK Combat Calculator'],
+            ['offline-fishing', 'f', 'Offline Fishing Calculator'],
             ['hourglass-rebirth', 'h', 'Hourglass Rebirth Calculator'],
             ['camp', 'c', 'Camp Calculator']
         ],
@@ -311,6 +312,7 @@ const { methods } = createToolsApp()._component;
             ['engineering-planner', 'e', 'Engineering Planner'],
             ['smith-calculator', 's', 'Craft Planner'],
             ['afk-combat', 'a', 'AFK Combat Calculator'],
+            ['offline-fishing', 'f', 'Offline Fishing Calculator'],
             ['hourglass-rebirth', 'h', 'Hourglass Rebirth Calculator'],
             ['camp', 'c', 'Camp Calculator'],
             ['curio-gacha', 'g', 'Curio Gacha History']

@@ -34,9 +34,9 @@ function bars(weights, palette = colors) {
     ).join('') + '</div>';
 }
 
-function plot(shapes, width, height, labels = []) {
+export function plot(shapes, width, height, labels = [], caption = copy('Fishing calculation chart', 'График расчёта рыбалки')) {
     return `<div class="ui-diagram-scroll"><div class="ui-diagram-canvas home-fishing-chart">
-        ${renderGuidePlot(width, height, shapes, ` role="img" aria-label="${copy('Fishing calculation chart', 'График расчёта рыбалки')}"`)}
+        ${renderGuidePlot(width, height, shapes, ` role="img" aria-label="${html(caption)}"`)}
         ${labels.map(([x, y, label]) => `<span class="ui-diagram-label home-fishing-chart-label" style="--diagram-x:${100 * x / width}%;--diagram-y:${100 * y / height}%">${label}</span>`).join('')}
         </div></div>`;
 }

@@ -1,4 +1,4 @@
-import { readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -20,13 +20,13 @@ async function startServer() {
     const server = createServer(async (request, response) => {
         try {
             const pathname = new URL(request.url, 'http://localhost').pathname;
-            const pages = { '/': '/index.html', '/cards': '/cards/index.html' };
+            const pages = { '/': '/index.html', '/cards': '/cards/index.html', '/tools': '/tools/index.html' };
             const file = resolve(root, '.' + (pages[pathname] ?? decodeURIComponent(pathname)));
             if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
             const extension = extname(file);
             const content = await readBrowserTestAsset(file, textExtensions.has(extension) ? 'utf8' : undefined);
             response.writeHead(200, { 'Content-Type': types.get(extension) ?? 'application/octet-stream' });
-            response.end(content);
+            response.end(pathname === '/tools' ? localizeBrowserTestAssets(content) : content);
         } catch {
             response.writeHead(404);
             response.end();
@@ -618,6 +618,121 @@ for (const mobile of [false, true]) {
     fishingScenario(`Catch more fish goal on ${layout}`, (send, url) => testFishingGoal(send, url, mobile));
 }
 
+fishingScenario('Offline fishing opens in Calculators and plots both species', async (send, url) => {
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: 1280, height: 850, deviceScaleFactor: 1, mobile: false
+    });
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: 'localStorage.setItem("evitania_site_locale", "ru");'
+    });
+    await send('Page.navigate', { url: url + '/tools?x=f' });
+    const panel = '.content-center [data-offline-fishing]';
+    await until(() => evaluate(send, `Boolean(${element(panel + ' form')})`), 'offline fishing calculator')
+        .catch(async error => {
+            const page = await evaluate(send, 'document.body.innerText.slice(0, 1000)');
+            throw new Error([error.message, page, ...send.diagnostics].join('\n'));
+        });
+    const labels = await evaluate(send, `${element(panel + ' form')}.textContent`);
+    assert.match(labels, /Мультиулов рыбалки, %/);
+    assert.match(labels, /Кол-во трофеев/);
+    assert.match(labels, /80 забросов в час/);
+    assert.match(labels, /Пустые поля бонусов и рекордов считаются нулём/);
+    assert.doesNotMatch(labels, /цель|fishing_multiloot/iu);
+    assert.match(labels, /Акт 1/);
+    const fish = panel + ' [data-fishing-species]';
+    const pond = element(panel + ' [name="pond"]');
+    const difficulty = element(panel + ' [name="difficulty"]');
+    assert.equal(await evaluate(send, `${pond}.value`), '');
+    assert.equal(await evaluate(send, `${difficulty}.value === '' && ${difficulty}.disabled`), true);
+    assert.equal(await evaluate(send, `[...document.querySelectorAll('${panel} input[type="number"]')].every(input => input.value === '')`), true);
+    assert.equal(await evaluate(send, `document.querySelectorAll('${fish}').length`), 0);
+    await evaluate(send, `${pond}.value = 'pond_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    assert.equal(await evaluate(send, `${difficulty}.value`), '');
+    assert.match(await evaluate(send, `${element(panel + ' form')}.textContent`), /Укажите текущий рекорд каждой рыбы/);
+    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${fish}')].map(node => node.dataset.fishingSpecies)`),
+        ['grey_bream', 'orange_snapper']);
+    assert.equal(await evaluate(send, `document.querySelectorAll('${fish} :is(img, svg image)').length`), 2);
+    assert.ok(await evaluate(send,
+        `${element(panel + ' [name="power"]')}.getBoundingClientRect().width <= 9 * parseFloat(getComputedStyle(document.documentElement).fontSize)`));
+    assert.deepEqual(await evaluate(send, `[...${pond}.options].map(option => option.value)`), [
+        '', 'pond_shallows', 'pond_depths', 'pond_pool',
+        'river_shallows', 'river_depths', 'river_pool',
+        'sea_shallows', 'sea_depths', 'sea_pool'
+    ]);
+    await evaluate(send, `${pond}.value = 'river_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${fish}')].map(node => node.dataset.fishingSpecies)`),
+        ['yellowfin_tang', 'tube_zander']);
+    await evaluate(send, `${pond}.value = 'pond_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    await evaluate(send, `${difficulty}.value = 'nightmare'; ${difficulty}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    await change(send, panel + ' [name="days"]', '1');
+    await change(send, panel + ' [name="power"]', '25000');
+    await change(send, panel + ' [name="efficiency"]', '150');
+    await change(send, panel + ' [name="dr"]', '300');
+    assert.match(await evaluate(send, `${element(fish)}.textContent`), /73\.78%/);
+    await evaluate(send, `${element(panel + ' form')}.requestSubmit()`);
+    await until(() => evaluate(send, `${element(panel)}.querySelectorAll('canvas').length === 2`),
+        'record charts for both fish');
+    const chart = panel + ' [data-fishing-chart="grey_bream"]';
+    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] canvas')]
+        .map(node => node.getAttribute('aria-label'))`),
+        ['Рост трофейного рекорда · Серый лещ', 'Рост трофейного рекорда · Оранжевый луциан']);
+    assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} table tbody tr')].map(row =>
+        [row.cells[0].textContent.trim(), row.cells[0].querySelectorAll('img, svg image').length])`),
+        [['Серый лещ', 1], ['Оранжевый луциан', 1], ['Вся рыба', 0]]);
+    assert.equal(await evaluate(send, `Boolean(${element(panel + ' table')}.compareDocumentPosition(${element(chart)}) &
+        Node.DOCUMENT_POSITION_FOLLOWING) && !${element(panel + ' form')}.querySelector('canvas')`), true);
+    const graph = chart + ' .tools-fishing-chart';
+    const pointText = () => evaluate(send, `${element(graph)}.getAttribute('aria-label')`);
+    const choosePoint = fraction => evaluate(send, `(() => {
+        const canvas = ${element(chart + ' canvas')};
+        const bounds = canvas.getBoundingClientRect();
+        canvas.dispatchEvent(new PointerEvent('pointermove', {
+            bubbles: true, pointerType: 'mouse',
+            clientX: bounds.left + bounds.width * (52 + 272 * ${fraction}) / 350,
+            clientY: bounds.top + bounds.height / 2
+        }));
+    })()`);
+    await choosePoint(0);
+    assert.match(await pointText(), /0 ч рыбалки · Медиана 0 кг/);
+    await choosePoint(0.5);
+    assert.match(await pointText(), /12 ч рыбалки · Медиана/);
+    assert.equal(await evaluate(send, `${element(panel + ' table tbody')}.rows.length`), 3);
+    await change(send, panel + ' [name="days"]', '2');
+    assert.match(await pointText(), /12 ч рыбалки · Медиана/);
+    assert.match(await evaluate(send, `${element(panel)}.textContent`), /Параметры изменены/);
+    assert.equal(await evaluate(send, `${element(panel + ' button[type="submit"]')}.disabled`), false);
+    await choosePoint(1);
+    assert.match(await pointText(), /1 д рыбалки · Медиана/);
+    await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
+    await until(async () => (await pointText()).includes('2 д рыбалки'), 'hourly chart updates after clicking Calculate');
+    await choosePoint(0.25);
+    assert.match(await pointText(), /12 ч рыбалки · Медиана/);
+    assert.equal(await evaluate(send, `Boolean(${element(panel + ' input[type="range"], ' + panel + ' [name="interval"]')})`), false);
+    assert.equal(await evaluate(send, `getComputedStyle(${element(chart + ' .ui-diagram-label:last-child')}).whiteSpace`), 'nowrap');
+    await change(send, panel + ' [name="days"]', '11.5');
+    await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
+    await until(() => evaluate(send, `!${element(panel + ' button[type="submit"]')}.disabled`), 'mixed hourly and daily chart');
+    await choosePoint(10 / 11.5);
+    assert.match(await pointText(), /10 д рыбалки · Медиана/);
+    const nextPoint = () => evaluate(send, `${element(graph)}.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+    await nextPoint();
+    assert.match(await pointText(), /11 д рыбалки · Медиана/);
+    await nextPoint();
+    assert.match(await pointText(), /11 д 12 ч рыбалки · Медиана/);
+    await evaluate(send, `${pond}.value = 'river_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    assert.equal(await evaluate(send, `Boolean(${element(chart + ' canvas')})`), true);
+    await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
+    await until(() => evaluate(send, `Boolean(${element(panel + ' [data-fishing-chart="yellowfin_tang"] canvas')})`),
+        'new pond replaces results after recalculation');
+    assert.equal(await evaluate(send, `Boolean(${element(chart)})`), false);
+    await change(send, panel + ' [name="days"]', '350');
+    await change(send, panel + ' [name="power"]', '0');
+    await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
+    const longRun = panel + ' [data-fishing-chart="yellowfin_tang"] .tools-fishing-chart';
+    await until(() => evaluate(send, `${element(longRun)}.getAttribute('aria-label').includes('350 д рыбалки')`),
+        'calculation above one million casts');
+});
+
 test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50000 }, async t => {
     const { server, url } = await startServer();
     t.after(() => server.close());
@@ -815,7 +930,8 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     await load('?f=or-mp&t=b', '#m-thumb-copper_vein.selected');
-    await check(`${visible('.mobile-root')} && !(${visible('.cards-desktop')})`, 'existing mobile layout is retained');
+    await until(() => evaluate(send, `${visible('.mobile-root')} && !(${visible('.cards-desktop')})`),
+        'existing mobile layout is retained');
     assert.deepEqual(await evaluate(send, `Array.from(
         document.querySelectorAll('.mobile-tab-bar .m-tab [data-i18n]'), label => label.textContent
     )`), ['Карточка', 'Добыча', 'Список'], 'mobile card tabs are localized in Russian');

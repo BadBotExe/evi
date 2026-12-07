@@ -18,6 +18,7 @@ import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js
 import { SmithCalculatorPanel } from './components/SmithCalculatorPanel.js?v=c395975dbf';
 import { CurioGachaPanel } from './components/CurioGachaPanel.js?v=7352573252';
 import { AfkCombatCalculatorPanel } from './components/AfkCombatCalculatorPanel.js?v=b3b0ac48aa';
+import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js';
 import {
     calculateSmelteryGemshopMultiplier,
     calculateSmelterySpeedFromMeasuredSeconds,
@@ -214,7 +215,8 @@ export function createToolsApp({
             CampCalculatorPanel,
             SmithCalculatorPanel,
             CurioGachaPanel,
-            AfkCombatCalculatorPanel
+            AfkCombatCalculatorPanel,
+            OfflineFishingCalculatorPanel
         }),
 
         directives: {
@@ -357,6 +359,9 @@ export function createToolsApp({
             },
             showAfkCombatCalculator() {
                 return this.activeCalc === 'afk-combat' && !!this.data?.cards;
+            },
+            showOfflineFishingCalculator() {
+                return this.activeCalc === 'offline-fishing' && !!this.data?.cards?.fishing;
             },
             showHourglassRebirthCalculator() {
                 return this.activeCalc === 'hourglass-rebirth';

@@ -269,6 +269,82 @@
     gap: 10px;
 }
 
+.tools-fishing-location,
+.tools-fishing-settings {
+    display: grid;
+    gap: 10px;
+}
+
+.tools-fishing-location {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.tools-fishing-settings {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+}
+
+.tools-fishing-hint {
+    display: block;
+    margin-block-start: 4px;
+    color: var(--muted);
+}
+
+.tools-fishing-number {
+    width: min(100%, 8rem);
+}
+
+.tools-fishing-fish-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tools-fishing-fish-icon {
+    flex: 0 0 36px;
+    height: 36px;
+}
+
+.tools-fishing-result-icon {
+    flex: 0 0 24px;
+    height: 24px;
+}
+
+.tools-fishing-rate {
+    margin-inline-start: 10px;
+}
+
+.tools-fishing-chart .home-fishing-chart {
+    min-inline-size: 0;
+    max-inline-size: 26rem;
+}
+
+.tools-fishing-chart .home-fishing-chart .ui-diagram-label:last-child {
+    max-inline-size: 100%;
+    white-space: nowrap;
+}
+
+.tools-fishing-chart .home-fishing-chart::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--fishing-chart-marker);
+    inset-block: 15.4% 23.5%;
+    border-inline-start: 1px dashed var(--muted);
+    pointer-events: none;
+}
+
+.tools-fishing-chart .home-fishing-chart::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--fishing-chart-marker);
+    inset-block-start: var(--fishing-chart-point);
+    width: 6px;
+    height: 6px;
+    background: var(--guide-positive);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
 .tools-picker-wrap {
     position: relative;
     z-index: 20;

@@ -10,18 +10,18 @@ const index = buildSearchIndex();
 const recordsOf = kind => index.records.filter(row => index.kinds[row[0]] === kind);
 const find = (kind, id) => recordsOf(kind).find(row => row[1] === id);
 
-test('current data produces 706 distinct, navigable records across the supported kinds', () => {
+test('current data produces 707 distinct, navigable records across the supported kinds', () => {
     assert.equal(index.v, 1);
     assert.deepEqual(index.kinds.map(kind => [kind, recordsOf(kind).length]), [
         ['item', 494], ['stat', 112], ['monster', 46], ['resource', 10],
-        ['pond', 9], ['card', 4], ['guide', 26], ['tool', 5]
+        ['pond', 9], ['card', 4], ['guide', 26], ['tool', 6]
     ]);
-    assert.equal(index.records.length, 706);
-    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 706);
+    assert.equal(index.records.length, 707);
+    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 707);
     assert(index.records.every(row => row[2] && row[4].startsWith('/')));
     assert.equal(find('tool', 'curio-gacha'), undefined);
     assert.deepEqual(recordsOf('tool').map(row => row[4]).sort(),
-        ['a', 'c', 'e', 'h', 's'].map(key => '/tools?x=' + key));
+        ['a', 'c', 'e', 'f', 'h', 's'].map(key => '/tools?x=' + key));
     assert.deepEqual(recordsOf('card').map(row => row[4]),
         ['/cards?c=a1h&m=h', '/cards?c=a1n&m=nm', '/cards?c=a2h&m=h', '/cards?c=a2n&m=nm']);
 });
@@ -54,6 +54,8 @@ test('localized records preserve source artwork, location aliases, and Smithing 
     assert.equal(flask[5], '/items/' + flaskArtwork);
     assert.deepEqual(find('guide', 'fishing').slice(2, 5), ['Fishing', 'Рыбалка', '/#fi']);
     assert.deepEqual(find('tool', 'camp').slice(2, 5), ['Camp Calculator', 'Калькулятор лагеря', '/tools?x=c']);
+    assert.deepEqual(find('tool', 'offline-fishing').slice(2, 5),
+        ['Offline Fishing Calculator', 'Калькулятор офлайн-рыбалки', '/tools?x=f']);
 
     const boar = find('monster', 'boar');
     assert.deepEqual(boar.slice(2, 5), ['Boar', 'Кабан', '/cards?c=bo']);
