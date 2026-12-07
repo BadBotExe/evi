@@ -281,6 +281,7 @@ export const OfflineFishingCalculatorPanel = {
                                      @keydown.left.prevent="moveChartPoint(index, -1)" @keydown.right.prevent="moveChartPoint(index, 1)"
                                      @pointermove="selectChartPoint($event, index)" @pointerdown="selectChartPoint($event, index)"
                                      v-html="chart.markup"></div>
+                                <p class="home-fishing-accent">{{ chart.limitLabel }}</p>
                                 <p>{{ chartValue(chart, index) }}</p>
                             </article>
                         </div>

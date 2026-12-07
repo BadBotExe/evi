@@ -1,4 +1,5 @@
-import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
+import { fishingUnitsToKg, formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
+import { fishingWeightUnits } from '../../cards/app/fishingOdds.js?v=b8d0ba3b8a';
 import { gameTerm, translateLabel } from '../../i18n/locale.js?v=ab6d6831fc';
 import { copy, plot } from '../../shell/routes/homepageFishingResults.js?v=a99918ff97';
 import { fishingPercentiles } from '../lib/offlineFishing.js?v=25588b309f';
@@ -37,9 +38,10 @@ export function offlineRecordPlot(plan, runs, index, name) {
     const { checkpoints } = plan;
     const duration = plan.values.days;
     const records = checkpoints.map((_, point) => fishingPercentiles(runs.map(run => run.history[point][index])));
-    const rawStep = (records.at(-1)[2] || 1) / 4;
+    const gameWeightLimit = fishingUnitsToKg(fishingWeightUnits(plan.fish[index].model.max));
+    const rawStep = Math.max(gameWeightLimit, records.at(-1)[2]) / 4;
     const order = 10 ** Math.floor(Math.log10(rawStep));
-    const interval = [1, 2, 2.5, 5, 10].find(value => value >= rawStep / order) * order;
+    const interval = [1, 2, 2.5, 3, 4, 5, 6, 8, 10].find(value => value >= rawStep / order) * order;
     const max = interval * 4;
     const x = step => left + (right - left) * (duration ? checkpoints[step].day / duration : 0);
     const y = weight => plotBottom - (plotBottom - plotTop) * weight / max;
@@ -53,7 +55,8 @@ export function offlineRecordPlot(plan, runs, index, name) {
         ...weightTicks.slice(1).map(weight => ['path', '', '--muted', .65, .32, '', `M${left} ${y(weight)} H${right}`]),
         ['path', '--guide-positive', '', '', .18, '', `M${points(2)} L${points(0, true)} Z`],
         ['path', '', '--muted', .65, '', '', `M${left} ${plotTop} V${plotBottom} H${right}`],
-        ['path', '', '--guide-positive', 1, '', '', medianPath]
+        ['path', '', '--guide-positive', 1, '', '', medianPath],
+        ['path', '', '--gold-lt', 1, '', '4 3', `M${left} ${y(gameWeightLimit)} H${right}`]
     ];
     const labels = [
         [left, 22, copy('Weight, kg', 'Вес, кг')],
@@ -66,6 +69,7 @@ export function offlineRecordPlot(plan, runs, index, name) {
     const caption = copy('Trophy record growth', 'Рост трофейного рекорда');
     return {
         markup: `<h4 class="ui-guide-heading">${caption}</h4>` + plot(shapes, width, plotHeight, labels, caption + ' · ' + name),
+        limitLabel: translateLabel('Game weight limit: {0}', [formatFishingWeight(gameWeightLimit)]),
         duration,
         records: records.map((values, i) => ({
             day: checkpoints[i].day,

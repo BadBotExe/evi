@@ -140,6 +140,7 @@ export default {
     "Bite chance": "Шанс клёва",
     "Median catch": "Медианный улов",
     "Median record": "Медианный рекорд",
+    "Game weight limit: {0}": "Предел веса в игре: {0}",
     "All fish": "Вся рыба",
     "Fishing spot": "Водоём",
     "Select a fishing spot": "Выберите водоём",
