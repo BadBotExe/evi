@@ -1030,6 +1030,7 @@ export default {
     "Total invested Curio Coins": "Всего потрачено монет диковинок",
     "lvl": "уровень",
     "round": "округлить",
+    "Totals grouped by {0} levels.": "Итоги сгруппированы по уровням с шагом {0}.",
     "Totals": "Итоги",
     "How many to add?": "Сколько добавить?",
     "How many to remove?": "Сколько убрать?",

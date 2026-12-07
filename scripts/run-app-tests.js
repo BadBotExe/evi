@@ -1,42 +1,67 @@
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { globSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { browserTestEndpoints, launchBrowser } from './browserTestRuntime.js';
 
 const appDirectories = ['bonuses', 'cards', 'smith', 'shell', 'tools', 'items'];
+const scriptPatterns = ['scripts/**/*.test.mjs', 'shell/lib/**/*.test.mjs', 'i18n/**/*.test.mjs'];
 const browserSuffix = '.browser.test.mjs';
-const concurrency = { unit: 4, browser: 2 };
 // The optimizer asserts a wall-clock budget and needs an idle test runner.
 const performanceTest = join('bonuses', 'lib', 'optimizer.v2.test.mjs');
 
-function findTestFiles(suite) {
+function findUnitTests() {
     const paths = globSync(appDirectories.map(directory => directory + '/**/*.test.mjs'));
-    return paths.filter(path => path.endsWith(browserSuffix) === (suite === 'browser')).sort();
+    return paths.filter(path => !path.endsWith(browserSuffix)).sort();
 }
 
-function runFiles(files, options, workers) {
-    const result = spawnSync(process.execPath, [
-        '--test', '--test-concurrency=' + workers, ...options, ...files
-    ], { stdio: 'inherit' });
-    if (result.error) throw result.error;
-    return result.status ?? 1;
+function runFiles(files, options, workers, env = process.env) {
+    if (!files.length) throw new Error('No tests found');
+    const args = ['--test', '--test-concurrency=' + workers, ...options, ...files];
+    return new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, args, { stdio: 'inherit', env });
+        child.once('error', reject);
+        child.once('exit', status => resolve(status ?? 1));
+    });
 }
 
-function runSuite(suite, options) {
-    const files = findTestFiles(suite);
-    if (!files.length) throw new Error('No app test files found for ' + suite);
-    if (!files.includes(performanceTest)) return runFiles(files, options, concurrency[suite]);
-
-    return runFiles(files.filter(file => file !== performanceTest), options, concurrency[suite]) ||
-        runFiles([performanceTest], options, 1);
+async function runBrowserTests(options) {
+    const browserCount = availableParallelism() >= 4 ? 2 : 1;
+    const attempts = await Promise.allSettled(Array.from({ length: browserCount }, () => launchBrowser()));
+    const browsers = attempts.filter(result => result.status === 'fulfilled').map(result => result.value);
+    try {
+        const failed = attempts.find(result => result.status === 'rejected');
+        if (failed) throw failed.reason;
+        const env = { ...process.env, [browserTestEndpoints]: browsers.map(browser => browser.endpoint).join(',') };
+        return await runFiles([join('scripts', 'browserSuite.mjs')], options, 1, env);
+    } finally {
+        await Promise.all(browsers.map(browser => browser.close()));
+    }
 }
 
-function main([suite, ...options]) {
-    if (!Object.hasOwn(concurrency, suite)) {
-        console.error('Choose an app test suite: unit or browser.');
+async function main([suite, ...options]) {
+    if (suite === 'browser') return runBrowserTests(options);
+    if (!['unit', 'apps', 'all'].includes(suite)) {
+        console.error('Choose a test suite: unit, browser, apps, or all.');
         return 1;
     }
+    const unitFiles = findUnitTests();
+    const performanceStatus = await runFiles([performanceTest], options, 1);
+    const files = unitFiles.filter(file => file !== performanceTest);
+    const unitOptions = ['--test-isolation=none', ...options];
+    if (suite === 'unit') return (await runFiles(files, unitOptions, 1)) || performanceStatus;
 
-    return runSuite(suite, options);
+    const allUnitFiles = suite === 'all' ? [...new Set([...files, ...globSync(scriptPatterns)])] : files;
+    const [unitStatus, browserStatus] = await Promise.all([
+        runFiles(allUnitFiles, unitOptions, 1),
+        runBrowserTests(options)
+    ]);
+    return performanceStatus || unitStatus || browserStatus;
 }
 
-process.exitCode = main(process.argv.slice(2));
+const started = performance.now();
+const args = process.argv.slice(2);
+process.exitCode = await main(args);
+if (args[0] === 'all' || args[0] === 'apps') {
+    console.log(`Test run: ${((performance.now() - started) / 1000).toFixed(1)} s`);
+}

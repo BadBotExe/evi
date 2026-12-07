@@ -1,30 +1,17 @@
+import { runBrowserHarness } from '../../scripts/browserTestRuntime.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const textTypes = new Map([
     ['.html', 'text/html'], ['.js', 'text/javascript'], ['.css', 'text/css'],
     ['.json', 'application/json'], ['.svg', 'image/svg+xml']
 ]);
-
-function browserExecutable() {
-    const windows = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
-        .filter(Boolean).flatMap(dir => [
-            join(dir, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-            join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe')
-        ]);
-    return [process.env.EVI_BROWSER, ...windows, '/usr/bin/chromium', '/usr/bin/chromium-browser',
-        '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-        .filter(Boolean).find(file => existsSync(file));
-}
 
 async function browserScenario() {
     const check = (condition, label) => { if (!condition) throw new Error(label); };
@@ -143,6 +130,20 @@ async function browserScenario() {
     await select(ash, 'ba');
     disclosure(bonfire).click();
     check(activeId() === ash && expanded(bonfire), 'active Bonfire branch remains expanded');
+    await select('type:camp_production', 'cp');
+    const townHall = findAll('.item-grid .item-card').find(card =>
+        card.querySelector('.item-popover-name')?.textContent.trim() === 'Town Hall - Grey Bream');
+    check(townHall, 'Camp shows the Town Hall fish upgrade');
+    townHall.querySelector('.item-enhancement-badge').click();
+    const price = '.price-breakdown-popover-content';
+    await until(() => find(price + ' .price-breakdown-cost-amount')?.textContent.trim() === '1 kg',
+        'the first Town Hall fish upgrade costs 1 kg');
+    const formula = findAll(price + ' .price-breakdown-tab').find(tab => tab.textContent.trim() === 'Formula');
+    formula.click();
+    await until(() => find(price + ' .price-breakdown-cost-formula-amount')?.textContent.trim().endsWith('kg'),
+        'fish upgrade formula has a kilogram unit');
+    find(price + ' .popover-close').click();
+
     frame.width = 400;
     await until(() => !find(nav)?.getClientRects().length && find('.mobile-bonus-wrap')?.getClientRects().length,
         'existing mobile item selector');
@@ -153,8 +154,6 @@ const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending
     'catch (error) { document.body.dataset.result = error.message; }</script>';
 
 test('Mechanics desktop sidebar syncs selection, disclosure, locale and browser history', { timeout: 50000 }, async t => {
-    const browser = browserExecutable();
-    assert.ok(browser, 'Set EVI_BROWSER to a Chromium executable or install Edge or Chrome');
     const server = createServer(async (request, response) => {
         try {
             const { pathname } = new URL(request.url, 'http://localhost');
@@ -166,10 +165,10 @@ test('Mechanics desktop sidebar syncs selection, disclosure, locale and browser 
             const file = resolve(root, '.' + (pathname === '/bonuses' ? '/bonuses/index.html' : decodeURIComponent(pathname)));
             if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
             const type = textTypes.get(extname(file));
-            let content = type ? await readFile(file, 'utf8') : await readFile(file);
-            if (pathname === '/bonuses') content = content.replace(/^.*fonts\.googleapis\.com.*\r?\n/gm, '');
+            const content = type ? await readBrowserTestAsset(file, 'utf8') : await readBrowserTestAsset(file);
+
             response.writeHead(200, { 'Content-Type': type ? type + '; charset=utf-8' : 'application/octet-stream' });
-            response.end(content);
+            response.end(extname(file) === '.html' ? localizeBrowserTestAssets(content) : content);
         } catch {
             response.writeHead(404);
             response.end();
@@ -182,11 +181,5 @@ test('Mechanics desktop sidebar syncs selection, disclosure, locale and browser 
         return new Promise(resolveClose => server.close(resolveClose));
     });
     const url = 'http://127.0.0.1:' + server.address().port + '/item-navigation-test';
-    const { stdout } = await promisify(execFile)(browser, [
-        '--headless', '--disable-gpu', '--no-sandbox', '--disable-background-networking',
-        '--disable-extensions', '--no-first-run', '--window-size=1500,800',
-        '--dump-dom', '--virtual-time-budget=22000', url
-    ], { encoding: 'utf8', timeout: 45000, windowsHide: true });
-    const outcome = stdout.match(/<body data-result="([^"]*)"/)?.[1];
-    assert.equal(outcome, 'passed', outcome ?? 'Missing browser test result');
+    await runBrowserHarness(t, url, 1500, 800);
 });

@@ -2,9 +2,9 @@ import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=e825a7b9
 import { ToolsMobileTabs, TOOLS_TAB_ICONS } from './ToolsMobileTabs.js?v=b07e21c9a1';
 import { ToolsField } from './ToolsField.js?v=2eb2cb50a8';
 import { ToolsDisclosure, ToolsResultsTable, ToolsSplitLayout } from './ToolsResults.js?v=bebca14eca';
-import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
+import { fishingUnitsToKg, formatFixedNumber } from '../../bonuses/lib/utils.js?v=cb138a904c';
 import { CAMP } from '../lib/campData.js?v=c51ac3dd24';
-import { calculateCamp, campHiringGuide, campResourceMultiplier, campStars, campTargets, createCampState, FISH_UNITS_PER_KG } from '../lib/campCalculator.js?v=43fb503695';
+import { calculateCamp, campHiringGuide, campResourceMultiplier, campStars, campTargets, createCampState } from '../lib/campCalculator.js?v=43fb503695';
 
 const PERK_NAMES = { '': 'None', ...CAMP.perkNames };
 
@@ -192,7 +192,7 @@ export const CampCalculatorPanel = {
         },
         format: formatFixedNumber,
         fishRate(hourly, label = '{0} kg/h') {
-            return this.$label(label, [this.format(hourly / FISH_UNITS_PER_KG)]);
+            return this.$label(label, [this.format(fishingUnitsToKg(hourly))]);
         },
         clearBuilding(id) {
             this.state.buildings[id] = createCampState().buildings[id];

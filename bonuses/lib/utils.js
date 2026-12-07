@@ -1,6 +1,12 @@
 /* ==========================================
    CONSTANTS
 ========================================== */
+export const FISH_UNITS_PER_KG = 10;
+
+export function fishingUnitsToKg(units) {
+    return units / FISH_UNITS_PER_KG;
+}
+
 export const DEFAULT_UNITS = { flat: '', percent: '%', multiplier: '' };
 export const DEFAULT_ITEM_CATEGORY_ID = '__default__';
 export const DEFAULT_ITEM_CATEGORY_KEY = 'default';

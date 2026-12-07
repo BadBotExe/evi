@@ -314,7 +314,7 @@ export const PriceBreakdownPopover = {
                                                 <sprite-image :image="cost.image" :alt="cost.label"></sprite-image>
                                             </div>
                                             <span class="price-breakdown-cost-label">{{ cost.label }}</span>
-                                            <span class="price-breakdown-cost-amount">{{ app.formatResourceBreakdownAmount(cost.amount) }}</span>
+                                            <span class="price-breakdown-cost-amount">{{ app.formatResourceBreakdownAmount(cost.amount, cost.item) }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -336,7 +336,7 @@ export const PriceBreakdownPopover = {
                                                 <sprite-image :image="cost.image" :alt="cost.label"></sprite-image>
                                             </div>
                                             <span class="price-breakdown-cost-label">{{ cost.label }}</span>
-                                            <span class="price-breakdown-cost-amount">{{ app.formatResourceBreakdownAmount(cost.amount) }}</span>
+                                            <span class="price-breakdown-cost-amount">{{ app.formatResourceBreakdownAmount(cost.amount, cost.item) }}</span>
                                         </div>
                                     </div>
                                 </div>

@@ -1,4 +1,5 @@
 import { fishingLandingChanceAtWeight, fishingWeightUnits, guaranteedFishingWeight } from '../../cards/app/fishingOdds.js?v=beea579fbf';
+import { fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
 export function trophyWeightBonus(ratio) {
     if (ratio <= 1) return 0;
@@ -38,7 +39,7 @@ export function fishWeightModel(settings, base, difficulty, weightBonus, record,
 
 export function rollFishWeight(model, z) {
     const raw = model.center * Math.exp(model.spread * z);
-    return { raw, awarded: fishingWeightUnits(Math.min(model.max, Math.max(model.min, raw))) / 10 };
+    return { raw, awarded: fishingUnitsToKg(fishingWeightUnits(Math.min(model.max, Math.max(model.min, raw)))) };
 }
 
 function upperNormalTail(z) {
@@ -83,8 +84,8 @@ export function trophyChance(model, tier) {
 }
 
 function chanceAtWeight(model, threshold) {
-    const minAward = fishingWeightUnits(model.min) / 10;
-    const maxAward = fishingWeightUnits(model.max) / 10;
+    const minAward = fishingUnitsToKg(fishingWeightUnits(model.min));
+    const maxAward = fishingUnitsToKg(fishingWeightUnits(model.max));
     const step = threshold <= 100 ? 1 : threshold <= 1000 ? 10 : 100;
     const boundary = (2 * Math.ceil(threshold * 10 / step - 1e-10) - 1) * step / 20;
     const z = Math.log(boundary / model.center) / model.spread;
@@ -106,7 +107,7 @@ export function speciesLanding(settings, model, power) {
     const above = chanceAtWeight(model, firstAbove);
     let probability = above.below;
     // Future tension settings can allow additional outcomes above the guaranteed weight.
-    const max = fishingWeightUnits(model.max) / 10;
+    const max = fishingUnitsToKg(fishingWeightUnits(model.max));
     for (let weight = firstAbove; weight <= max;) {
         const chance = fishingLandingChanceAtWeight(settings, power, weight);
         if (!chance) break;

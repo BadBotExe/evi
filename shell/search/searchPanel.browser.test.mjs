@@ -1,13 +1,10 @@
-import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { runBrowserHarness as runHarnessPage } from '../../scripts/browserTestRuntime.js';
 import { once } from 'node:events';
-import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, relative, resolve } from 'node:path';
+import { extname, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const types = new Map([
@@ -15,17 +12,6 @@ const types = new Map([
     ['.css', 'text/css'], ['.json', 'application/json'], ['.svg', 'image/svg+xml'],
     ['.webp', 'image/webp'], ['.png', 'image/png']
 ]);
-
-function browserExecutable() {
-    const windows = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
-        .filter(Boolean).flatMap(dir => [
-            join(dir, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-            join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe')
-        ]);
-    return [process.env.EVI_BROWSER, ...windows, '/usr/bin/chromium', '/usr/bin/chromium-browser',
-        '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-        .filter(Boolean).find(file => existsSync(file));
-}
 
 const harness = String.raw`
 <!doctype html><meta charset="utf-8"><body data-result="pending">
@@ -611,9 +597,6 @@ try {
 `;
 
 async function runBrowserHarness(t, query = '') {
-    const browser = browserExecutable();
-    if (!browser) return t.skip('Chromium executable unavailable');
-
     const server = createServer(async (request, response) => {
         try {
             const { pathname } = new URL(request.url, 'http://localhost');
@@ -627,7 +610,7 @@ async function runBrowserHarness(t, query = '') {
             if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
             const type = types.get(extname(file)) ?? 'application/octet-stream';
             const isText = ['.html', '.js', '.mjs', '.css', '.json', '.svg'].includes(extname(file));
-            let content = isText ? await readFile(file, 'utf8') : await readFile(file);
+            let content = isText ? await readBrowserTestAsset(file, 'utf8') : await readBrowserTestAsset(file);
             if (page) content = content.replace(/^.*fonts\.googleapis\.com.*\r?\n/gm, '');
             response.writeHead(200, { 'Content-Type': type + (isText ? '; charset=utf-8' : '') });
             response.end(content);
@@ -640,14 +623,7 @@ async function runBrowserHarness(t, query = '') {
     await once(server, 'listening');
     try {
         const url = 'http://127.0.0.1:' + server.address().port + '/search-browser-test' + query;
-        const { stdout } = await promisify(execFile)(browser, [
-            '--headless', '--disable-gpu', '--no-sandbox', '--disable-background-networking',
-            '--disable-extensions', '--no-first-run',
-            '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
-            '--no-proxy-server', '--dump-dom', '--virtual-time-budget=17000', url
-        ], { encoding: 'utf8', timeout: 45000, windowsHide: true });
-        const outcome = stdout.match(/<body data-result="([^"]*)"/)?.[1];
-        assert.equal(outcome, 'passed', outcome ?? 'Missing browser test result');
+        await runHarnessPage(t, url, 1200, 800);
     } finally {
         server.closeAllConnections();
         await new Promise(resolveClose => server.close(resolveClose));
@@ -659,12 +635,10 @@ const browserTestOptions = { timeout: 55000 };
 test('global search uses live data, keyboard navigation, locale, and responsive overlay',
     browserTestOptions, t => runBrowserHarness(t));
 
-test('fullscreen search has no backdrop and keeps its controls clickable on every mobile route', async t => {
-    for (const path of ['/', '/bonuses', '/items', '/cards', '/smith', '/tools']) {
-        await t.test(path, browserTestOptions, routeTest =>
-            runBrowserHarness(routeTest, '?mobile-route=' + encodeURIComponent(path)));
-    }
-});
+for (const path of ['/', '/bonuses', '/items', '/cards', '/smith', '/tools']) {
+    test(`Fullscreen mobile search has clickable controls and no backdrop on ${path}`, browserTestOptions,
+        t => runBrowserHarness(t, '?mobile-route=' + encodeURIComponent(path)));
+}
 
 test('homepage search renders above mechanics and opens real results for all bilingual examples',
     browserTestOptions, t => runBrowserHarness(t, '?homepage-search'));

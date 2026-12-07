@@ -1,10 +1,8 @@
+import { encodeProtocol, evaluate, startBrowser, until } from '../scripts/browserTestRuntime.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset } from '../scripts/browserTestAssets.js';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import { extname, join, relative, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
@@ -17,17 +15,6 @@ const types = new Map([
 ]);
 const textExtensions = new Set(['.html', '.js', '.css', '.json', '.svg']);
 
-function browserExecutable() {
-    const windows = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
-        .filter(Boolean).flatMap(dir => [
-            join(dir, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-            join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe')
-        ]);
-    return [process.env.EVI_BROWSER, ...windows, '/usr/bin/chromium', '/usr/bin/chromium-browser',
-        '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-        .filter(Boolean).find(file => existsSync(file));
-}
-
 async function startServer() {
     const server = createServer(async (request, response) => {
         try {
@@ -35,9 +22,9 @@ async function startServer() {
             const file = resolve(root, '.' + (pathname === '/items' ? '/items/index.html' : decodeURIComponent(pathname)));
             if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
             const extension = extname(file);
-            const content = await readFile(file, textExtensions.has(extension) ? 'utf8' : undefined);
+            const content = await readBrowserTestAsset(file, textExtensions.has(extension) ? 'utf8' : undefined);
             response.writeHead(200, { 'Content-Type': types.get(extension) ?? 'application/octet-stream' });
-            response.end(content);
+            response.end(extname(file) === '.html' ? localizeBrowserTestAssets(content) : content);
         } catch {
             response.writeHead(404);
             response.end();
@@ -46,98 +33,6 @@ async function startServer() {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     return { server, url: 'http://127.0.0.1:' + server.address().port };
-}
-
-async function until(probe, description, retries = 100) {
-    for (let attempt = 0; attempt < retries; attempt++) {
-        const value = await probe();
-        if (value) return value;
-        await delay(50);
-    }
-    throw new Error('Timed out waiting for ' + description);
-}
-
-function connectProtocol(socket) {
-    const pending = new Map();
-    let sequence = 0;
-    const diagnostics = [];
-    socket.addEventListener('message', event => {
-        const message = JSON.parse(event.data);
-        if (message.method === 'Runtime.exceptionThrown') {
-            const { exception, text } = message.params.exceptionDetails;
-            diagnostics.push(exception?.description ?? text);
-        }
-        if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error') {
-            diagnostics.push(message.params.entry.text + ' ' + (message.params.entry.url ?? ''));
-        }
-        const request = pending.get(message.id);
-        if (!request) return;
-        pending.delete(message.id);
-        if (message.error) request.reject(new Error(message.error.message));
-        else request.resolve(message.result);
-    });
-    socket.addEventListener('close', () => {
-        for (const request of pending.values()) request.reject(new Error('Browser connection closed'));
-        pending.clear();
-    });
-    const send = (method, params = {}) => new Promise((resolve, reject) => {
-        const id = ++sequence;
-        pending.set(id, { resolve, reject });
-        socket.send('{"id":' + id + ',"method":"' + method + '","params":' + encodeProtocol(params) + '}');
-    });
-    return Object.assign(send, { diagnostics });
-}
-
-function encodeProtocol(value) {
-    if (typeof value === 'string') {
-        return '"' + value.replace(/[\u0000-\u001f"\\]/g, character =>
-            '\\u' + character.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
-    }
-    if (Array.isArray(value)) return '[' + value.map(encodeProtocol).join(',') + ']';
-    if (value && typeof value === 'object') {
-        return '{' + Object.entries(value).map(([key, data]) => encodeProtocol(key) + ':' + encodeProtocol(data)).join(',') + '}';
-    }
-    return String(value);
-}
-
-async function startBrowser(t) {
-    const executable = browserExecutable();
-    assert.ok(executable, 'Install Edge or Chromium, or set EVI_BROWSER to a Chromium executable');
-    const profile = await mkdtemp(join(tmpdir(), 'evi-item-filters-browser-'));
-    const process = spawn(executable, [
-        '--headless=new', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
-        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
-        '--no-proxy-server', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'
-    ], { stdio: 'ignore', windowsHide: true });
-    const exited = new Promise(resolve => {
-        process.once('exit', resolve);
-        process.once('error', resolve);
-    });
-    let socket;
-    t.after(async () => {
-        socket?.close();
-        if (process.exitCode === null) process.kill();
-        await exited;
-        await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
-    });
-    const port = await until(async () => {
-        try {
-            return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0].trim();
-        } catch (error) {
-            if (error.code !== 'ENOENT' && error.code !== 'EBUSY') throw error;
-            return null;
-        }
-    }, 'DevTools port');
-    const targets = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
-    socket = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
-    await once(socket, 'open');
-    return connectProtocol(socket);
-}
-
-async function evaluate(send, expression) {
-    const result = await send('Runtime.evaluate', { expression, returnByValue: true });
-    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
-    return result.result.value;
 }
 
 

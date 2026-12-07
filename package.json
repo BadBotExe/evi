@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:apps": "npm run test:unit && npm run test:browser",
+    "test:apps": "node scripts/run-app-tests.js apps",
     "test:scripts": "node --test --test-concurrency=1 \"scripts/**/*.test.mjs\" \"shell/lib/**/*.test.mjs\" \"i18n/**/*.test.mjs\"",
     "test:unit": "node scripts/run-app-tests.js unit",
     "test:browser": "node scripts/run-app-tests.js browser",
     "test:fast": "npm run test:scripts && npm run test:unit",
-    "test": "npm run test:fast && npm run test:browser",
+    "test": "node scripts/run-app-tests.js all",
+    "test:setup": "node scripts/browserTestBinary.js",
+    "postinstall": "node scripts/browserTestBinary.js",
     "build:image-atlases": "node scripts/build-image-atlases.js",
     "build:search-index": "node scripts/build-search-index.js",
     "prebuild": "npm run build:search-index",
@@ -19,8 +21,10 @@
     "sharp": "^0.34.2"
   },
   "devDependencies": {
+    "@puppeteer/browsers": "3.3.1",
     "acorn": "8.19.0",
     "css-tree": "3.2.1",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "vue": "3.5.47"
   }
 }

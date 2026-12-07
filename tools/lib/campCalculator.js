@@ -1,6 +1,5 @@
 import { CAMP } from './campData.js?v=c51ac3dd24';
-
-export const FISH_UNITS_PER_KG = 10;
+import { fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
 const DIFFICULTY = { N: 0, H: 1, NM: 2 };
 
@@ -108,7 +107,7 @@ export function campHiringGuide(building) {
 }
 
 function itemWeight(id, act) {
-    if (id === 'pier') return 1 / FISH_UNITS_PER_KG;
+    if (id === 'pier') return fishingUnitsToKg(1);
     return act === 3 ? 10 : 1;
 }
 

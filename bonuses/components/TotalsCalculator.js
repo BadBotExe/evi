@@ -84,7 +84,7 @@ export const TotalsCalculator = {
         },
         costAmountText(cost) {
             if (cost.amountText != null) return cost.amountText;
-            return this.app.formatResourceBreakdownAmount(cost.amount);
+            return this.app.formatResourceBreakdownAmount(cost.amount, cost.item);
         }
     },
     template: `

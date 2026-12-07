@@ -1,9 +1,10 @@
 import { dropRateMultiplier } from './dropRates.js?v=7fb9d78bf4';
+import { FISH_UNITS_PER_KG, fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=cb138a904c';
 
 export function fishingWeightUnits(kg) {
-    if (kg < 100) return Math.max(1, Math.round(kg * 10));
-    if (kg < 1000) return Math.round(kg) * 10;
-    return Math.round(kg / 10) * 100;
+    if (kg < 100) return Math.max(1, Math.round(kg * FISH_UNITS_PER_KG));
+    if (kg < 1000) return Math.round(kg) * FISH_UNITS_PER_KG;
+    return Math.round(kg / 10) * 10 * FISH_UNITS_PER_KG;
 }
 
 export function fishingDropRows(settings, pond, cardItem, drops, dr = 0) {
@@ -38,7 +39,7 @@ export function fishingDropRows(settings, pond, cardItem, drops, dr = 0) {
 }
 
 export function guaranteedFishingWeight(settings, power) {
-    return Math.floor(power * 10 / settings.hpPerKg) / 10;
+    return fishingUnitsToKg(Math.floor(power * FISH_UNITS_PER_KG / settings.hpPerKg));
 }
 
 function sampledFishHp(settings, normalKg, difficultyMultiplier, weightBonusPercent) {
@@ -47,7 +48,7 @@ function sampledFishHp(settings, normalKg, difficultyMultiplier, weightBonusPerc
     return weightQuantiles.map(z => {
         const kg = Math.min(normalKg * maxWeightRatio,
             Math.max(normalKg * minWeightRatio, center * Math.exp(weightSpread * z)));
-        return fishingWeightUnits(kg) * hpPerKg / 10;
+        return fishingUnitsToKg(fishingWeightUnits(kg) * hpPerKg);
     });
 }
 

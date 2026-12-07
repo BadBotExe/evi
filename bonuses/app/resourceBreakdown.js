@@ -1,4 +1,6 @@
-import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber } from '../lib/utils.js?v=cb138a904c';
+import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFixedNumber, FISH_UNITS_PER_KG, fishingUnitsToKg } from '../lib/utils.js?v=cb138a904c';
+
+import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 
 const ITEMS_CATALOG_BASE_PATH = '../items/items.json';
 
@@ -593,7 +595,22 @@ export const resourceBreakdownMethods = {
         };
     },
 
-    formatResourceBreakdownAmount(value) {
+    _resourceBreakdownWeightUnit(itemId) {
+        if (this.data?.items?.get(itemId)?.category !== 'fish') return '';
+        return localeState.current === 'ru' ? 'кг' : 'kg';
+    },
+
+    formatResourceBreakdownAmount(value, itemId) {
+        const unit = this._resourceBreakdownWeightUnit(itemId);
+        if (unit) {
+            const ru = localeState.current === 'ru';
+            const weight = formatFixedNumber(fishingUnitsToKg(value ?? 0), {
+                maximumFractionDigits: 2,
+                wholeNumberFrom: Infinity,
+                groupSeparator: ru ? '\u00a0' : ','
+            });
+            return `${ru ? weight.replace('.', ',') : weight} ${unit}`;
+        }
         const normalized = this.normalizeValue(Number(value ?? 0), 2);
         return formatEngineeringNumber(normalized);
     },
@@ -996,27 +1013,24 @@ export const resourceBreakdownMethods = {
         const fromLevel = this._enhancementSegmentFromLevel(segment);
         const cyclingItems = this._enhancementCyclingItems(segment);
         const baseCosts = segment.costs ?? [];
-        const costs = cyclingItems.length
-            ? cyclingItems.flatMap(item => baseCosts.map(cost => {
-                const expression = this._formatEnhancementFormulaExpression(cost.amount, segment);
-                return {
-                    item,
-                    label: this.resourceBreakdownResourceLabel(item),
-                    image: this.resourceBreakdownResourceImage(item),
-                    expression,
-                    expressionHtml: this._formatFormulaExpressionHtml(expression)
-                };
-            }))
-            : baseCosts.map(cost => {
-                const expression = this._formatEnhancementFormulaExpression(cost.amount, segment);
-                return {
-                    item: cost.item,
-                    label: this.resourceBreakdownResourceLabel(cost.item),
-                    image: this.resourceBreakdownResourceImage(cost.item),
-                    expression,
-                    expressionHtml: this._formatFormulaExpressionHtml(expression)
-                };
-            });
+        const entries = cyclingItems.length
+            ? cyclingItems.flatMap(item => baseCosts.map(cost => ({ ...cost, item })))
+            : baseCosts;
+        const costs = entries.map(({ item, amount }) => {
+            const unit = this._resourceBreakdownWeightUnit(item);
+            let expression = this._formatEnhancementFormulaExpression(amount, segment);
+            if (unit && expression != null) {
+                expression = `(${expression}) / ${FISH_UNITS_PER_KG}`;
+            }
+            return {
+                item,
+                label: this.resourceBreakdownResourceLabel(item),
+                image: this.resourceBreakdownResourceImage(item),
+                expression,
+                expressionHtml: this._formatFormulaExpressionHtml(expression),
+                unit
+            };
+        });
         return [{
             kind: 'formula',
             label: this._enhancementLevelRangeLabel(fromLevel, this._enhancementSegmentToLevel(segment), this.getResourceBreakdownDisplayConfig(src, kind).level_label),

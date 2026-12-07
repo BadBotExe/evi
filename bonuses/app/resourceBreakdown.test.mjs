@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { resourceBreakdownMethods } from './resourceBreakdown.js';
 import { formulaMethods } from './formula.js';
+import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 
 const hunterUpgrades = JSON.parse(
     readFileSync(new URL('../sources/hunter_upgrades.json', import.meta.url), 'utf8')
@@ -150,3 +152,30 @@ assert.deepEqual(
 );
 
 console.log('bonuses/app/resourceBreakdown.test.mjs passed');
+
+
+test('camp fish costs show kilograms in level, range and formula views', () => {
+    const camp = JSON.parse(readFileSync(new URL('../sources/camp_production.json', import.meta.url), 'utf8'));
+    const nursery = camp.bonuses.find(source => source.id === 'camp_lumber_fish_3');
+    const display = cost => context.formatResourceBreakdownAmount(cost.amount, cost.item);
+    const firstLevel = context.getResourceBreakdown(nursery, 'enhancement', 1, 1).rows[0].costs[0];
+    assert.equal(firstLevel.amount, 1520);
+    assert.equal(display(firstLevel), '152 kg');
+
+    const [rangeCost] = context._buildResourceBreakdownTotalsForRange(nursery, 'enhancement', 1, 2);
+    assert.equal(display(rangeCost), '456 kg');
+    assert.equal(context.formatResourceBreakdownAmount(100001, 'ghost_snapper'), '10,000.1 kg');
+    assert.equal(context.formatResourceBreakdownAmount(100001, 'ash_log'), '100,001');
+
+    const formula = context.getResourceBreakdownFormulaView(nursery, 'enhancement').sections[0].costs[0];
+    assert.match(formula.expression, /^\(round\(.+\)\) \/ 10$/);
+    assert.equal(formula.unit, 'kg');
+
+    const previousLocale = localeState.current;
+    try {
+        localeState.current = 'ru';
+        assert.equal(context.formatResourceBreakdownAmount(100001, 'ghost_snapper'), '10\u00a0000,1 \u043a\u0433');
+    } finally {
+        localeState.current = previousLocale;
+    }
+});

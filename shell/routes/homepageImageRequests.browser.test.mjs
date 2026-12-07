@@ -1,10 +1,9 @@
+import { startBrowser } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createReadStream, existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import { extname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -87,20 +86,7 @@ async function visitHomepageGuides() {
     }
 }
 
-function browserExecutable() {
-    const windows = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA]
-        .filter(Boolean).flatMap(dir => [
-            join(dir, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-            join(dir, 'Google', 'Chrome', 'Application', 'chrome.exe')
-        ]);
-    return [process.env.EVI_BROWSER, ...windows, '/usr/bin/chromium', '/usr/bin/chromium-browser',
-        '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-        .filter(Boolean).find(file => existsSync(file));
-}
-
 test('the browser loads atlas sheets across the homepage and all guide overlays', { timeout: 35000 }, async t => {
-    const executable = browserExecutable();
-    assert.ok(executable, 'Install Edge or Chromium, or set EVI_BROWSER');
     const requests = [];
     const result = Promise.withResolvers();
     const html = await readFile(join(root, 'index.html'), 'utf8');
@@ -142,20 +128,9 @@ test('the browser loads atlas sheets across the homepage and all guide overlays'
         server.closeAllConnections();
     });
 
-    const profile = await mkdtemp(join(tmpdir(), 'evi-home-atlas-'));
-    const browser = spawn(executable, [
-        '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
-        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost',
-        '--no-proxy-server', '--user-data-dir=' + profile, 'http://127.0.0.1:' + server.address().port
-    ], { stdio: 'ignore', windowsHide: true });
-    const exited = Promise.race([once(browser, 'exit'), once(browser, 'error')]);
-    t.after(async () => {
-        if (browser.exitCode === null) browser.kill();
-        await exited.catch(() => {});
-        await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
-    });
-
-    const report = await Promise.race([result.promise, exited.then(() => 'Browser exited before reporting')]);
+    const send = await startBrowser(t);
+    await send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port });
+    const report = await result.promise;
     assert.match(report, /^ok [2-9]\d$/, report);
     const originals = requests.filter(url => sourcePaths.has(url.pathname));
     assert.deepEqual(originals.map(url => url.pathname + url.search), []);

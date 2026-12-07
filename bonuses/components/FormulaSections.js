@@ -52,7 +52,7 @@ export const FormulaSections = {
                                 <sprite-image :image="cost.image" :alt="cost.label"></sprite-image>
                             </div>
                             <span class="price-breakdown-cost-label">{{ cost.label }}</span>
-                            <span class="price-breakdown-cost-amount">{{ app.formatResourceBreakdownAmount(cost.amount) }}</span>
+                            <span class="price-breakdown-cost-amount">{{ app.formatResourceBreakdownAmount(cost.amount, cost.item) }}</span>
                         </template>
                         <template v-else>
                             <span class="item-popover-bonus-label">
@@ -64,6 +64,7 @@ export const FormulaSections = {
                             <span class="item-popover-bonus-val price-breakdown-cost-formula-amount">
                                 <div class="max-panel-breakdown item-popover-breakdown">
                                     <span class="price-breakdown-cost-formula-text" v-html="cost.expressionHtml || cost.expression"></span>
+                                    <span v-if="cost.unit"> {{ cost.unit }}</span>
                                 </div>
                             </span>
                         </template>

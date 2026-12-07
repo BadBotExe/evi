@@ -45,6 +45,7 @@ const numberedLabel = /^(Node|Nodes|Tier|Tiers|Level|Levels|Lvl|Act|Points added
 const durationLabel = /^(.+) \((\d+) hours\)$/;
 const combinedLabel = / \u00d7 /;
 const sourceLabels = [
+    [/^Totals grouped by (.+) levels\.$/, 'Totals grouped by {0} levels.'],
     [/^(\d+) \((\d+) main \+ (\d+) additional\)$/, '{0} ({1} main + {2} additional)'],
     [/^(\d+) perks per cat at every rarity\. Levels increase Base Power\. Base training rate (.+) XP\/h\. Housing upgrades and the XP perk increase this rate\.$/, '{0} perks per cat at every rarity. Levels increase Base Power. Base training rate {1} XP/h. Housing upgrades and the XP perk increase this rate.'],
     [/^Act (\d+) Zone (\d+) \((.+)\)$/, 'Act {0} Zone {1} ({2})'],
