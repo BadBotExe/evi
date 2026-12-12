@@ -47,10 +47,19 @@ test('Pets detail preserves paired upgrades, diagrams, service rows, and link pl
         '/items/images/pets/basic_bat.png']);
     for (const src of sprites) assert.match(readFileSync(new URL(`../..${src}`, import.meta.url), 'base64'), /^iVBOR/);
     assert.deepEqual([...markup.matchAll(/class="home-pets-service ui-panel-with-icon ui-guide-info-row(?: ui-guide-divider ui-guide-divider-before)?">\s*.*?<strong>(.*?)<\/strong>/g)]
-        .map(match => match[1]), ['Tiering up', 'Rerolling stats', 'Changing appearance']);
+        .map(match => match[1]), ['Tiering up', 'Salvaging pets', 'Rerolling stats', 'Changing appearance']);
 });
 
-
+test('Pets guide explains how to earn and spend dust in both locales', () => {
+    try {
+        setLocale('en');
+        assert.match(render(), /spending Pet Dust.*Each unit of dust gives one point of tier XP.*Salvaging pets.*as much dust as it would give in tier XP/s);
+        setLocale('ru');
+        assert.match(render(), /потратить пыль питомцев.*Каждая единица пыли даёт одно очко опыта ранга.*Распыление питомцев.*столько же пыли, сколько опыта ранга/s);
+    } finally {
+        setLocale('en');
+    }
+});
 
 test('Pets diagrams share the camp arrow shape and stroke', () => {
     const arrows = /<span class="[^"]*ui-diagram-arrow-right[^"]*" data-guide-icon="arrow-right"[^>]*><\/span>/g;

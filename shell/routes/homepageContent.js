@@ -629,7 +629,7 @@ export const homepageDetails = {
                 petText('eggCopy'), petText('slymeCopy'), panelBlock(offsetPetPanel, [artwork('petFlow')])
             ]),
             section(petHeading('management', { vector: 'person' }), [petText('managementCopy'),
-                panelBlock(offsetPetPanel, [['serviceTier', '▱'], ['reroll', '⤨'], ['skin', '◈']].map(([key, symbol], index) =>
+                panelBlock(offsetPetPanel, [['serviceTier', '▱'], ['salvage', '✧'], ['reroll', '⤨'], ['skin', '◈']].map(([key, symbol], index) =>
                     box('home-pets-service ui-panel-with-icon ui-guide-info-row' + (index ? ' ui-guide-divider ui-guide-divider-before' : ''), [
                         { symbol, classes: 'home-pets-icon' }, box('', [petText(key, 'strong'), petText(key + 'Copy')])
                     ])))

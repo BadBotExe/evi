@@ -1,3 +1,6 @@
+const sacrificeBaseByTier = [50, 100, 150, 250, 400, 600, 850];
+const sacrificeFormula = '(Tier Base + Level) * Slyme Feeding Multiplier';
+
 export const petReferenceMethods = {
     petReferencePanel() {
         const progression = this.data?.sources?.find(src => src.type === 'pet')?._file_pet_progression
@@ -35,7 +38,8 @@ export const petReferenceMethods = {
                     id: 'sacrifice',
                     label: 'Sacrifice Value',
                     title: 'Pet Sacrifice Value',
-                    subtitle: `Tiers 1-${maxTier}`,
+                    subtitle: 'Sacrifice and Salvage',
+                    description: 'Tables show values before Slyme Feeding bonuses. Sacrifice grants tier XP directly. Salvage grants the same amount in Pet Dust.',
                     tables: this.buildPetSacrificeTables(maxTier, maxLevel),
                     tabbed: true,
                     tableGridClass: 'data-table-grid-2',
@@ -45,8 +49,16 @@ export const petReferenceMethods = {
                             costs: [
                                 {
                                     label: 'Formula',
-                                    expression: 'Tier * 50 + Level',
-                                    expressionHtml: this._formatFormulaExpressionHtml('Tier * 50 + Level')
+                                    expression: sacrificeFormula,
+                                    expressionHtml: this._formatFormulaExpressionHtml(sacrificeFormula)
+                                },
+                                {
+                                    label: 'Tier Base (T0–T6)',
+                                    expression: sacrificeBaseByTier.join(', ')
+                                },
+                                {
+                                    label: 'Slyme Feeding Multiplier',
+                                    expression: '1 by default. Matching upgrades give 1.30, 1.50, 1.70, or 2.00.'
                                 }
                             ]
                         }
@@ -111,13 +123,12 @@ export const petReferenceMethods = {
     },
 
     buildPetSacrificeTables(maxTier = 6, maxLevel = 50) {
-        return Array.from({ length: Math.max(0, maxTier) }, (_, tierIndex) => {
-            const tier = tierIndex + 1;
+        return sacrificeBaseByTier.slice(0, Math.max(0, maxTier + 1)).map((tierBase, tier) => {
             const rows = Array.from({ length: Math.max(0, maxLevel) }, (_, levelIndex) => {
                 const level = levelIndex + 1;
                 return {
                     level: `Lvl ${level}`,
-                    value: (tier * 50 + level).toLocaleString()
+                    value: (tierBase + level).toLocaleString()
                 };
             });
             const midpoint = Math.ceil(rows.length / 2);
