@@ -50,12 +50,14 @@ test('Pets detail preserves paired upgrades, diagrams, service rows, and link pl
         .map(match => match[1]), ['Tiering up', 'Salvaging pets', 'Rerolling stats', 'Changing appearance']);
 });
 
-test('Pets guide explains how to earn and spend dust in both locales', () => {
+test('Pets guide explains tiering up and salvaging in both locales', () => {
     try {
         setLocale('en');
-        assert.match(render(), /spending Pet Dust.*Each unit of dust gives one point of tier XP.*Salvaging pets.*as much dust as it would give in tier XP/s);
+        assert.match(render(), /Tiering up.*Once a pet reaches level 50, you can increase its tier using Slymes, other pets, or Pet Dust\..*Salvaging pets.*The amount of dust you receive equals the tier XP the pet would grant if sacrificed directly\. This frees up pet slots without losing upgrade resources\./s);
         setLocale('ru');
-        assert.match(render(), /потратить пыль питомцев.*Каждая единица пыли даёт одно очко опыта ранга.*Распыление питомцев.*столько же пыли, сколько опыта ранга/s);
+        const markup = render();
+        assert.ok(markup.includes('<strong>Повышение тира</strong><p>После достижения 50-го уровня можно повысить тир питомца, используя слаймов, других питомцев или пыль питомцев.</p>'));
+        assert.ok(markup.includes('<strong>Распыление питомцев</strong><p>Ненужных питомцев можно превратить в пыль для повышения тира. Количество полученной пыли соответствует очкам, которые питомец дал бы при непосредственном жертвоприношении. Это позволяет освободить слоты питомцев без потери ресурсов для улучшения.</p>'));
     } finally {
         setLocale('en');
     }
