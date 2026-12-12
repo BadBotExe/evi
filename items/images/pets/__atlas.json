@@ -1,11 +1,11 @@
 {
   "id": "items:pets",
-  "width": 232,
-  "height": 428,
+  "width": 242,
+  "height": 434,
   "entries": {
     "items:pets:animated_armor": {
-      "x": 159,
-      "y": 330,
+      "x": 8,
+      "y": 371,
       "width": 34,
       "height": 28,
       "source": {
@@ -16,8 +16,8 @@
       }
     },
     "items:pets:astral_head": {
-      "x": 104,
-      "y": 290,
+      "x": 153,
+      "y": 292,
       "width": 34,
       "height": 31,
       "source": {
@@ -28,8 +28,8 @@
       }
     },
     "items:pets:basic_bat": {
-      "x": 150,
-      "y": 368,
+      "x": 192,
+      "y": 371,
       "width": 32,
       "height": 21,
       "source": {
@@ -40,8 +40,8 @@
       }
     },
     "items:pets:beeb": {
-      "x": 190,
-      "y": 368,
+      "x": 8,
+      "y": 407,
       "width": 22,
       "height": 19,
       "source": {
@@ -64,7 +64,7 @@
       }
     },
     "items:pets:bugling": {
-      "x": 128,
+      "x": 193,
       "y": 116,
       "width": 41,
       "height": 37,
@@ -76,8 +76,8 @@
       }
     },
     "items:pets:captain_squishy": {
-      "x": 146,
-      "y": 290,
+      "x": 8,
+      "y": 332,
       "width": 29,
       "height": 31,
       "source": {
@@ -88,8 +88,8 @@
       }
     },
     "items:pets:chestershire": {
-      "x": 8,
-      "y": 330,
+      "x": 86,
+      "y": 332,
       "width": 28,
       "height": 30,
       "source": {
@@ -100,8 +100,8 @@
       }
     },
     "items:pets:chick": {
-      "x": 81,
-      "y": 330,
+      "x": 159,
+      "y": 332,
       "width": 22,
       "height": 29,
       "source": {
@@ -112,8 +112,8 @@
       }
     },
     "items:pets:cupid": {
-      "x": 75,
-      "y": 161,
+      "x": 114,
+      "y": 162,
       "width": 49,
       "height": 36,
       "source": {
@@ -124,8 +124,8 @@
       }
     },
     "items:pets:dark_whelp": {
-      "x": 167,
-      "y": 66,
+      "x": 8,
+      "y": 116,
       "width": 57,
       "height": 38,
       "source": {
@@ -136,8 +136,8 @@
       }
     },
     "items:pets:demon_bat": {
-      "x": 8,
-      "y": 161,
+      "x": 47,
+      "y": 162,
       "width": 59,
       "height": 36,
       "source": {
@@ -148,8 +148,8 @@
       }
     },
     "items:pets:easter_bunny": {
-      "x": 132,
-      "y": 161,
+      "x": 171,
+      "y": 162,
       "width": 44,
       "height": 36,
       "source": {
@@ -160,8 +160,8 @@
       }
     },
     "items:pets:epic_slyme": {
-      "x": 44,
-      "y": 404,
+      "x": 74,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -172,7 +172,7 @@
       }
     },
     "items:pets:fairy": {
-      "x": 78,
+      "x": 143,
       "y": 116,
       "width": 42,
       "height": 37,
@@ -196,8 +196,8 @@
       }
     },
     "items:pets:ghosty": {
-      "x": 8,
-      "y": 368,
+      "x": 50,
+      "y": 371,
       "width": 31,
       "height": 28,
       "source": {
@@ -220,14 +220,26 @@
       }
     },
     "items:pets:golden_piggy": {
-      "x": 154,
-      "y": 248,
+      "x": 8,
+      "y": 292,
       "width": 41,
       "height": 32,
       "source": {
         "root": "items",
         "dir": "images/pets",
         "name": "golden_piggy",
+        "extension": "png"
+      }
+    },
+    "items:pets:harpy": {
+      "x": 8,
+      "y": 250,
+      "width": 68,
+      "height": 34,
+      "source": {
+        "root": "items",
+        "dir": "images/pets",
+        "name": "harpy",
         "extension": "png"
       }
     },
@@ -244,8 +256,8 @@
       }
     },
     "items:pets:kitty": {
-      "x": 183,
-      "y": 290,
+      "x": 45,
+      "y": 332,
       "width": 33,
       "height": 30,
       "source": {
@@ -256,8 +268,8 @@
       }
     },
     "items:pets:leaf_spirit": {
-      "x": 64,
-      "y": 248,
+      "x": 140,
+      "y": 250,
       "width": 31,
       "height": 33,
       "source": {
@@ -268,8 +280,8 @@
       }
     },
     "items:pets:legendary_slyme": {
-      "x": 72,
-      "y": 404,
+      "x": 102,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -280,8 +292,8 @@
       }
     },
     "items:pets:meema": {
-      "x": 8,
-      "y": 248,
+      "x": 84,
+      "y": 250,
       "width": 48,
       "height": 34,
       "source": {
@@ -292,8 +304,8 @@
       }
     },
     "items:pets:mimic": {
-      "x": 120,
-      "y": 368,
+      "x": 162,
+      "y": 371,
       "width": 22,
       "height": 23,
       "source": {
@@ -317,7 +329,7 @@
     },
     "items:pets:mony": {
       "x": 74,
-      "y": 205,
+      "y": 207,
       "width": 51,
       "height": 35,
       "source": {
@@ -327,9 +339,21 @@
         "extension": "png"
       }
     },
+    "items:pets:orange_bubbler": {
+      "x": 167,
+      "y": 66,
+      "width": 36,
+      "height": 39,
+      "source": {
+        "root": "items",
+        "dir": "images/pets",
+        "name": "orange_bubbler",
+        "extension": "png"
+      }
+    },
     "items:pets:pebble": {
-      "x": 8,
-      "y": 404,
+      "x": 38,
+      "y": 407,
       "width": 28,
       "height": 16,
       "source": {
@@ -341,7 +365,7 @@
     },
     "items:pets:pump_kin": {
       "x": 8,
-      "y": 205,
+      "y": 207,
       "width": 58,
       "height": 35,
       "source": {
@@ -351,9 +375,21 @@
         "extension": "png"
       }
     },
+    "items:pets:pyramid_bud": {
+      "x": 195,
+      "y": 292,
+      "width": 31,
+      "height": 31,
+      "source": {
+        "root": "items",
+        "dir": "images/pets",
+        "name": "pyramid_bud",
+        "extension": "png"
+      }
+    },
     "items:pets:queen_of_hearts": {
-      "x": 81,
-      "y": 368,
+      "x": 123,
+      "y": 371,
       "width": 31,
       "height": 23,
       "source": {
@@ -364,8 +400,8 @@
       }
     },
     "items:pets:rare_slyme": {
-      "x": 100,
-      "y": 404,
+      "x": 130,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -388,8 +424,8 @@
       }
     },
     "items:pets:screek": {
-      "x": 111,
-      "y": 330,
+      "x": 189,
+      "y": 332,
       "width": 40,
       "height": 28,
       "source": {
@@ -400,8 +436,8 @@
       }
     },
     "items:pets:slyme": {
-      "x": 128,
-      "y": 404,
+      "x": 158,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -413,7 +449,7 @@
     },
     "items:pets:snek": {
       "x": 183,
-      "y": 205,
+      "y": 207,
       "width": 31,
       "height": 35,
       "source": {
@@ -424,8 +460,8 @@
       }
     },
     "items:pets:snowflake": {
-      "x": 44,
-      "y": 330,
+      "x": 122,
+      "y": 332,
       "width": 29,
       "height": 29,
       "source": {
@@ -437,7 +473,7 @@
     },
     "items:pets:spectre_cat": {
       "x": 133,
-      "y": 205,
+      "y": 207,
       "width": 42,
       "height": 35,
       "source": {
@@ -460,8 +496,8 @@
       }
     },
     "items:pets:succubus": {
-      "x": 54,
-      "y": 290,
+      "x": 103,
+      "y": 292,
       "width": 42,
       "height": 31,
       "source": {
@@ -472,8 +508,8 @@
       }
     },
     "items:pets:turkey": {
-      "x": 177,
-      "y": 116,
+      "x": 8,
+      "y": 162,
       "width": 31,
       "height": 37,
       "source": {
@@ -484,8 +520,8 @@
       }
     },
     "items:pets:valentine_pet": {
-      "x": 8,
-      "y": 290,
+      "x": 57,
+      "y": 292,
       "width": 38,
       "height": 32,
       "source": {
@@ -496,8 +532,8 @@
       }
     },
     "items:pets:valkyrie": {
-      "x": 103,
-      "y": 248,
+      "x": 179,
+      "y": 250,
       "width": 43,
       "height": 32,
       "source": {
@@ -508,8 +544,8 @@
       }
     },
     "items:pets:weird_book": {
-      "x": 47,
-      "y": 368,
+      "x": 89,
+      "y": 371,
       "width": 26,
       "height": 24,
       "source": {
@@ -520,7 +556,7 @@
       }
     },
     "items:pets:winged_observer": {
-      "x": 8,
+      "x": 73,
       "y": 116,
       "width": 62,
       "height": 37,

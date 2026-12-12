@@ -1,4 +1,4 @@
-import { cardFilterCategories, desktopCardCategories } from './browserModel.js?v=b5b89a0831';
+import { cardFilterCategories, desktopCardCategories } from './browserModel.js?v=38cdfe5ac1';
 
 const SHORT_PARAM_KEYS = {
     card: 'c',

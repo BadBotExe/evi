@@ -1,7 +1,7 @@
 {
   "id": "items:materials:act3",
   "width": 128,
-  "height": 326,
+  "height": 330,
   "entries": {
     "items:materials:act3:aether_crystal_shards": {
       "x": 37,
@@ -148,7 +148,7 @@
       }
     },
     "items:materials:act3:orange_chroma": {
-      "x": 8,
+      "x": 88,
       "y": 290,
       "width": 28,
       "height": 28,
@@ -219,9 +219,21 @@
         "extension": "png"
       }
     },
-    "items:materials:act3:serpent_feather": {
+    "items:materials:act3:sceptre_shards": {
       "x": 88,
       "y": 210,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act3",
+        "name": "sceptre_shards",
+        "extension": "png"
+      }
+    },
+    "items:materials:act3:serpent_feather": {
+      "x": 8,
+      "y": 250,
       "width": 32,
       "height": 32,
       "source": {
@@ -232,7 +244,7 @@
       }
     },
     "items:materials:act3:sun_essence": {
-      "x": 8,
+      "x": 48,
       "y": 250,
       "width": 32,
       "height": 32,
@@ -243,9 +255,21 @@
         "extension": "png"
       }
     },
-    "items:materials:act3:sunstone_ore": {
-      "x": 48,
+    "items:materials:act3:sunny_stone_1": {
+      "x": 88,
       "y": 250,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act3",
+        "name": "sunny_stone_1",
+        "extension": "png"
+      }
+    },
+    "items:materials:act3:sunstone_ore": {
+      "x": 8,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {
@@ -256,8 +280,8 @@
       }
     },
     "items:materials:act3:torn_silk_fabric": {
-      "x": 88,
-      "y": 250,
+      "x": 48,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {

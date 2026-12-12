@@ -331,10 +331,10 @@
   "source_files": [
     "sources/base_stats.json?v=b1374bbe5d",
     "sources/hunter_upgrades.json?v=97215f2c1a",
-    "sources/cards.json?v=9ca0eb013c",
+    "sources/cards.json?v=56b787b7a1",
     "sources/progression.json?v=8461ee2099",
     "sources/gear.json?v=466f3d61ce",
-    "sources/pets.json?v=d8b164b9f9",
+    "sources/pets.json?v=3591abfd85",
     "sources/bonfire_bonuses.json?v=f7093fafdc",
     "sources/bonfire_ash.json?v=a1a813ad68",
     "sources/bonfire_sacrifice.json?v=c929ea9f02",
@@ -343,15 +343,15 @@
     "sources/gem_shop.json?v=9d586e3ffc",
     "sources/hourglass.json?v=f06a282834",
     "sources/hourglass_timeline.json?v=a6cc204df0",
-    "sources/engineer_upgrades.json?v=23db951a63",
+    "sources/engineer_upgrades.json?v=41fc823bd0",
     "sources/camp_production.json?v=155142549a",
     "sources/engineering_production.json?v=6eb068e617",
     "sources/lone_wolf.json?v=3f874faf90"
   ],
   "item_files": [
-    "../items/items.json?v=d58ed96fdf"
+    "../items/items.json?v=fc72178c72"
   ],
   "item_source_files": [
-    "../items/item-sources.json?v=cc4bd7b29f"
+    "../items/item-sources.json?v=19f22aa4a6"
   ]
 }

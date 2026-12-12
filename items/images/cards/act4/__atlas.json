@@ -1,0 +1,55 @@
+{
+  "id": "items:cards:act4",
+  "width": 40,
+  "height": 168,
+  "entries": {
+    "items:cards:act4:harpy_card": {
+      "x": 8,
+      "y": 8,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "harpy_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:hydra_card": {
+      "x": 8,
+      "y": 48,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "hydra_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:ketos_card": {
+      "x": 8,
+      "y": 88,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "ketos_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:urn_crab_card": {
+      "x": 8,
+      "y": 128,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "urn_crab_card",
+        "extension": "png"
+      }
+    }
+  }
+}

@@ -1,12 +1,12 @@
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=729de7a273';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=051537d8da';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=826a2e6671';
 import { createGuideAtlasSprite, getGuideCardIconSource, getGuideSpriteFit, renderGuideIcon } from '../ui/guideIcons.js?v=cb3830cff6';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=5da2b34631';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=0885d40e40';
 
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=7b29c5cee2', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=2144bf289a', import.meta.url);
 
 function escapeMarkup(value) {
     return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -1212,7 +1212,7 @@ export function bindAboutSection(mount) {
         atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources, { staged: true })).catch(() => {});
     }
 
-    const configUrl = '/bonuses/bonuses.json?v=fcd7e49911';
+    const configUrl = '/bonuses/bonuses.json?v=6765765a53';
     const loadConfig = readHomepageData(configUrl);
     const bonusSources = new Map();
     function loadGuideBonuses(type) {

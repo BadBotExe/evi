@@ -38,10 +38,10 @@
     },
     "bonuses:engineer_upgrades": {
       "id": "bonuses:engineer_upgrades",
-      "path": "../bonuses/images/engineer_upgrades/__atlas.png?v=5d95c12baa",
-      "width": 164,
-      "height": 362,
-      "count": 29
+      "path": "../bonuses/images/engineer_upgrades/__atlas.png?v=36325a4f98",
+      "width": 174,
+      "height": 328,
+      "count": 31
     },
     "bonuses:gem_shop": {
       "id": "bonuses:gem_shop",
@@ -94,10 +94,17 @@
     },
     "items:cards:act3": {
       "id": "items:cards:act3",
-      "path": "../items/images/cards/act3/__atlas.png?v=378a18f3ce",
+      "path": "../items/images/cards/act3/__atlas.png?v=8744ff2975",
       "width": 136,
-      "height": 260,
-      "count": 16
+      "height": 300,
+      "count": 17
+    },
+    "items:cards:act4": {
+      "id": "items:cards:act4",
+      "path": "../items/images/cards/act4/__atlas.png?v=d5dbc71ac0",
+      "width": 40,
+      "height": 168,
+      "count": 4
     },
     "items:cards:fishing": {
       "id": "items:cards:fishing",
@@ -108,10 +115,10 @@
     },
     "items:cards:hard": {
       "id": "items:cards:hard",
-      "path": "../items/images/cards/hard/__atlas.png?v=dc2f6b181e",
+      "path": "../items/images/cards/hard/__atlas.png?v=00a6bed298",
       "width": 40,
-      "height": 167,
-      "count": 4
+      "height": 207,
+      "count": 5
     },
     "items:curio": {
       "id": "items:curio",
@@ -199,10 +206,17 @@
     },
     "items:materials:act3": {
       "id": "items:materials:act3",
-      "path": "../items/images/materials/act3/__atlas.png?v=44244478e0",
+      "path": "../items/images/materials/act3/__atlas.png?v=b5fdb89867",
       "width": 128,
-      "height": 326,
-      "count": 22
+      "height": 330,
+      "count": 24
+    },
+    "items:materials:act4": {
+      "id": "items:materials:act4",
+      "path": "../items/images/materials/act4/__atlas.png?v=69aaa0d481",
+      "width": 48,
+      "height": 168,
+      "count": 4
     },
     "items:materials:fishing": {
       "id": "items:materials:fishing",
@@ -220,10 +234,10 @@
     },
     "items:pets": {
       "id": "items:pets",
-      "path": "../items/images/pets/__atlas.png?v=43c16ef4af",
-      "width": 232,
-      "height": 428,
-      "count": 44
+      "path": "../items/images/pets/__atlas.png?v=f50159fb8b",
+      "width": 242,
+      "height": 434,
+      "count": 47
     },
     "items:runes": {
       "id": "items:runes",
@@ -241,17 +255,17 @@
     },
     "items:usables": {
       "id": "items:usables",
-      "path": "../items/images/usables/__atlas.png?v=c08f1280a8",
+      "path": "../items/images/usables/__atlas.png?v=b935a7f3b2",
       "width": 168,
-      "height": 330,
-      "count": 32
+      "height": 367,
+      "count": 33
     },
     "cards": {
       "id": "cards",
-      "path": "../cards/images/__atlas.png?v=03c7f6f009",
-      "width": 1002,
-      "height": 2230,
-      "count": 70
+      "path": "../cards/images/__atlas.png?v=bf4e6cfe97",
+      "width": 1023,
+      "height": 2297,
+      "count": 76
     },
     "cards:fishing": {
       "id": "cards:fishing",
@@ -877,8 +891,8 @@
     },
     "bonuses:engineer_upgrades:4_star_cards": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 43,
-      "y": 291,
+      "x": 8,
+      "y": 292,
       "width": 34,
       "height": 28,
       "source": {
@@ -890,7 +904,7 @@
     },
     "bonuses:engineer_upgrades:achievement_hunter": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
+      "x": 53,
       "y": 8,
       "width": 35,
       "height": 34,
@@ -903,8 +917,8 @@
     },
     "bonuses:engineer_upgrades:basic_keyring": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 48,
-      "y": 253,
+      "x": 8,
+      "y": 254,
       "width": 30,
       "height": 30,
       "source": {
@@ -917,7 +931,7 @@
     "bonuses:engineer_upgrades:bonfire_prototyping": {
       "atlas": "bonuses:engineer_upgrades",
       "x": 48,
-      "y": 92,
+      "y": 93,
       "width": 34,
       "height": 32,
       "source": {
@@ -929,8 +943,8 @@
     },
     "bonuses:engineer_upgrades:camp_stash": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 50,
-      "y": 134,
+      "x": 8,
+      "y": 135,
       "width": 32,
       "height": 32,
       "source": {
@@ -942,8 +956,8 @@
     },
     "bonuses:engineer_upgrades:combat_experience": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 82,
-      "y": 214,
+      "x": 44,
+      "y": 215,
       "width": 27,
       "height": 31,
       "source": {
@@ -955,8 +969,8 @@
     },
     "bonuses:engineer_upgrades:daily_activity_enhancer": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 85,
-      "y": 291,
+      "x": 50,
+      "y": 292,
       "width": 27,
       "height": 28,
       "source": {
@@ -968,8 +982,8 @@
     },
     "bonuses:engineer_upgrades:double_crit": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 124,
-      "y": 253,
+      "x": 84,
+      "y": 254,
       "width": 28,
       "height": 29,
       "source": {
@@ -981,8 +995,8 @@
     },
     "bonuses:engineer_upgrades:faster_hatching": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 126,
-      "y": 174,
+      "x": 86,
+      "y": 175,
       "width": 30,
       "height": 31,
       "source": {
@@ -994,7 +1008,7 @@
     },
     "bonuses:engineer_upgrades:faster_portals": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 51,
+      "x": 96,
       "y": 8,
       "width": 34,
       "height": 34,
@@ -1007,8 +1021,8 @@
     },
     "bonuses:engineer_upgrades:gold_research": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
-      "y": 328,
+      "x": 121,
+      "y": 292,
       "width": 29,
       "height": 26,
       "source": {
@@ -1020,8 +1034,8 @@
     },
     "bonuses:engineer_upgrades:humble_sacrifices": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 93,
-      "y": 8,
+      "x": 8,
+      "y": 51,
       "width": 34,
       "height": 34,
       "source": {
@@ -1034,7 +1048,7 @@
     "bonuses:engineer_upgrades:hunter_tax_returns": {
       "atlas": "bonuses:engineer_upgrades",
       "x": 90,
-      "y": 92,
+      "y": 93,
       "width": 34,
       "height": 32,
       "source": {
@@ -1046,8 +1060,8 @@
     },
     "bonuses:engineer_upgrades:infinite_ii_armor": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 90,
-      "y": 134,
+      "x": 48,
+      "y": 135,
       "width": 32,
       "height": 32,
       "source": {
@@ -1059,8 +1073,8 @@
     },
     "bonuses:engineer_upgrades:infinite_ii_weapons": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
-      "y": 174,
+      "x": 88,
+      "y": 135,
       "width": 32,
       "height": 32,
       "source": {
@@ -1072,8 +1086,8 @@
     },
     "bonuses:engineer_upgrades:johnny_treeman": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
-      "y": 291,
+      "x": 120,
+      "y": 254,
       "width": 27,
       "height": 29,
       "source": {
@@ -1085,8 +1099,8 @@
     },
     "bonuses:engineer_upgrades:mining_industries": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 120,
-      "y": 291,
+      "x": 85,
+      "y": 292,
       "width": 28,
       "height": 27,
       "source": {
@@ -1098,8 +1112,8 @@
     },
     "bonuses:engineer_upgrades:more_hunting": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
-      "y": 134,
+      "x": 132,
+      "y": 93,
       "width": 34,
       "height": 32,
       "source": {
@@ -1111,8 +1125,8 @@
     },
     "bonuses:engineer_upgrades:more_materials": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 117,
-      "y": 214,
+      "x": 79,
+      "y": 215,
       "width": 32,
       "height": 30,
       "source": {
@@ -1124,8 +1138,8 @@
     },
     "bonuses:engineer_upgrades:more_sacrifices": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 50,
-      "y": 50,
+      "x": 92,
+      "y": 51,
       "width": 32,
       "height": 34,
       "source": {
@@ -1137,8 +1151,8 @@
     },
     "bonuses:engineer_upgrades:pet_training": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 46,
-      "y": 214,
+      "x": 8,
+      "y": 215,
       "width": 28,
       "height": 31,
       "source": {
@@ -1148,10 +1162,23 @@
         "extension": "png"
       }
     },
+    "bonuses:engineer_upgrades:remote_camp": {
+      "atlas": "bonuses:engineer_upgrades",
+      "x": 8,
+      "y": 8,
+      "width": 37,
+      "height": 35,
+      "source": {
+        "root": "bonuses",
+        "dir": "images/engineer_upgrades",
+        "name": "remote_camp",
+        "extension": "png"
+      }
+    },
     "bonuses:engineer_upgrades:remote_crafting": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 90,
-      "y": 50,
+      "x": 132,
+      "y": 51,
       "width": 32,
       "height": 34,
       "source": {
@@ -1163,8 +1190,8 @@
     },
     "bonuses:engineer_upgrades:remote_engineering": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 48,
-      "y": 174,
+      "x": 128,
+      "y": 135,
       "width": 32,
       "height": 32,
       "source": {
@@ -1174,10 +1201,23 @@
         "extension": "png"
       }
     },
-    "bonuses:engineer_upgrades:remote_hunting": {
+    "bonuses:engineer_upgrades:remote_hourglass": {
       "atlas": "bonuses:engineer_upgrades",
       "x": 8,
-      "y": 50,
+      "y": 175,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "bonuses",
+        "dir": "images/engineer_upgrades",
+        "name": "remote_hourglass",
+        "extension": "png"
+      }
+    },
+    "bonuses:engineer_upgrades:remote_hunting": {
+      "atlas": "bonuses:engineer_upgrades",
+      "x": 50,
+      "y": 51,
       "width": 34,
       "height": 34,
       "source": {
@@ -1190,7 +1230,7 @@
     "bonuses:engineer_upgrades:remote_sacrificing": {
       "atlas": "bonuses:engineer_upgrades",
       "x": 8,
-      "y": 92,
+      "y": 93,
       "width": 32,
       "height": 34,
       "source": {
@@ -1202,8 +1242,8 @@
     },
     "bonuses:engineer_upgrades:rune_stacking": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
-      "y": 214,
+      "x": 124,
+      "y": 175,
       "width": 30,
       "height": 31,
       "source": {
@@ -1215,8 +1255,8 @@
     },
     "bonuses:engineer_upgrades:slime_feeding": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 86,
-      "y": 253,
+      "x": 46,
+      "y": 254,
       "width": 30,
       "height": 29,
       "source": {
@@ -1228,8 +1268,8 @@
     },
     "bonuses:engineer_upgrades:smelting_patterns": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 88,
-      "y": 174,
+      "x": 48,
+      "y": 175,
       "width": 30,
       "height": 32,
       "source": {
@@ -1241,8 +1281,8 @@
     },
     "bonuses:engineer_upgrades:vendor_stock": {
       "atlas": "bonuses:engineer_upgrades",
-      "x": 8,
-      "y": 253,
+      "x": 119,
+      "y": 215,
       "width": 32,
       "height": 30,
       "source": {
@@ -3917,10 +3957,23 @@
         "extension": "png"
       }
     },
-    "items:cards:act3:mummy_card": {
+    "items:cards:act3:kepria_card": {
       "atlas": "items:cards:act3",
       "x": 104,
       "y": 220,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act3",
+        "name": "kepria_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act3:mummy_card": {
+      "atlas": "items:cards:act3",
+      "x": 8,
+      "y": 260,
       "width": 24,
       "height": 32,
       "source": {
@@ -3992,6 +4045,58 @@
         "root": "items",
         "dir": "images/cards/act3",
         "name": "zhai_halud_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:harpy_card": {
+      "atlas": "items:cards:act4",
+      "x": 8,
+      "y": 8,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "harpy_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:hydra_card": {
+      "atlas": "items:cards:act4",
+      "x": 8,
+      "y": 48,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "hydra_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:ketos_card": {
+      "atlas": "items:cards:act4",
+      "x": 8,
+      "y": 88,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "ketos_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act4:urn_crab_card": {
+      "atlas": "items:cards:act4",
+      "x": 8,
+      "y": 128,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act4",
+        "name": "urn_crab_card",
         "extension": "png"
       }
     },
@@ -4141,7 +4246,7 @@
     "items:cards:hard:act2_hard_card": {
       "atlas": "items:cards:hard",
       "x": 8,
-      "y": 128,
+      "y": 168,
       "width": 24,
       "height": 31,
       "source": {
@@ -4161,6 +4266,19 @@
         "root": "items",
         "dir": "images/cards/hard",
         "name": "act2_nightmare_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:hard:act3_hard_card": {
+      "atlas": "items:cards:hard",
+      "x": 8,
+      "y": 128,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/hard",
+        "name": "act3_hard_card",
         "extension": "png"
       }
     },
@@ -7468,7 +7586,7 @@
     },
     "items:materials:act3:orange_chroma": {
       "atlas": "items:materials:act3",
-      "x": 8,
+      "x": 88,
       "y": 290,
       "width": 28,
       "height": 28,
@@ -7544,10 +7662,23 @@
         "extension": "png"
       }
     },
-    "items:materials:act3:serpent_feather": {
+    "items:materials:act3:sceptre_shards": {
       "atlas": "items:materials:act3",
       "x": 88,
       "y": 210,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act3",
+        "name": "sceptre_shards",
+        "extension": "png"
+      }
+    },
+    "items:materials:act3:serpent_feather": {
+      "atlas": "items:materials:act3",
+      "x": 8,
+      "y": 250,
       "width": 32,
       "height": 32,
       "source": {
@@ -7559,7 +7690,7 @@
     },
     "items:materials:act3:sun_essence": {
       "atlas": "items:materials:act3",
-      "x": 8,
+      "x": 48,
       "y": 250,
       "width": 32,
       "height": 32,
@@ -7570,10 +7701,23 @@
         "extension": "png"
       }
     },
+    "items:materials:act3:sunny_stone_1": {
+      "atlas": "items:materials:act3",
+      "x": 88,
+      "y": 250,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act3",
+        "name": "sunny_stone_1",
+        "extension": "png"
+      }
+    },
     "items:materials:act3:sunstone_ore": {
       "atlas": "items:materials:act3",
-      "x": 48,
-      "y": 250,
+      "x": 8,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {
@@ -7585,14 +7729,66 @@
     },
     "items:materials:act3:torn_silk_fabric": {
       "atlas": "items:materials:act3",
-      "x": 88,
-      "y": 250,
+      "x": 48,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {
         "root": "items",
         "dir": "images/materials/act3",
         "name": "torn_silk_fabric",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:harpy_hat": {
+      "atlas": "items:materials:act4",
+      "x": 8,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "harpy_hat",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:hydra_tail": {
+      "atlas": "items:materials:act4",
+      "x": 8,
+      "y": 48,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "hydra_tail",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:ketos_brush": {
+      "atlas": "items:materials:act4",
+      "x": 8,
+      "y": 88,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "ketos_brush",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:urn_shards": {
+      "atlas": "items:materials:act4",
+      "x": 8,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "urn_shards",
         "extension": "png"
       }
     },
@@ -8118,8 +8314,8 @@
     },
     "items:pets:animated_armor": {
       "atlas": "items:pets",
-      "x": 159,
-      "y": 330,
+      "x": 8,
+      "y": 371,
       "width": 34,
       "height": 28,
       "source": {
@@ -8131,8 +8327,8 @@
     },
     "items:pets:astral_head": {
       "atlas": "items:pets",
-      "x": 104,
-      "y": 290,
+      "x": 153,
+      "y": 292,
       "width": 34,
       "height": 31,
       "source": {
@@ -8144,8 +8340,8 @@
     },
     "items:pets:basic_bat": {
       "atlas": "items:pets",
-      "x": 150,
-      "y": 368,
+      "x": 192,
+      "y": 371,
       "width": 32,
       "height": 21,
       "source": {
@@ -8157,8 +8353,8 @@
     },
     "items:pets:beeb": {
       "atlas": "items:pets",
-      "x": 190,
-      "y": 368,
+      "x": 8,
+      "y": 407,
       "width": 22,
       "height": 19,
       "source": {
@@ -8183,7 +8379,7 @@
     },
     "items:pets:bugling": {
       "atlas": "items:pets",
-      "x": 128,
+      "x": 193,
       "y": 116,
       "width": 41,
       "height": 37,
@@ -8196,8 +8392,8 @@
     },
     "items:pets:captain_squishy": {
       "atlas": "items:pets",
-      "x": 146,
-      "y": 290,
+      "x": 8,
+      "y": 332,
       "width": 29,
       "height": 31,
       "source": {
@@ -8209,8 +8405,8 @@
     },
     "items:pets:chestershire": {
       "atlas": "items:pets",
-      "x": 8,
-      "y": 330,
+      "x": 86,
+      "y": 332,
       "width": 28,
       "height": 30,
       "source": {
@@ -8222,8 +8418,8 @@
     },
     "items:pets:chick": {
       "atlas": "items:pets",
-      "x": 81,
-      "y": 330,
+      "x": 159,
+      "y": 332,
       "width": 22,
       "height": 29,
       "source": {
@@ -8235,8 +8431,8 @@
     },
     "items:pets:cupid": {
       "atlas": "items:pets",
-      "x": 75,
-      "y": 161,
+      "x": 114,
+      "y": 162,
       "width": 49,
       "height": 36,
       "source": {
@@ -8248,8 +8444,8 @@
     },
     "items:pets:dark_whelp": {
       "atlas": "items:pets",
-      "x": 167,
-      "y": 66,
+      "x": 8,
+      "y": 116,
       "width": 57,
       "height": 38,
       "source": {
@@ -8261,8 +8457,8 @@
     },
     "items:pets:demon_bat": {
       "atlas": "items:pets",
-      "x": 8,
-      "y": 161,
+      "x": 47,
+      "y": 162,
       "width": 59,
       "height": 36,
       "source": {
@@ -8274,8 +8470,8 @@
     },
     "items:pets:easter_bunny": {
       "atlas": "items:pets",
-      "x": 132,
-      "y": 161,
+      "x": 171,
+      "y": 162,
       "width": 44,
       "height": 36,
       "source": {
@@ -8287,8 +8483,8 @@
     },
     "items:pets:epic_slyme": {
       "atlas": "items:pets",
-      "x": 44,
-      "y": 404,
+      "x": 74,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -8300,7 +8496,7 @@
     },
     "items:pets:fairy": {
       "atlas": "items:pets",
-      "x": 78,
+      "x": 143,
       "y": 116,
       "width": 42,
       "height": 37,
@@ -8326,8 +8522,8 @@
     },
     "items:pets:ghosty": {
       "atlas": "items:pets",
-      "x": 8,
-      "y": 368,
+      "x": 50,
+      "y": 371,
       "width": 31,
       "height": 28,
       "source": {
@@ -8352,14 +8548,27 @@
     },
     "items:pets:golden_piggy": {
       "atlas": "items:pets",
-      "x": 154,
-      "y": 248,
+      "x": 8,
+      "y": 292,
       "width": 41,
       "height": 32,
       "source": {
         "root": "items",
         "dir": "images/pets",
         "name": "golden_piggy",
+        "extension": "png"
+      }
+    },
+    "items:pets:harpy": {
+      "atlas": "items:pets",
+      "x": 8,
+      "y": 250,
+      "width": 68,
+      "height": 34,
+      "source": {
+        "root": "items",
+        "dir": "images/pets",
+        "name": "harpy",
         "extension": "png"
       }
     },
@@ -8378,8 +8587,8 @@
     },
     "items:pets:kitty": {
       "atlas": "items:pets",
-      "x": 183,
-      "y": 290,
+      "x": 45,
+      "y": 332,
       "width": 33,
       "height": 30,
       "source": {
@@ -8391,8 +8600,8 @@
     },
     "items:pets:leaf_spirit": {
       "atlas": "items:pets",
-      "x": 64,
-      "y": 248,
+      "x": 140,
+      "y": 250,
       "width": 31,
       "height": 33,
       "source": {
@@ -8404,8 +8613,8 @@
     },
     "items:pets:legendary_slyme": {
       "atlas": "items:pets",
-      "x": 72,
-      "y": 404,
+      "x": 102,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -8417,8 +8626,8 @@
     },
     "items:pets:meema": {
       "atlas": "items:pets",
-      "x": 8,
-      "y": 248,
+      "x": 84,
+      "y": 250,
       "width": 48,
       "height": 34,
       "source": {
@@ -8430,8 +8639,8 @@
     },
     "items:pets:mimic": {
       "atlas": "items:pets",
-      "x": 120,
-      "y": 368,
+      "x": 162,
+      "y": 371,
       "width": 22,
       "height": 23,
       "source": {
@@ -8457,7 +8666,7 @@
     "items:pets:mony": {
       "atlas": "items:pets",
       "x": 74,
-      "y": 205,
+      "y": 207,
       "width": 51,
       "height": 35,
       "source": {
@@ -8467,10 +8676,23 @@
         "extension": "png"
       }
     },
+    "items:pets:orange_bubbler": {
+      "atlas": "items:pets",
+      "x": 167,
+      "y": 66,
+      "width": 36,
+      "height": 39,
+      "source": {
+        "root": "items",
+        "dir": "images/pets",
+        "name": "orange_bubbler",
+        "extension": "png"
+      }
+    },
     "items:pets:pebble": {
       "atlas": "items:pets",
-      "x": 8,
-      "y": 404,
+      "x": 38,
+      "y": 407,
       "width": 28,
       "height": 16,
       "source": {
@@ -8483,7 +8705,7 @@
     "items:pets:pump_kin": {
       "atlas": "items:pets",
       "x": 8,
-      "y": 205,
+      "y": 207,
       "width": 58,
       "height": 35,
       "source": {
@@ -8493,10 +8715,23 @@
         "extension": "png"
       }
     },
+    "items:pets:pyramid_bud": {
+      "atlas": "items:pets",
+      "x": 195,
+      "y": 292,
+      "width": 31,
+      "height": 31,
+      "source": {
+        "root": "items",
+        "dir": "images/pets",
+        "name": "pyramid_bud",
+        "extension": "png"
+      }
+    },
     "items:pets:queen_of_hearts": {
       "atlas": "items:pets",
-      "x": 81,
-      "y": 368,
+      "x": 123,
+      "y": 371,
       "width": 31,
       "height": 23,
       "source": {
@@ -8508,8 +8743,8 @@
     },
     "items:pets:rare_slyme": {
       "atlas": "items:pets",
-      "x": 100,
-      "y": 404,
+      "x": 130,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -8534,8 +8769,8 @@
     },
     "items:pets:screek": {
       "atlas": "items:pets",
-      "x": 111,
-      "y": 330,
+      "x": 189,
+      "y": 332,
       "width": 40,
       "height": 28,
       "source": {
@@ -8547,8 +8782,8 @@
     },
     "items:pets:slyme": {
       "atlas": "items:pets",
-      "x": 128,
-      "y": 404,
+      "x": 158,
+      "y": 407,
       "width": 20,
       "height": 15,
       "source": {
@@ -8561,7 +8796,7 @@
     "items:pets:snek": {
       "atlas": "items:pets",
       "x": 183,
-      "y": 205,
+      "y": 207,
       "width": 31,
       "height": 35,
       "source": {
@@ -8573,8 +8808,8 @@
     },
     "items:pets:snowflake": {
       "atlas": "items:pets",
-      "x": 44,
-      "y": 330,
+      "x": 122,
+      "y": 332,
       "width": 29,
       "height": 29,
       "source": {
@@ -8587,7 +8822,7 @@
     "items:pets:spectre_cat": {
       "atlas": "items:pets",
       "x": 133,
-      "y": 205,
+      "y": 207,
       "width": 42,
       "height": 35,
       "source": {
@@ -8612,8 +8847,8 @@
     },
     "items:pets:succubus": {
       "atlas": "items:pets",
-      "x": 54,
-      "y": 290,
+      "x": 103,
+      "y": 292,
       "width": 42,
       "height": 31,
       "source": {
@@ -8625,8 +8860,8 @@
     },
     "items:pets:turkey": {
       "atlas": "items:pets",
-      "x": 177,
-      "y": 116,
+      "x": 8,
+      "y": 162,
       "width": 31,
       "height": 37,
       "source": {
@@ -8638,8 +8873,8 @@
     },
     "items:pets:valentine_pet": {
       "atlas": "items:pets",
-      "x": 8,
-      "y": 290,
+      "x": 57,
+      "y": 292,
       "width": 38,
       "height": 32,
       "source": {
@@ -8651,8 +8886,8 @@
     },
     "items:pets:valkyrie": {
       "atlas": "items:pets",
-      "x": 103,
-      "y": 248,
+      "x": 179,
+      "y": 250,
       "width": 43,
       "height": 32,
       "source": {
@@ -8664,8 +8899,8 @@
     },
     "items:pets:weird_book": {
       "atlas": "items:pets",
-      "x": 47,
-      "y": 368,
+      "x": 89,
+      "y": 371,
       "width": 26,
       "height": 24,
       "source": {
@@ -8677,7 +8912,7 @@
     },
     "items:pets:winged_observer": {
       "atlas": "items:pets",
-      "x": 8,
+      "x": 73,
       "y": 116,
       "width": 62,
       "height": 37,
@@ -9327,7 +9562,7 @@
     },
     "items:usables:canned_knowledge": {
       "atlas": "items:usables",
-      "x": 86,
+      "x": 126,
       "y": 290,
       "width": 32,
       "height": 31,
@@ -9457,7 +9692,7 @@
     },
     "items:usables:hunting_key": {
       "atlas": "items:usables",
-      "x": 48,
+      "x": 88,
       "y": 290,
       "width": 30,
       "height": 32,
@@ -9509,8 +9744,8 @@
     },
     "items:usables:infinite_enhance_stone_2": {
       "atlas": "items:usables",
-      "x": 126,
-      "y": 290,
+      "x": 8,
+      "y": 330,
       "width": 28,
       "height": 29,
       "source": {
@@ -9637,9 +9872,22 @@
         "extension": "png"
       }
     },
-    "items:usables:town_teleport": {
+    "items:usables:sunny_key_1": {
       "atlas": "items:usables",
       "x": 48,
+      "y": 250,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/usables",
+        "name": "sunny_key_1",
+        "extension": "png"
+      }
+    },
+    "items:usables:town_teleport": {
+      "atlas": "items:usables",
+      "x": 88,
       "y": 250,
       "width": 32,
       "height": 32,
@@ -9652,7 +9900,7 @@
     },
     "items:usables:ultra_repair_stone": {
       "atlas": "items:usables",
-      "x": 88,
+      "x": 128,
       "y": 250,
       "width": 32,
       "height": 32,
@@ -9665,8 +9913,8 @@
     },
     "items:usables:upgrade_flask": {
       "atlas": "items:usables",
-      "x": 128,
-      "y": 250,
+      "x": 8,
+      "y": 290,
       "width": 32,
       "height": 32,
       "source": {
@@ -9678,7 +9926,7 @@
     },
     "items:usables:woodcutting_reset_potion": {
       "atlas": "items:usables",
-      "x": 8,
+      "x": 48,
       "y": 290,
       "width": 32,
       "height": 32,
@@ -9689,9 +9937,22 @@
         "extension": "png"
       }
     },
-    "cards:act1_hard": {
+    "cards:act_3_hard": {
       "atlas": "cards",
       "x": 783,
+      "y": 1826,
+      "width": 72,
+      "height": 143,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "act_3_hard",
+        "extension": "png"
+      }
+    },
+    "cards:act1_hard": {
+      "atlas": "cards",
+      "x": 863,
       "y": 1826,
       "width": 72,
       "height": 143,
@@ -9704,8 +9965,8 @@
     },
     "cards:act1_hard_thumb": {
       "atlas": "cards",
-      "x": 462,
-      "y": 2150,
+      "x": 48,
+      "y": 2257,
       "width": 24,
       "height": 32,
       "source": {
@@ -9730,8 +9991,8 @@
     },
     "cards:act1_nightmare_thumb": {
       "atlas": "cards",
-      "x": 494,
-      "y": 2150,
+      "x": 80,
+      "y": 2257,
       "width": 24,
       "height": 32,
       "source": {
@@ -9743,7 +10004,7 @@
     },
     "cards:act2_hard": {
       "atlas": "cards",
-      "x": 863,
+      "x": 943,
       "y": 1826,
       "width": 72,
       "height": 143,
@@ -9756,8 +10017,8 @@
     },
     "cards:act2_hard_thumb": {
       "atlas": "cards",
-      "x": 558,
-      "y": 2150,
+      "x": 144,
+      "y": 2257,
       "width": 24,
       "height": 31,
       "source": {
@@ -9782,8 +10043,8 @@
     },
     "cards:act2_nightmare_thumb": {
       "atlas": "cards",
-      "x": 526,
-      "y": 2150,
+      "x": 112,
+      "y": 2257,
       "width": 24,
       "height": 32,
       "source": {
@@ -9899,8 +10160,8 @@
     },
     "cards:choissiadyr": {
       "atlas": "cards",
-      "x": 747,
-      "y": 2000,
+      "x": 8,
+      "y": 2150,
       "width": 166,
       "height": 99,
       "source": {
@@ -9912,7 +10173,7 @@
     },
     "cards:ciphered_billding": {
       "atlas": "cards",
-      "x": 132,
+      "x": 626,
       "y": 2150,
       "width": 62,
       "height": 55,
@@ -9951,8 +10212,8 @@
     },
     "cards:djinn": {
       "atlas": "cards",
-      "x": 921,
-      "y": 2000,
+      "x": 270,
+      "y": 2150,
       "width": 62,
       "height": 76,
       "source": {
@@ -9990,7 +10251,7 @@
     },
     "cards:durability": {
       "atlas": "cards",
-      "x": 337,
+      "x": 901,
       "y": 2150,
       "width": 33,
       "height": 34,
@@ -10003,8 +10264,8 @@
     },
     "cards:exp": {
       "atlas": "cards",
-      "x": 422,
-      "y": 2150,
+      "x": 8,
+      "y": 2257,
       "width": 32,
       "height": 32,
       "source": {
@@ -10092,10 +10353,23 @@
         "extension": "png"
       }
     },
+    "cards:harpy": {
+      "atlas": "cards",
+      "x": 464,
+      "y": 2150,
+      "width": 75,
+      "height": 68,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "harpy",
+        "extension": "png"
+      }
+    },
     "cards:heart": {
       "atlas": "cards",
-      "x": 625,
-      "y": 2150,
+      "x": 211,
+      "y": 2257,
       "width": 32,
       "height": 26,
       "source": {
@@ -10120,7 +10394,7 @@
     },
     "cards:horus": {
       "atlas": "cards",
-      "x": 8,
+      "x": 340,
       "y": 2150,
       "width": 116,
       "height": 72,
@@ -10128,6 +10402,19 @@
         "root": "cards",
         "dir": "images",
         "name": "horus",
+        "extension": "png"
+      }
+    },
+    "cards:hydra": {
+      "atlas": "cards",
+      "x": 182,
+      "y": 2150,
+      "width": 80,
+      "height": 86,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "hydra",
         "extension": "png"
       }
     },
@@ -10209,6 +10496,32 @@
         "extension": "png"
       }
     },
+    "cards:kepria": {
+      "atlas": "cards",
+      "x": 461,
+      "y": 2000,
+      "width": 129,
+      "height": 131,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "kepria",
+        "extension": "png"
+      }
+    },
+    "cards:ketos": {
+      "atlas": "cards",
+      "x": 547,
+      "y": 2150,
+      "width": 71,
+      "height": 56,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "ketos",
+        "extension": "png"
+      }
+    },
     "cards:kobold": {
       "atlas": "cards",
       "x": 8,
@@ -10250,7 +10563,7 @@
     },
     "cards:mummy": {
       "atlas": "cards",
-      "x": 202,
+      "x": 766,
       "y": 2150,
       "width": 61,
       "height": 53,
@@ -10341,8 +10654,8 @@
     },
     "cards:shield": {
       "atlas": "cards",
-      "x": 665,
-      "y": 2150,
+      "x": 251,
+      "y": 2257,
       "width": 28,
       "height": 26,
       "source": {
@@ -10419,8 +10732,8 @@
     },
     "cards:sword": {
       "atlas": "cards",
-      "x": 590,
-      "y": 2150,
+      "x": 176,
+      "y": 2257,
       "width": 27,
       "height": 27,
       "source": {
@@ -10432,7 +10745,7 @@
     },
     "cards:the_crab": {
       "atlas": "cards",
-      "x": 461,
+      "x": 598,
       "y": 2000,
       "width": 278,
       "height": 122,
@@ -10458,7 +10771,7 @@
     },
     "cards:tier": {
       "atlas": "cards",
-      "x": 378,
+      "x": 942,
       "y": 2150,
       "width": 36,
       "height": 33,
@@ -10471,7 +10784,7 @@
     },
     "cards:tin_vein": {
       "atlas": "cards",
-      "x": 271,
+      "x": 835,
       "y": 2150,
       "width": 58,
       "height": 43,
@@ -10492,6 +10805,19 @@
         "root": "cards",
         "dir": "images",
         "name": "troll",
+        "extension": "png"
+      }
+    },
+    "cards:urn_crab": {
+      "atlas": "cards",
+      "x": 696,
+      "y": 2150,
+      "width": 62,
+      "height": 55,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "urn_crab",
         "extension": "png"
       }
     },

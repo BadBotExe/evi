@@ -1,7 +1,7 @@
 import { bonusMethods } from './bonuses.js?v=98f640fd6a';
-import { BonusDataLoader } from './dataLoader.js?v=6874866b5c';
+import { BonusDataLoader } from './dataLoader.js?v=946dae087f';
 import { resourceBreakdownMethods } from './resourceBreakdown.js?v=8fde397dd2';
-import { BonusSourceResolver } from './sourceResolver.js?v=3791270bc8';
+import { BonusSourceResolver } from './sourceResolver.js?v=482b99deca';
 import { optimizeAdditivePair } from '../lib/optimizer.v2.js?v=b72ef6935b';
 
 const SPAWN_TIME = 'respawn_time';

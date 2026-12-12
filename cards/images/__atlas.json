@@ -1,10 +1,22 @@
 {
   "id": "cards",
-  "width": 1002,
-  "height": 2230,
+  "width": 1023,
+  "height": 2297,
   "entries": {
-    "cards:act1_hard": {
+    "cards:act_3_hard": {
       "x": 783,
+      "y": 1826,
+      "width": 72,
+      "height": 143,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "act_3_hard",
+        "extension": "png"
+      }
+    },
+    "cards:act1_hard": {
+      "x": 863,
       "y": 1826,
       "width": 72,
       "height": 143,
@@ -16,8 +28,8 @@
       }
     },
     "cards:act1_hard_thumb": {
-      "x": 462,
-      "y": 2150,
+      "x": 48,
+      "y": 2257,
       "width": 24,
       "height": 32,
       "source": {
@@ -40,8 +52,8 @@
       }
     },
     "cards:act1_nightmare_thumb": {
-      "x": 494,
-      "y": 2150,
+      "x": 80,
+      "y": 2257,
       "width": 24,
       "height": 32,
       "source": {
@@ -52,7 +64,7 @@
       }
     },
     "cards:act2_hard": {
-      "x": 863,
+      "x": 943,
       "y": 1826,
       "width": 72,
       "height": 143,
@@ -64,8 +76,8 @@
       }
     },
     "cards:act2_hard_thumb": {
-      "x": 558,
-      "y": 2150,
+      "x": 144,
+      "y": 2257,
       "width": 24,
       "height": 31,
       "source": {
@@ -88,8 +100,8 @@
       }
     },
     "cards:act2_nightmare_thumb": {
-      "x": 526,
-      "y": 2150,
+      "x": 112,
+      "y": 2257,
       "width": 24,
       "height": 32,
       "source": {
@@ -196,8 +208,8 @@
       }
     },
     "cards:choissiadyr": {
-      "x": 747,
-      "y": 2000,
+      "x": 8,
+      "y": 2150,
       "width": 166,
       "height": 99,
       "source": {
@@ -208,7 +220,7 @@
       }
     },
     "cards:ciphered_billding": {
-      "x": 132,
+      "x": 626,
       "y": 2150,
       "width": 62,
       "height": 55,
@@ -244,8 +256,8 @@
       }
     },
     "cards:djinn": {
-      "x": 921,
-      "y": 2000,
+      "x": 270,
+      "y": 2150,
       "width": 62,
       "height": 76,
       "source": {
@@ -280,7 +292,7 @@
       }
     },
     "cards:durability": {
-      "x": 337,
+      "x": 901,
       "y": 2150,
       "width": 33,
       "height": 34,
@@ -292,8 +304,8 @@
       }
     },
     "cards:exp": {
-      "x": 422,
-      "y": 2150,
+      "x": 8,
+      "y": 2257,
       "width": 32,
       "height": 32,
       "source": {
@@ -375,9 +387,21 @@
         "extension": "png"
       }
     },
-    "cards:heart": {
-      "x": 625,
+    "cards:harpy": {
+      "x": 464,
       "y": 2150,
+      "width": 75,
+      "height": 68,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "harpy",
+        "extension": "png"
+      }
+    },
+    "cards:heart": {
+      "x": 211,
+      "y": 2257,
       "width": 32,
       "height": 26,
       "source": {
@@ -400,7 +424,7 @@
       }
     },
     "cards:horus": {
-      "x": 8,
+      "x": 340,
       "y": 2150,
       "width": 116,
       "height": 72,
@@ -408,6 +432,18 @@
         "root": "cards",
         "dir": "images",
         "name": "horus",
+        "extension": "png"
+      }
+    },
+    "cards:hydra": {
+      "x": 182,
+      "y": 2150,
+      "width": 80,
+      "height": 86,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "hydra",
         "extension": "png"
       }
     },
@@ -483,6 +519,30 @@
         "extension": "png"
       }
     },
+    "cards:kepria": {
+      "x": 461,
+      "y": 2000,
+      "width": 129,
+      "height": 131,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "kepria",
+        "extension": "png"
+      }
+    },
+    "cards:ketos": {
+      "x": 547,
+      "y": 2150,
+      "width": 71,
+      "height": 56,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "ketos",
+        "extension": "png"
+      }
+    },
     "cards:kobold": {
       "x": 8,
       "y": 1292,
@@ -520,7 +580,7 @@
       }
     },
     "cards:mummy": {
-      "x": 202,
+      "x": 766,
       "y": 2150,
       "width": 61,
       "height": 53,
@@ -604,8 +664,8 @@
       }
     },
     "cards:shield": {
-      "x": 665,
-      "y": 2150,
+      "x": 251,
+      "y": 2257,
       "width": 28,
       "height": 26,
       "source": {
@@ -676,8 +736,8 @@
       }
     },
     "cards:sword": {
-      "x": 590,
-      "y": 2150,
+      "x": 176,
+      "y": 2257,
       "width": 27,
       "height": 27,
       "source": {
@@ -688,7 +748,7 @@
       }
     },
     "cards:the_crab": {
-      "x": 461,
+      "x": 598,
       "y": 2000,
       "width": 278,
       "height": 122,
@@ -712,7 +772,7 @@
       }
     },
     "cards:tier": {
-      "x": 378,
+      "x": 942,
       "y": 2150,
       "width": 36,
       "height": 33,
@@ -724,7 +784,7 @@
       }
     },
     "cards:tin_vein": {
-      "x": 271,
+      "x": 835,
       "y": 2150,
       "width": 58,
       "height": 43,
@@ -744,6 +804,18 @@
         "root": "cards",
         "dir": "images",
         "name": "troll",
+        "extension": "png"
+      }
+    },
+    "cards:urn_crab": {
+      "x": 696,
+      "y": 2150,
+      "width": 62,
+      "height": 55,
+      "source": {
+        "root": "cards",
+        "dir": "images",
+        "name": "urn_crab",
         "extension": "png"
       }
     },

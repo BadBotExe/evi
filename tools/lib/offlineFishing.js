@@ -1,6 +1,6 @@
-import { fishingDropRows } from '../../cards/app/fishingOdds.js?v=8fc42548a0';
+import { fishingDropRows } from '../../cards/app/fishingOdds.js?v=eb4177378f';
 import { fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=29d356a9d8';
-import { fishWeightModel, rollFishWeight } from '../../shell/routes/homepageFishingMath.js?v=d9d99b8574';
+import { fishWeightModel, rollFishWeight } from '../../shell/routes/homepageFishingMath.js?v=76acb42ba3';
 
 const OFFLINE_CYCLE_SECONDS = 45;
 const OFFLINE_SLOWDOWN = 1.5;

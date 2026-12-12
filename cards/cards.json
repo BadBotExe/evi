@@ -2280,8 +2280,8 @@
           "name": "Kepria, the Mindbreaker",
           "short_name": "Kepria",
           "item_id": "kepria_card",
-          "image_card": "images/kepria.png",
-          "image_thumb": "images/kepria.png",
+          "image_card": "images/kepria.png?v=d4218c827b",
+          "image_thumb": "images/kepria.png?v=d4218c827b",
           "thumb_x": 70,
           "modes": {
             "normal": {
@@ -2325,8 +2325,8 @@
           "key": "ke",
           "spawn": 2, "max_spawns": 11,
           "item_id": "ketos_card",
-          "image_card": "images/ketos.png",
-          "image_thumb": "images/ketos.png",
+          "image_card": "images/ketos.png?v=331965c879",
+          "image_thumb": "images/ketos.png?v=331965c879",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -2345,8 +2345,8 @@
           "key": "hy",
           "spawn": 2, "max_spawns": 13,
           "item_id": "harpy_card",
-          "image_card": "images/harpy.png",
-          "image_thumb": "images/harpy.png",
+          "image_card": "images/harpy.png?v=4789706257",
+          "image_thumb": "images/harpy.png?v=4789706257",
           "thumb_x": 45,
           "modes": {
             "normal": {
@@ -2365,8 +2365,8 @@
           "key": "uc",
           "spawn": 2, "max_spawns": 14,
           "item_id": "urn_crab_card",
-          "image_card": "images/urn_crab.png",
-          "image_thumb": "images/urn_crab.png",
+          "image_card": "images/urn_crab.png?v=206c9144b9",
+          "image_thumb": "images/urn_crab.png?v=206c9144b9",
           "thumb_x": 40,
           "modes": {
             "normal": {
@@ -2385,8 +2385,8 @@
           "key": "hd",
           "spawn": 2, "max_spawns": 10,
           "item_id": "hydra_card",
-          "image_card": "images/hydra.png",
-          "image_thumb": "images/hydra.png",
+          "image_card": "images/hydra.png?v=a385bff2b4",
+          "image_thumb": "images/hydra.png?v=a385bff2b4",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -3159,8 +3159,8 @@
           "id": "act_3_hard",
           "key": "a3h",
           "item_id": "act3_hard_card",
-          "image_card": "images/act_3_hard.png",
-          "image_thumb": "../items/images/cards/hard/act3_hard_card.png",
+          "image_card": "images/act_3_hard.png?v=00c46a7eab",
+          "image_thumb": "../items/images/cards/hard/act3_hard_card.png?v=868762dd79",
           "modes": {
             "hard": {
               "drops": [

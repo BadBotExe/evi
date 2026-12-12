@@ -1,7 +1,7 @@
 {
   "id": "items:cards:act3",
   "width": 136,
-  "height": 260,
+  "height": 300,
   "entries": {
     "items:cards:act3:bandiff_card": {
       "x": 8,
@@ -123,9 +123,21 @@
         "extension": "png"
       }
     },
-    "items:cards:act3:mummy_card": {
+    "items:cards:act3:kepria_card": {
       "x": 104,
       "y": 220,
+      "width": 24,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/cards/act3",
+        "name": "kepria_card",
+        "extension": "png"
+      }
+    },
+    "items:cards:act3:mummy_card": {
+      "x": 8,
+      "y": 260,
       "width": 24,
       "height": 32,
       "source": {

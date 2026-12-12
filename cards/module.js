@@ -1,8 +1,8 @@
 import { closeShellTextPopover, openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
-import { createLocalizedCardsData } from './app/localizedCardsData.js?v=804e82fc81';
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=729de7a273';
-import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=500d50de2d';
-import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=4b5847d71f';
+import { createLocalizedCardsData } from './app/localizedCardsData.js?v=5b614289cc';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=051537d8da';
+import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=6689a3b11c';
+import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=6d8b155c26';
 import {
     buildCardIndex,
     buildFooterItems,
@@ -15,12 +15,12 @@ import {
 } from './app/cardDataModel.js?v=528bdb6394';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=c60c4c5abf';
+} from './app/cardsDataLoader.js?v=ba64be5dcf';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,
     serializeCardsRouteState
-} from './app/urlState.js?v=f10cab5577';
+} from './app/urlState.js?v=2dec42a3e8';
 import {
     buildDesktopBrowserSections,
     buildMobileBrowserSections,
@@ -31,7 +31,7 @@ import {
     desktopCardCategories,
     desktopCategorySelection,
     normalizeCardSearchQuery
-} from './app/browserModel.js?v=b5b89a0831';
+} from './app/browserModel.js?v=38cdfe5ac1';
 import {
     atlasSourcePathToImageAsset,
     isAtlasImageAsset,
@@ -206,7 +206,7 @@ function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
 }
 
 function resolveCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return new URL('../generated/image-atlas-manifest.json?v=7b29c5cee2', moduleUrl).toString();
+    return new URL('../generated/image-atlas-manifest.json?v=2144bf289a', moduleUrl).toString();
 }
 
 function resolveLegacyCardsAtlasManifestUrl(moduleUrl = import.meta.url) {

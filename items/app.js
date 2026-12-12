@@ -1,18 +1,18 @@
 import { formatFixedNumber } from '../bonuses/lib/utils.js?v=29d356a9d8';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=729de7a273';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=0d2299be3b';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=bdc73de535';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=add58fae41';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=051537d8da';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=9e8bb10f28';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=ca7f204129';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=8f07cb345a';
 import { openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
-import gameRu from '../i18n/game-ru.js?v=d4bf524264';
+import gameRu from '../i18n/game-ru.js?v=dc80d29d7f';
 import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=7ca79b3c84';
 import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=3dabb2b93a';
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
-import { renderItemUsage } from './itemUsageContent.js?v=a9216ecd2b';
+import { renderItemUsage } from './itemUsageContent.js?v=073cc10b2b';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
@@ -215,7 +215,7 @@ function createItemCard(item, openItem, typeLabel, atlasAsset) {
 
 export async function mountCatalog(root, getBonusesApp) {
     const [data, initialBonuses, initialSmith] = await Promise.all([
-        Promise.all(['/items/items.json?v=d58ed96fdf', '/items/item-sources.json?v=cc4bd7b29f', '/cards/cards.json?v=cd795da8b2'].map(readJson)),
+        Promise.all(['/items/items.json?v=fc72178c72', '/items/item-sources.json?v=19f22aa4a6', '/cards/cards.json?v=f878b20325'].map(readJson)),
         getBonusesApp().catch(error => { console.error(error); return null; }),
         loadSmithData().catch(error => { console.error(error); return null; })
     ]);

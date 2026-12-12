@@ -1,0 +1,55 @@
+{
+  "id": "items:materials:act4",
+  "width": 48,
+  "height": 168,
+  "entries": {
+    "items:materials:act4:harpy_hat": {
+      "x": 8,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "harpy_hat",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:hydra_tail": {
+      "x": 8,
+      "y": 48,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "hydra_tail",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:ketos_brush": {
+      "x": 8,
+      "y": 88,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "ketos_brush",
+        "extension": "png"
+      }
+    },
+    "items:materials:act4:urn_shards": {
+      "x": 8,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/materials/act4",
+        "name": "urn_shards",
+        "extension": "png"
+      }
+    }
+  }
+}

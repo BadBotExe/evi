@@ -1,4 +1,4 @@
-import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=729de7a273';
+import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=051537d8da';
 
 const label = (group, entry, id = entry.id) => gameTerm(group, id, entry.label);
 
