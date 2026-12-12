@@ -45,14 +45,14 @@ test('AFK calculator loads catalog limits and selects a feasible set for the act
 
     const spawnLimited = app.afkCombatBonusRecommendation();
     assert.equal(spawnLimited.minimumSpawnTime, 31);
-    assert.equal(spawnLimited.maximumAfkGains, 215);
+    assert.equal(spawnLimited.maximumAfkGains, 230);
     assert.equal(spawnLimited.best.mobSpawnMultiplier, 31);
-    assert.ok(spawnLimited.best.offlineRate < 215);
+    assert.ok(spawnLimited.best.offlineRate < 230);
     assert.equal(spawnLimited.best.slots.filter(slot => slot.type === 'Curio').length, 5);
 
     player.attack = 10;
     const damageLimited = app.afkCombatBonusRecommendation();
-    assert.equal(damageLimited.best.offlineRate, 215);
+    assert.equal(damageLimited.best.offlineRate, 230);
     assert.ok(damageLimited.best.mobSpawnMultiplier > 31);
     assert.equal(player.offlineRate, 100);
     assert.equal(player.mobSpawnMultiplier, 100);

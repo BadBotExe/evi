@@ -24,7 +24,7 @@ test('the localized matrix and chart share the same difficulty order', () => {
             assert.deepEqual([...header.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(match => match[1]), names);
             assert.deepEqual([...body.matchAll(/<tr>(.*?)<\/tr>/gs)].map(([_, row]) =>
                 [...row.matchAll(/<td class="is-(available|unavailable)"/g)].map(match => match[1] === 'available')),
-            [[true, true, true], [true, true, true], [true, false, false]]);
+            [[true, true, true], [true, true, true], [true, true, false], [true, false, false]]);
             assert.deepEqual([...markup.matchAll(/class="home-difficulty-label"><span>([^<]+)<\/span><strong>×(\d+)<\/strong>[\s\S]*?style="width:([\d.]+)%"/g)]
                 .map(([, name, multiplier, width]) => [name, Number(multiplier), Number(width)]),
             names.map((name, index) => [name, [1, 16, 64][index], [1.5625, 25, 100][index]]));
@@ -41,6 +41,6 @@ test('the popover keeps the template section order and ends with both contextual
         ['quantity', 'unique', 'selection']);
     assert.match(sections[0], /quantityCopy[\s\S]*?home-difficulty-bar[\s\S]*?otherLoot/);
     assert.match(sections[1], /uniqueCopy[\s\S]*?bossLoot/);
-    assert.deepEqual([...sections[2].matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/cards?f=act1-act2-act3', '/tools?x=a']);
+    assert.deepEqual([...sections[2].matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/cards?f=act1-act2-act3-act4', '/tools?x=a']);
     assert.equal([...markup.matchAll(/href=/g)].length, 2);
 });

@@ -27,7 +27,7 @@ test('fish sources list all configured difficulties for each act', () => {
     const items = new Map(catalog.map(item => [item.id, item]));
 
     for (const [id, pond] of Object.entries(cards.fishing.ponds)) {
-        const expectedModes = pond.act === 3 ? ['normal'] : ['normal', 'hard', 'nightmare'];
+        const expectedModes = pond.act === 3 ? ['normal', 'hard'] : ['normal', 'hard', 'nightmare'];
         for (const fish of Object.keys(pond.fish)) {
             const drop = items.get(fish).drops.find(entry => entry.card.id === id);
             assert.deepEqual(drop?.modes, expectedModes, fish + ' at ' + id);

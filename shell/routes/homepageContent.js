@@ -31,7 +31,7 @@ const detailLink = (label, detail) => ({ ...link(label, homepageDetailHref(detai
 const items = route('catalog', 'nav.catalog');
 const cardsLink = (label, filter) =>
     link(label, `${resolveShellRoute('cards').href}?${serializeCardsRouteState({ filter })}`);
-const monsterLoot = cardsLink('home.loot.monsters', 'act1-act2-act3');
+const monsterLoot = cardsLink('home.loot.monsters', 'act1-act2-act3-act4');
 const smithPath = resolveShellRoute('smith').href;
 const smithRecipes = link('home.smith.recipes', `${smithPath}?a=a1`);
 const smelteryRecipes = link('home.smith.smelteryRecipes', `${smithPath}?a=sm`);

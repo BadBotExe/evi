@@ -361,10 +361,10 @@ async function testFishingGuide(send, url, mobile, lang) {
         await change(send, '[name="location"]', 'river_shallows');
         assert.equal(await evaluate(send, referenceTitle), defaultTitle);
         await evaluate(send, 'document.querySelector("details summary").click()');
-        await until(() => evaluate(send, 'document.querySelectorAll("details table tbody tr").length === 5'), 'lazy reference rows');
+        await until(() => evaluate(send, 'document.querySelectorAll("details table tbody tr").length === 6'), 'lazy reference rows');
         await verifyTableAlignment(send, '.home-fishing-guide details');
         await change(send, '[name="act"]', '1');
-        assert.equal(await evaluate(send, 'document.querySelectorAll("details table tbody tr").length'), 4);
+        assert.equal(await evaluate(send, 'document.querySelectorAll("details table tbody tr").length'), 5);
         await change(send, '[name="act"]', '2');
 
         const navBounds = await evaluate(send, `(() => {
@@ -809,7 +809,7 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     assert.equal(await state('s'), '2');
     assert.equal(await state('f'), 'mo-mp');
     assert.equal(await state('t'), 'd');
-    for (const id of ['act1', 'act2', 'act3']) await check(visible(chip(id) + '[aria-pressed=true]'), id + ' legacy mapping');
+    for (const id of ['act1', 'act2', 'act3', 'act4']) await check(visible(chip(id) + '[aria-pressed=true]'), id + ' legacy mapping');
     await check(`!${element(card('copper_vein'))}`, 'legacy monster filter excludes mining');
     await check(`!${element('.thumb-placeholder')}`, 'catalog omits empty slots');
     const columns = await evaluate(send, `[...document.querySelector('.cards-desktop').children].map(node => {
@@ -978,7 +978,7 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     const fishingChip = sheet + ' [data-category="fishing"]';
     await check(`${element(sheet)}.classList.contains('mobile-drawer') &&
         ${element(sheetReset)}.nextElementSibling === ${element(sheetClose)} &&
-        document.querySelectorAll('${sheet} [data-category]').length === 7`, 'mobile category sheet and header controls');
+        document.querySelectorAll('${sheet} [data-category]').length === 8`, 'mobile category sheet and header controls');
     await check(`${element(sheet + ' [data-category="ore"]')}.getAttribute('aria-pressed') === 'true'`,
         'legacy category URL selects the matching chip');
     await click(sheetReset);
@@ -1180,5 +1180,17 @@ test('desktop Cards thumbnails preserve original artwork framing and captions', 
             assert.equal(layout.selected, 'thumb-boar', context);
             assert.ok(layout.highlighted && layout.bordersPreserved, context);
         }
+    }
+
+    for (const id of ['kepria', 'ketos', 'harpy', 'urn_crab', 'hydra']) {
+        const card = cards.find(entry => entry.id === id);
+        assert.equal(card.image_thumb, card.image_card, id);
+        await evaluate(send, `document.getElementById('thumb-${id}').click()`);
+        const portraitFillsPanel = await evaluate(send, `(() => {
+            const panel = document.querySelector('#card-art');
+            const portrait = panel.querySelector('.card-art-image');
+            return portrait.getBoundingClientRect().height === panel.getBoundingClientRect().height;
+        })()`);
+        assert.equal(portraitFillsPanel, true, id);
     }
 });

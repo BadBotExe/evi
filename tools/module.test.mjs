@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 globalThis.document = {
     body: {},
@@ -9,6 +10,16 @@ globalThis.document = {
 
 const { createToolsApp } = await import('./module.js');
 const { methods } = createToolsApp()._component;
+
+{
+    const cards = JSON.parse(readFileSync(new URL('../cards/cards.json', import.meta.url), 'utf8'));
+    const locations = methods.afkCombatLocations.call({ data: { cards } });
+    assert.ok(!locations.some(({ id }) => id === 'kepria'));
+    assert.equal(locations.find(({ id }) => id === 'sun_boy').modes.hard.hp, 1_000_000_000);
+    assert.deepEqual(locations.filter(({ act }) => act === 'act4').map(({ id, code }) => [id, code]), [
+        ['ketos', '4.1'], ['harpy', '4.2'], ['urn_crab', '4.3'], ['hydra', '4.4']
+    ]);
+}
 
 {
     const context = {

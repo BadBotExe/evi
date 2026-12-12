@@ -14,6 +14,7 @@ test('Fishing roll weights account for both species, the card, junk, and extra d
         assert.ok(rows.every(row => row.rollChance > 0));
         assert.ok(Math.abs(1 - rows.reduce((sum, row) => sum + row.rollChance, 0)) < 1e-12);
         assert.equal(rows.find(row => row.item === card.item_id).rollChance, pond.card);
+        assert.equal(rows.find(row => row.item === 'pet_orange_bubbler').rollChance, 0.000002);
     }
     assert.equal(ponds.river_shallows.extra.recipe_pier_2, 0.00002);
     assert.equal(ponds.sea_shallows.extra.recipe_pier_3, 0.00001);
@@ -47,7 +48,7 @@ test('all configured pond difficulties use the same loot table', () => {
     const fishing = data.categories.find(category => category.id === 'fishing');
     for (const card of fishing.cards) {
         const pond = ponds[card.id];
-        const expectedModes = pond.act === 3 ? ['normal'] : ['normal', 'hard', 'nightmare'];
+        const expectedModes = pond.act === 3 ? ['normal', 'hard'] : ['normal', 'hard', 'nightmare'];
         assert.deepEqual(Object.keys(card.modes), expectedModes, card.id);
         for (const mode of expectedModes) {
             assert.deepEqual(card.modes[mode].drops, card.modes.normal.drops, card.id + ' ' + mode);

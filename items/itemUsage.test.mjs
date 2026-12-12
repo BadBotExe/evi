@@ -67,8 +67,8 @@ test('Awakening uses the first Act 3 monster drops and the additional recorded m
     const { categories } = readJson('../cards/cards.json');
     const usage = buildItemUsage(items, { cards: categories });
     const awakeningItems = [...usage].filter(([, entries]) => entries.other.some(entry => entry.kind === 'awakening'));
-    assert.equal(awakeningItems.length, 16);
-    for (const id of ['palm_tree_log', 'sunstone_ore', 'gate_building_blocks', 'prism_beacon', 'bow_tie']) {
+    assert.equal(awakeningItems.length, 17);
+    for (const id of ['palm_tree_log', 'sunstone_ore', 'gate_building_blocks', 'prism_beacon', 'bow_tie', 'sceptre_shards']) {
         assert.equal(usage.get(id).other.filter(entry => entry.kind === 'awakening').length, 1, id);
     }
     for (const id of ['orange_chroma', 'sunstone_bar', 'palm_face', 'boar_meat']) {

@@ -10,6 +10,7 @@
     "act1": [1, 8, 24, 60, 360],
     "act2": [1, 12, 48, 100, 600],
     "act3": [1, 18, 72, 150, 900],
+    "act4": [1, 30, 120, 250, 1500],
     "hard": [1, 12, 48, 100, 600]
   },
   "bonuses": [
@@ -232,7 +233,7 @@
     {
       "id": "cards_the_crab",
       "$ref": "item:the_crab_card",
-      "tier": { "$ref": "#/tiers_ref/act2" },
+      "tier": { "$ref": "#/tiers_ref/act1" },
       "category": "card_act1",
       "bonuses": [
         { "bonus": "mining_offline_gains", "unit_type": "percent", "tiers_formula": { "coeff": 2 } }
@@ -632,6 +633,92 @@
       "category": "card_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 5 } }
+      ]
+    },
+    {
+      "id": "cards_ketos",
+      "$ref": "item:ketos_card",
+      "tier": { "$ref": "#/tiers_ref/act4" },
+      "category": "card_act4",
+      "bonuses": [
+        {
+          "bonus": "hp",
+          "unit_type": "percent",
+          "tiers_formula": {
+            "coeff": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "cards_harpy",
+      "$ref": "item:harpy_card",
+      "tier": { "$ref": "#/tiers_ref/act4" },
+      "category": "card_act4",
+      "bonuses": [
+        {
+          "bonus": "card_drop_chance",
+          "unit_type": "percent",
+          "tiers_formula": {
+            "coeff": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "cards_urn_crab",
+      "$ref": "item:urn_crab_card",
+      "tier": { "$ref": "#/tiers_ref/act4" },
+      "category": "card_act4",
+      "bonuses": [
+        {
+          "bonus": "smeltery_speed",
+          "unit_type": "percent",
+          "tiers_formula": {
+            "coeff": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "cards_hydra",
+      "$ref": "item:hydra_card",
+      "tier": { "$ref": "#/tiers_ref/act4" },
+      "category": "card_act4",
+      "bonuses": [
+        {
+          "bonus": "crit_damage",
+          "unit_type": "percent",
+          "tiers_formula": {
+            "coeff": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "cards_kepria",
+      "$ref": "item:kepria_card",
+      "tier": { "$ref": "#/tiers_ref/act3" },
+      "category": "card_act3",
+      "bonuses": [
+        {
+          "bonus": "offline_gains",
+          "unit_type": "percent",
+          "tiers_formula": {
+            "coeff": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "cards_act_3_hard",
+      "$ref": "item:act3_hard_card",
+      "tier": { "$ref": "#/tiers_ref/act3" },
+      "category": "card_hard",
+      "bonuses": [
+        {
+          "bonus": "Nothing", "unit_type": "multiplier", "tiers_formula": { "init": 1, "coeff": 0.1 }
+        }
       ]
     }
   ]

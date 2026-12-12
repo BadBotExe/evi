@@ -9,6 +9,7 @@ export const desktopCardCategories = [
     { id: 'act1' },
     { id: 'act2' },
     { id: 'act3' },
+    { id: 'act4' },
     { id: 'ore', label: 'cards.catalogMining', mechanic: 'vein' },
     { id: 'trees', label: 'cards.catalogWoodcutting', mechanic: 'tree' },
     { id: 'fishing' },

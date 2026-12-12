@@ -187,6 +187,7 @@
     { "id": "card_act1",              "label": "Act 1",             "color": "#d0d4dc", "key": "c1" },
     { "id": "card_act2",              "label": "Act 2",             "color": "#d0d4dc", "key": "c2" },
     { "id": "card_act3",              "label": "Act 3",             "color": "#d0d4dc", "key": "c3" },
+    { "id": "card_act4",              "label": "Act 4",             "color": "#d0d4dc", "key": "c4" },
     { "id": "card_hard",              "label": "Hard",              "color": "#d0d4dc", "key": "ch" },
     { "id": "card_woodcutting",       "label": "Woodcutting",       "color": "#d0d4dc", "key": "cw" },
     { "id": "card_fishing",           "label": "Fishing",            "color": "#d0d4dc", "key": "cfi" },

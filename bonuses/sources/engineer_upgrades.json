@@ -884,6 +884,42 @@
           { "from_level": 21, "costs": [{ "item": "sun_scroll", "amount": { "type": "exponential", "base": 7.5378, "growth": 1.05, "level_offset": 0, "round": "ceil" } } ] }
         ]
       }
+    },
+    {
+      "id": "engineer_upgrades_sun_scroll_remote_camp",
+      "name": "Remote Camp",
+      "image": "images/engineer_upgrades/remote_camp.png",
+      "category": "sun_scroll",
+      "bonuses": [
+        { "bonus": "Camp upgrades can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
+      ],
+      "enhancement": {
+        "segments": [
+          {
+            "costs": [
+              { "item": "sun_scroll", "amount": 600 }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "engineer_upgrades_sun_scroll_remote_hourglass",
+      "name": "Remote Hourglass",
+      "image": "images/engineer_upgrades/remote_hourglass.png",
+      "category": "sun_scroll",
+      "bonuses": [
+        { "bonus": "Hourglass upgrades and rerolls can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
+      ],
+      "enhancement": {
+        "segments": [
+          {
+            "costs": [
+              { "item": "sun_scroll", "amount": 500 }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

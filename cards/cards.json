@@ -18,15 +18,15 @@
       "weightQuantiles": [-1.8627318674, -1.3180108973, -1.0099901692, -0.7764217611, -0.5791321623, -0.4022500653, -0.2372021093, -0.0784124127, 0.0784124127, 0.2372021093, 0.4022500653, 0.5791321623, 0.7764217611, 1.0099901692, 1.3180108973, 1.8627318674]
     },
     "ponds": {
-      "pond_depths": {"act": 1, "fish": {"orange_snapper": 0.6, "toot_tang": 1.2}, "card": 0.001, "extra": {}},
-      "pond_pool": {"act": 1, "fish": {"toot_tang": 1.2, "daisy_scad": 2.4}, "card": 0.001, "extra": {}},
-      "pond_shallows": {"act": 1, "fish": {"grey_bream": 0.3, "orange_snapper": 0.6}, "card": 0.001, "extra": {}},
-      "river_depths": {"act": 2, "fish": {"tube_zander": 3.8, "ghost_snapper": 7.7}, "card": 0.0004, "extra": {"recipe_pier_2": 2e-05}},
-      "river_pool": {"act": 2, "fish": {"ghost_snapper": 7.7, "swordfish": 15.4}, "card": 0.0004, "extra": {"recipe_pier_2": 2e-05}},
-      "river_shallows": {"act": 2, "fish": {"yellowfin_tang": 1.9, "tube_zander": 3.8}, "card": 0.0004, "extra": {"recipe_pier_2": 2e-05}},
-      "sea_depths": {"act": 3, "fish": {"horned_snapper": 24.6, "pog_blowfish": 49.2}, "card": 0.0002, "extra": {"recipe_pier_3": 1e-05}},
-      "sea_pool": {"act": 3, "fish": {"pog_blowfish": 49.2, "bolt_fish": 98.3}, "card": 0.0002, "extra": {"recipe_pier_3": 1e-05}},
-      "sea_shallows": {"act": 3, "fish": {"sun_sprattus": 12.3, "horned_snapper": 24.6}, "card": 0.0002, "extra": {"recipe_pier_3": 1e-05}}
+      "pond_depths": {"act": 1, "fish": {"orange_snapper": 0.6, "toot_tang": 1.2}, "card": 0.001, "extra": {"pet_orange_bubbler": 2e-06}},
+      "pond_pool": {"act": 1, "fish": {"toot_tang": 1.2, "daisy_scad": 2.4}, "card": 0.001, "extra": {"pet_orange_bubbler": 2e-06}},
+      "pond_shallows": {"act": 1, "fish": {"grey_bream": 0.3, "orange_snapper": 0.6}, "card": 0.001, "extra": {"pet_orange_bubbler": 2e-06}},
+      "river_depths": {"act": 2, "fish": {"tube_zander": 3.8, "ghost_snapper": 7.7}, "card": 0.0004, "extra": {"recipe_pier_2": 2e-05, "pet_orange_bubbler": 2e-06}},
+      "river_pool": {"act": 2, "fish": {"ghost_snapper": 7.7, "swordfish": 15.4}, "card": 0.0004, "extra": {"recipe_pier_2": 2e-05, "pet_orange_bubbler": 2e-06}},
+      "river_shallows": {"act": 2, "fish": {"yellowfin_tang": 1.9, "tube_zander": 3.8}, "card": 0.0004, "extra": {"recipe_pier_2": 2e-05, "pet_orange_bubbler": 2e-06}},
+      "sea_depths": {"act": 3, "fish": {"horned_snapper": 24.6, "pog_blowfish": 49.2}, "card": 0.0002, "extra": {"recipe_pier_3": 1e-05, "pet_orange_bubbler": 2e-06}},
+      "sea_pool": {"act": 3, "fish": {"pog_blowfish": 49.2, "bolt_fish": 98.3}, "card": 0.0002, "extra": {"recipe_pier_3": 1e-05, "pet_orange_bubbler": 2e-06}},
+      "sea_shallows": {"act": 3, "fish": {"sun_sprattus": 12.3, "horned_snapper": 24.6}, "card": 0.0002, "extra": {"recipe_pier_3": 1e-05, "pet_orange_bubbler": 2e-06}}
     }
   },
   "starColors": {
@@ -1713,6 +1713,12 @@
     {
       "id": "act3",
       "label": "Act 3",
+      "modes": {
+        "hard": {
+          "stats": { "hp": "1B", "atk": "30K" },
+          "footer": [{ "item": "gold", "value": "43" }, { "item": "exp", "value": "330M" }]
+        }
+      },
       "cards": [
         {
           "id": "sun_boy", "key": "sb",
@@ -1735,6 +1741,20 @@
               "footer": [
                 { "item": "gold", "value": "27" },
                 { "item": "exp", "value": "495000" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "sun_essence", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "sun_boy_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -1761,6 +1781,20 @@
                 { "item": "gold", "value": "28" },
                 { "item": "exp", "value": "825000" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "poop_ball", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.3333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "dung_beetle_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
             }
           }
         },
@@ -1785,6 +1819,20 @@
               "footer": [
                 { "item": "gold", "value": "29" },
                 { "item": "exp", "value": "1485000" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "cactus", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.3333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "cactus_mommy_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -1812,6 +1860,20 @@
                 { "item": "gold", "value": "30" },
                 { "item": "exp", "value": "2640000" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "kangaroo_boomerang", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.3333334e-07, "affectedByDr": true },
+                { "item": "aether_crystal_shards", "baseRate": 8e-06, "affectedByDr": true },
+                { "item": "kangaroo_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
             }
           }
         },
@@ -1836,6 +1898,20 @@
               "footer": [
                 { "item": "gold", "value": "31" },
                 { "item": "exp", "value": "3795000" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "fez_fez", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "fez_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -1863,6 +1939,20 @@
                 { "item": "gold", "value": "32" },
                 { "item": "exp", "value": "5214000" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "serpent_feather", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "winged_serpent_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
             }
           }
         },
@@ -1888,6 +1978,20 @@
               "footer": [
                 { "item": "gold", "value": "33" },
                 { "item": "exp", "value": "7359000" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "bandiff_star", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "bandiff_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -1915,6 +2019,20 @@
                 { "item": "gold", "value": "34" },
                 { "item": "exp", "value": "10395000" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "beetleman_sting", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "aether_crystal_shards", "baseRate": 8e-06, "affectedByDr": true },
+                { "item": "beetleman_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
             }
           }
         },
@@ -1940,6 +2058,20 @@
               "footer": [
                 { "item": "gold", "value": "35" },
                 { "item": "exp", "value": "14619000" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "bow_tie", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "ciphered_billding_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -1967,6 +2099,20 @@
                 { "item": "gold", "value": "36" },
                 { "item": "exp", "value": "20625000" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "mummy_wraps", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "mummy_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
             }
           }
         },
@@ -1992,6 +2138,20 @@
               "footer": [
                 { "item": "gold", "value": "37" },
                 { "item": "exp", "value": "29106000" }
+              ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "djinn_lamp", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "torn_silk_fabric", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "djinn_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -2019,6 +2179,20 @@
                 { "item": "gold", "value": "38" },
                 { "item": "exp", "value": "41134500" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "horus_idle", "baseRate": 4.0 },
+                { "item": "orange_chroma", "baseRate": 4e-05, "affectedByDr": true },
+                { "item": "pet_snek", "baseRate": 1.33333333333334e-07, "affectedByDr": true },
+                { "item": "aether_crystal_shards", "baseRate": 8e-06, "affectedByDr": true },
+                { "item": "horus_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "rune_has", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_hunting_lodge_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
             }
           }
         },
@@ -2037,11 +2211,25 @@
                 { "item": "solid_fuel", "baseRate": 0.2, "affectedByDr": true },
                 { "item": "enhance_stone_3", "baseRate": 0.1, "affectedByDr": true },
                 { "item": "zhai_halud_card", "baseRate": 0.5, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 0.1, "affectedByDr": true },
                 { "item": "recipe_town_hall_3", "baseRate": 0.025, "affectedByDr": true }
               ],
               "footer": [
                 { "item": "gold", "value": "44" },
                 { "item": "exp", "value": "300000" }
+              ]
+            },
+            "hard": {
+              "stats": { "hp": "100000000000" },
+              "drops": [
+                { "item": "gate_building_blocks", "baseRate": 100 },
+                { "item": "solid_fuel", "baseRate": 0.2, "affectedByDr": true },
+                { "item": "zhai_halud_card", "baseRate": 0.02, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 0.01, "affectedByDr": true },
+                { "item": "recipe_town_hall_3", "baseRate": 0.025, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
               ]
             }
           }
@@ -2062,12 +2250,153 @@
                 { "item": "1_hour_hourglass", "baseRate": 0.1, "affectedByDr": true },
                 { "item": "enhance_stone_3", "baseRate": 0.1, "affectedByDr": true },
                 { "item": "anomalous_ring", "baseRate": 0.1, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 0.1, "affectedByDr": true },
                 { "item": "recipe_tavern_3", "baseRate": 0.025, "affectedByDr": true }
               ],
               "footer": [
                 { "item": "gold", "value": "44" },
                 { "item": "exp", "value": "300K" }
               ]
+            },
+            "hard": {
+              "stats": { "hp": "100000000000" },
+              "drops": [
+                { "item": "prism_beacon", "baseRate": 100 },
+                { "item": "solid_fuel", "baseRate": 0.2, "affectedByDr": true },
+                { "item": "choissiadyr_card", "baseRate": 0.02, "affectedByDr": true },
+                { "item": "anomalous_ring", "baseRate": 0.1, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 0.01, "affectedByDr": true },
+                { "item": "recipe_tavern_3", "baseRate": 0.025, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
+            }
+          }
+        },
+        {
+          "id": "kepria",
+          "key": "kep",
+          "name": "Kepria, the Mindbreaker",
+          "short_name": "Kepria",
+          "item_id": "kepria_card",
+          "image_card": "images/kepria.png",
+          "image_thumb": "images/kepria.png",
+          "thumb_x": 70,
+          "modes": {
+            "normal": {
+              "stats": { "hp": "12465000000", "atk": "4625" },
+              "drops": [
+                { "item": "sceptre_shards", "baseRate": 1 },
+                { "item": "1_hour_hourglass", "baseRate": 0.1, "affectedByDr": true },
+                { "item": "solid_fuel", "baseRate": 0.2, "affectedByDr": true },
+                { "item": "pet_pyramid_bud", "baseRate": 0.01, "affectedByDr": true },
+                { "item": "enhance_stone_3", "baseRate": 0.1, "affectedByDr": true },
+                { "item": "kepria_card", "baseRate": 0.5, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 0.1, "affectedByDr": true },
+                { "item": "recipe_housing_3", "baseRate": 0.025, "affectedByDr": true }
+              ],
+              "footer": [{ "item": "gold", "value": "44" }, { "item": "exp", "value": "300000" }]
+            },
+            "hard": {
+              "stats": { "hp": "100000000000" },
+              "drops": [
+                { "item": "sceptre_shards", "baseRate": 100 },
+                { "item": "solid_fuel", "baseRate": 0.2, "affectedByDr": true },
+                { "item": "pet_pyramid_bud", "baseRate": 0.01, "affectedByDr": true },
+                { "item": "kepria_card", "baseRate": 0.02, "affectedByDr": true },
+                { "item": "rune_gor", "baseRate": 0.01, "affectedByDr": true },
+                { "item": "recipe_housing_3", "baseRate": 0.025, "affectedByDr": true },
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "act4",
+      "label": "Act 4",
+      "cards": [
+        {
+          "id": "ketos",
+          "key": "ke",
+          "spawn": 2, "max_spawns": 11,
+          "item_id": "ketos_card",
+          "image_card": "images/ketos.png",
+          "image_thumb": "images/ketos.png",
+          "thumb_x": 30,
+          "modes": {
+            "normal": {
+              "stats": { "hp": "200000000", "atk": "5500" },
+              "drops": [
+                { "item": "ketos_brush", "baseRate": 0.25 },
+                { "item": "ketos_card", "baseRate": 1e-05, "affectedByDr": true },
+                { "item": "pet_harpy", "baseRate": 1e-07, "affectedByDr": true }
+              ],
+              "footer": [{ "item": "gold", "value": "39" }, { "item": "exp", "value": "59400000" }]
+            }
+          }
+        },
+        {
+          "id": "harpy",
+          "key": "hy",
+          "spawn": 2, "max_spawns": 13,
+          "item_id": "harpy_card",
+          "image_card": "images/harpy.png",
+          "image_thumb": "images/harpy.png",
+          "thumb_x": 45,
+          "modes": {
+            "normal": {
+              "stats": { "hp": "320000000", "atk": "8000" },
+              "drops": [
+                { "item": "harpy_hat", "baseRate": 0.25 },
+                { "item": "harpy_card", "baseRate": 1e-05, "affectedByDr": true },
+                { "item": "pet_harpy", "baseRate": 1e-07, "affectedByDr": true }
+              ],
+              "footer": [{ "item": "gold", "value": "40" }, { "item": "exp", "value": "85800000" }]
+            }
+          }
+        },
+        {
+          "id": "urn_crab",
+          "key": "uc",
+          "spawn": 2, "max_spawns": 14,
+          "item_id": "urn_crab_card",
+          "image_card": "images/urn_crab.png",
+          "image_thumb": "images/urn_crab.png",
+          "thumb_x": 40,
+          "modes": {
+            "normal": {
+              "stats": { "hp": "500000000", "atk": "12000" },
+              "drops": [
+                { "item": "urn_shards", "baseRate": 0.25 },
+                { "item": "urn_crab_card", "baseRate": 1e-05, "affectedByDr": true },
+                { "item": "pet_harpy", "baseRate": 1e-07, "affectedByDr": true }
+              ],
+              "footer": [{ "item": "gold", "value": "41" }, { "item": "exp", "value": "122100000" }]
+            }
+          }
+        },
+        {
+          "id": "hydra",
+          "key": "hd",
+          "spawn": 2, "max_spawns": 10,
+          "item_id": "hydra_card",
+          "image_card": "images/hydra.png",
+          "image_thumb": "images/hydra.png",
+          "thumb_x": 0,
+          "modes": {
+            "normal": {
+              "stats": { "hp": "800000000", "atk": "18000" },
+              "drops": [
+                { "item": "hydra_tail", "baseRate": 0.25 },
+                { "item": "hydra_card", "baseRate": 1e-05, "affectedByDr": true },
+                { "item": "pet_harpy", "baseRate": 1e-07, "affectedByDr": true }
+              ],
+              "footer": [{ "item": "gold", "value": "42" }, { "item": "exp", "value": "181500000" }]
             }
           }
         }
@@ -2225,7 +2554,7 @@
             "hard": {
               "stats": { "dur": "80K", "tier": "3" },
               "drops": [
-                { "item": "thorium_ore", "baseRate": 11.0 },
+                { "item": "thorium_ore", "baseRate": 6.0 },
                 { "item": "thorium_card", "baseRate": 4e-05, "affectedByDr": true },
                 { "item": "pet_pebble", "baseRate": 2e-07, "affectedByDr": true },
                 { "item": "rune_wom", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
@@ -2268,6 +2597,19 @@
               ],
               "footer": [
                 { "item": "exp", "value": "200" }
+              ]
+            },
+            "hard": {
+              "stats": { "dur": "900K", "tier": "4" },
+              "drops": [
+                { "item": "sunstone_ore", "baseRate": 6.0 },
+                { "item": "sunstone_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "pet_pebble", "baseRate": 2.0000000233721948e-07, "affectedByDr": true },
+                { "item": "rune_wom", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_mine_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true }
+              ],
+              "footer": [
+                { "item": "exp", "value": "700" }
               ]
             }
           }
@@ -2420,7 +2762,7 @@
             "hard": {
               "stats": { "dur": "70K", "tier": "3" },
               "drops": [
-                { "item": "ironwood_log", "baseRate": 11.0 },
+                { "item": "ironwood_log", "baseRate": 6.0 },
                 { "item": "ironwood_card", "baseRate": 4e-05, "affectedByDr": true },
                 { "item": "pet_leaf_spirit", "baseRate": 2e-07, "affectedByDr": true },
                 { "item": "rune_rys", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
@@ -2463,6 +2805,19 @@
               ],
               "footer": [
                 { "item": "exp", "value": "220" }
+              ]
+            },
+            "hard": {
+              "stats": { "dur": "800K", "tier": "4" },
+              "drops": [
+                { "item": "palm_tree_log", "baseRate": 6.0 },
+                { "item": "palm_log_card", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "pet_leaf_spirit", "baseRate": 2.0000000233721948e-07, "affectedByDr": true },
+                { "item": "rune_rys", "baseRate": 3.333333370392211e-05, "affectedByDr": true },
+                { "item": "recipe_nursery_3", "baseRate": 1.0000000000000002e-06, "affectedByDr": true }
+              ],
+              "footer": [
+                { "item": "exp", "value": "1K" }
               ]
             }
           }
@@ -2666,6 +3021,13 @@
                 { "item": "horned_snapper" },
                 { "item": "sea_shallows_card" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "sun_sprattus" },
+                { "item": "horned_snapper" },
+                { "item": "sea_shallows_card" }
+              ]
             }
           }
         },
@@ -2682,6 +3044,13 @@
                 { "item": "pog_blowfish" },
                 { "item": "sea_depths_card" }
               ]
+            },
+            "hard": {
+              "drops": [
+                { "item": "horned_snapper" },
+                { "item": "pog_blowfish" },
+                { "item": "sea_depths_card" }
+              ]
             }
           }
         },
@@ -2693,6 +3062,13 @@
           "thumb_x": 0,
           "modes": {
             "normal": {
+              "drops": [
+                { "item": "pog_blowfish" },
+                { "item": "bolt_fish" },
+                { "item": "sea_pool_card" }
+              ]
+            },
+            "hard": {
               "drops": [
                 { "item": "pog_blowfish" },
                 { "item": "bolt_fish" },
@@ -2780,9 +3156,20 @@
           "placeholder": true
         },
         {
-          "id": "placeholder_card_5",
-          "name": "???",
-          "placeholder": true
+          "id": "act_3_hard",
+          "key": "a3h",
+          "item_id": "act3_hard_card",
+          "image_card": "images/act_3_hard.png",
+          "image_thumb": "../items/images/cards/hard/act3_hard_card.png",
+          "modes": {
+            "hard": {
+              "drops": [
+                { "item": "sunny_stone_1", "baseRate": 0.05, "affectedByDr": true },
+                { "item": "sunny_key_1", "baseRate": 2e-05, "affectedByDr": true },
+                { "item": "act3_hard_card", "baseRate": 2e-05, "affectedByDr": true }
+              ]
+            }
+          }
         },
         {
           "id": "placeholder_card_6",

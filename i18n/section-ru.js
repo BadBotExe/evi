@@ -122,8 +122,6 @@ export default {
     "No bonus selected": "Бонус не выбран",
     "Select a bonus from the dropdown to see all sources and maximum obtainable values": "Выберите бонус, чтобы увидеть его источники и максимальное значение.",
     "No bonuses": "Нет бонусов",
-    "Fishing Power (Placeholder Pet)": "Сила рыбалки (условный питомец)",
-    "Fishing Power can roll when you reroll a pet's stats in the Act 2 town. There is currently no dedicated fishing pet.": "Сила рыбалки может выпасть при реролле характеристик питомца в городе второго акта. Отдельного питомца с этим бонусом пока нет.",
     "Unavailable": "Недоступно",
     "Available": "Доступно",
     "Open item details": "Открыть сведения о предмете",

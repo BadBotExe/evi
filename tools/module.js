@@ -77,7 +77,8 @@ const AFK_COMBAT_BOSS_CARD_IDS = new Set([
     'jotunn',
     'maevath',
     'zhai_haluds_gate',
-    'choissiadyr'
+    'choissiadyr',
+    'kepria'
 ]);
 
 function createDefaultAfkCombatPlayerState() {

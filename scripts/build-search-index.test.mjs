@@ -10,20 +10,20 @@ const index = buildSearchIndex();
 const recordsOf = kind => index.records.filter(row => index.kinds[row[0]] === kind);
 const find = (kind, id) => recordsOf(kind).find(row => row[1] === id);
 
-test('current data produces 707 distinct, navigable records across the supported kinds', () => {
+test('current data produces 729 distinct, navigable records across the supported kinds', () => {
     assert.equal(index.v, 1);
     assert.deepEqual(index.kinds.map(kind => [kind, recordsOf(kind).length]), [
-        ['item', 494], ['stat', 112], ['monster', 46], ['resource', 10],
-        ['pond', 9], ['card', 4], ['guide', 26], ['tool', 6]
+        ['item', 510], ['stat', 112], ['monster', 51], ['resource', 10],
+        ['pond', 9], ['card', 5], ['guide', 26], ['tool', 6]
     ]);
-    assert.equal(index.records.length, 707);
-    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 707);
+    assert.equal(index.records.length, 729);
+    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 729);
     assert(index.records.every(row => row[2] && row[4].startsWith('/')));
     assert.equal(find('tool', 'curio-gacha'), undefined);
     assert.deepEqual(recordsOf('tool').map(row => row[4]).sort(),
         ['a', 'c', 'e', 'f', 'h', 's'].map(key => '/tools?x=' + key));
     assert.deepEqual(recordsOf('card').map(row => row[4]),
-        ['/cards?c=a1h&m=h', '/cards?c=a1n&m=nm', '/cards?c=a2h&m=h', '/cards?c=a2n&m=nm']);
+        ['/cards?c=a1h&m=h', '/cards?c=a1n&m=nm', '/cards?c=a2h&m=h', '/cards?c=a2n&m=nm', '/cards?c=a3h&m=h']);
 });
 
 test('stat links use full IDs for all definitions with ambiguous route keys', () => {

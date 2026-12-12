@@ -108,10 +108,12 @@ test('card category filters use catalog sources and combine with bonus filters',
         section.entries.map(entry => entry.card.id)), ['copper_vein']);
     assert.equal(desktop('?f=act1', 'copper').showEmptyMessage, true);
     assert.deepEqual(Object.fromEntries(countDesktopCardCategories(data.categories, 'copper')), {
-        act1: 0, act2: 0, act3: 0, ore: 1, trees: 0, fishing: 0, modes: 0
+        act1: 0, act2: 0, act3: 0, act4: 0, ore: 1, trees: 0, fishing: 0, modes: 0
     });
     const categoryCounts = countDesktopCardCategories(data.categories, '');
     assert.equal(categoryCounts.get('ore'), expectedOre.length);
+    assert.deepEqual(desktop('?f=act4').sections.flatMap(section =>
+        section.entries.map(entry => entry.card.id)), ['ketos', 'harpy', 'urn_crab', 'hydra']);
     assert.equal(categoryCounts.get('modes'),
         data.categories.find(group => group.id === 'modes').cards.filter(card => !card.placeholder).length);
     assert.deepEqual(desktop('?f=tr').sections.map(section => section.label), ['Resources']);
@@ -119,6 +121,34 @@ test('card category filters use catalog sources and combine with bonus filters',
     assert.equal(cardMatchesBrowserFilters({ id: 'unrelated_vein' }, new Set(['ore']), ''), false);
     assert.equal(cardMatchesBrowserFilters({ id: 'unnamed_deposit', sourceMechanics: ['vein'] },
         new Set(['ore']), ''), true);
+});
+
+test('December combat and gathering updates resolve through the card catalog', () => {
+    const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+    const source = read('../cards.json');
+    const data = buildCardsData(source, read('../../bonuses/sources/cards.json'),
+        read('../../bonuses/bonuses.json'), read('../../items/items.json'), read('../../items/item-sources.json'));
+    const cards = new Map(data.categories.flatMap(({ cards }) => cards.map(card => [card.id, card])));
+    const rates = (id, mode) => Object.fromEntries(cards.get(id).modes[mode].drops
+        .map(({ item, baseRate }) => [item, baseRate]));
+
+    assert.deepEqual(cards.get('the_crab').tiers, [1, 8, 24, 60, 360]);
+    assert.deepEqual(cards.get('kepria').sourceMechanics, ['boss']);
+    assert.equal(rates('kepria', 'normal').pet_pyramid_bud, 0.01);
+    assert.equal(rates('kepria', 'hard').sunny_key_1, 0.00002);
+    assert.equal(rates('sun_boy', 'hard').sunny_stone_1, 0.05);
+    assert.equal(rates('sun_boy', 'hard').act3_hard_card, 0.00002);
+    assert.deepEqual(cards.get('act_3_hard').tiers, [1, 18, 72, 150, 900]);
+    assert.equal(rates('thorium_vein', 'hard').thorium_ore, 6);
+    assert.equal(rates('ironwood_tree', 'hard').ironwood_log, 6);
+    assert.equal(rates('sunstone_vein', 'hard').sunstone_ore, 6);
+    assert.equal(rates('palm_tree', 'hard').palm_tree_log, 6);
+
+    for (const { id, modes, tiers } of data.categories.find(group => group.id === 'act4').cards) {
+        assert.deepEqual(Object.keys(modes), ['normal'], id);
+        assert.deepEqual(tiers, [1, 30, 120, 250, 1500], id);
+        assert.equal(rates(id, 'normal').pet_harpy, 0.0000001, id);
+    }
 });
 
 console.log('cards/app/browserModel.test.mjs passed');

@@ -915,10 +915,10 @@ function renderDifficultyMatrix() {
     return  `<table class="ui-comparison-table ui-comparison-table-mobile-compact" aria-label="${escapeMarkup(t(key('availability')))}">
         <thead><tr><th scope="col">${labelMarkup({ label: key('act') })}</th>${difficultyMultipliers.map(([mode]) =>
             `<th scope="col">${difficultyName(mode)}</th>`).join('')}</tr></thead>
-        <tbody>${[1, 2, 3].map(act => `<tr>
+        <tbody>${[1, 2, 3, 4].map(act => `<tr>
             <th scope="row">${escapeMarkup(gameTerm('display', `Act ${act}`))}</th>
             ${difficultyMultipliers.map(([mode]) => {
-                const available = act < 3 || mode === 'normal';
+                const available = mode === 'normal' || act < 3 || (act === 3 && mode === 'hard');
                 return `<td class="${available ? 'is-available' : 'is-unavailable'}">
                     <span aria-label="${escapeMarkup(t(key(available ? 'available' : 'unavailable')))}" role="img">${available ? '✓' : '–'}</span>
                 </td>`;
