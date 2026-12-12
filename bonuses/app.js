@@ -1,12 +1,12 @@
 import { createApp, nextTick } from 'vue';
-import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=0b22edc18c';
+import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=b25be916a4';
 import { bonusMethods } from './app/bonuses.js?v=98f640fd6a';
-import { displayMethods } from './app/display.js?v=4ae79af961';
-import { itemBonusMethods } from './app/ItemBonus.js?v=0a912e92a0';
+import { displayMethods } from './app/display.js?v=83e31f197c';
+import { itemBonusMethods } from './app/ItemBonus.js?v=4c232e7414';
 import { resourceBreakdownMethods } from './app/resourceBreakdown.js?v=8fde397dd2';
 import { actionsMethods } from './app/actions.js?v=55ed600537';
 import { formulaMethods } from './app/formula.js?v=19c6809b85';
-import { petReferenceMethods } from './app/petReference.js?v=8b277dbb0c';
+import { petReferenceMethods } from './app/petReference.js?v=34088cf07e';
 import { popoverMethods } from './app/popovers.js?v=48e5ade2cb';
 import { EmptyState } from './components/EmptyState.js?v=62cae79893';
 import { SourceRow } from './components/SourceRow.js?v=1d854959d9';
@@ -24,12 +24,12 @@ import { TotalsCalculator } from './components/TotalsCalculator.js?v=1d46e05bde'
 import { SpriteImage } from './components/SpriteImage.js?v=a6508ec846';
 import { BonusSourceResolver } from './app/sourceResolver.js?v=482b99deca';
 import { BonusDataLoader } from './app/dataLoader.js?v=946dae087f';
-import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=d196302850';
+import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=a62fae71a1';
 import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=08acf35622';
 import { BonusSaveIntegration } from './app/saveIntegration.js?v=5d4ab029c9';
 import { saveActionMethods } from './app/saveActions.js?v=26f957f1f6';
 import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=032d2c35d2';
-import { viewStateComputed } from './app/viewState.js?v=00d237afd6';
+import { viewStateComputed } from './app/viewState.js?v=201d660901';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 
 const BONUSES_BASE_URL = new URL('./', import.meta.url);
