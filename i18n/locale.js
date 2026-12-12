@@ -1,5 +1,5 @@
-import en from './ui-en.js?v=acc6d4ab90';
-import ru from './ui-ru.js?v=f8e6d9d92d';
+import en from './ui-en.js?v=00e6ba3870';
+import ru from './ui-ru.js?v=c95596dc04';
 import gameEn from './game-en.js?v=a696e494ad';
 import gameRu from './game-ru.js?v=dc80d29d7f';
 import sectionRu, { petDisplayNames } from './section-ru.js?v=87bb8b1d2a';

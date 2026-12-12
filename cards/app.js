@@ -1,1 +1,1 @@
-export { mountCardsSection, resolveCardsRouteState } from './app/sectionMount.js?v=c36d139a89';
+export { mountCardsSection, resolveCardsRouteState } from './app/sectionMount.js?v=63c9ae8e25';

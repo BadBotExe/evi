@@ -1,10 +1,10 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=e9b5811898';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=2dec42a3e8';
 import { CAMP } from '../../tools/lib/campData.js?v=b2ced74d90';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=90172fdb56';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=641755010c';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=5900fa3c51';
-import { trophyWeightBonus } from './homepageFishingMath.js?v=a2083f72c1';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=3389ee67cb';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=ffd6d04d96';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=3dc0934a92';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=a9a5f61f7f';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });

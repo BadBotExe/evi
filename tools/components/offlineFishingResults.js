@@ -1,8 +1,8 @@
 import { fishingUnitsToKg, formatFixedNumber } from '../../bonuses/lib/utils.js?v=29d356a9d8';
-import { fishingWeightUnits } from '../../cards/app/fishingOdds.js?v=3bace66d3b';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=bef3c3b60a';
-import { copy, plot } from '../../shell/routes/homepageFishingResults.js?v=fd2f74891f';
-import { fishingPercentiles } from '../lib/offlineFishing.js?v=f502e20e64';
+import { fishingWeightUnits } from '../../cards/app/fishingOdds.js?v=679b3b36f2';
+import { gameTerm, translateLabel } from '../../i18n/locale.js?v=5970fec728';
+import { copy, plot } from '../../shell/routes/homepageFishingResults.js?v=9bbafc0784';
+import { fishingPercentiles } from '../lib/offlineFishing.js?v=e86aac0b31';
 
 export const recordPlotBounds = { width: 350, left: 52, right: 324 };
 const { width, left, right } = recordPlotBounds;
