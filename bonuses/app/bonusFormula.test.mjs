@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { setLocale } from '../../i18n/locale.js';
 import { bonusMethods } from './bonuses.js';
 import { itemBonusMethods } from './ItemBonus.js';
 import { formulaMethods } from './formula.js';
@@ -104,6 +106,14 @@ const xpRequired = {
     show_tier_formula: true,
     show_tier_totals: true
 };
+const hourglass = JSON.parse(readFileSync(new URL('../sources/hourglass.json', import.meta.url), 'utf8'));
+const curioShop = hourglass.bonuses.find(source => source.id === 'hourglass_shop_curio');
+const curioPurchasePrices = curioShop.bonuses[0].tiers_formula;
+assert.equal(curioPurchasePrices.type, 'exponential');
+assert.equal(curioPurchasePrices.max_tier, 10);
+assert.equal(bonusMethods._applyFormula({ ...curioPurchasePrices, max_tier: 1 }), 100);
+assert.ok(bonusMethods._applyFormula({ ...curioPurchasePrices, max_tier: 2 }) < 130);
+
 const curioPrice = {
     bonus: 'Curio Price',
     unit_type: 'flat',
@@ -302,5 +312,31 @@ assert.equal(
     'images/hourglass/shop_curio.png?v=34903098e9',
     'curio shop totals use the bonus image when JSON provides one'
 );
+
+setLocale('ru');
+try {
+    const source = { ...curioShop, _file_tiers_formula: hourglass.tiers_formula };
+    const price = source.bonuses[0];
+    const [group] = itemBonusContext.getTierGroups({ src: source, bonuses: [price] });
+    assert.equal(group.rows[0].label, 'Покупка 1');
+    assert.match(group.rows.at(-1).valText, /^\+1\s060,45$/);
+    assert.equal(group.totalsConfig.title, 'Стоимость покупок');
+    assert.equal(group.totalsConfig.note, 'Суммарная стоимость диковинок за выбранные покупки.');
+    assert.match(itemBonusContext.tierTotalsForRange(source, price, 1, 10)[0].amountText, /^4\s261,95$/);
+    const [{ costs: [formula] }] = group.formulaSections;
+    assert.match(formula.expressionHtml, /Покупка/);
+    assert.match(formula.expressionHtml, />1[.]29999995</);
+
+    const rift = hourglass.bonuses.find(entry => entry.id === 'hourglass_merge_rift');
+    const riftSource = { ...rift, _file_tiers_formula: hourglass.tiers_formula };
+    for (const bonus of rift.bonuses.slice(0, 2)) {
+        const [{ costs: [riftFormula] }] = itemBonusContext.tierFormulaSections(riftSource, bonus);
+        assert.equal(riftFormula.expression, '+0,05 за уровень (уровни 1–40)');
+    }
+    const stepped = { ...rift.bonuses[0], tiers_formula: { type: 'linear', label_prefix: 'Tier', coeff: 2, step: 3, max_tier: 10 } };
+    assert.equal(itemBonusContext._formatItemFormula(riftSource, stepped), '+2 с шагом 3 (тиры 1–10)');
+} finally {
+    setLocale('en');
+}
 
 console.log('bonuses/app/bonusFormula.test.mjs passed');

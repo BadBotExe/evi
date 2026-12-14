@@ -22,10 +22,10 @@ export function unitFor(bonusTypes, bonusId, unitType) {
     return DEFAULT_UNITS[ut] || '';
 }
 
-export function formatVal(value, unit, unitType) {
+export function formatVal(value, unit, unitType, locale) {
     const v = normalizeValue(value);
     const sign = v >= 0 ? '+' : '';
-    const formatted = v.toLocaleString();
+    const formatted = v.toLocaleString(locale);
     if (unitType === 'multiplier') return 'x' + formatted + (unit ? ' ' + unit : '');
     if (unitType === 'percent') return sign + formatted + unit;
     return sign + formatted + (unit ? ' ' + unit : '');
@@ -154,10 +154,10 @@ export function formatValFixed(value, unit, unitType, decimals) {
     return sign + formatted + (unit ? ' ' + unit : '');
 }
 
-export function formatValExact(value, unit, unitType, decimals) {
+export function formatValExact(value, unit, unitType, decimals, locale) {
     const precision = Math.max(0, Math.floor(Number(decimals) || 0));
     const v = normalizeValue(value, precision);
-    const formatted = v.toLocaleString(undefined, {
+    const formatted = v.toLocaleString(locale, {
         minimumFractionDigits: precision,
         maximumFractionDigits: precision
     });

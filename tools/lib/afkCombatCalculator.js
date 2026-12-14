@@ -9,8 +9,8 @@ const DEFAULT_CONSTANTS = Object.freeze({
 });
 
 export const AFK_COMBAT_STAT_LIMITS = Object.freeze({
-    attackSpeedMax: 5,
-    movementSpeedMax: 12,
+    attackSpeedMax: 100,
+    movementSpeedMax: 10,
 });
 
 export const DEFAULT_AFK_COMBAT_PLAYER = Object.freeze({

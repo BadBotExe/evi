@@ -1,3 +1,5 @@
+import { translateLabel } from '../../i18n/locale.js?v=5970fec728';
+
 export const formulaMethods = {
     _escapeHtml(value) {
         return String(value ?? '')
@@ -225,7 +227,7 @@ export const formulaMethods = {
         }
 
         if (node.type === 'identifier') {
-            return `<span class="price-breakdown-formula-symbol">${this._escapeHtml(this.$label?.(node.value) ?? node.value)}</span>`;
+            return `<span class="price-breakdown-formula-symbol">${this._escapeHtml(this.$label?.(node.value) ?? translateLabel(node.value))}</span>`;
         }
 
         if (node.type === 'group') {

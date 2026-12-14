@@ -1,4 +1,5 @@
 import { formatEngineeringNumber, formatVal, formatValFixed, sharedDisplayDecimals } from '../lib/utils.js?v=29d356a9d8';
+import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { translateLabel } from '../../i18n/locale.js?v=5970fec728';
 
 function groupBonusesByLabel(bonuses) {
@@ -402,16 +403,18 @@ export const itemBonusMethods = {
 
         if (formula.type === 'linear') {
             const unit = this.unitFor(bonusEntry.bonus, ut);
-            const coeff = formatVal(formula.coeff ?? 0, unit, ut);
+            const coeff = formatVal(formula.coeff ?? 0, unit, ut, localeState.current);
             const step = formula.step ?? 1;
-            const label = (formula.label_prefix || 'Tier').toLowerCase();
+            const label = formula.label_prefix || 'Tier';
+            const singular = translateLabel(label).toLowerCase();
+            const plural = translateLabel(label + 's').toLowerCase();
             const startTier = bonusEntry.unlock_at_tier ?? 1;
             const tierRange = startTier === formula.max_tier
-                ? `${label} ${startTier}`
-                : `${label}s ${startTier}-${formula.max_tier}`;
+                ? `${singular} ${startTier}`
+                : translateLabel('{0} {1}-{2}', [plural, startTier, formula.max_tier]);
 
-            if (step > 1) return `${coeff} every ${step} ${label}s (${tierRange})`;
-            return `${coeff} per ${label} (${tierRange})`;
+            if (step > 1) return translateLabel('{0} every {1} {2} ({3})', [coeff, step, plural, tierRange]);
+            return translateLabel('{0} per {1} ({2})', [coeff, singular, tierRange]);
         }
 
         if (formula.type === 'base_percent') {
@@ -548,8 +551,10 @@ export const itemBonusMethods = {
         if (!formula || !Number.isFinite(maxLevel) || maxLevel < 1) return null;
         return {
             maxLevel,
-            title: 'Total Calculator',
-            note: `Total ${bonusEntry.label || this.bonusLabel(bonusEntry.bonus)} for selected levels.`
+            title: translateLabel(bonusEntry.totals_title ?? 'Total Calculator'),
+            note: bonusEntry.totals_note
+                ? translateLabel(bonusEntry.totals_note)
+                : translateLabel('Total {0} for selected levels.', [bonusEntry.label || this.bonusLabel(bonusEntry.bonus)])
         };
     },
 
@@ -571,7 +576,7 @@ export const itemBonusMethods = {
         const decimals = this.bonusDisplayDecimals(bonusEntry.bonus, bonusEntry.unit_type || 'flat', [bonusEntry]);
         const amountText = this._usesEngineeringNotation(src)
             ? formatEngineeringNumber(total)
-            : this.normalizeValue(total, decimals).toLocaleString(undefined, {
+            : this.normalizeValue(total, decimals).toLocaleString(localeState.current, {
                 minimumFractionDigits: 0,
                 maximumFractionDigits: decimals
             });

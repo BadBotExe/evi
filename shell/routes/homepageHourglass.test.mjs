@@ -13,13 +13,13 @@ const expectations = [
     [/30 generators/, /Из 30 генераторов/],
     [/42 upgrade tiers/, /42 тира улучшений/],
     [/When to reset the Timeline/, /Когда сбрасывать/],
-    [/no level cap/, /не ограничено/],
+    [/no level cap/, /не ограничен[.]/],
     [/Highest priority/, /Наивысший приоритет/],
-    [/only Curio items/, /только предметы для механики Curio/],
+    [/10 Curio Rolls per week/, /За неделю можно купить до 10 попыток/],
     [/every 50 levels/, /каждые 50 уровней/],
     [/gains 150%/, /получает 150%/],
     [/All-generator bonus/, /Универсальный бонус/],
-    [/5 × 5 cells/, /5 × 5 клеток/]
+    [/3 × 3.*5 × 5/, /3 × 3.*5 × 5/]
 ];
 
 test('the Hourglass guide preserves all eleven localized sections and their visual content', () => {

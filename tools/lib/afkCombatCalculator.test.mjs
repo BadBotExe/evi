@@ -43,11 +43,21 @@ const matryoshka = {
 assert.deepEqual(
     AFK_COMBAT_STAT_LIMITS,
     {
-        attackSpeedMax: 5,
-        movementSpeedMax: 12,
+        attackSpeedMax: 100,
+        movementSpeedMax: 10,
     },
     'AFK combat stat limits should match confirmed game caps'
 );
+
+{
+    const enemy = { hp: 10000, baseSpawnSeconds: 2 };
+    const result = calculateAfkCombatRewards({
+        enemy, player: { attack: 100, attackSpeed: 150, moveSpeed: 12 }
+    });
+
+    assertClose(result.enemyKillSeconds, 10000 / (100 * 150));
+    assertClose(result.travelDelay, 5 / 12);
+}
 
 {
     const enemy = selectedAfkEnemy(matryoshka, 'nightmare');

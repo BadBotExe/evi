@@ -143,7 +143,7 @@
     { "id": "act4_zone_4", "type": "zone", "name": "Act 4 Zone 4", "act": 4, "zone": 4, "zone_name": "Hydra" },
 
     { "id": "kill_bringer_of_death", "type": "quest", "name": "(Quest) Kill Bringer Of Death" },
-    { "id": "clear_6_floors_of_tower", "type": "quest", "name": "(Quest) Clear 6 floors of the infinite tower" },
+    { "id": "infinite_tower_floor_6_reward", "type": "reward", "name": "Infinite Tower Floor 6 Reward" },
     { "id": "kill_yrsainir", "type": "quest", "name": "(Quest) Kill Yrsainir" },
     { "id": "socket_runeword", "type": "quest", "name": "(Quest) Socket a Runeword", "act": 2, "place": "town" },
     { "id": "go_to_act2_town", "type": "quest", "name": "(Quest) Go to Act 2 Town", "act": 2, "place": "town" },

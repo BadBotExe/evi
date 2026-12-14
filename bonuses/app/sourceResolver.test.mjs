@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { BonusSourceResolver } from './sourceResolver.js';
 import { resourceBreakdownMethods } from './resourceBreakdown.js';
 
@@ -237,5 +238,74 @@ assert.deepEqual(
     [],
     'group recursion stops when it detects a cycle'
 );
+
+const rawCatalogItems = JSON.parse(readFileSync(new URL('../../items/items.json', import.meta.url), 'utf8'));
+const rawCatalogSources = JSON.parse(readFileSync(new URL('../../items/item-sources.json', import.meta.url), 'utf8'));
+const catalogSourceResolver = new BonusSourceResolver({
+    data: { item_sources: new Map(rawCatalogSources.sources.map(source => [source.id, source])) }
+});
+
+for (const itemId of ['pet_monkeycopter', 'enhance_stone_1', 'enhance_stone_2', 'enhance_stone_3']) {
+    const item = rawCatalogItems.find(entry => entry.id === itemId);
+    assert.deepEqual(item.source_refs.find(entry => entry.ref === 'guild_shop'), { ref: 'guild_shop', manual: true });
+    assert.ok(catalogSourceResolver.resolveItemSources(item).sources.some(source => source.id === 'guild_shop'));
+}
+
+const spiney = rawCatalogItems.find(item => item.id === 'pet_spiney');
+assert.deepEqual(spiney.source_refs.find(entry => entry.during_refs.includes('halloween_event_2')), {
+    ref: 'event_reward', manual: true, during_refs: ['halloween_event_2']
+});
+assert.ok(catalogSourceResolver.resolveItemSources(spiney).sources.some(source =>
+    source.id === 'event_reward' && source.during_sources.some(event => event.id === 'halloween_event_2')
+));
+
+const historicalMonths = new Set(['262', '263', '264', '265'].map(month => 'monthly_rewards_' + month));
+const protectedMonths = new Set();
+for (const item of rawCatalogItems) {
+    for (const entry of item.source_refs ?? []) {
+        const ref = typeof entry === 'string' ? entry : entry.ref;
+        if (!historicalMonths.has(ref)) continue;
+        assert.equal(entry.manual, true, item.id + ' must preserve its historical calendar link');
+        assert.ok(catalogSourceResolver.resolveItemSources(item).sources.some(source => source.id === ref));
+        protectedMonths.add(ref);
+    }
+}
+assert.deepEqual(protectedMonths, historicalMonths);
+
+const runeMergeLinks = rawCatalogItems.flatMap(item => (item.source_refs ?? [])
+    .filter(entry => entry === 'rune_merge' || entry.ref === 'rune_merge'));
+assert.equal(runeMergeLinks.length, 24);
+for (const entry of runeMergeLinks) {
+    assert.equal(entry.manual, true, 'rune merge links are maintained manually');
+    assert.ok(entry.recipes.length > 0, 'rune merge links retain the recipes');
+    assert.equal(catalogSourceResolver.resolveItemSourceEntry(entry).id, 'rune_merge');
+}
+
+const hourglassCharm = rawCatalogItems.find(item => item.id === 'hourglass_charm');
+assert.deepEqual(hourglassCharm.source_refs, [{ ref: 'unobtainable', manual: true }]);
+assert.deepEqual(catalogSourceResolver.resolveItemSources(hourglassCharm).sources.map(source => source.type), ['unobtainable']);
+
+const towerRing = rawCatalogItems.find(item => item.id === 'tower_ring');
+assert.deepEqual(catalogSourceResolver.resolveItemSources(towerRing).sources.map(({ id, type, name }) => ({ id, type, name })), [
+    { id: 'infinite_tower_floor_6_reward', type: 'reward', name: 'Infinite Tower Floor 6 Reward' }
+]);
+
+for (const [itemId, sourceId, eventId] of [
+    ['carrot_ring', 'event_shop', 'party_dungeons_event'],
+    ['steam_belt', 'event_reward', 'steam_event'],
+    ['steam_belt', 'event_shop', 'steam_event'],
+    ['bountiful_tusk', 'event_reward', 'harvest_event_2'],
+    ['generous_cornucopia', 'event_reward', 'harvest_event_2'],
+    ['plentiful_bihorn', 'event_reward', 'harvest_event_2'],
+    ['abundant_overgrowth', 'event_reward', 'harvest_event_2'],
+    ['halloween_boots', 'event_shop', 'halloween_event_2'],
+    ['harvest_hat', 'event_shop', 'harvest_event_2'],
+    ['xmas_belt', 'event_shop', 'christmas_event'],
+]) {
+    const item = rawCatalogItems.find(entry => entry.id === itemId);
+    const manualSource = item.source_refs.find(entry => entry.ref === sourceId && entry.during_refs.includes(eventId));
+    assert.equal(manualSource.manual, true);
+    assert.deepEqual(catalogSourceResolver.resolveItemSourceEntry(manualSource).during_sources.map(event => event.id), [eventId]);
+}
 
 console.log('bonuses/app/sourceResolver.test.mjs passed');

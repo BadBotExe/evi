@@ -630,7 +630,7 @@ critMultiplier = 1 + cappedCritChance * CritDamage</pre>
                                 <section class="tools-afk-formula-section">
                                     <dl>
                                         <dt>Damage</dt><dd>Damage controls Time to Kill. If Time to Kill is too high, Damage + Movement Limit can fall below the location cap.</dd>
-                                        <dt>Attack Speed</dt><dd>Attack Speed directly multiplies DPS. Confirmed upper cap: 5.</dd>
+                                        <dt>Attack Speed</dt><dd>Attack Speed directly multiplies DPS. Confirmed upper cap: 100.</dd>
                                     </dl>
                                     <pre>playerDps = critMultiplier * Atk * AttackSpeed
 enemyKillSeconds = enemyMaxHp / playerDps</pre>
@@ -668,7 +668,7 @@ spawnCap = 3600 / spawnInterval + maxSpawnedEnemies</pre>
                                 <section class="tools-afk-formula-section">
                                     <dl>
                                         <dt>Weapon range</dt><dd>Range affects travel time between kills: max(0, (5 - range) / MovementSpeed).</dd>
-                                        <dt>Movement Speed</dt><dd>Movement Speed reduces Movement Time. Confirmed upper cap: 12.</dd>
+                                        <dt>Movement Speed</dt><dd>Movement Speed reduces Movement Time. Confirmed upper cap: 10.</dd>
                                         <dt>Kill Limit</dt><dd>Maximum kills per hour allowed by Time to Kill, Movement Time, and Survival: Survival * 3600 / (TimeToKill + MovementTime).</dd>
                                     </dl>
                                     <pre>movementPenalty = max(0, (5 - WeaponRange) / MovementSpeed)

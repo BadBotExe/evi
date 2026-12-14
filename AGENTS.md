@@ -49,6 +49,7 @@ Any deviation requires explicit user approval before implementation. Component r
 - Integrate new tests into the unified `npm test` flow.
 
 Project context:
+- Read the local path to the game resource extractor from the repository root file `extractor-path.md`. If the file is missing, create it, ask the user where the extractor is located, and record the provided directory path in it.
 - Repository purpose: static web tooling for the game Evitania. The repo contains multiple browser apps and shared JSON/asset catalogs instead of a single monolith.
 - Tech stack: plain browser JavaScript plus Vue 3 in `bonuses`. No bundler is present; apps load JSON/assets directly and use cache-busted query strings in file references.
 - Build/test tooling: Node scripts are mainly for generated image atlases and bonus cache stamping. `sharp` is used for atlas generation.

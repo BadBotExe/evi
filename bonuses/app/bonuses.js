@@ -1,3 +1,5 @@
+import { translateLabel } from '../../i18n/locale.js?v=5970fec728';
+import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { formatVal, formatValExact, normalizeValue, sharedDisplayDecimals } from '../lib/utils.js?v=29d356a9d8';
 import { optimize } from '../lib/optimizer.v2.js?v=b72ef6935b';
 import { compoundTotalFromItems } from '../lib/compoundMath.js?v=08c3a5f452';
@@ -186,8 +188,12 @@ export const bonusMethods = {
                     formula.rounding ?? 'none'
                 );
             }
+            const power = Math.pow(growth, steps);
+            const value = formula.precision === 'float32'
+                ? Math.fround(init * Math.fround(power))
+                : init * power;
             return this._roundFormulaValue(
-                init * Math.pow(growth, steps),
+                value,
                 formula.rounding ?? 'none'
             );
         }
@@ -707,7 +713,7 @@ export const bonusMethods = {
             const tierRow = rows[idx];
             return {
                 isEllipsis: false,
-                label: tierRow.label,
+                label: translateLabel(tierRow.label),
                 isActual: this._isActualTierRow(src, bonusEntry, tierRow),
                 isSelected: this._isSelectedTierRow(src, bonusEntry, tierRow),
                 tierBadge: tierRow._tierBadgeLabel ?? (tierRow._petTier != null ? `T${tierRow._petTier}` : null),
@@ -739,7 +745,7 @@ export const bonusMethods = {
             const decimals = rowDecimals.get(unitType) ?? this.bonusDisplayDecimals(bonusEntry.bonus, unitType, [bonusEntry]);
             row.valText = this._usesEngineeringNotation?.(src)
                 ? this.formatEngineeringBonusValue(row._rawVal, unit, unitType)
-                : formatValExact(row._rawVal, unit, unitType, decimals);
+                : formatValExact(row._rawVal, unit, unitType, decimals, localeState.current);
             row.valHtml = this._escapeHtml(row.valText);
         });
 

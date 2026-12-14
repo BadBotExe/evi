@@ -41,7 +41,7 @@ const displayLabelsByLocale = Object.fromEntries(
     Object.entries(catalog).map(([id, entry]) => [id, displayLabels(entry)])
 );
 const knownDisplayLabels = new Set(Object.values(displayLabelsByLocale).flatMap(labels => [...labels.keys()]));
-const numberedLabel = /^(Node|Nodes|Tier|Tiers|Level|Levels|Lvl|Act|Points added) ([0-9]+(?:-[0-9]+)?)$/;
+const numberedLabel = /^(Node|Nodes|Tier|Tiers|Level|Levels|Lvl|Act|Purchase|Points added) ([0-9]+(?:-[0-9]+)?)$/;
 const durationLabel = /^(.+) \((\d+) hours\)$/;
 const combinedLabel = / \u00d7 /;
 const sourceLabels = [
