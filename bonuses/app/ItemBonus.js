@@ -1,6 +1,6 @@
-import { formatEngineeringNumber, formatVal, formatValFixed, sharedDisplayDecimals } from '../lib/utils.js?v=29d356a9d8';
+import { formatEngineeringNumber, formatVal, formatValFixed, sharedDisplayDecimals } from '../lib/utils.js?v=8bc0d5fe9d';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { translateLabel } from '../../i18n/locale.js?v=5970fec728';
+import { translateLabel } from '../../i18n/locale.js?v=8eeb27c03b';
 
 function groupBonusesByLabel(bonuses) {
     const grouped = [];

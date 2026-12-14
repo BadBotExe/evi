@@ -1,5 +1,5 @@
-import { createToolsApp } from '../module.js?v=24aff4cc8d';
-import { installVueLocale } from '../../i18n/vueLocale.js?v=5454840cba';
+import { createToolsApp } from '../module.js?v=4895c5974b';
+import { installVueLocale } from '../../i18n/vueLocale.js?v=0ce066a3e7';
 import { buildToolsRouteQuery, resolveToolsRouteState } from './urlState.js?v=2a8f21972d';
 
 const SECTION_TEMPLATE_URL = new URL('../section.html?v=da5520cdb0', import.meta.url);

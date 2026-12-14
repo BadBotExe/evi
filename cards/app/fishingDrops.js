@@ -1,7 +1,7 @@
-import { toggleShellTextPopover } from '../../shell/layout/shellLayout.js?v=c9c532ed6c';
-import { gameTerm, t } from '../../i18n/locale.js?v=5970fec728';
-import { formatDropRate } from './dropRates.js?v=192ac229d2';
-import { fishingDropRows, fishingLandChance, guaranteedFishingWeight, minimumFishingPower } from './fishingOdds.js?v=679b3b36f2';
+import { toggleShellTextPopover } from '../../shell/layout/shellLayout.js?v=9b3eaa78f9';
+import { gameTerm, t } from '../../i18n/locale.js?v=8eeb27c03b';
+import { formatDropRate } from './dropRates.js?v=732f0e1576';
+import { fishingDropRows, fishingLandChance, guaranteedFishingWeight, minimumFishingPower } from './fishingOdds.js?v=0c2b1264d0';
 
 const BASE_FISHING_POWER = 1;
 const BASE_WEIGHT_BONUS = 0;

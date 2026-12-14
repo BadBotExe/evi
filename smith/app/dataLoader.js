@@ -277,7 +277,7 @@ export function resolveSmithDataUrl(moduleUrl = SMITH_BASE_URL) {
 }
 
 export function resolveItemsDataUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../items/items.json?v=fc72178c72', moduleUrl).toString();
+    return new URL('../items/items.json?v=a6c0d2ff88', moduleUrl).toString();
 }
 
 export function resolveGearDataUrl(moduleUrl = SMITH_BASE_URL) {
@@ -289,7 +289,7 @@ export function resolveGemShopDataUrl(moduleUrl = SMITH_BASE_URL) {
 }
 
 export function resolveBonusesCatalogUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../bonuses/bonuses.json?v=6765765a53', moduleUrl).toString();
+    return new URL('../bonuses/bonuses.json?v=0f472bf061', moduleUrl).toString();
 }
 
 export async function loadSmithAtlasManifest({

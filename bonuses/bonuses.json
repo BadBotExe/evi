@@ -341,7 +341,7 @@
     "sources/runes.json?v=4af6d2d1b9",
     "sources/curios.json?v=190a9468fc",
     "sources/gem_shop.json?v=9d586e3ffc",
-    "sources/hourglass.json?v=f06a282834",
+    "sources/hourglass.json?v=57b2d4a22f",
     "sources/hourglass_timeline.json?v=a6cc204df0",
     "sources/engineer_upgrades.json?v=41fc823bd0",
     "sources/camp_production.json?v=155142549a",
@@ -349,9 +349,9 @@
     "sources/lone_wolf.json?v=3f874faf90"
   ],
   "item_files": [
-    "../items/items.json?v=fc72178c72"
+    "../items/items.json?v=a6c0d2ff88"
   ],
   "item_source_files": [
-    "../items/item-sources.json?v=19f22aa4a6"
+    "../items/item-sources.json?v=3f3249df6d"
   ]
 }

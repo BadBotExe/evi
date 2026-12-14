@@ -1,8 +1,8 @@
-import { formatFixedNumber } from '../bonuses/lib/utils.js?v=29d356a9d8';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=5970fec728';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=9e8bb10f28';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=d2427bf988';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=c9c532ed6c';
+import { formatFixedNumber } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=8eeb27c03b';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=2743944b6e';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=c5135d7503';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=9b3eaa78f9';
 import { openOverlay } from '../shell/ui/overlays.js?v=826a2e6671';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
@@ -12,7 +12,7 @@ import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=3
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
-import { renderItemUsage } from './itemUsageContent.js?v=274a1c9ae1';
+import { renderItemUsage } from './itemUsageContent.js?v=666c7b2094';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
@@ -215,7 +215,7 @@ function createItemCard(item, openItem, typeLabel, atlasAsset) {
 
 export async function mountCatalog(root, getBonusesApp) {
     const [data, initialBonuses, initialSmith] = await Promise.all([
-        Promise.all(['/items/items.json?v=fc72178c72', '/items/item-sources.json?v=19f22aa4a6', '/cards/cards.json?v=f878b20325'].map(readJson)),
+        Promise.all(['/items/items.json?v=a6c0d2ff88', '/items/item-sources.json?v=3f3249df6d', '/cards/cards.json?v=f878b20325'].map(readJson)),
         getBonusesApp().catch(error => { console.error(error); return null; }),
         loadSmithData().catch(error => { console.error(error); return null; })
     ]);
