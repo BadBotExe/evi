@@ -19,7 +19,7 @@ import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js
 import { SmithCalculatorPanel } from './components/SmithCalculatorPanel.js?v=c395975dbf';
 import { CurioGachaPanel } from './components/CurioGachaPanel.js?v=7352573252';
 import { AfkCombatCalculatorPanel } from './components/AfkCombatCalculatorPanel.js?v=054283beee';
-import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js?v=f30287d201';
+import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js?v=065ca8128d';
 import {
     calculateSmelteryGemshopMultiplier,
     calculateSmelterySpeedFromMeasuredSeconds,

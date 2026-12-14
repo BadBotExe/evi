@@ -1,4 +1,4 @@
-import { createToolsApp } from '../module.js?v=4895c5974b';
+import { createToolsApp } from '../module.js?v=fda32205c5';
 import { installVueLocale } from '../../i18n/vueLocale.js?v=0ce066a3e7';
 import { buildToolsRouteQuery, resolveToolsRouteState } from './urlState.js?v=2a8f21972d';
 

@@ -228,7 +228,7 @@ async function ensureToolsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.tools = section;
     ensureMountAttached(section);
-    const { mountToolsSection } = await import('/tools/app.js?v=97a29b4e1f');
+    const { mountToolsSection } = await import('/tools/app.js?v=73e4246438');
     section.handle = await mountToolsSection({
         container: mount,
         initialRouteState: search
