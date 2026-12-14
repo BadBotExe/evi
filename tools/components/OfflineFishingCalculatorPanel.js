@@ -44,8 +44,8 @@ export const OfflineFishingCalculatorPanel = {
         ponds() {
             this.$label('Offline Fishing Calculator');
             const cards = this.catalog.categories.find(category => category.id === 'fishing').cards;
-            return cards.filter(({ id }) => Object.hasOwn(this.fishing.ponds, id)).map(({ id, name, item_id }) => ({
-                id, cardItem: item_id,
+            return cards.filter(({ id }) => Object.hasOwn(this.fishing.ponds, id)).map(({ id, name, item_id, modes }) => ({
+                id, cardItem: item_id, modes,
                 label: this.$label('Act {0} {1}', [this.fishing.ponds[id].act, gameTerm('card', id, name)])
             }));
         },
@@ -81,10 +81,10 @@ export const OfflineFishingCalculatorPanel = {
         },
         difficulties() {
             this.$label('Offline Fishing Calculator');
-            const pond = this.fishing.ponds[this.inputs.pond];
-            if (!pond) return [];
+            const spot = this.ponds.find(pond => pond.id === this.inputs.pond);
+            if (!spot) return [];
             return Object.keys(this.fishing.weightByDifficulty)
-                .filter(id => pond.act < 3 || id === 'normal')
+                .filter(id => Object.hasOwn(spot.modes, id))
                 .map(id => ({
                     id, label: gameTerm('difficulty', id) + ' · ' +
                         this.$label('Weight ×{0}', [formatFixedNumber(this.fishing.weightByDifficulty[id])])

@@ -764,6 +764,20 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     await until(() => evaluate(send, `Boolean(${element(panel + ' form')}) && !${element(panel + ' canvas')}`),
         'form restored without recalculating');
     assert.deepEqual(await readInputs(), entered);
+
+    const difficultyOptions = () => evaluate(send, `[...${difficulty}.options].map(option => option.value)`);
+    for (const id of ['sea_shallows', 'sea_depths', 'sea_pool']) {
+        await evaluate(send, `${pond}.value = '${id}'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+        assert.deepEqual(await difficultyOptions(), ['', 'normal', 'hard'], id);
+    }
+    await evaluate(send, `${pond}.value = 'sea_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    await evaluate(send, `${difficulty}.value = 'hard'; ${difficulty}.dispatchEvent(new Event('change', { bubbles: true }))`);
+    await change(send, panel + ' [name="days"]', '1');
+    await change(send, panel + ' [name="power"]', '25000');
+    await evaluate(send, `${element(panel + ' form')}.requestSubmit()`);
+    await until(() => evaluate(send, `${element(panel + ' [data-fishing-chart="sun_sprattus"] canvas')} !== null`),
+        'Act 3 Hard fishing simulation');
+    assert.ok(Number(await itemCount('recipe_pier_3')) > 0);
 });
 
 test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50000 }, async t => {
