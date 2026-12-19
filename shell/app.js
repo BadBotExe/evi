@@ -189,7 +189,7 @@ function ensureAboutSection() {
 async function ensureBonusesSection() {
     if (sectionCache.bonuses) return sectionCache.bonuses;
     bonusesMountPromise ??= (async () => {
-        const { mountBonusesSection } = await import('/bonuses/app.js?v=b9ff9ba884');
+        const { mountBonusesSection } = await import('/bonuses/app.js?v=680e738ecb');
         const mount = createSectionMount();
         const section = { mount, handle: null };
         ensureMountAttached(section);
