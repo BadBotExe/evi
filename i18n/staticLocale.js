@@ -1,4 +1,4 @@
-import { hasDisplayLabel, translateLabel } from './locale.js?v=8eeb27c03b';
+import { hasDisplayLabel, translateLabel } from './locale.js?v=53198f0435';
 
 export function bindStaticLabels(root) {
     const updates = [];

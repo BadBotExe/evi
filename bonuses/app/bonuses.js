@@ -1,6 +1,6 @@
-import { translateLabel } from '../../i18n/locale.js?v=8eeb27c03b';
+import { translateLabel } from '../../i18n/locale.js?v=53198f0435';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { formatVal, formatValExact, normalizeValue, sharedDisplayDecimals } from '../lib/utils.js?v=8bc0d5fe9d';
+import { formatVal, formatValExact, normalizeValue, sharedDisplayDecimals } from '../lib/utils.js?v=5f3b0e9795';
 import { optimize } from '../lib/optimizer.v2.js?v=b72ef6935b';
 import { compoundTotalFromItems } from '../lib/compoundMath.js?v=08c3a5f452';
 import { buildPlacementInstances, canPlaceSelectionInContainers } from '../lib/slotPlacement.js?v=7af26bc9f4';

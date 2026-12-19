@@ -1,6 +1,6 @@
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=8eeb27c03b';
-import { bindStaticLabels } from '../i18n/staticLocale.js?v=45884c4698';
+import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=53198f0435';
+import { bindStaticLabels } from '../i18n/staticLocale.js?v=f8b5c3e765';
 import {
     buildSmithGridEntries,
     buildSmithMobileBrowseSections,
@@ -8,9 +8,9 @@ import {
     resolveSelectedSmithActId,
     resolveSelectedSmithItemId
 } from './app/browserModel.js?v=78835da585';
-import { makeDraggable } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { makeDraggable } from '../bonuses/lib/utils.js?v=5f3b0e9795';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
-import { loadSmithData } from './app/dataLoader.js?v=2743944b6e';
+import { loadSmithData } from './app/dataLoader.js?v=ff3e4cb375';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=83b7b7f436';
 import {
     buildSmelteryTimingRows,
@@ -23,7 +23,7 @@ import {
 } from './app/smelteryModel.js?v=af4efceeda';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
-import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=5f3b0e9795';
 
 const TEMPLATE = `
     <div class="smith-page">

@@ -1,5 +1,5 @@
-import { dropRateMultiplier } from './dropRates.js?v=732f0e1576';
-import { FISH_UNITS_PER_KG, fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { dropRateMultiplier } from './dropRates.js?v=59597201d5';
+import { FISH_UNITS_PER_KG, fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=5f3b0e9795';
 
 export function fishingWeightUnits(kg) {
     if (kg < 100) return Math.max(1, Math.round(kg * FISH_UNITS_PER_KG));

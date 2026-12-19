@@ -1,4 +1,4 @@
-import { formatFixedNumber } from '../lib/utils.js?v=8bc0d5fe9d';
+import { formatFixedNumber } from '../lib/utils.js?v=5f3b0e9795';
 import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
 import { FormulaSections } from './FormulaSections.js?v=c12ef4c725';
 import { TotalsCalculator } from './TotalsCalculator.js?v=1d46e05bde';

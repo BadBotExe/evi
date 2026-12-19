@@ -1,4 +1,4 @@
-import { connectInlineDropdown } from '../shell/ui/overlays.js?v=826a2e6671';
+import { connectInlineDropdown } from '../shell/ui/overlays.js?v=06035a317c';
 import { connectTabNavigation, connectTabScrolling, createTabScrollButtons } from '../shell/ui/horizontalTabs.js?v=bb36030279';
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 

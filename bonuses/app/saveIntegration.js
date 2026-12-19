@@ -11,7 +11,7 @@ import {
     RUNEWORD_GUIDS,
     SAVE_CONDITION_RESOLVERS,
     SOURCE_SAVE_RULES,
-} from './saveMappings.js?v=7ca4c9a86b';
+} from './saveMappings.js?v=0a04b533a8';
 
 function cloneSources(sources) {
     return JSON.parse(JSON.stringify(sources ?? []));

@@ -1,4 +1,4 @@
-import { mountSmithApp } from '../module.js?v=c5135d7503';
+import { mountSmithApp } from '../module.js?v=2b1920ab26';
 import { resolveSmithRouteState } from './urlState.js?v=83b7b7f436';
 
 export { resolveSmithRouteState };

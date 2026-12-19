@@ -1,4 +1,4 @@
-import { formatFixedNumber } from '../lib/utils.js?v=8bc0d5fe9d';
+import { formatFixedNumber } from '../lib/utils.js?v=5f3b0e9795';
 
 const rarities = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
 const columns = entries => entries.map(([key, label]) => ({ key, label }));

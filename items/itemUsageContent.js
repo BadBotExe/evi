@@ -1,5 +1,5 @@
-import { gameTerm, t, translateLabel } from '../i18n/locale.js?v=8eeb27c03b';
-import { formatFixedNumber } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { gameTerm, t, translateLabel } from '../i18n/locale.js?v=53198f0435';
+import { formatFixedNumber } from '../bonuses/lib/utils.js?v=5f3b0e9795';
 
 const guide = (label, href) => ({ kind: 'mechanic', label, href });
 const paragraph = (key, inlineLink) => ({ type: 'paragraph', parts: [{ key, inlineLink }] });

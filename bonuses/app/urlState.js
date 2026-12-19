@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
-import { defaultItemType } from './itemNavigation.js?v=572c8752ef';
-import { DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=8bc0d5fe9d';
+import { defaultItemType } from './itemNavigation.js?v=ab86645229';
+import { DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=5f3b0e9795';
 
 export function resolveSelectedClassId(classes, requestedClass = null) {
     const classEntries = Array.isArray(classes) ? classes : [];

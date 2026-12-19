@@ -870,7 +870,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_infinite_ii_tools",
       "name": "Infinite II Tools",
-      "image": "images/engineer_upgrades/infinite_ii_tools.png",
+      "image": "images/engineer_upgrades/infinite_ii_tools.png?v=010d6421d4",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Unlocks Infinite II Tool crafting recipes", "format": "plain", "value": "" }

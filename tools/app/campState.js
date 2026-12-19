@@ -1,5 +1,5 @@
-import { CAMP } from '../lib/campData.js?v=4281401f83';
-import { campInteger, createCampState } from '../lib/campCalculator.js?v=430b4e942b';
+import { CAMP } from '../lib/campData.js?v=06856ed366';
+import { campInteger, createCampState } from '../lib/campCalculator.js?v=990e0d328a';
 
 const STORAGE_KEY = 'evitania_tools_camp';
 
