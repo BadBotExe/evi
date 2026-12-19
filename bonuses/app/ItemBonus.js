@@ -185,7 +185,9 @@ export const itemBonusMethods = {
         }
 
         const rows = [...aggregatedRows.values()].map(row => {
-            const text = this.formatBonusValueRange(row.bonusId, row.unitType, row.min, row.max);
+            const minimize = this.data?.bonus_types.find(bonus => bonus.id === row.bonusId)?.minimize ?? false;
+            const [from, to] = minimize ? [row.max, row.min] : [row.min, row.max];
+            const text = this.formatBonusValueRange(row.bonusId, row.unitType, from, to);
             if (!row.tierBadge) return text;
             return {
                 text: `${row.tierBadge} ${text}`,
