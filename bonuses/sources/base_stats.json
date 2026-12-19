@@ -4,7 +4,7 @@
     {
       "id": "base_stats_character",
       "name": "Character",
-      "image": "../shell/images/mechanics/class-beginner.png",
+      "image": "../shell/images/mechanics/class-beginner.png?v=27411effd9",
       "category": "base_stats_character",
       "bonuses": [
         { "bonus": "hp", "unit_type": "flat", "value": 10 },
@@ -16,7 +16,7 @@
     {
       "id": "base_stats_combat",
       "name": "Combat Stats",
-      "image": "images/progression/novice_attack_damage.png",
+      "image": "images/progression/novice_attack_damage.png?v=b3831749fe",
       "category": "base_stats_character",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "value": 3 },
@@ -29,7 +29,7 @@
     {
       "id": "base_stats_gathering",
       "name": "Gathering",
-      "image": "../items/images/gear/act1/copper_pickaxe.png",
+      "image": "../items/images/gear/act1/copper_pickaxe.png?v=70d0b2c4f4",
       "category": "base_stats_gathering",
       "bonuses": [
         { "bonus": "mining_power", "unit_type": "flat", "value": 1 },
@@ -43,7 +43,7 @@
     {
       "id": "base_stats_world",
       "name": "World",
-      "image": "images/engineer_upgrades/faster_portals.png",
+      "image": "images/engineer_upgrades/faster_portals.png?v=8632d35643",
       "category": "base_stats_world",
       "bonuses": [
         { "bonus": "respawn_time", "unit_type": "percent", "value": 100 },
@@ -55,7 +55,7 @@
     {
       "id": "base_stats_camp",
       "name": "Camp",
-      "image": "../shell/images/mechanics/camp.png",
+      "image": "../shell/images/mechanics/camp.png?v=c53d891ad8",
       "category": "base_stats_camp",
       "bonuses": [
         { "bonus": "camp_active_cats", "unit_type": "flat", "value": 3 },
@@ -67,7 +67,7 @@
     {
       "id": "base_stats_bonfire",
       "name": "Bonfire",
-      "image": "../shell/images/mechanics/bonfire.png",
+      "image": "../shell/images/mechanics/bonfire.png?v=a5f843a585",
       "category": "base_stats_bonfire",
       "bonuses": [
         { "bonus": "fuel_capacity", "unit_type": "flat", "value": 150000 }
@@ -76,7 +76,7 @@
     {
       "id": "base_stats_smithing",
       "name": "Smithing",
-      "image": "../shell/images/mechanics/smithing.png",
+      "image": "../shell/images/mechanics/smithing.png?v=d7251243d6",
       "category": "base_stats_smithing",
       "bonuses": [
         { "bonus": "smeltery_capacity", "unit_type": "flat", "value": 2 }
@@ -85,7 +85,7 @@
     {
       "id": "base_stats_runes",
       "name": "Runes",
-      "image": "../shell/images/mechanics/runes.png",
+      "image": "../shell/images/mechanics/runes.png?v=f515672ddb",
       "category": "base_stats_runes",
       "bonuses": [
         { "bonus": "rune_socket", "unit_type": "flat", "value": 7 },
@@ -96,7 +96,7 @@
     {
       "id": "base_stats_curios",
       "name": "Curios",
-      "image": "../shell/images/mechanics/curios.png",
+      "image": "../shell/images/mechanics/curios.png?v=24edd58f5f",
       "category": "base_stats_curios",
       "bonuses": [
         { "bonus": "curio_coin_capacity", "unit_type": "flat", "value": 2000 },
@@ -106,7 +106,7 @@
     {
       "id": "base_stats_vendors",
       "name": "Vendors",
-      "image": "images/engineer_upgrades/vendor_stock.png",
+      "image": "images/engineer_upgrades/vendor_stock.png?v=026986992f",
       "category": "base_stats_vendors",
       "bonuses": [
         { "bonus": "vendor_stock_1", "unit_type": "flat", "value": 3 },
@@ -117,7 +117,7 @@
     {
       "id": "base_stats_hunter",
       "name": "Hunter",
-      "image": "../shell/images/mechanics/hunter.png",
+      "image": "../shell/images/mechanics/hunter.png?v=f86f6857cf",
       "category": "base_stats_hunter",
       "bonuses": [
         { "bonus": "hunting_keys_capacity", "unit_type": "flat", "value": 30 },
@@ -127,7 +127,7 @@
     {
       "id": "base_stats_pets",
       "name": "Pets",
-      "image": "../shell/images/mechanics/pets.png",
+      "image": "../shell/images/mechanics/pets.png?v=c97029d64e",
       "category": "base_stats_pets",
       "bonuses": [
         { "bonus": "pet_egg_cooldown", "unit_type": "flat", "value": 15 }
@@ -136,7 +136,7 @@
     {
       "id": "base_stats_hourglass",
       "name": "Hourglass",
-      "image": "../shell/images/mechanics/hourglass.png",
+      "image": "../shell/images/mechanics/hourglass.png?v=ba8ea853ab",
       "category": "base_stats_hourglass",
       "bonuses": [
         { "bonus": "rift_worker", "unit_type": "flat", "value": 1 }

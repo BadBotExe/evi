@@ -2,7 +2,7 @@ import en from './ui-en.js?v=bc2297b102';
 import ru from './ui-ru.js?v=58215aa49c';
 import gameEn from './game-en.js?v=0bb32649aa';
 import gameRu from './game-ru.js?v=da4d80f411';
-import sectionRu, { petDisplayNames } from './section-ru.js?v=478e4bc9b0';
+import sectionRu, { petDisplayNames } from './section-ru.js?v=3a3d5a02ad';
 import { localeState } from './localeState.js?v=4b16b5aec1';
 
 function classGuideTerms(messages) {

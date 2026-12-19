@@ -1,6 +1,6 @@
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=53198f0435';
-import { bindStaticLabels } from '../i18n/staticLocale.js?v=f8b5c3e765';
+import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=89179a156e';
+import { bindStaticLabels } from '../i18n/staticLocale.js?v=56aeaf19e4';
 import {
     buildSmithGridEntries,
     buildSmithMobileBrowseSections,
@@ -10,7 +10,7 @@ import {
 } from './app/browserModel.js?v=78835da585';
 import { makeDraggable } from '../bonuses/lib/utils.js?v=5f3b0e9795';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
-import { loadSmithData } from './app/dataLoader.js?v=ff3e4cb375';
+import { loadSmithData } from './app/dataLoader.js?v=47181652e9';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=83b7b7f436';
 import {
     buildSmelteryTimingRows,

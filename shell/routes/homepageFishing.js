@@ -1,9 +1,9 @@
 import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=53198f0435';
+import { gameTerm, translateLabel } from '../../i18n/locale.js?v=89179a156e';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { fishingCopy } from './homepageFishingCopy.js?v=88af38ec97';
-import { fishingTemplate } from './homepageFishingTemplate.js?v=8e245ed0fd';
-import { prepareFishingGuide } from './homepageFishingCalculators.js?v=fcbc16bee0';
+import { fishingTemplate } from './homepageFishingTemplate.js?v=8dcb626f7d';
+import { prepareFishingGuide } from './homepageFishingCalculators.js?v=65e7f36fff';
 
 const key = name => 'home.fishingGuide.' + name;
 const math = (tex, display = false) => {
