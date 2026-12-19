@@ -1,6 +1,6 @@
-import { normalizeSearchText } from '../../shell/search/searchQuery.js';
+import { normalizeSearchText } from '../../shell/search/searchQuery.js?v=a54272b00b';
 import gameRu from '../../i18n/game-ru.js?v=da4d80f411';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=89179a156e';
+import { gameTerm, translateLabel } from '../../i18n/locale.js?v=fd40c64119';
 
 export function resolveSelectedSmithItemId(data, itemId, activeActIds = new Set()) {
     if (itemId && data?.itemsById?.[itemId]) return itemId;

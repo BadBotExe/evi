@@ -1,12 +1,12 @@
 import cardData from '../../cards/cards.json?v=f52b443083' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=89179a156e';
+import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=fd40c64119';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=5f3b0e9795';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { openOverlay } from '../ui/overlays.js?v=06035a317c';
+import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
 import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=1f9ae0730e';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=271801f856';
+import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=f8e8aa67dd';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=b9927d3da7', import.meta.url);
 

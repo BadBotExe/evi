@@ -273,7 +273,7 @@ export function buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCa
 }
 
 export function resolveSmithDataUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('./smith.json?v=8e69164e91', moduleUrl).toString();
+    return new URL('./smith.json?v=d60803af99', moduleUrl).toString();
 }
 
 export function resolveItemsDataUrl(moduleUrl = SMITH_BASE_URL) {

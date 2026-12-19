@@ -1,4 +1,4 @@
-import { gameTerm, t, translateLabel } from '../i18n/locale.js?v=89179a156e';
+import { gameTerm, t, translateLabel } from '../i18n/locale.js?v=fd40c64119';
 import { formatFixedNumber } from '../bonuses/lib/utils.js?v=5f3b0e9795';
 
 const guide = (label, href) => ({ kind: 'mechanic', label, href });

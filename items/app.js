@@ -1,19 +1,19 @@
 import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
 import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=5f3b0e9795';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=89179a156e';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=47181652e9';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=04c7e3d0a9';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=936af6f6cd';
-import { openOverlay } from '../shell/ui/overlays.js?v=06035a317c';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=fd40c64119';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=6f50730a77';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=82e2137770';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=92145562c3';
+import { openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=da4d80f411';
 import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=7ca79b3c84';
-import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=028d598d5f';
+import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=fbb4b3cf04';
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
-import { renderItemUsage } from './itemUsageContent.js?v=f893a85f00';
+import { renderItemUsage } from './itemUsageContent.js?v=a74f18a99f';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
