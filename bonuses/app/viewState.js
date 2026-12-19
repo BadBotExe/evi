@@ -215,7 +215,7 @@ export const viewStateComputed = {
         if (!this.activeItemType) return [];
         if (this.activeItemType === 'engineering_production') {
             const rows = Object.entries(this.data?.engineering_stockpiles ?? {})
-                .filter(([, capacity]) => Number.isSafeInteger(capacity))
+                .filter(([id, capacity]) => this.isItemSectionVisible(id) && Number.isSafeInteger(capacity))
                 .map(([id, capacity]) => ({ id, label: this.categoryLabel(id), value: formatFixedNumber(capacity) }));
             return rows.length ? [{ id: 'engineering_stockpiles', title: 'Production limits', rows }] : [];
         }

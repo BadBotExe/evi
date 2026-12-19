@@ -141,6 +141,17 @@ async function browserScenario() {
         check(row.querySelector('th svg image, th img') != null, 'production resource displays its game sprite');
         if (row.getClientRects().length) checkResourceIconLayout(row);
     }
+    for (const [label, resource] of [['Idea', 'idea'], ['Blueprint', 'blueprint'],
+        ['Runic Blueprint', 'runic_blueprint'], ['Sun Scroll', 'sun_scroll']]) {
+        chip(label).click();
+        await until(() => chip(label).classList.contains('active'), label + ' filter selection');
+        const filteredLimits = findAll('.item-browser .item-section-panel [data-resource]');
+        check(filteredLimits.length === 1 && filteredLimits[0].dataset.resource === resource,
+            label + ' filter shows only its production limit');
+    }
+    chip('All').click();
+    await until(() => findAll('.item-browser .item-section-panel [data-resource]').length === 4,
+        'All restores all production limits');
     check(expanded(progress), 'Progress retains its open state when selecting another view');
     await select(upgrades, 'e');
     const miningUpgrade = findAll('.item-grid .item-card').find(card =>
