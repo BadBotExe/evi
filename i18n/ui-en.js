@@ -1179,6 +1179,7 @@ export default {
     'cards.configureCalculation': 'Configure calculation',
     'cards.resetCatalog': 'Reset card filters',
     'cards.showCards': 'Show cards ({count})',
+    'cards.count': 'Cards shown: {count}',
     'cards.showLoot': 'Show loot',
     'cards.resetCalculation': 'Reset calculation settings',
     'cards.baseDropChances': 'Base drop chances',

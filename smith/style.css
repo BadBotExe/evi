@@ -1,10 +1,4 @@
-.smith-root,
-.smith-smeltery-calc-popover,
-.smith-smeltery-calc-sheet-card,
-.smith-smeltery-calc-toggle,
-.smith-smeltery-calc-apply,
-.smith-smeltery-calc-close,
-.smith-smeltery-calc-field {
+.smith-root {
     --smith-panel-bg: var(--bg-panel);
     --smith-row-bg: var(--bg-row);
     --smith-row-bg-hover: #342e52;
@@ -22,6 +16,10 @@
     display: grid;
 }
 
+html:has(#shell-route-host > .smith-root.smith-layout-desktop:not(.shell-hidden)) {
+    overflow-y: hidden;
+}
+
 .smith-root.smith-layout-mobile .smith-mobile-root {
     display: flex;
 }
@@ -30,28 +28,23 @@
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(420px, 540px) minmax(0, 1fr);
-    min-height: calc(100vh - var(--app-header-height) - 40px);
-    min-height: calc(100dvh - var(--app-header-height) - 40px);
-    gap: 18px;
-    padding: var(--app-layout-top-padding) var(--app-page-gutter) 40px;
-    align-items: start;
-    max-width: 1200px;
+    grid-template-columns: minmax(0, 1fr) 540px;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100vh - var(--app-header-height) - var(--app-header-border-width));
+    height: calc(100dvh - var(--app-header-height) - var(--app-header-border-width));
+    gap: 16px;
+    padding: var(--app-layout-top-padding) var(--app-page-gutter) var(--app-page-bottom);
+    overflow: hidden;
+    max-width: var(--app-page-max-content);
     margin: 0 auto;
 }
 
-.smith-sidebar-left {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    position: sticky;
-    top: var(--app-panel-sticky-offset);
-    height: fit-content;
+.smith-sidebar-right {
+    --ui-panel-gap: 16px;
 }
 
-.smith-content-center {
-    min-width: 0;
-    min-height: 0;
+.smith-sidebar-right > * {
+    flex-shrink: 0;
 }
 
 .smith-detail-panel {
@@ -119,14 +112,6 @@
     text-align: right;
     color: var(--text);
     font-weight: 700;
-}
-
-.smith-section-label {
-    color: var(--gold-lt);
-    font-size: 0.9rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
 }
 
 .smith-recipe-panel {
@@ -205,7 +190,7 @@
     background: rgba(240, 192, 64, 0.12);
     color: var(--gold-lt);
     font: inherit;
-    font-size: 0.74rem;
+    font-size: var(--ui-min-text-size);
     font-weight: normal;
     line-height: 1;
     cursor: pointer;
@@ -217,60 +202,14 @@
 }
 
 .smith-subrecipe-badge-chevron {
-    display: inline-block;
     color: var(--gold-lt);
-    font-size: 0.9rem;
-    line-height: 1;
-    transform: rotate(180deg);
-    transition: transform 0.16s ease;
-}
-
-.smith-subrecipe-badge-chevron.collapsed {
-    transform: rotate(0deg);
-}
-
-.smith-browser-panel {
-    min-width: 0;
-    width: min(100%, 900px);
-    justify-self: center;
-}
-
-.smith-tab-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-}
-
-.smith-tab {
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid var(--smith-border);
-    border-radius: 12px;
-    background: var(--smith-row-bg);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
-}
-
-.smith-tab:hover {
-    color: var(--text);
-    border-color: rgba(240, 192, 64, 0.3);
-}
-
-.smith-tab.active {
-    color: #241603;
-    background: linear-gradient(180deg, rgba(245, 204, 98, 0.98), rgba(225, 158, 48, 0.98));
-    border-color: var(--smith-border-strong);
+    font-size: var(--ui-min-text-size);
 }
 
 .smith-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(76px, 76px));
-    justify-content: center;
+    grid-template-columns: repeat(auto-fit, 96px);
+    justify-content: start;
     column-gap: 8px;
     row-gap: 8px;
     width: 100%;
@@ -278,6 +217,7 @@
 
 .smith-cell {
     display: grid;
+    align-content: start;
     gap: 6px;
     justify-items: center;
     padding: 0;
@@ -313,9 +253,9 @@
 }
 
 .smith-cell-name {
-    width: 76px;
+    width: 100%;
     color: var(--text);
-    font-size: 0.68rem;
+    font-size: 0.95rem;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
@@ -352,82 +292,18 @@
     font-weight: 800;
 }
 
-.smith-smeltery-control {
-    grid-column: 1 / -1;
-    margin-top: 12px;
-}
-
-.smith-smeltery-control-shell {
+.smith-mobile-calculation-content {
     display: grid;
-    gap: 8px;
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--bg-stat);
+    gap: 14px;
 }
 
-.smith-smeltery-control-row {
-    display: grid;
-    grid-template-columns: minmax(118px, 1fr) minmax(118px, 1fr) minmax(78px, 0.67fr) auto;
-    gap: 8px;
-    align-items: end;
-}
-
-.smith-smeltery-field {
-    min-width: 0;
-}
-
-.smith-smeltery-field .engineering-field-control,
-.smith-smeltery-field .engineering-input {
-    width: 100%;
+.smith-calculation-status {
+    margin-top: 6px;
 }
 
 .smith-smeltery-action-field {
     min-width: 0;
-    margin-left: -4px;
-}
-
-.smith-smeltery-input {
-    width: 100%;
-    min-width: 0;
-}
-
-.smith-smeltery-calc-popover {
-    position: fixed;
-    z-index: 520;
-    width: min(340px, calc(100vw - 24px));
-    padding: 14px;
-    border: 1px solid var(--smith-border);
-    border-radius: 18px;
-    background: var(--smith-panel-bg);
-    box-shadow: 0 18px 42px rgba(8, 7, 16, 0.32);
-}
-
-.smith-smeltery-calc-popover.open {
-    display: block;
-}
-
-.smith-smeltery-calc-popover-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.smith-smeltery-calc-popover-title {
-    color: var(--gold-lt);
-    font-size: 0.96rem;
-    font-weight: 800;
-    line-height: 1.2;
-}
-
-.smith-smeltery-calc-popover-subtitle {
-    margin-top: 4px;
-    color: var(--smith-text-dim);
-    font-size: 0.76rem;
-    line-height: 1.35;
+    justify-self: start;
 }
 
 .smith-smeltery-calc-form {
@@ -435,34 +311,10 @@
     gap: 10px;
 }
 
-.smith-smeltery-calc-field {
-    width: 100%;
-    min-width: 0;
-}
-
 .smith-smeltery-calc-time-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-}
-
-.smith-smeltery-calc-overlay {
-    z-index: 520;
-}
-
-.smith-smeltery-calc-sheet {
-    z-index: 521;
-}
-
-.smith-smeltery-calc-sheet .mobile-drawer-body {
-    padding: 0;
-}
-
-.smith-smeltery-calc-sheet-card {
-    display: grid;
-    gap: 0;
-    width: 100%;
-    padding: 14px 12px 16px;
 }
 
 @media (max-width: 980px) {
@@ -522,12 +374,16 @@
     }
 
     .smith-mobile-browse-panel {
-        padding: 12px 0 20px;
+        padding-bottom: 20px;
     }
 
     .smith-mobile-browse-content {
         display: grid;
         gap: 14px;
+    }
+
+    .smith-mobile-browse-content > .smith-empty-state {
+        margin-inline: 12px;
     }
 
     .smith-mobile-section {
@@ -558,6 +414,7 @@
 
     .smith-mobile-cell {
         display: grid;
+        align-content: start;
         gap: 6px;
         justify-items: center;
         padding: 0;
@@ -599,7 +456,7 @@
     .smith-mobile-cell-name {
         width: 100%;
         color: var(--text);
-        font-size: 0.72rem;
+        font-size: 0.95rem;
         font-weight: 700;
         line-height: 1.2;
         text-align: center;
@@ -650,9 +507,6 @@
         line-height: 1;
     }
 
-    .smith-smeltery-calc-popover {
-        display: none;
-    }
 }
 
 @media (max-width: 640px) {
@@ -665,15 +519,4 @@
         height: 72px;
     }
 
-    .smith-smeltery-control-shell {
-        grid-template-columns: 1fr;
-    }
-
-    .smith-smeltery-control-row {
-        grid-template-columns: minmax(108px, 1fr) minmax(108px, 1fr) minmax(72px, 0.67fr) auto;
-    }
-
-    .smith-smeltery-calc-time-row {
-        grid-template-columns: 1fr 1fr 1fr;
-    }
 }

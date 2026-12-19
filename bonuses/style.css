@@ -381,28 +381,6 @@
     box-sizing: border-box;
 }
 
-.item-browser-toolbar {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    width: 100%;
-}
-
-.item-search {
-    flex: 1;
-    min-width: 220px;
-    background: var(--bg-row);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 14px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.95rem;
-    outline: none;
-}
-
 .item-section-controls {
     display: flex;
     gap: 8px;

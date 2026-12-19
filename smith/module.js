@@ -1,14 +1,13 @@
+import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=06035a317c';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { gameTerm, onLocaleChange, translateLabel } from '../i18n/locale.js?v=89179a156e';
+import { normalizeSearchText } from '../shell/search/searchQuery.js';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=89179a156e';
 import { bindStaticLabels } from '../i18n/staticLocale.js?v=56aeaf19e4';
 import {
-    buildSmithGridEntries,
-    buildSmithMobileBrowseSections,
+    buildSmithBrowseSections,
     buildSmithTabSummaries,
-    resolveSelectedSmithActId,
     resolveSelectedSmithItemId
 } from './app/browserModel.js?v=78835da585';
-import { makeDraggable } from '../bonuses/lib/utils.js?v=5f3b0e9795';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
 import { loadSmithData } from './app/dataLoader.js?v=47181652e9';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=83b7b7f436';
@@ -27,7 +26,21 @@ import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js
 
 const TEMPLATE = `
     <div class="smith-page">
-        <aside class="smith-sidebar-left">
+        <main class="smith-content-center ui-panel-stack">
+            <section class="smith-catalog-controls ui-panel-fixed ui-surface-panel ui-surface-radius-sm ui-surface-pad-md">
+                <input id="smith-search-input" class="ui-input ui-input-surface ui-input-filled ui-input-full"
+                    type="search" aria-label="Search items..." placeholder="Search items..." autocomplete="off" spellcheck="false">
+                <div class="ui-filter-toolbar" id="smith-tab-bar" role="group" aria-label="Categories">
+                    <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="smith-reset-catalog">Reset</button>
+                </div>
+            </section>
+            <section class="smith-results-panel ui-scroll-panel ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
+                <div class="smith-grid" id="smith-grid"></div>
+                <div class="smith-empty-state shell-hidden" id="smith-search-empty" role="status">No items found</div>
+            </section>
+        </main>
+
+        <aside class="smith-sidebar-right ui-panel-stack ui-scroll-panel">
             <div class="smith-detail-panel">
                 <div class="smith-item-card">
                     <div class="smith-cell-frame smith-item-thumb" id="smith-item-thumb"></div>
@@ -35,63 +48,67 @@ const TEMPLATE = `
                         <div class="smith-item-name" id="smith-item-name">Select an item</div>
                         <table class="smith-stats-table" id="smith-stats-table"></table>
                     </div>
-                    <div class="smith-smeltery-control shell-hidden" id="smith-smeltery-control">
-                        <div class="smith-smeltery-control-shell">
-                            <div class="smith-smeltery-control-row">
-                                <label class="engineering-field engineering-field-select smith-smeltery-field" id="smith-smeltery-gemshop-field">
-                                    <span class="engineering-field-label">Gemshop Speed</span>
-                                    <span class="engineering-field-control">
-                                        <select class="engineering-input smith-smeltery-input smith-smeltery-gemshop-input"
-                                                id="smith-smeltery-gemshop-input"
-                                                aria-label="Gemshop Smeltery Speed"></select>
-                                    </span>
-                                </label>
-                                <label class="engineering-field engineering-field-select smith-smeltery-field" id="smith-smeltery-multicraft-field">
-                                    <span class="engineering-field-label">Multicraft</span>
-                                    <span class="engineering-field-control">
-                                        <select class="engineering-input smith-smeltery-input smith-smeltery-multicraft-input"
-                                                id="smith-smeltery-multicraft-input"
-                                                aria-label="Gemshop Smeltery Multicraft"></select>
-                                    </span>
-                                </label>
-                                <label class="engineering-field smith-smeltery-field" id="smith-smeltery-speed-field">
-                                    <span class="engineering-field-label">Speed %</span>
-                                    <span class="engineering-field-control">
-                                        <input class="engineering-input smith-smeltery-input"
-                                               id="smith-smeltery-speed-input"
-                                               type="number"
-                                               step="1"
-                                               inputmode="decimal"
-                                               aria-label="Smeltery Speed Percent">
-                                    </span>
-                                </label>
-                                <div class="engineering-field smith-smeltery-action-field" id="smith-smeltery-calc-field">
-                                    <button type="button"
-                                            class="smith-smeltery-calc-toggle"
-                                            id="smith-smeltery-calc-toggle"
-                                            aria-label="Open smeltery speed calculator">🧮</button>
-                                </div>
+                </div>
+
+                <div class="smith-smeltery-control shell-hidden" id="smith-smeltery-control">
+                    <details class="ui-disclosure ui-disclosure-plain" id="smith-calculation-details">
+                        <summary><span><span aria-hidden="true">&#9783;</span> <span>Configure calculation</span></span></summary>
+                        <div class="ui-calculation-fields-grid ui-calculation-body ui-surface-row ui-surface-pad-sm ui-surface-radius-sm">
+                            <label class="ui-field" id="smith-smeltery-gemshop-field">
+                                <span class="ui-field-label">Gemshop Speed</span>
+                                <select class="ui-input ui-input-surface ui-input-filled ui-input-full"
+                                        id="smith-smeltery-gemshop-input" aria-label="Gemshop Smeltery Speed"></select>
+                            </label>
+                            <label class="ui-field" id="smith-smeltery-multicraft-field">
+                                <span class="ui-field-label">Multicraft</span>
+                                <select class="ui-input ui-input-surface ui-input-filled ui-input-full"
+                                        id="smith-smeltery-multicraft-input" aria-label="Gemshop Smeltery Multicraft"></select>
+                            </label>
+                            <label class="ui-field" id="smith-smeltery-speed-field">
+                                <span class="ui-field-label">Speed %</span>
+                                <input class="ui-input ui-number-input ui-input-full"
+                                       id="smith-smeltery-speed-input" type="number" step="1" inputmode="decimal"
+                                       aria-label="Smeltery Speed Percent">
+                            </label>
+                            <div class="smith-smeltery-action-field" id="smith-smeltery-calc-field">
+                                <button type="button" class="smith-smeltery-calc-toggle"
+                                        id="smith-smeltery-calc-toggle" aria-label="Open smeltery speed calculator">🧮</button>
                             </div>
                         </div>
+                    </details>
+                    <div class="ui-calculation-status-row">
+                        <p class="smith-calculation-status ui-calculation-status" id="smith-calculation-status" role="status"></p>
+                        <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="smith-reset-calculation" hidden>Reset</button>
                     </div>
                 </div>
 
                 <section class="smith-recipe-panel">
-                    <div class="smith-section-label">Recipe</div>
                     <div class="smith-recipe-list" id="smith-recipe-list"></div>
                     <div class="smith-empty-state shell-hidden" id="smith-recipe-empty">Recipe data has not been added yet.</div>
                 </section>
             </div>
         </aside>
-
-        <main class="smith-content-center smith-browser-panel">
-            <div class="smith-tab-bar" id="smith-tab-bar"></div>
-            <div class="smith-grid" id="smith-grid"></div>
-        </main>
     </div>
 
     <div class="smith-mobile-root">
         <div class="smith-mobile-panel-wrap">
+            <section class="smith-mobile-panel smith-mobile-browse-panel ui-scroll-panel active" data-panel="browse">
+                <div class="ui-mobile-browse-search">
+                    <div class="ui-mobile-catalog-toolbar">
+                        <input id="m-smith-search-input" class="item-search ui-input ui-input-surface ui-input-filled"
+                            type="search" aria-label="Search items..." placeholder="Search items..." autocomplete="off" spellcheck="false">
+                        <button type="button" class="ui-button-surface ui-button-compact ui-mobile-catalog-filter" id="m-smith-filter-trigger" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false">
+                            <span aria-hidden="true">☷</span><span id="m-smith-filter-count" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <p class="ui-mobile-catalog-summary">
+                        <span id="m-smith-browse-count"></span>
+                        <button type="button" class="ui-button-text ui-action-sheet-reset" id="m-smith-reset-catalog">Reset</button>
+                    </p>
+                </div>
+                <div class="smith-mobile-browse-content ui-mobile-browse-content" id="m-smith-browse-content"></div>
+            </section>
+
             <section class="smith-mobile-panel smith-mobile-item-panel" data-panel="item">
                 <div class="smith-mobile-detail-panel">
                     <div class="smith-item-card">
@@ -100,89 +117,72 @@ const TEMPLATE = `
                             <div class="smith-item-name" id="m-smith-item-name">Select an item</div>
                             <table class="smith-stats-table" id="m-smith-stats-table"></table>
                         </div>
-                        <div class="smith-smeltery-control shell-hidden" id="m-smith-smeltery-control">
-                            <div class="smith-smeltery-control-shell">
-                                <div class="smith-smeltery-control-row">
-                                    <label class="engineering-field engineering-field-select smith-smeltery-field" id="m-smith-smeltery-gemshop-field">
-                                        <span class="engineering-field-label">Gemshop Speed</span>
-                                        <span class="engineering-field-control">
-                                            <select class="engineering-input smith-smeltery-input smith-smeltery-gemshop-input"
-                                                    id="m-smith-smeltery-gemshop-input"
-                                                    aria-label="Gemshop Smeltery Speed"></select>
-                                        </span>
+                    </div>
+
+                    <div class="smith-smeltery-control shell-hidden" id="m-smith-smeltery-control">
+                        <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="m-smith-calculation-trigger" aria-haspopup="dialog" aria-expanded="false">
+                            <span aria-hidden="true">&#9783;</span> <span>Configure calculation</span>
+                        </button>
+                        <p class="smith-calculation-status ui-calculation-status" id="m-smith-calculation-status" role="status"></p>
+                        <div id="m-smith-calculation-storage" hidden>
+                            <div class="smith-mobile-calculation-content" id="m-smith-calculation-content">
+                                <div class="ui-calculation-fields-grid">
+                                    <label class="ui-field" id="m-smith-smeltery-gemshop-field">
+                                        <span class="ui-field-label">Gemshop Speed</span>
+                                        <select class="ui-input ui-input-surface ui-input-filled ui-input-full"
+                                                id="m-smith-smeltery-gemshop-input" aria-label="Gemshop Smeltery Speed"></select>
                                     </label>
-                                    <label class="engineering-field engineering-field-select smith-smeltery-field" id="m-smith-smeltery-multicraft-field">
-                                        <span class="engineering-field-label">Multicraft</span>
-                                        <span class="engineering-field-control">
-                                            <select class="engineering-input smith-smeltery-input smith-smeltery-multicraft-input"
-                                                    id="m-smith-smeltery-multicraft-input"
-                                                    aria-label="Gemshop Smeltery Multicraft"></select>
-                                        </span>
+                                    <label class="ui-field" id="m-smith-smeltery-multicraft-field">
+                                        <span class="ui-field-label">Multicraft</span>
+                                        <select class="ui-input ui-input-surface ui-input-filled ui-input-full"
+                                                id="m-smith-smeltery-multicraft-input" aria-label="Gemshop Smeltery Multicraft"></select>
                                     </label>
-                                    <label class="engineering-field smith-smeltery-field" id="m-smith-smeltery-speed-field">
-                                        <span class="engineering-field-label">Speed %</span>
-                                        <span class="engineering-field-control">
-                                            <input class="engineering-input smith-smeltery-input"
-                                                   id="m-smith-smeltery-speed-input"
-                                                   type="number"
-                                                   step="1"
-                                                   inputmode="decimal"
-                                                   aria-label="Smeltery Speed Percent">
-                                        </span>
+                                    <label class="ui-field" id="m-smith-smeltery-speed-field">
+                                        <span class="ui-field-label">Speed %</span>
+                                        <input class="ui-input ui-number-input ui-input-full"
+                                               id="m-smith-smeltery-speed-input" type="number" step="1" inputmode="decimal"
+                                               aria-label="Smeltery Speed Percent">
                                     </label>
-                                    <div class="engineering-field smith-smeltery-action-field" id="m-smith-smeltery-calc-field">
-                                        <button type="button"
-                                                class="smith-smeltery-calc-toggle"
-                                                id="m-smith-smeltery-calc-toggle"
-                                                aria-label="Open smeltery speed calculator">🧮</button>
+                                    <div class="smith-smeltery-action-field" id="m-smith-smeltery-calc-field">
+                                        <button type="button" class="smith-smeltery-calc-toggle"
+                                                id="m-smith-smeltery-calc-toggle" aria-label="Open smeltery speed calculator">🧮</button>
                                     </div>
+                                </div>
+                                <div class="ui-action-sheet-footer">
+                                    <button type="button" class="ui-button-surface ui-button-action" id="m-smith-calculation-show">Show recipe</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <section class="smith-recipe-panel">
-                        <div class="smith-section-label">Recipe</div>
                         <div class="smith-recipe-list" id="m-smith-recipe-list"></div>
                         <div class="smith-empty-state shell-hidden" id="m-smith-recipe-empty">Recipe data has not been added yet.</div>
                     </section>
                 </div>
             </section>
-
-            <section class="smith-mobile-panel smith-mobile-browse-panel active" data-panel="browse">
-                <div class="smith-mobile-browse-content" id="m-smith-browse-content"></div>
-            </section>
         </div>
 
         <nav class="smith-mobile-tab-bar">
-            <button class="smith-mobile-tab" data-tab="item">
-                <span class="smith-mobile-tab-icon">&#9881;</span>
-                Item
-            </button>
             <button class="smith-mobile-tab active" data-tab="browse">
                 <span class="smith-mobile-tab-icon">&#128203;</span>
                 Browse
             </button>
+            <button class="smith-mobile-tab" data-tab="item">
+                <span class="smith-mobile-tab-icon">&#9881;</span>
+                Item
+            </button>
         </nav>
     </div>
 
-    <div class="smith-smeltery-calc-popover shell-hidden" id="smith-smeltery-calc-popover">
-        <div class="smith-smeltery-calc-popover-header">
-            <div>
-                <div class="smith-smeltery-calc-popover-title">Smeltery Speed Calculator</div>
-                <div class="smith-smeltery-calc-popover-subtitle">Uses the selected gemshop tier as the base and writes the remaining % speed</div>
-            </div>
-            <button type="button"
-                    class="smith-smeltery-calc-close"
-                    id="smith-smeltery-calc-close"
-                    aria-label="Close smeltery speed calculator">&times;</button>
-        </div>
-        <div class="smith-smeltery-calc-form">
-            <select class="engineering-input smith-smeltery-calc-field"
+    <div class="shell-hidden" id="smith-smeltery-calc-storage">
+        <div class="smith-smeltery-calc-form" id="smith-smeltery-calc-content">
+            <p class="ui-popover-description">Uses the selected gemshop tier as the base and writes the remaining % speed</p>
+            <select class="ui-input ui-input-surface ui-input-filled ui-input-full"
                     id="smith-smeltery-calc-item-input"
                     aria-label="Smeltery item"></select>
             <div class="smith-smeltery-calc-time-row">
-                <input class="engineering-input smith-smeltery-calc-field"
+                <input class="ui-input ui-number-input ui-input-full"
                        id="smith-smeltery-calc-hours-input"
                        type="number"
                        min="0"
@@ -190,7 +190,7 @@ const TEMPLATE = `
                        inputmode="numeric"
                        placeholder="hh"
                        aria-label="Hours">
-                <input class="engineering-input smith-smeltery-calc-field"
+                <input class="ui-input ui-number-input ui-input-full"
                        id="smith-smeltery-calc-minutes-input"
                        type="number"
                        min="0"
@@ -199,7 +199,7 @@ const TEMPLATE = `
                        inputmode="numeric"
                        placeholder="mm"
                        aria-label="Minutes">
-                <input class="engineering-input smith-smeltery-calc-field"
+                <input class="ui-input ui-number-input ui-input-full"
                        id="smith-smeltery-calc-seconds-input"
                        type="number"
                        min="0"
@@ -209,65 +209,10 @@ const TEMPLATE = `
                        placeholder="ss"
                        aria-label="Seconds">
             </div>
-            <button type="button"
-                    class="smith-smeltery-calc-apply"
-                    id="smith-smeltery-calc-apply">Calculate</button>
-        </div>
-    </div>
-
-    <div class="mobile-drawer-overlay smith-smeltery-calc-overlay" id="smith-smeltery-calc-overlay"></div>
-    <div class="mobile-drawer smith-smeltery-calc-sheet" id="smith-smeltery-calc-sheet">
-        <div class="mobile-drawer-header">
-            <div class="mobile-drawer-handle"></div>
-            <button type="button"
-                    class="mobile-drawer-close"
-                    id="m-smith-smeltery-calc-close"
-                    aria-label="Close smeltery speed calculator">&times;</button>
-        </div>
-        <div class="mobile-drawer-body">
-            <div class="smith-smeltery-calc-sheet-card">
-                <div class="smith-smeltery-calc-popover-header">
-                    <div>
-                        <div class="smith-smeltery-calc-popover-title">Smeltery Speed Calculator</div>
-                        <div class="smith-smeltery-calc-popover-subtitle">Uses the selected gemshop tier as the base and writes the remaining % speed</div>
-                    </div>
-                </div>
-                <div class="smith-smeltery-calc-form">
-                    <select class="engineering-input smith-smeltery-calc-field"
-                            id="m-smith-smeltery-calc-item-input"
-                            aria-label="Smeltery item"></select>
-                    <div class="smith-smeltery-calc-time-row">
-                        <input class="engineering-input smith-smeltery-calc-field"
-                               id="m-smith-smeltery-calc-hours-input"
-                               type="number"
-                               min="0"
-                               step="1"
-                               inputmode="numeric"
-                               placeholder="hh"
-                               aria-label="Hours">
-                        <input class="engineering-input smith-smeltery-calc-field"
-                               id="m-smith-smeltery-calc-minutes-input"
-                               type="number"
-                               min="0"
-                               max="59"
-                               step="1"
-                               inputmode="numeric"
-                               placeholder="mm"
-                               aria-label="Minutes">
-                        <input class="engineering-input smith-smeltery-calc-field"
-                               id="m-smith-smeltery-calc-seconds-input"
-                               type="number"
-                               min="0"
-                               max="59"
-                               step="1"
-                               inputmode="numeric"
-                               placeholder="ss"
-                               aria-label="Seconds">
-                    </div>
-                    <button type="button"
-                            class="smith-smeltery-calc-apply"
-                            id="m-smith-smeltery-calc-apply">Calculate</button>
-                </div>
+            <div class="ui-action-sheet-footer">
+                <button type="button"
+                        class="ui-button-surface ui-button-action"
+                        id="smith-smeltery-calc-apply">Calculate</button>
             </div>
         </div>
     </div>
@@ -277,22 +222,23 @@ let DATA = null;
 let initPromise = null;
 let hostApi = null;
 let hostContainer = null;
-let selectedActId = '';
+let activeActIds = new Set();
 let selectedItemId = '';
+let searchQuery = '';
+let mobileFilterSheet = null;
 let smelterySpeed = '';
 let smelteryGemshopLevel = '0';
 let smelteryMulticraftLevel = '0';
-let smelteryCalculatorOpen = false;
+let smelteryCalculatorOverlay = null;
+let mobileSmelterySettings = null;
 let smelteryCalculatorItemId = '';
 let smelteryCalculatorHours = '';
 let smelteryCalculatorMinutes = '';
 let smelteryCalculatorSeconds = '';
-let smelteryCalculatorAnchorId = '';
 let currentTab = 'browse';
 let expandedRecipePaths = new Set();
-let smelteryCalculatorDragReady = false;
 let mobileBrowseScrollTop = 0;
-const MOBILE_TAB_ORDER = ['item', 'browse'];
+const MOBILE_TAB_ORDER = ['browse', 'item'];
 
 function routeStateFromHost() {
     return normalizeSmithRouteState(hostApi.initialRouteState);
@@ -336,7 +282,7 @@ function resolveSmelteryCalculatorItemId(itemId = '') {
 
 function updateHostRouteState() {
     const nextState = {
-        act: selectedActId,
+        act: [...activeActIds].join(','),
         item: selectedItemId,
         tab: isMobile() ? currentTab : '',
         speed: isSelectedSmelteryItem() ? smelterySpeed : '',
@@ -472,25 +418,49 @@ function toggleRecipePath(path) {
     expandedRecipePaths.add(path);
 }
 
-function renderTabs() {
-    const tabBar = document.getElementById('smith-tab-bar');
-    if (!tabBar || !DATA) return;
-    clearNode(tabBar);
-
-    const tabs = buildSmithTabSummaries(DATA, selectedActId);
+function renderCategoryChips(tabBar, tabs, reset = null) {
+    tabBar.querySelectorAll('[data-category]').forEach(button => button.remove());
     tabs.forEach(tab => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = `smith-tab${tab.isActive ? ' active' : ''}`;
-        button.textContent = translateLabel(tab.label);
+        button.className = 'smith-tab ui-button-surface ui-button-compact';
+        button.dataset.category = tab.id;
+        const count = document.createElement('span');
+        count.className = 'ui-control-count';
+        count.textContent = String(tab.count);
+        button.append(translateLabel(tab.label), ' ', count);
+        button.setAttribute('aria-pressed', String(tab.isActive));
         button.addEventListener('click', () => {
-            selectedActId = resolveSelectedSmithActId(DATA, tab.id);
-            selectedItemId = resolveSelectedSmithItemId(DATA, selectedItemId, selectedActId);
-            renderAll();
+            if (activeActIds.has(tab.id)) activeActIds.delete(tab.id);
+            else activeActIds.add(tab.id);
+            renderTabs();
+            renderGrid();
+            renderMobileBrowse();
             updateHostRouteState();
         });
-        tabBar.appendChild(button);
+        tabBar.insertBefore(button, reset);
     });
+}
+
+function renderTabs() {
+    const tabBar = document.getElementById('smith-tab-bar');
+    if (!tabBar || !DATA) return;
+    const tabs = buildSmithTabSummaries(DATA, activeActIds, searchQuery);
+    renderCategoryChips(tabBar, tabs, document.getElementById('smith-reset-catalog'));
+    const trigger = document.getElementById('m-smith-filter-trigger');
+    const count = document.getElementById('m-smith-filter-count');
+    trigger.setAttribute('aria-pressed', String(activeActIds.size > 0));
+    count.textContent = activeActIds.size ? String(activeActIds.size) : '';
+    const title = t('catalog.mobileFilters');
+    trigger.setAttribute('aria-label', activeActIds.size ? title + ' (' + activeActIds.size + ')' : title);
+    if (mobileFilterSheet) {
+        renderCategoryChips(mobileFilterSheet.chips, tabs);
+        mobileFilterSheet.overlay.header.querySelector('.shell-popover-title').textContent = title;
+        mobileFilterSheet.overlay.panel.setAttribute('aria-label', title);
+        mobileFilterSheet.overlay.closeButton.setAttribute('aria-label', t('catalog.close'));
+        mobileFilterSheet.reset.textContent = t('catalog.reset');
+        mobileFilterSheet.chips.setAttribute('aria-label', translateLabel('Categories'));
+    }
 }
 
 function createGridCell(entry) {
@@ -502,6 +472,7 @@ function createGridCell(entry) {
         selectedItemId = entry.item.id;
         renderDetail();
         renderGrid();
+        renderMobileBrowse();
         updateHostRouteState();
     });
 
@@ -524,13 +495,12 @@ function createGridCell(entry) {
     return button;
 }
 
-function createMobileBrowseCell(entry, actId) {
+function createMobileBrowseCell(entry) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `smith-mobile-cell${entry.isSelected ? ' is-selected' : ''}`;
     button.addEventListener('click', () => {
         captureMobileBrowseScroll();
-        selectedActId = actId;
         resetRecipeExpansion();
         selectedItemId = entry.item.id;
         renderAll();
@@ -561,12 +531,13 @@ function renderGrid() {
     if (!grid || !DATA) return;
     clearNode(grid);
 
-    const tab = DATA.tabs.find(entry => entry.id === selectedActId) ?? null;
-    if (!tab) return;
+    const entries = buildSmithBrowseSections(DATA, selectedItemId, searchQuery, activeActIds)
+        .flatMap(section => section.entries);
 
-    buildSmithGridEntries(tab, DATA.itemsById, selectedItemId).forEach(entry => {
+    entries.forEach(entry => {
         grid.appendChild(createGridCell(entry));
     });
+    document.getElementById('smith-search-empty').classList.toggle('shell-hidden', entries.length > 0 || !(searchQuery || activeActIds.size));
 }
 
 function renderStatsTable(tableId, stats) {
@@ -579,7 +550,7 @@ function renderStatsTable(tableId, stats) {
         const labelCell = document.createElement('td');
         const valueCell = document.createElement('td');
         labelCell.textContent = translateLabel(stat.label);
-        valueCell.textContent = stat.value;
+        valueCell.textContent = translateLabel(stat.value);
         row.append(labelCell, valueCell);
         table.appendChild(row);
     });
@@ -674,8 +645,8 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranche
             badgeLabel.textContent = 'sub';
 
             const chevron = document.createElement('span');
-            chevron.className = `smith-subrecipe-badge-chevron${entry.isExpanded ? '' : ' collapsed'}`;
-            chevron.innerHTML = '&#x25BC;';
+            chevron.className = `smith-subrecipe-badge-chevron ui-disclosure-triangle${entry.isExpanded ? '' : ' collapsed'}`;
+            chevron.setAttribute('aria-hidden', 'true');
 
             badge.append(badgeCount, badgeLabel, chevron);
             bindStaticLabels(badge)();
@@ -798,81 +769,53 @@ function setSmelteryCalculatorInputValue(inputId, value) {
     input.value = value;
 }
 
-function renderSmelteryCalculatorForm(prefix = '') {
-    renderSmelteryCalculatorSelect(`${prefix}smith-smeltery-calc-item-input`);
-    setSmelteryCalculatorInputValue(`${prefix}smith-smeltery-calc-hours-input`, smelteryCalculatorHours);
-    setSmelteryCalculatorInputValue(`${prefix}smith-smeltery-calc-minutes-input`, smelteryCalculatorMinutes);
-    setSmelteryCalculatorInputValue(`${prefix}smith-smeltery-calc-seconds-input`, smelteryCalculatorSeconds);
-}
-
-function positionSmelteryCalculatorPopover() {
-    const popover = document.getElementById('smith-smeltery-calc-popover');
-    const button = smelteryCalculatorAnchorId ? document.getElementById(smelteryCalculatorAnchorId) : null;
-    if (!popover || !button || isMobile()) return;
-
-    if (popover.dataset.dragged === 'true') return;
-
-    const margin = 12;
-    const gap = 10;
-    const buttonRect = button.getBoundingClientRect();
-    const popoverRect = popover.getBoundingClientRect();
-    const width = popoverRect.width || 320;
-    const height = popoverRect.height || 220;
-    const maxLeft = Math.max(margin, window.innerWidth - width - margin);
-    const preferredLeft = buttonRect.right - width;
-    const left = Math.max(margin, Math.min(maxLeft, preferredLeft));
-    const fitsBelow = buttonRect.bottom + gap + height <= window.innerHeight - margin;
-    const top = fitsBelow
-        ? buttonRect.bottom + gap
-        : Math.max(margin, buttonRect.top - height - gap);
-
-    popover.style.left = `${left}px`;
-    popover.style.top = `${top}px`;
-}
-
 function closeSmelteryCalculator() {
-    smelteryCalculatorOpen = false;
-    smelteryCalculatorAnchorId = '';
-    renderSmelteryCalculator();
+    if (mobileSmelterySettings?.calculatorPage.active) {
+        mobileSmelterySettings.calculatorPage.back();
+        return;
+    }
+    smelteryCalculatorOverlay?.close({ restoreFocus: true });
 }
 
 function openSmelteryCalculator(anchorId) {
-    smelteryCalculatorItemId = resolveSmelteryCalculatorItemId(smelteryCalculatorItemId);
-    smelteryCalculatorOpen = true;
-    smelteryCalculatorAnchorId = anchorId ?? '';
-    const popover = document.getElementById('smith-smeltery-calc-popover');
-    if (popover) popover.dataset.dragged = 'false';
+    const trigger = document.getElementById(anchorId);
+    if (!trigger) return;
+    if (mobileSmelterySettings?.body.contains(trigger)) {
+        mobileSmelterySettings.calculatorPage.show(trigger);
+        renderSmelteryCalculator();
+        return;
+    }
+    if (smelteryCalculatorOverlay?.trigger === trigger) {
+        closeSmelteryCalculator();
+        return;
+    }
+    const storage = document.getElementById('smith-smeltery-calc-storage');
+    const content = document.getElementById('smith-smeltery-calc-content');
+    const overlay = openOverlay(trigger, {
+        title: translateLabel('Smeltery Speed Calculator'),
+        closeLabel: translateLabel('Close smeltery speed calculator'),
+        mobileViewport: isMobile() ? 'all' : '(max-width: 980px)',
+        onClose: () => {
+            storage.append(content);
+            smelteryCalculatorOverlay = null;
+        }
+    });
+    smelteryCalculatorOverlay = overlay;
+    overlay.body.append(content);
     renderSmelteryCalculator();
+    overlay.position();
 }
 
 function renderSmelteryCalculator() {
-    const popover = document.getElementById('smith-smeltery-calc-popover');
-    const overlay = document.getElementById('smith-smeltery-calc-overlay');
-    const sheet = document.getElementById('smith-smeltery-calc-sheet');
-    const mobileMode = isMobile();
-    const showDesktopPopover = smelteryCalculatorOpen && !mobileMode;
-    const showMobileSheet = smelteryCalculatorOpen && mobileMode;
-
-    renderSmelteryCalculatorForm('');
-    renderSmelteryCalculatorForm('m-');
-
-    if (popover) {
-        popover.classList.toggle('shell-hidden', !showDesktopPopover);
-        popover.classList.toggle('open', showDesktopPopover);
-        if (!smelteryCalculatorDragReady) {
-            makeDraggable(popover, popover.querySelector('.smith-smeltery-calc-popover-header'), null);
-            popover.querySelector('.smith-smeltery-calc-popover-header')?.addEventListener('mousedown', event => {
-                if (event.button !== 0) return;
-                popover.dataset.dragged = 'true';
-            });
-            popover.dataset.dragged = 'false';
-            smelteryCalculatorDragReady = true;
-        }
-    }
-    if (overlay) overlay.classList.toggle('open', showMobileSheet);
-    if (sheet) sheet.classList.toggle('open', showMobileSheet);
-    if (showDesktopPopover) {
-        requestAnimationFrame(() => positionSmelteryCalculatorPopover());
+    renderSmelteryCalculatorSelect('smith-smeltery-calc-item-input');
+    setSmelteryCalculatorInputValue('smith-smeltery-calc-hours-input', smelteryCalculatorHours);
+    setSmelteryCalculatorInputValue('smith-smeltery-calc-minutes-input', smelteryCalculatorMinutes);
+    setSmelteryCalculatorInputValue('smith-smeltery-calc-seconds-input', smelteryCalculatorSeconds);
+    if (smelteryCalculatorOverlay) {
+        const title = translateLabel('Smeltery Speed Calculator');
+        smelteryCalculatorOverlay.header.querySelector('.shell-popover-title').textContent = title;
+        smelteryCalculatorOverlay.panel.setAttribute('aria-label', title);
+        smelteryCalculatorOverlay.closeButton.setAttribute('aria-label', translateLabel('Close smeltery speed calculator'));
     }
 }
 
@@ -961,6 +904,7 @@ function renderDetail() {
     });
     renderSmelteryGemshopSelect('m-smith-smeltery-gemshop-input');
     renderSmelteryMulticraftSelect('m-smith-smeltery-multicraft-input');
+    updateSmelteryCalculationStatus();
     renderSmelteryCalculator();
 }
 
@@ -970,7 +914,13 @@ function renderMobileBrowse() {
     captureMobileBrowseScroll();
     clearNode(root);
 
-    buildSmithMobileBrowseSections(DATA, selectedItemId).forEach(section => {
+    const sections = buildSmithBrowseSections(DATA, selectedItemId, searchQuery, activeActIds);
+    const count = sections.reduce((total, section) => total + section.entries.length, 0);
+    document.getElementById('m-smith-browse-count').textContent = t('catalog.count', { count });
+    if (mobileFilterSheet) {
+        mobileFilterSheet.show.textContent = t('catalog.applyMobileFilters', { count });
+    }
+    sections.forEach(section => {
         const block = document.createElement('section');
         block.className = 'smith-mobile-section';
 
@@ -982,13 +932,20 @@ function renderMobileBrowse() {
         grid.className = 'smith-mobile-grid';
 
         section.entries.forEach(entry => {
-            grid.appendChild(createMobileBrowseCell(entry, section.actId));
+            grid.appendChild(createMobileBrowseCell(entry));
         });
 
         block.append(label, grid);
         root.appendChild(block);
     });
 
+    if (!sections.length && (searchQuery || activeActIds.size)) {
+        const empty = document.createElement('div');
+        empty.className = 'smith-empty-state';
+        empty.setAttribute('role', 'status');
+        empty.textContent = translateLabel('No items found');
+        root.appendChild(empty);
+    }
     restoreMobileBrowseScroll();
 }
 
@@ -1076,11 +1033,78 @@ function applyLayoutMode() {
 }
 
 function onResize() {
+    const wasMobile = hostContainer.classList.contains('smith-layout-mobile');
     applyLayoutMode();
-    if (smelteryCalculatorOpen) {
-        renderSmelteryCalculator();
+    const mobile = isMobile();
+    if (!mobile) {
+        mobileSmelterySettings?.close();
+        mobileFilterSheet?.overlay.close();
     }
+    if (wasMobile !== mobile) smelteryCalculatorOverlay?.close();
     syncMobilePanelPosition(currentTab, 'auto');
+}
+
+function updateSearch(value) {
+    searchQuery = normalizeSearchText(value);
+    for (const id of ['smith-search-input', 'm-smith-search-input']) {
+        const input = document.getElementById(id);
+        if (input.value !== value) input.value = value;
+    }
+    renderTabs();
+    renderGrid();
+    renderMobileBrowse();
+}
+
+function resetCatalogFilters() {
+    activeActIds.clear();
+    updateSearch('');
+    updateHostRouteState();
+}
+
+function openMobileFilters(event) {
+    const overlay = openOverlay(event.currentTarget, {
+        title: t('catalog.mobileFilters'),
+        closeLabel: t('catalog.close'),
+        panelClass: 'ui-action-sheet',
+        bodyClass: 'ui-action-sheet-body',
+        mobileViewport: 'all',
+        onClose: () => { mobileFilterSheet = null; }
+    });
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'ui-button-text ui-action-sheet-reset';
+    reset.addEventListener('click', resetCatalogFilters);
+    overlay.closeButton.before(reset);
+    const chips = document.createElement('div');
+    chips.className = 'ui-action-sheet-chips';
+    chips.setAttribute('role', 'group');
+    const footer = document.createElement('div');
+    footer.className = 'ui-action-sheet-footer';
+    const show = document.createElement('button');
+    show.type = 'button';
+    show.className = 'ui-button-surface ui-button-action';
+    show.addEventListener('click', () => overlay.close({ restoreFocus: true }));
+    footer.append(show);
+    overlay.body.append(chips, footer);
+    mobileFilterSheet = { overlay, reset, chips, show };
+    renderTabs();
+    renderMobileBrowse();
+}
+
+function initSearchInputs() {
+    const inputs = ['smith-search-input', 'm-smith-search-input'].map(id => document.getElementById(id));
+    inputs.forEach(input => {
+        if (input.dataset.smithBound === 'true') return;
+        input.addEventListener('input', () => updateSearch(input.value));
+        input.dataset.smithBound = 'true';
+    });
+    const reset = document.getElementById('smith-reset-catalog');
+    if (reset.dataset.smithBound !== 'true') {
+        reset.addEventListener('click', resetCatalogFilters);
+        document.getElementById('m-smith-reset-catalog').addEventListener('click', resetCatalogFilters);
+        document.getElementById('m-smith-filter-trigger').addEventListener('click', openMobileFilters);
+        reset.dataset.smithBound = 'true';
+    }
 }
 
 function renderAll() {
@@ -1099,8 +1123,8 @@ function applyRouteState(state) {
     smelteryGemshopLevel = normalizeSmelteryGemshopLevel(routeState.gemshop, DATA?.smelteryGemshop?.maxLevel);
     smelteryMulticraftLevel = normalizeSmelteryGemshopLevel(routeState.multicraft, DATA?.smelteryMulticraft?.maxLevel);
     const previousSelectedItemId = selectedItemId;
-    selectedActId = resolveSelectedSmithActId(DATA, routeState.act || DATA.default_act_id);
-    selectedItemId = resolveSelectedSmithItemId(DATA, routeState.item, selectedActId);
+    activeActIds = new Set(routeState.act.split(',').filter(Boolean));
+    selectedItemId = resolveSelectedSmithItemId(DATA, routeState.item, activeActIds);
     if (selectedItemId !== previousSelectedItemId) {
         resetRecipeExpansion();
     }
@@ -1116,7 +1140,7 @@ function applyRouteState(state) {
 
 function showSmithLoadError() {
     if (!hostContainer) return;
-    hostContainer.innerHTML = '<p style="color:#f88;padding:2rem;font-size:16px"></p>';
+    hostContainer.innerHTML = '<p style="color:#f88;padding:2rem;font-size:1rem"></p>';
     hostContainer.firstElementChild.textContent = translateLabel('Could not load smith data');
 }
 
@@ -1173,6 +1197,87 @@ function updateSmelteryCalculatorPart(part, rawValue) {
     renderSmelteryCalculator();
 }
 
+function updateSmelteryCalculationStatus() {
+    const personalizedSpeed = isSelectedSmelteryItem() && (Number(smelterySpeed) || Number(smelteryGemshopLevel));
+    const personalized = Boolean(personalizedSpeed || Number(smelteryMulticraftLevel));
+    const label = translateLabel(personalized ? 'Personalized calculation' : 'Base calculation');
+    for (const id of ['smith-calculation-status', 'm-smith-calculation-status']) {
+        document.getElementById(id).textContent = label;
+    }
+    document.getElementById('smith-reset-calculation').hidden = !personalized;
+    if (!isSelectedSmelteryDependentItem()) {
+        document.getElementById('smith-calculation-details').open = false;
+        mobileSmelterySettings?.close();
+    }
+    if (mobileSmelterySettings) {
+        mobileSmelterySettings.calculatorPage.refresh();
+        mobileSmelterySettings.closeButton.setAttribute('aria-label', translateLabel('Close'));
+        mobileSmelterySettings.header.querySelector('.ui-action-sheet-reset').textContent = translateLabel('Reset');
+    }
+}
+
+function resetSmelterySettings() {
+    if (isSelectedSmelteryItem()) {
+        smelterySpeed = normalizeSmelterySpeed('');
+        smelteryGemshopLevel = normalizeSmelteryGemshopLevel(0, DATA?.smelteryGemshop?.maxLevel);
+    }
+    smelteryMulticraftLevel = normalizeSmelteryGemshopLevel(0, DATA?.smelteryMulticraft?.maxLevel);
+    renderDetail();
+    updateHostRouteState();
+}
+
+function openMobileSmelterySettings() {
+    if (!isSelectedSmelteryDependentItem() || mobileSmelterySettings) return;
+    const trigger = document.getElementById('m-smith-calculation-trigger');
+    const storage = document.getElementById('m-smith-calculation-storage');
+    const content = document.getElementById('m-smith-calculation-content');
+    const overlay = openOverlay(trigger, {
+        title: translateLabel('Configure calculation'),
+        closeLabel: translateLabel('Close'),
+        panelClass: 'ui-action-sheet',
+        bodyClass: 'ui-action-sheet-body',
+        mobileViewport: 'all',
+        onClose: () => {
+            overlay.calculatorPage.back({ restoreFocus: false });
+            storage.appendChild(content);
+            mobileSmelterySettings = null;
+        }
+    });
+    mobileSmelterySettings = overlay;
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'ui-button-text ui-action-sheet-reset';
+    reset.textContent = translateLabel('Reset');
+    reset.addEventListener('click', resetSmelterySettings);
+    overlay.closeButton.before(reset);
+    overlay.body.append(content);
+    overlay.calculatorPage = createActionSheetSubpage(overlay, {
+        settings: content,
+        content: document.getElementById('smith-smeltery-calc-content'),
+        reset,
+        settingsTitle: () => translateLabel('Configure calculation'),
+        title: () => translateLabel('Smeltery Speed Calculator'),
+        backLabel: () => t('catalog.back')
+    });
+}
+
+function initSmelterySettings() {
+    const details = document.getElementById('smith-calculation-details');
+    if (details.dataset.smithBound === 'true') return;
+    details.addEventListener('toggle', () => {
+        if (!details.open && smelteryCalculatorOverlay && !isMobile()) closeSmelteryCalculator();
+    });
+    document.getElementById('smith-reset-calculation').addEventListener('click', () => {
+        details.querySelector('summary').focus();
+        resetSmelterySettings();
+    });
+    document.getElementById('m-smith-calculation-trigger').addEventListener('click', openMobileSmelterySettings);
+    document.getElementById('m-smith-calculation-show').addEventListener('click', () => {
+        mobileSmelterySettings?.close({ restoreFocus: true });
+    });
+    details.dataset.smithBound = 'true';
+}
+
 function initSmelteryInputs() {
     [
         document.getElementById('smith-smeltery-speed-input'),
@@ -1220,34 +1325,18 @@ function initSmelteryInputs() {
         button.dataset.smithBound = 'true';
     });
 
-    [
-        document.getElementById('smith-smeltery-calc-close'),
-        document.getElementById('m-smith-smeltery-calc-close'),
-        document.getElementById('smith-smeltery-calc-overlay')
-    ].forEach(button => {
-        if (!button || button.dataset.smithBound === 'true') return;
-        button.addEventListener('click', closeSmelteryCalculator);
-        button.dataset.smithBound = 'true';
-    });
-
-    [
-        document.getElementById('smith-smeltery-calc-item-input'),
-        document.getElementById('m-smith-smeltery-calc-item-input')
-    ].forEach(select => {
-        if (!select || select.dataset.smithBound === 'true') return;
+    const calculatorSelect = document.getElementById('smith-smeltery-calc-item-input');
+    if (calculatorSelect && calculatorSelect.dataset.smithBound !== 'true') {
         const handleChange = event => updateSmelteryCalculatorItem(event.target.value);
-        select.addEventListener('input', handleChange);
-        select.addEventListener('change', handleChange);
-        select.dataset.smithBound = 'true';
-    });
+        calculatorSelect.addEventListener('input', handleChange);
+        calculatorSelect.addEventListener('change', handleChange);
+        calculatorSelect.dataset.smithBound = 'true';
+    }
 
     [
         ['smith-smeltery-calc-hours-input', 'hours'],
         ['smith-smeltery-calc-minutes-input', 'minutes'],
-        ['smith-smeltery-calc-seconds-input', 'seconds'],
-        ['m-smith-smeltery-calc-hours-input', 'hours'],
-        ['m-smith-smeltery-calc-minutes-input', 'minutes'],
-        ['m-smith-smeltery-calc-seconds-input', 'seconds']
+        ['smith-smeltery-calc-seconds-input', 'seconds']
     ].forEach(([inputId, part]) => {
         const input = document.getElementById(inputId);
         if (!input || input.dataset.smithBound === 'true') return;
@@ -1257,29 +1346,10 @@ function initSmelteryInputs() {
         input.dataset.smithBound = 'true';
     });
 
-    [
-        document.getElementById('smith-smeltery-calc-apply'),
-        document.getElementById('m-smith-smeltery-calc-apply')
-    ].forEach(button => {
-        if (!button || button.dataset.smithBound === 'true') return;
-        button.addEventListener('click', applySmelteryCalculator);
-        button.dataset.smithBound = 'true';
-    });
-
-    if (document.body.dataset.smithCalcDismissBound !== 'true') {
-        document.addEventListener('click', event => {
-            if (!smelteryCalculatorOpen || isMobile()) return;
-            const popover = document.getElementById('smith-smeltery-calc-popover');
-            const toggle = smelteryCalculatorAnchorId ? document.getElementById(smelteryCalculatorAnchorId) : null;
-            if (popover?.contains(event.target) || toggle?.contains(event.target)) return;
-            closeSmelteryCalculator();
-        });
-        window.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && smelteryCalculatorOpen) {
-                closeSmelteryCalculator();
-            }
-        });
-        document.body.dataset.smithCalcDismissBound = 'true';
+    const calculateButton = document.getElementById('smith-smeltery-calc-apply');
+    if (calculateButton && calculateButton.dataset.smithBound !== 'true') {
+        calculateButton.addEventListener('click', applySmelteryCalculator);
+        calculateButton.dataset.smithBound = 'true';
     }
 }
 
@@ -1291,6 +1361,8 @@ export async function mountSmithApp({ container, initialRouteState, onRouteChang
 
     if (!container.querySelector('.smith-page')) {
         container.innerHTML = TEMPLATE;
+        searchQuery = '';
+        activeActIds.clear();
     }
 
     const refreshLabels = bindStaticLabels(container);
@@ -1299,6 +1371,8 @@ export async function mountSmithApp({ container, initialRouteState, onRouteChang
     refreshLabels();
     applyLayoutMode();
     initSmelteryInputs();
+    initSmelterySettings();
+    initSearchInputs();
     initMobileTabs();
     initMobileSwipe();
     initMobileBrowseScrollTracking();
@@ -1308,8 +1382,10 @@ export async function mountSmithApp({ container, initialRouteState, onRouteChang
 
     onLocaleChange(() => {
         refreshLabels();
-        for (const select of container.querySelectorAll('select[data-smith-options-bound]')) {
-            delete select.dataset.smithOptionsBound;
+        for (const root of [container, mobileSmelterySettings?.body, smelteryCalculatorOverlay?.body].filter(Boolean)) {
+            for (const select of root.querySelectorAll('select[data-smith-options-bound]')) {
+                delete select.dataset.smithOptionsBound;
+            }
         }
         renderAll();
     });

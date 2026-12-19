@@ -86,7 +86,7 @@ export function decodeSmithRouteState(state = {}, { data = null } = {}) {
     const normalized = normalizeSmithRouteState(state);
     const maps = buildRouteValueMaps(data);
     return {
-        act: maps.actIdByKey.get(normalized.act) ?? '',
+        act: [...new Set(normalized.act.split(/[,-]/).map(key => maps.actIdByKey.get(key.trim())).filter(Boolean))].join(','),
         item: maps.itemIdByKey.get(normalized.item) ?? '',
         tab: maps.tabIdByKey.get(normalized.tab) ?? '',
         speed: normalized.speed,
@@ -99,7 +99,7 @@ export function serializeSmithRouteState(state = {}, { data = null } = {}) {
     const normalized = normalizeSmithRouteState(state);
     const maps = buildRouteValueMaps(data);
     const params = new URLSearchParams();
-    const actKey = maps.actKeyById.get(normalized.act);
+    const actKey = [...new Set(normalized.act.split(',').map(id => maps.actKeyById.get(id.trim())).filter(Boolean))].join('-');
     const itemKey = maps.itemKeyById.get(normalized.item);
     const tabKey = maps.tabKeyById.get(normalized.tab);
 

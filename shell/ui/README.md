@@ -20,7 +20,7 @@ The rest of the shell rules follow those imports. The [route stylesheet loader](
 | Fills | `--bg-deep`, `--bg-panel`, `--bg-row`, `--bg-stat` |
 | Text, edges, and accents | `--text`, `--muted`, `--hint`, `--hint-old`, `--border`, `--gold`, `--gold-lt` |
 | Control radii | `--control-radius` (14px), `--control-compact-radius` (7px), `--control-button-radius` (12px) |
-| Compact and filled controls | `--control-compact-border`, `--control-filled-bg`, `--control-filled-select-bg`, `--control-button-hover-border` |
+| Compact and filled controls | `--control-compact-border`, `--control-filled-bg`, `--control-button-hover-border` |
 | Surface radii | `--surface-radius-sm` (12px), `--surface-radius-md` (16px), `--surface-radius-lg` (18px), `--surface-radius-xl` (22px) |
 | Shell layout | `--app-page-background-image`, `--app-header-height`, `--app-header-border-width`, `--app-layout-top-padding`, `--app-panel-sticky-offset`, `--app-page-gutter`, `--app-mobile-gutter`, `--app-mobile-header-height`, `--app-mobile-topbar-height`, `--app-mobile-panel-gap`, `--app-mobile-content-top`, `--app-page-bottom`, `--app-page-max-wide` |
 
@@ -34,6 +34,9 @@ Set `--section-color` on an accented surface to override its leading border colo
 | `ui-input` | Base input or select |
 | `ui-input-surface`, `ui-input-filled`, `ui-input-full` | Compact border and radius, filled background, and full width. Compose with `ui-input` as needed. |
 | `ui-number-input` | Compact surface and fill together. Pair with `ui-input` for the base field. |
+| `ui-mobile-catalog-toolbar`, `ui-mobile-catalog-filter` | Mobile catalog row with an `item-search` input on the left and a filter button with its count on the right. |
+| `ui-mobile-catalog-summary` | Visible result count and reset action below the toolbar. |
+| `ui-mobile-browse-search`, `ui-mobile-browse-content` | Sticky mobile search row in a scrollable browse panel and its list spacing. |
 | `ui-button-choice` | Choice button. Add `active` for the selected appearance and set the appropriate accessible selection state. |
 | `ui-button-help`, `ui-button-help-icon` | Help button and its icon-size modifier |
 | `ui-button-surface` | Row-colored button with a shared hover border. Pair with `ui-button-square`, `ui-button-close`, or `ui-button-action` for size and spacing. |
@@ -103,7 +106,7 @@ Run `npm test` when changing either the homepage or the shared UI library. [The 
 
 Call `openOverlay(trigger, options)` with a connected trigger and a `title`. Options include `closeLabel` (defaults to ?Close?), `text` for plain text, `panelClass` and `bodyClass` for one class each, `onClose` for teardown, and `mobilePresentation` (`sheet` by default or `fullscreen`). Pass localized labels when the caller has them.
 
-The returned handle exposes `trigger`, `panel`, `body`, `mobile`, `position()`, and `close({ restoreFocus })`. Append content to `body` or use it as a Vue Teleport target. Call `position()` after adding or rendering content when the desktop panel needs to fit the updated dimensions. Use `close({ restoreFocus: true })` for an explicit close that returns focus. Unmount and route cleanup can call `close()`.
+The returned handle exposes `trigger`, `panel`, `body`, `mobile`, `position()`, and `close({ restoreFocus })`. Use `createActionSheetSubpage` for a dependent view inside the same mobile sheet. It provides the shared back button and restores the settings content, scroll position and focus. Append content to `body` or use it as a Vue Teleport target. Call `position()` after adding or rendering content when the desktop panel needs to fit the updated dimensions. Use `close({ restoreFocus: true })` for an explicit close that returns focus. Unmount and route cleanup can call `close()`.
 
 ### DOM example
 

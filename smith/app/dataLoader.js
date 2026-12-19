@@ -268,8 +268,7 @@ export function buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCa
             bonusId: 'smeltery_multicraft',
             unitType: 'percent',
             fallbackName: 'Gemshop Smeltery Multicraft'
-        }),
-        default_act_id: rawSmithData?.default_act_id ?? tabs[0]?.id ?? ''
+        })
     };
 }
 

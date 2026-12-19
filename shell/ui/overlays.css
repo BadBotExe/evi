@@ -40,7 +40,7 @@ body:has(> .ui-overlay-centered) {
 }
 
 :is(.shell-popover-panel, .popover, .item-popover, .tier-popover, .mobile-drawer,
-    .tools-smeltery-calc-popover, .smith-smeltery-calc-popover)
+    .tools-smeltery-calc-popover)
     button:enabled:hover:not(:is(.ui-contextual-link, .ui-stat-link, .ui-calculator-link, [role="link"])) {
     filter: brightness(1.2);
 }
@@ -48,8 +48,7 @@ body:has(> .ui-overlay-centered) {
 @media (min-width: 901px) {
     :is(
         .floating-panel:is(.popover, .item-popover, .tier-popover),
-        .tools-smeltery-calc-popover,
-        .smith-smeltery-calc-popover
+        .tools-smeltery-calc-popover
     ) {
         background-color: var(--popover-background, #262240);
         border-color: #766c97;
@@ -179,6 +178,9 @@ body:has(> .ui-overlay-centered) {
         bottom: 0;
         left: 0;
         right: 0;
+        inline-size: 100%;
+        max-inline-size: 100%;
+        margin-inline: 0;
         max-height: 90vh;
         background: var(--bg-panel);
         border-radius: 20px 20px 0 0;
@@ -289,8 +291,6 @@ body:has(> .ui-overlay-centered) {
 }
 
 :is(.ui-action-sheet, .catalog-mobile-filter-sheet) {
-    inline-size: min(100%, 430px);
-    margin-inline: auto;
     max-block-size: 85vh;
     max-block-size: min(85dvh, calc(100dvh - env(safe-area-inset-top)));
     border: 1px solid var(--border);
@@ -327,11 +327,33 @@ body:has(> .ui-overlay-centered) {
 
 .ui-action-sheet-body:not(:has(> .ui-action-sheet-footer)) { overflow-y: auto; }
 
+.ui-action-sheet-settings[hidden] { display: none; }
+
+.ui-action-sheet.ui-action-sheet-subpage-open > .mobile-drawer-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.ui-action-sheet-subpage-open .mobile-drawer-header > .mobile-drawer-title {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.ui-action-sheet-back:not([hidden]) {
+  grid-area: 2 / 1;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  color: var(--link-accent);
+}
+
+.ui-action-sheet-back:is(:hover, :focus-visible) { background: var(--bg-panel); }
+
+
+
 :is(.ui-action-sheet-chips, .catalog-mobile-filter-chips) {
-    display: flex;
-    flex-wrap: wrap;
     align-content: flex-start;
-    gap: 6px;
     min-block-size: 0;
     overflow-y: auto;
     padding: 3px;
@@ -354,9 +376,15 @@ body:has(> .ui-overlay-centered) {
     background: var(--gold);
 }
 
+.ui-popover-description {
+    margin: 0;
+    font-size: var(--ui-min-text-size);
+    color: var(--hint);
+    line-height: 1.45;
+}
+
 .ui-guide-overlay {
     --popover-background: var(--bg-guide);
-    --control-filled-bg: var(--control-filled-select-bg);
     --guide-overlay-gutter: 20px;
 }
 
@@ -431,6 +459,10 @@ body:has(> .ui-overlay-centered) {
 }
 
 @media (max-width: 900px) {
+    .ui-overlay-centered {
+        width: 100%;
+    }
+
     .ui-guide-overlay > .mobile-drawer-body {
         padding-left: max(var(--guide-overlay-gutter), env(safe-area-inset-left));
         padding-right: max(var(--guide-overlay-gutter), env(safe-area-inset-right));

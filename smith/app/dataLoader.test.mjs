@@ -127,7 +127,7 @@ const atlasData = buildSmithData(rawSmithData, rawItems, rawGearData, rawBonuses
     rawGemShopData
 });
 
-assert.equal(data.default_act_id, 'inf');
+assert.equal('default_act_id' in data, false);
 assert.equal(data.tabs[0].key, 'a1');
 assert.equal(data.itemsById.bronze_boots.key, 'bbt');
 assert.equal(data.itemsById.bronze_boots.image, '../items/images/gear/act1/bronze_boots.png?v=1');
@@ -280,7 +280,7 @@ assert.deepEqual(loadedData.smelteryMulticraft, {
     tierStep: 0.5,
     maxLevel: 4
 });
-assert.equal(loadedData.default_act_id, 'inf');
+assert.equal('default_act_id' in loadedData, false);
 
 assert.throws(
     () => buildSmithData(

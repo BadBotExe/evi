@@ -231,7 +231,7 @@ export async function mountCatalog(root, getBonusesApp) {
     const visibleMechanics = () => [...new Set(items.flatMap(item => [...item.mechanics]))]
         .filter(mechanic => !hiddenMechanics.has(mechanic));
     let route = parseCatalogSearch('');
-    const controls = node('div', null, 'item-browser-sticky catalog-controls');
+    const controls = node('div', null, 'item-browser-sticky catalog-controls ui-panel-fixed');
     const filterPanel = node('div', null, 'item-browser-panel');
     const toolbar = node('div', null, 'item-browser-toolbar');
     const query = node('input', null, 'item-search');
@@ -239,7 +239,7 @@ export async function mountCatalog(root, getBonusesApp) {
     query.spellcheck = false;
     query.type = 'search';
     query.maxLength = catalogQueryLimit;
-    const filterTrigger = node('button', null, 'ui-button-surface ui-button-compact catalog-mobile-filter-trigger');
+    const filterTrigger = node('button', null, 'ui-button-surface ui-button-compact ui-mobile-catalog-filter catalog-mobile-filter-trigger');
     filterTrigger.type = 'button';
     filterTrigger.setAttribute('aria-haspopup', 'dialog');
     filterTrigger.setAttribute('aria-expanded', 'false');
@@ -248,7 +248,7 @@ export async function mountCatalog(root, getBonusesApp) {
     const filterBadge = node('span');
     filterBadge.setAttribute('aria-hidden', 'true');
     filterTrigger.append(filterIcon, filterBadge);
-    const mobileReset = node('button', null, 'ui-button-text catalog-mobile-filter-reset');
+    const mobileReset = node('button', null, 'ui-button-text ui-action-sheet-reset catalog-mobile-filter-reset');
     mobileReset.type = 'button';
     const openAll = node('a');
     openAll.href = catalogHref();
@@ -354,7 +354,7 @@ export async function mountCatalog(root, getBonusesApp) {
             chipClass: 'catalog-mobile-filter-chips',
             scrollable: true
         });
-        const reset = node('button', null, 'ui-button-text catalog-mobile-filter-reset');
+        const reset = node('button', null, 'ui-button-text ui-action-sheet-reset catalog-mobile-filter-reset');
         reset.type = 'button';
         reset.addEventListener('click', filterActions.reset);
         overlay.closeButton.before(reset);
@@ -394,6 +394,8 @@ export async function mountCatalog(root, getBonusesApp) {
             selectionHeader.replaceChildren(selectedHeading, openAll);
             query.classList.add('ui-input', 'ui-input-surface', 'ui-input-filled');
             query.classList.remove('global-search-input');
+            toolbar.classList.add('ui-mobile-catalog-toolbar');
+            summary.classList.add('ui-mobile-catalog-summary');
             toolbar.replaceChildren(query, filterTrigger);
             controls.replaceChildren(toolbar, summary);
             root.replaceChildren(controls, selectionHeader, results);
@@ -403,6 +405,8 @@ export async function mountCatalog(root, getBonusesApp) {
         query.classList.remove('ui-input-surface', 'ui-input-filled');
         query.classList.add('global-search-input', 'ui-input');
         searchField.append(query);
+        toolbar.classList.remove('ui-mobile-catalog-toolbar');
+        summary.classList.remove('ui-mobile-catalog-summary');
         toolbar.replaceChildren(searchField);
         openAll.classList.add('ui-contextual-link');
         selectionHeader.append(selectedHeading, openAll);

@@ -229,3 +229,18 @@ test('mobile Items uses live catalog filters and an accessible scrolling sheet',
     await ui.click('.catalog-desktop-chips [data-filter="rune"]');
     assert.equal(await ui.count('#catalog-desktop-filter-rune'), 1);
 });
+
+test('mobile catalog filter sheet fills a wide phone viewport', { timeout: 30000 }, async t => {
+    const { server, url } = await startServer();
+    t.after(() => server.close());
+    const send = await startBrowser(t);
+    const ui = controls(send);
+    await send('Emulation.setDeviceMetricsOverride', { width: 520, height: 800, deviceScaleFactor: 1, mobile: true });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await send('Page.navigate', { url: url + '/items' });
+    await until(() => ui.count(results).catch(() => 0), 'real catalog results');
+    await ui.click(trigger);
+    const panel = await ui.rect(sheet);
+    assert.equal(panel.left, 0);
+    assert.equal(panel.right, 520);
+});

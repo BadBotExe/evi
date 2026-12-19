@@ -127,21 +127,98 @@
     min-width: 0;
 }
 
-select.ui-input-filled,
-select.tools-input-filled {
-    background: var(--control-filled-select-bg);
+.item-browser-toolbar,
+.ui-mobile-catalog-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.item-search {
+    flex: 1;
+    min-width: 220px;
+    background: var(--bg-row);
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+/* Mobile catalog search and filter controls. */
+.ui-mobile-catalog-toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.ui-mobile-catalog-toolbar > .item-search {
+    min-width: 0;
+}
+
+.ui-mobile-catalog-filter {
+    display: inline-flex;
+    flex: none;
+    align-self: stretch;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 44px;
+    justify-content: center;
+}
+
+.ui-mobile-catalog-filter > span:first-child { font-size: 1.25rem; }
+.ui-mobile-catalog-filter > span:empty { display: none; }
+
+.catalog-count,
+.ui-mobile-catalog-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 12px 0 8px;
+}
+
+.ui-mobile-catalog-summary {
+    width: 100%;
+    margin: 0 0 4px;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+}
+
+.ui-mobile-browse-search {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: var(--app-page-gutter) var(--app-page-gutter) 4px;
+    background: var(--bg-panel);
+}
+
+@media (max-width: 640px) {
+    .ui-mobile-browse-search { padding-block-start: var(--app-mobile-gutter); }
+}
+
+.ui-mobile-catalog-toolbar > .item-search::-webkit-search-cancel-button {
+    cursor: pointer;
+    -webkit-appearance: auto;
 }
 
 select.ui-input-filled option,
 select.tools-input-filled option {
-    background: var(--control-filled-select-bg);
+    background: var(--control-filled-bg);
     color: var(--text);
 }
 
 .ui-button-surface,
 .smith-smeltery-calc-toggle,
-.smith-smeltery-calc-apply,
-.smith-smeltery-calc-close,
 .tools-smeltery-calc-toggle,
 .tools-smeltery-calc-apply,
 .tools-smeltery-calc-close {
@@ -172,8 +249,6 @@ select.tools-input-filled option {
 
 .ui-button-surface:hover,
 .smith-smeltery-calc-toggle:hover,
-.smith-smeltery-calc-apply:hover,
-.smith-smeltery-calc-close:hover,
 .tools-smeltery-calc-toggle:hover,
 .tools-smeltery-calc-apply:hover,
 .tools-smeltery-calc-close:hover {
@@ -181,7 +256,6 @@ select.tools-input-filled option {
 }
 
 .ui-button-close,
-.smith-smeltery-calc-close,
 .tools-smeltery-calc-close {
     width: 32px;
     height: 32px;
@@ -265,7 +339,6 @@ a.ui-reference-link {
 }
 
 .ui-button-action,
-.smith-smeltery-calc-apply,
 .tools-smeltery-calc-apply {
     min-height: 40px;
     padding: 0 14px;
@@ -273,6 +346,44 @@ a.ui-reference-link {
     cursor: pointer;
 }
 
+
+.ui-filter-toolbar,
+.ui-filter-chips,
+.ui-action-sheet-chips,
+.catalog-mobile-filter-chips,
+.ui-calculation-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-filter-gap, 6px);
+}
+
+.ui-filter-toolbar {
+    align-items: start;
+    margin-top: 10px;
+}
+
+.ui-filter-toolbar > .ui-button-text,
+.ui-calculation-status-row > .ui-button-text {
+    margin-inline-start: auto;
+}
+
+.ui-filter-toolbar > .ui-button-text { padding-block: 6px; }
+
+.ui-calculation-status-row { align-items: baseline; }
+
+.ui-calculation-status {
+    color: var(--tool-link-accent);
+    font-size: var(--ui-text-size);
+}
+
+.ui-calculation-body { margin-block: 10px; }
+
+.ui-calculation-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+}
 
 .ui-button-compact {
     padding: 5px 8px;
@@ -334,6 +445,22 @@ a.ui-reference-link {
     color: var(--text);
     list-style: none;
     cursor: pointer;
+}
+
+.ui-disclosure-triangle {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.5rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: center;
+    transform: rotate(180deg);
+    transition: transform 0.16s ease;
+}
+
+.ui-disclosure-triangle.collapsed {
+    transform: rotate(0deg);
 }
 
 .ui-disclosure > summary::-webkit-details-marker { display: none; }

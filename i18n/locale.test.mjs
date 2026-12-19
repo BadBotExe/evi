@@ -30,6 +30,12 @@ test('section labels use the game catalog and preserve application values', () =
             assert.equal(translateLabel('Level ' + i), 'Уровень ' + i);
         }
         assert.equal(translateLabel('Can {0} reach T6?', ['Sand']), 'Можно ли получить Песок T6?');
+        assert.equal(translateLabel('Base Time'), 'Базовое время');
+        assert.equal(translateLabel('Effective Time'), 'Эффективное время');
+        assert.equal(translateLabel('5m 0s'), '5 м 0 с');
+        assert.equal(translateLabel('2h 34m 5s'), '2 ч 34 м 5 с');
+        assert.equal(translateLabel('0.7s'), '0.7 с');
+        assert.deepEqual(['hh', 'mm', 'ss'].map(label => translateLabel(label)), ['чч', 'мм', 'сс']);
         assert.equal(translateLabel('RYS'), 'RYS');
         assert.equal(translateLabel(0), 0);
         assert.equal(translateLabel(undefined), undefined);
@@ -42,6 +48,7 @@ test('section labels use the game catalog and preserve application values', () =
         setLocale('en');
         assert.equal(translateLabel('Recipe'), 'Recipe');
         assert.equal(translateLabel('Tier {0}', [3]), 'Tier 3');
+        assert.equal(translateLabel('5m 0s'), '5m 0s');
         assert.deepEqual(changes, ['ru', 'en']);
     } finally {
         unsubscribe();

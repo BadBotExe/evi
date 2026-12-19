@@ -23,21 +23,22 @@ assert.match(
 
 assert.match(
     source,
-    /<div class="smith-page">[\s\S]*?<aside class="smith-sidebar-left">[\s\S]*?<div class="smith-detail-panel">[\s\S]*?<main class="smith-content-center smith-browser-panel">/s,
-    'smith module should render the shared left-wrapper plus two-panel layout'
+    /<div class="smith-page">[\s\S]*?<main class="smith-content-center ui-panel-stack">[\s\S]*?<aside class="smith-sidebar-right ui-panel-stack ui-scroll-panel">[\s\S]*?<div class="smith-detail-panel">/s,
+    'smith module should render the catalog before the detail sidebar'
 );
 
 assert.match(
     source,
-    /<div class="smith-mobile-root">[\s\S]*?<div class="smith-mobile-panel-wrap">[\s\S]*?data-panel="item"[\s\S]*?data-panel="browse"[\s\S]*?<nav class="smith-mobile-tab-bar">/s,
+    /<div class="smith-mobile-root">[\s\S]*?<div class="smith-mobile-panel-wrap">[\s\S]*?data-panel="browse"[\s\S]*?data-panel="item"[\s\S]*?<nav class="smith-mobile-tab-bar">[\s\S]*?data-tab="browse"[\s\S]*?data-tab="item"/s,
     'smith module should render the mobile swipe layout with item and browse panels plus a bottom tab bar'
 );
 
 assert.match(
     source,
-    /<div class="smith-section-label">Recipe<\/div>[\s\S]*?id="smith-recipe-empty">Recipe data has not been added yet\.<\/div>/s,
+    /id="smith-recipe-list"><\/div>[\s\S]*?id="smith-recipe-empty">Recipe data has not been added yet\.<\/div>/s,
     'smith module should include a recipe empty-state message'
 );
+assert.doesNotMatch(source, /class="smith-section-label"/);
 
 assert.match(
     source,
@@ -47,15 +48,11 @@ assert.match(
 
 assert.match(
     source,
-    /id="smith-smeltery-calc-popover"[\s\S]*?id="smith-smeltery-calc-item-input"[\s\S]*?id="smith-smeltery-calc-hours-input"[\s\S]*?id="smith-smeltery-calc-minutes-input"[\s\S]*?id="smith-smeltery-calc-seconds-input"[\s\S]*?id="smith-smeltery-calc-apply">Calculate<\/button>/s,
-    'smith module should render the desktop smeltery calculator popover with item selection and hh mm ss inputs'
+    /id="smith-smeltery-calc-storage"[\s\S]*?id="smith-smeltery-calc-item-input"[\s\S]*?id="smith-smeltery-calc-hours-input"[\s\S]*?id="smith-smeltery-calc-minutes-input"[\s\S]*?id="smith-smeltery-calc-seconds-input"[\s\S]*?id="smith-smeltery-calc-apply">Calculate<\/button>/s,
+    'smith module should render one shared smeltery calculator form with item selection and hh mm ss inputs'
 );
 
-assert.match(
-    source,
-    /id="smith-smeltery-calc-overlay"[\s\S]*?id="smith-smeltery-calc-sheet"[\s\S]*?id="m-smith-smeltery-calc-item-input"[\s\S]*?id="m-smith-smeltery-calc-hours-input"[\s\S]*?id="m-smith-smeltery-calc-minutes-input"[\s\S]*?id="m-smith-smeltery-calc-seconds-input"[\s\S]*?id="m-smith-smeltery-calc-apply">Calculate<\/button>/s,
-    'smith module should render the mobile smeltery calculator sheet with the shared drawer pattern'
-);
+assert.doesNotMatch(source, /id="m-smith-smeltery-calc-(?:item|hours|minutes|seconds|apply)/);
 
 assert.match(
     source,
@@ -65,13 +62,13 @@ assert.match(
 
 assert.match(
     source,
-    /selectedActId = resolveSelectedSmithActId\(DATA, routeState\.act \|\| DATA\.default_act_id\);/,
-    'smith module should normalize the selected act through the browser model'
+    /activeActIds = new Set\(routeState\.act\.split\(','\)\.filter\(Boolean\)\);/,
+    'smith module should use the route filters without a default act'
 );
 
 assert.match(
     source,
-    /selectedItemId = resolveSelectedSmithItemId\(DATA, routeState\.item, selectedActId\);/,
+    /selectedItemId = resolveSelectedSmithItemId\(DATA, routeState\.item, activeActIds\);/,
     'smith module should normalize the selected item through the browser model'
 );
 
@@ -83,8 +80,8 @@ assert.match(
 
 assert.match(
     source,
-    /buildSmithMobileBrowseSections/,
-    'smith module should use dedicated mobile browse section builders'
+    /buildSmithBrowseSections/,
+    'smith module should use the shared browse section builder'
 );
 
 assert.match(
@@ -95,7 +92,7 @@ assert.match(
 
 assert.match(
     source,
-    /buildSmithGridEntries\(tab, DATA\.itemsById, selectedItemId\)\.forEach\(entry => \{[\s\S]*?grid\.appendChild\(createGridCell\(entry\)\);[\s\S]*?\}\);/,
+    /buildSmithBrowseSections\(DATA, selectedItemId, searchQuery, activeActIds\)[\s\S]*?entries\.forEach\(entry => \{[\s\S]*?grid\.appendChild\(createGridCell\(entry\)\);[\s\S]*?\}\);/,
     'smith grid should append flat cells directly so CSS can fit as many items per row as available'
 );
 
@@ -107,7 +104,7 @@ assert.match(
 
 assert.match(
     source,
-    /if \(entry\.canExpand\) \{[\s\S]*?const badge = document\.createElement\('button'\);[\s\S]*?badge\.className = 'smith-subrecipe-badge';[\s\S]*?badgeCount\.textContent = String\(DATA\?\.recipesByItemId\?\.\[entry\.item_id\]\?\.ingredients\?\.length \?\? 0\);[\s\S]*?badgeLabel\.textContent = 'sub';[\s\S]*?chevron\.className = `smith-subrecipe-badge-chevron\$\{entry\.isExpanded \? '' : ' collapsed'\}`;/,
+    /if \(entry\.canExpand\) \{[\s\S]*?const badge = document\.createElement\('button'\);[\s\S]*?badge\.className = 'smith-subrecipe-badge';[\s\S]*?badgeCount\.textContent = String\(DATA\?\.recipesByItemId\?\.\[entry\.item_id\]\?\.ingredients\?\.length \?\? 0\);[\s\S]*?badgeLabel\.textContent = 'sub';[\s\S]*?chevron\.className = `smith-subrecipe-badge-chevron ui-disclosure-triangle\$\{entry\.isExpanded \? '' : ' collapsed'\}`;/,
     'smith recipe rows should render an inline subrecipe badge before the quantity for craftable ingredients'
 );
 
@@ -137,7 +134,7 @@ assert.match(
 
 assert.match(
     source,
-    /const nextState = \{\s*act: selectedActId,\s*item: selectedItemId,\s*tab: isMobile\(\) \? currentTab : '',\s*speed: isSelectedSmelteryItem\(\) \? smelterySpeed : '',\s*gemshop: isSelectedSmelteryItem\(\) \? smelteryGemshopLevel : '',\s*multicraft: isSelectedSmelteryDependentItem\(\) \? smelteryMulticraftLevel : ''\s*\};/,
+    /const nextState = \{\s*act: \[\.\.\.activeActIds\]\.join\(','\),\s*item: selectedItemId,\s*tab: isMobile\(\) \? currentTab : '',\s*speed: isSelectedSmelteryItem\(\) \? smelterySpeed : '',\s*gemshop: isSelectedSmelteryItem\(\) \? smelteryGemshopLevel : '',\s*multicraft: isSelectedSmelteryDependentItem\(\) \? smelteryMulticraftLevel : ''\s*\};/,
     'smith module should persist act, item, tab, smeltery speed, gemshop tier, and multicraft tier in route state when needed'
 );
 
@@ -167,8 +164,8 @@ assert.match(
 
 assert.match(
     source,
-    /selectedActId = resolveSelectedSmithActId\(DATA, tab\.id\);[\s\S]*?selectedItemId = resolveSelectedSmithItemId\(DATA, selectedItemId, selectedActId\);/,
-    'smith tab switching should preserve the selected item when it still exists in the merged dataset'
+    /if \(activeActIds\.has\(tab\.id\)\) activeActIds\.delete\(tab\.id\);\s*else activeActIds\.add\(tab\.id\);\s*renderTabs\(\);\s*renderGrid\(\);\s*renderMobileBrowse\(\);\s*updateHostRouteState\(\);/,
+    'smith category filters should toggle independently without changing the selected item'
 );
 
 assert.match(
@@ -191,9 +188,10 @@ assert.match(
 
 assert.match(
     source,
-    /makeDraggable\(popover, popover\.querySelector\('\.smith-smeltery-calc-popover-header'\), null\);[\s\S]*?popover\.querySelector\('\.smith-smeltery-calc-popover-header'\)\?\.addEventListener\('mousedown', event => \{[\s\S]*?popover\.dataset\.dragged = 'true';[\s\S]*?\}\);/,
-    'smith calculator popover should become draggable from its header on desktop'
+    /function openSmelteryCalculator\(anchorId\) \{[\s\S]*?openOverlay\(trigger, \{[\s\S]*?title: translateLabel\('Smeltery Speed Calculator'\)[\s\S]*?overlay\.body\.append\(content\)/,
+    'smith calculator should use the shared overlay frame and draggable desktop header'
 );
+assert.doesNotMatch(source, /makeDraggable|positionSmelteryCalculatorPopover|smith-smeltery-calc-popover-header/);
 
 assert.match(
     source,
@@ -209,7 +207,7 @@ assert.match(
 
 assert.match(
     source,
-    /button\.addEventListener\('click', \(\) => \{[\s\S]*?selectedActId = actId;[\s\S]*?selectedItemId = entry\.item\.id;[\s\S]*?renderAll\(\);[\s\S]*?switchTab\('item'\);[\s\S]*?\}\);/,
+    /button\.addEventListener\('click', \(\) => \{[\s\S]*?captureMobileBrowseScroll\(\);[\s\S]*?selectedItemId = entry\.item\.id;[\s\S]*?renderAll\(\);[\s\S]*?switchTab\('item'\);[\s\S]*?\}\);/,
     'smith mobile browse item selection should update the item and switch to the item tab'
 );
 
@@ -236,5 +234,12 @@ assert.match(
     /return \{\s*updateRouteState\(nextState\) \{[\s\S]*?restoreRoute\(\) \{[\s\S]*?refresh\(\) \{/,
     'smith mount API should expose route updates, route restore, and refresh'
 );
+
+assert.doesNotMatch(source, /font-size\s*:\s*[\d.]+px/);
+
+const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+assert.doesNotMatch(css, /font-size\s*:\s*[\d.]+(?:px|em|%)(?![a-z])/);
+assert.match(css, /\.smith-cell-name\s*\{[^}]*font-size: 0\.95rem;/);
+assert.match(css, /\.smith-mobile-cell-name\s*\{[^}]*font-size: 0\.95rem;/);
 
 console.log('smith/module.test.mjs passed');

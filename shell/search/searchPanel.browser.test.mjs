@@ -151,6 +151,9 @@ async function checkMobileRoute(path) {
         stage = 'search overlay';
         const panel = await until(() => doc.querySelector('.global-search-overlay.ui-overlay-fullscreen'));
         const input = panel.querySelector('input');
+        const bounds = panel.getBoundingClientRect();
+        check(Math.abs(bounds.left) < 1 && Math.abs(bounds.right - frame.contentWindow.innerWidth) < 1,
+            path + ': mobile search does not fill the viewport width');
         check(!doc.querySelector('body > .ui-overlay-backdrop'), path + ': mobile search has a backdrop');
         check(doc.getElementById('shell-root').inert, path + ': background not isolated');
         if (path === '/cards') {
@@ -180,6 +183,95 @@ async function checkMobileRoute(path) {
     } finally {
         frame.remove();
     }
+}
+
+async function checkMobileCatalogToolbars(width) {
+    const layouts = [];
+    for (const path of ['/items', '/cards', '/smith']) {
+        const frame = document.createElement('iframe');
+        frame.width = width;
+        frame.height = 720;
+        frame.src = path;
+        document.body.append(frame);
+        try {
+            const view = frame.contentWindow;
+            const toolbar = await until(() => {
+                const row = frame.contentDocument?.querySelector('.ui-mobile-catalog-toolbar');
+                const input = row?.querySelector('input');
+                const rect = input?.getBoundingClientRect();
+                return rect?.width > 0 && rect.left >= 0 && rect.right <= width && row;
+            }, 'visible mobile catalog toolbar on ' + path);
+            const input = toolbar.querySelector('input');
+            const button = toolbar.querySelector('.ui-mobile-catalog-filter');
+            check(toolbar.firstElementChild === input && input.nextElementSibling === button, path + ': search must precede filter');
+            check(button.firstElementChild.textContent === '☷' && button.lastElementChild.textContent === '', path + ': filter icon or empty count differs');
+            const measure = element => {
+                const css = view.getComputedStyle(element);
+                const bounds = element.getBoundingClientRect();
+                return {
+                    x: Math.round(bounds.x), y: Math.round(bounds.y),
+                    width: Math.round(bounds.width), height: Math.round(bounds.height),
+                    font: css.fontSize, color: css.color, background: css.backgroundColor,
+                    border: css.borderTop, radius: css.borderRadius, padding: css.padding
+                };
+            };
+            const summary = toolbar.nextElementSibling;
+            check(summary.matches('.ui-mobile-catalog-summary'), path + ': count and reset row is missing');
+            const counter = summary.querySelector('span');
+            const reset = summary.querySelector('button');
+            check(counter && reset?.textContent === 'Reset', path + ': count or reset button is missing');
+            const list = toolbar.parentElement.nextElementSibling;
+            const doc = toolbar.ownerDocument;
+            const entries = { '/items': '.catalog-results .catalog-card', '/cards': '.m-card-row .m-thumb', '/smith': '.smith-mobile-cell' }[path];
+            await until(() => doc.querySelector(entries), 'loaded browse entries on ' + path);
+            const visibleCount = () => doc.querySelectorAll(entries).length;
+            const count = () => Number(counter.textContent.match(/\d+$/)?.[0]);
+            const initialCount = visibleCount();
+            check(count() === initialCount, path + ': result count is incorrect');
+            const listGap = path === '/items' ? null : Math.round(list.getBoundingClientRect().top - toolbar.parentElement.getBoundingClientRect().bottom + parseFloat(view.getComputedStyle(list).paddingTop));
+            const initialInput = measure(input);
+            const initialButton = measure(button);
+            const initialReset = measure(reset);
+            const summaryStyle = measure(summary);
+            const counterStyle = view.getComputedStyle(counter);
+            button.click();
+            const sheet = await until(() => doc.querySelector('.mobile-drawer.open.ui-overlay-modal'), 'mobile filter sheet on ' + path);
+            const chip = await until(() => sheet.querySelector(':is(.catalog-mobile-filter-chips, .ui-action-sheet-chips) button[aria-pressed="false"]:enabled'));
+            chip.click();
+            check(button.getAttribute('aria-pressed') === 'true' && button.lastElementChild.textContent === '1', path + ': count not shown inside filter button');
+            sheet.querySelector('.ui-overlay-close').click();
+            const selectedButton = measure(button);
+            const selectedInput = measure(input);
+            check(count() === visibleCount(), path + ': filtered result count is incorrect');
+            input.value = 'no matching result 123456';
+            input.dispatchEvent(new view.Event('input', { bubbles: true }));
+            await until(() => count() === 0 && visibleCount() === 0, 'zero search results on ' + path);
+            reset.click();
+            await until(() => count() === initialCount && visibleCount() === initialCount, 'reset result count on ' + path);
+            check(input.value === '' && button.getAttribute('aria-pressed') === 'false' && button.lastElementChild.textContent === '', path + ': reset did not clear search and filters');
+            layouts.push({
+                path, input: initialInput, button: initialButton, selectedInput, selectedButton,
+                summary: summaryStyle, reset: initialReset,
+                counter: { font: counterStyle.fontSize, color: counterStyle.color },
+                icon: view.getComputedStyle(button.firstElementChild).fontSize,
+                gap: view.getComputedStyle(toolbar).columnGap,
+                listGap
+            });
+        } finally {
+            frame.remove();
+        }
+    }
+    const [catalog, cards, smith] = layouts;
+    for (const route of [cards, smith]) {
+        for (const key of ['input', 'button', 'selectedInput', 'selectedButton', 'summary', 'reset', 'counter', 'icon', 'gap']) {
+            const actual = typeof route[key] === 'object' ? route[key] : { value: route[key] };
+            const expected = typeof catalog[key] === 'object' ? catalog[key] : { value: catalog[key] };
+            for (const property of Object.keys(expected)) {
+                check(actual[property] === expected[property], route.path + ': ' + key + '.' + property + ' differs from /items: ' + actual[property] + ' vs ' + expected[property]);
+            }
+        }
+    }
+    check(cards.listGap === 8 && smith.listGap === cards.listGap, 'browse list top spacing differs: ' + cards.listGap + ', ' + smith.listGap);
 }
 
 async function checkHomepageSearch(width) {
@@ -445,6 +537,9 @@ async function checkHomepageUsesHeaderSearch(width) {
         const overlay = await until(() => doc.querySelector('.global-search-overlay'));
         check(overlay.classList.contains('ui-overlay-fullscreen') === (width <= 600),
             'header search uses the wrong layout at ' + width);
+        const bounds = overlay.getBoundingClientRect();
+        check(Math.abs(bounds.left) < 1 && Math.abs(bounds.right - view.innerWidth) < 1,
+            'mobile header search has horizontal margins at ' + width);
         check(doc.activeElement === overlay.querySelector('input'), 'header search did not focus the field');
     } finally {
         frame.remove();
@@ -583,6 +678,9 @@ try {
         await checkHomepageSearchSurface(1050);
     } else if (scenario.has('homepage-search')) {
         await checkHomepageSearch(1050);
+    } else if (scenario.has('mobile-catalog-toolbar')) {
+        await checkMobileCatalogToolbars(390);
+        await checkMobileCatalogToolbars(760);
     } else if (scenario.has('mobile-route')) {
         await checkMobileRoute(scenario.get('mobile-route'));
     } else {
@@ -660,3 +758,6 @@ test('search leaves room for Cyrillic descenders and accepts exact two-character
 
 test('search leaves room for the native caret beside the placeholder and typed text',
     browserTestOptions, t => runBrowserHarness(t, '?search-caret'));
+
+test('mobile catalog, cards and smith use identical search and filter controls',
+    browserTestOptions, t => runBrowserHarness(t, '?mobile-catalog-toolbar'));

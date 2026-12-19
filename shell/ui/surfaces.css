@@ -1,3 +1,28 @@
+.ui-panel-stack {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--ui-panel-gap, 12px);
+}
+
+.ui-panel-fixed { flex: none; }
+
+.ui-mobile-browse-content { padding-block-start: 8px; }
+
+.ui-scroll-region,
+.ui-scroll-panel {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.ui-scroll-panel {
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+}
+
+.ui-scroll-panel::-webkit-scrollbar { display: none; }
+
 /* Surface fills, borders, radii, and padding can be composed independently. */
 .ui-surface-panel,
 .ui-surface-accented,

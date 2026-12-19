@@ -1,4 +1,4 @@
-import { closeShellTextPopover, openOverlay } from '../shell/ui/overlays.js?v=06035a317c';
+import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=06035a317c';
 import { createLocalizedCardsData } from './app/localizedCardsData.js?v=ec5579d051';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=89179a156e';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=409b677cb9';
@@ -46,12 +46,12 @@ const DROP_QUANTITY_FIELD = `<label class="ui-field">
 
 const TEMPLATE = `
     <div class="app cards-desktop">
-        <div class="cards-catalog-column">
-            <section class="cards-catalog-controls ui-surface-panel ui-surface-radius-sm ui-surface-pad-md">
+        <div class="cards-catalog-column ui-panel-stack ui-scroll-region">
+            <section class="cards-catalog-controls ui-panel-fixed ui-surface-panel ui-surface-radius-sm ui-surface-pad-md">
                 <input id="browser-search-input" class="ui-input ui-input-surface ui-input-filled ui-input-full"
                     type="search" aria-label="Search cards" data-i18n-aria-label="cards.search"
                     placeholder="Search cards" data-i18n-placeholder="cards.search" autocomplete="off" spellcheck="false">
-                <div id="cards-category-chips" class="cards-category-toolbar" role="group"
+                <div id="cards-category-chips" class="ui-filter-toolbar" role="group"
                     aria-label="Categories" data-i18n-aria-label="cards.filterCategories">
                     <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="cards-reset-catalog"
                         data-i18n-aria-label="cards.resetCatalog" data-i18n="catalog.reset">Reset</button>
@@ -114,15 +114,15 @@ const TEMPLATE = `
                 <summary>
                     <span><span aria-hidden="true">&#9783;</span> <span data-i18n="cards.configureCalculation">Configure calculation</span></span>
                 </summary>
-                <div class="cards-calculation-body cards-calculation-fields ui-surface-row ui-surface-pad-sm">
-                    <div class="drop-input-controls" id="cards-calculation-controls">
+                <div class="cards-calculation-body ui-calculation-body cards-calculation-fields ui-surface-row ui-surface-pad-sm">
+                    <div class="drop-input-controls ui-calculation-fields-grid" id="cards-calculation-controls">
                         ${DROP_QUANTITY_FIELD}
                     </div>
                     <div class="cards-calculation-notes" id="cards-calculation-notes"></div>
                 </div>
             </details>
-            <div class="cards-calculation-status-row" id="cards-calculation-status-row" hidden>
-                <p class="cards-calculation-status" id="cards-calculation-status" role="status"></p>
+            <div class="cards-calculation-status-row ui-calculation-status-row" id="cards-calculation-status-row" hidden>
+                <p class="ui-calculation-status" id="cards-calculation-status" role="status"></p>
                 <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="cards-reset-calculation"
                     data-i18n-aria-label="cards.resetCalculation" data-i18n="catalog.reset" hidden>Reset</button>
             </div>
@@ -147,14 +147,14 @@ const TEMPLATE = `
                     data-contextual-link="plain" aria-haspopup="dialog" aria-expanded="false" hidden>
                     <span aria-hidden="true">&#9783;</span> <span data-i18n="cards.configureCalculation">Configure calculation</span>
                 </button>
-                <div class="cards-calculation-status-row" id="m-calculation-status-row" hidden>
-                    <p class="cards-calculation-status" id="m-calculation-status" role="status"></p>
+                <div class="cards-calculation-status-row ui-calculation-status-row" id="m-calculation-status-row" hidden>
+                    <p class="ui-calculation-status" id="m-calculation-status" role="status"></p>
                 </div>
                 <div class="drop-list ui-surface-row ui-surface-radius-sm" id="m-drop-list"></div>
                 <div class="drop-footer" id="m-drop-footer"></div>
                 <div id="m-calculation-storage" hidden>
                     <div class="cards-calculation-fields" id="m-calculation-content">
-                        <div class="drop-input-controls" id="m-calculation-controls">${DROP_QUANTITY_FIELD}</div>
+                        <div class="drop-input-controls ui-calculation-fields-grid" id="m-calculation-controls">${DROP_QUANTITY_FIELD}</div>
                         <div class="cards-calculation-notes" id="m-calculation-notes"></div>
                         <div class="ui-action-sheet-footer">
                             <button type="button" class="ui-button-surface ui-button-action"
@@ -164,22 +164,29 @@ const TEMPLATE = `
                 </div>
             </div>
 
-            <div class="m-panel m-browse-tab active" data-panel="browse">
-                <div class="browse-search-bar">
-                    <div class="icon-btn-wrap" id="m-filter-btn-wrap">
-                        <button class="icon-btn" id="m-filter-btn" title="Filters" data-i18n-title="cards.filter" aria-haspopup="dialog" aria-expanded="false">&#9879;</button>
-                        <span class="filter-badge-dot" id="m-filter-badge"></span>
+            <div class="m-panel m-browse-tab ui-scroll-panel active" data-panel="browse">
+                <div class="ui-mobile-browse-search">
+                    <div class="ui-mobile-catalog-toolbar">
+                        <input
+                            class="item-search ui-input ui-input-surface ui-input-filled"
+                            id="m-search-input-panel"
+                            type="search"
+                            placeholder="Search cards&#8230;" data-i18n-placeholder="cards.search"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                        <button type="button" class="ui-button-surface ui-button-compact ui-mobile-catalog-filter"
+                                id="m-filter-btn" title="Filters" data-i18n-title="cards.filter" aria-label="Filters"
+                                aria-haspopup="dialog" aria-expanded="false" aria-pressed="false">
+                            <span aria-hidden="true">☷</span><span id="m-filter-badge" aria-hidden="true"></span>
+                        </button>
                     </div>
-                    <input
-                        class="browse-search-input"
-                        id="m-search-input-panel"
-                        type="search"
-                        placeholder="Search cards&#8230;" data-i18n-placeholder="cards.search"
-                        autocomplete="off"
-                        spellcheck="false"
-                    >
+                    <p class="ui-mobile-catalog-summary">
+                        <span id="m-cards-browse-count"></span>
+                        <button type="button" class="ui-button-text ui-action-sheet-reset" id="m-cards-reset-catalog" data-i18n="catalog.reset">Reset</button>
+                    </p>
                 </div>
-                <div class="browse-content" id="m-browse-content"></div>
+                <div class="browse-content ui-mobile-browse-content" id="m-browse-content"></div>
             </div>
         </div>
 
@@ -719,12 +726,13 @@ function replaceCategoryFilters(selection) {
 }
 
 function updateFilterBadge() {
-    const dot = document.getElementById('m-filter-badge');
+    const badge = document.getElementById('m-filter-badge');
     const button = document.getElementById('m-filter-btn');
     const count = desktopCategorySelection(activeFilters).size || activeFilters.size;
-    dot.textContent = count || '';
-    dot.classList.toggle('visible', count > 0);
-    button.classList.toggle('active', count > 0);
+    const title = t('cards.filter');
+    badge.textContent = count ? String(count) : '';
+    button.setAttribute('aria-pressed', String(count > 0));
+    button.setAttribute('aria-label', count ? title + ' (' + count + ')' : title);
 }
 
 function onFilterChange() {
@@ -753,15 +761,17 @@ function openCardsActionSheet(trigger, { title, resetLabel, onReset, onClose }) 
     return overlay;
 }
 
+function resetMobileCatalog() {
+    document.getElementById('m-search-input-panel').value = '';
+    activeFilters.clear();
+    onFilterChange();
+}
+
 function openMobileFilter(event) {
     const overlay = openCardsActionSheet(event.currentTarget, {
         title: t('catalog.mobileFilters'),
         resetLabel: 'cards.resetCatalog',
-        onReset: () => {
-            document.getElementById('m-search-input-panel').value = '';
-            activeFilters.clear();
-            onFilterChange();
-        },
+        onReset: resetMobileCatalog,
         onClose: () => { mobileFilterSheet = null; }
     });
     const chips = document.createElement('div');
@@ -791,12 +801,13 @@ function openMobileCalculation(event) {
     renderMobileDrops();
     const storage = document.getElementById('m-calculation-storage');
     const content = document.getElementById('m-calculation-content');
+    let subpage;
     mobileCalculationSheet = openCardsActionSheet(event.currentTarget, {
         title: t('cards.configureCalculation'),
         resetLabel: 'cards.resetCalculation',
         onReset: resetCalculation,
         onClose: () => {
-            content.hidden = false;
+            subpage?.back({ restoreFocus: false });
             storage.appendChild(content);
             mobileCalculationSheet = null;
             if (storage.isConnected) {
@@ -805,18 +816,8 @@ function openMobileCalculation(event) {
             }
         }
     });
-    const { panel, header, body, closeButton } = mobileCalculationSheet;
-    const heading = header.querySelector('.shell-popover-title');
+    const { body, closeButton } = mobileCalculationSheet;
     const reset = closeButton.previousElementSibling;
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'ui-button-text cards-fishing-help-back';
-    back.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">' +
-        '<path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" ' +
-        'stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    back.setAttribute('aria-label', t('catalog.back'));
-    back.hidden = true;
-    heading.before(back);
     const help = document.createElement('section');
     help.className = 'cards-fishing-help';
     const text = document.createElement('p');
@@ -829,33 +830,18 @@ function openMobileCalculation(event) {
     help.append(text, returnButton);
     body.append(content);
 
-    let settingsScroll = 0;
-    function showSettings() {
-        help.remove();
-        content.hidden = false;
-        back.hidden = true;
-        reset.hidden = false;
-        panel.classList.remove('cards-fishing-help-open');
-        heading.textContent = t('cards.configureCalculation');
-        panel.setAttribute('aria-label', heading.textContent);
-        body.scrollTop = settingsScroll;
-        content.querySelector('.cards-fishing-help-trigger')?.focus({ preventScroll: true });
-    }
-
-    back.addEventListener('click', showSettings);
-    returnButton.addEventListener('click', showSettings);
+    subpage = createActionSheetSubpage(mobileCalculationSheet, {
+        settings: content,
+        content: help,
+        reset,
+        settingsTitle: () => t('cards.configureCalculation'),
+        title: () => t('cards.fishingMechanicsTitle'),
+        backLabel: () => t('catalog.back')
+    });
+    returnButton.addEventListener('click', () => subpage.back());
     body.addEventListener('click', event => {
-        if (!event.target.closest('.cards-fishing-help-trigger')) return;
-        settingsScroll = body.scrollTop;
-        content.hidden = true;
-        body.append(help);
-        back.hidden = false;
-        reset.hidden = true;
-        panel.classList.add('cards-fishing-help-open');
-        heading.textContent = t('cards.fishingMechanicsTitle');
-        panel.setAttribute('aria-label', heading.textContent);
-        body.scrollTop = 0;
-        back.focus({ preventScroll: true });
+        const trigger = event.target.closest('.cards-fishing-help-trigger');
+        if (trigger) subpage.show(trigger);
     });
     updateCalculationStatus();
 }
@@ -1073,9 +1059,10 @@ function renderMobileBrowse() {
         selectedId
     });
 
+    const count = browserState.sections.reduce((total, section) => total + section.entries.length, 0);
+    document.getElementById('m-cards-browse-count').textContent = t('cards.count', { count });
     if (mobileFilterSheet) {
         syncCategoryChips(mobileFilterSheet.chips, query);
-        const count = browserState.sections.reduce((total, section) => total + section.entries.length, 0);
         mobileFilterSheet.show.textContent = t('cards.showCards', { count });
     }
 
@@ -1523,6 +1510,7 @@ function initCatalogControls() {
         replaceCategoryFilters(new Set());
     });
     document.getElementById('m-filter-btn').addEventListener('click', openMobileFilter);
+    document.getElementById('m-cards-reset-catalog').addEventListener('click', resetMobileCatalog);
 }
 
 function renderDrops() {
@@ -1740,6 +1728,7 @@ function refreshCardsLanguage() {
     buildModeBar();
     updateModeBtns();
     buildDesktopFilterUI();
+    updateFilterBadge();
     renderBrowser();
     renderMobileBrowse();
     if (selectedId) renderCard();

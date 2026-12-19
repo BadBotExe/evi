@@ -34,6 +34,65 @@ export function openOverlay(trigger, settings) {
     return showOverlay(trigger, settings, true);
 }
 
+export function createActionSheetSubpage(overlay, { settings, content, reset, settingsTitle, title, backLabel }) {
+    const { panel, header, body } = overlay;
+    const heading = header.querySelector('.shell-popover-title');
+    const storage = content.parentNode;
+    const backButton = panel.ownerDocument.createElement('button');
+    backButton.type = 'button';
+    backButton.className = 'ui-button-text ui-action-sheet-back';
+    backButton.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    backButton.hidden = true;
+    heading.before(backButton);
+    settings.classList.add('ui-action-sheet-settings');
+
+    let trigger = null;
+    let settingsScroll = 0;
+
+    function refresh() {
+        heading.textContent = trigger ? title() : settingsTitle();
+        panel.setAttribute('aria-label', heading.textContent);
+        backButton.setAttribute('aria-label', backLabel());
+    }
+
+    function show(source) {
+        if (trigger) return;
+        trigger = source;
+        settingsScroll = body.scrollTop;
+        settings.hidden = true;
+        body.append(content);
+        backButton.hidden = false;
+        reset.hidden = true;
+        panel.classList.add('ui-action-sheet-subpage-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        refresh();
+        body.scrollTop = 0;
+        backButton.focus({ preventScroll: true });
+    }
+
+    function back({ restoreFocus = true } = {}) {
+        if (!trigger) return;
+        const previousTrigger = trigger;
+        trigger = null;
+        content.remove();
+        storage?.append(content);
+        settings.hidden = false;
+        backButton.hidden = true;
+        reset.hidden = false;
+        panel.classList.remove('ui-action-sheet-subpage-open');
+        previousTrigger.setAttribute('aria-expanded', 'false');
+        refresh();
+        body.scrollTop = settingsScroll;
+        if (restoreFocus) previousTrigger.focus({ preventScroll: true });
+    }
+
+    backButton.addEventListener('click', () => back());
+    refresh();
+    return { get active() { return Boolean(trigger); }, show, back, refresh };
+}
+
 function showOverlay(trigger, {
     title, text, closeLabel = 'Close', panelClass, bodyClass, onClose, mobilePresentation = 'sheet', desktopVerticalBounds, mobileViewport = MOBILE_VIEWPORT, desktopPresentation, fullscreenBackdrop = true
 }, isolateMobile) {

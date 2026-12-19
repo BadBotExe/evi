@@ -98,9 +98,9 @@ export function connectCatalogDivider(divider, layout, left) {
 
 export function createCatalogDesktop(node, t, { activate, close, closeAll, keepCurrent, hide, changeCategory, toggle, reset }) {
     const layout = node('div', null, 'catalog-desktop-layout');
-    const left = node('div', null, 'catalog-desktop-list');
+    const left = node('div', null, 'catalog-desktop-list ui-panel-stack');
     const resultsPanel = node('div', null, 'catalog-desktop-results ui-surface-panel ui-surface-radius-sm');
-    const scroll = node('div', null, 'catalog-desktop-scroll');
+    const scroll = node('div', null, 'catalog-desktop-scroll ui-scroll-region');
     const divider = node('div', null, 'catalog-desktop-divider');
     divider.tabIndex = 0;
     divider.setAttribute('role', 'separator');
@@ -139,7 +139,7 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
     hideButton.type = 'button';
     hideButton.addEventListener('click', hide);
     const header = node('div');
-    const body = node('div', null, 'catalog-desktop-scroll catalog-desktop-body');
+    const body = node('div', null, 'catalog-desktop-scroll catalog-desktop-body ui-scroll-region');
     body.id = 'catalog-desktop-tab-content';
     body.setAttribute('role', 'tabpanel');
     bar.append(previous, tabs, next, allItems, hideButton, dropdown);
@@ -190,13 +190,14 @@ export function createCatalogDesktop(node, t, { activate, close, closeAll, keepC
     const filterBar = node('div', null, 'catalog-desktop-bar');
     const { categories, chips, renderFilters: renderChoices } = createCatalogFilterControls(node, t, {
         idPrefix: 'catalog-desktop-filter',
-        tabClass: 'catalog-desktop-categories',
-        chipClass: 'catalog-desktop-chips',
+        tabClass: 'catalog-desktop-categories ui-filter-chips',
+        chipClass: 'catalog-desktop-chips ui-filter-chips',
         changeCategory,
         toggle
     });
-    const resetButton = node('button', null, 'ui-contextual-link catalog-desktop-reset');
+    const resetButton = node('button', null, 'ui-button-text ui-contextual-link catalog-desktop-reset');
     resetButton.type = 'button';
+    resetButton.dataset.contextualLink = 'plain';
     resetButton.addEventListener('click', reset);
     filterBar.append(categories, resetButton);
 

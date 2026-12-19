@@ -454,7 +454,7 @@ assert.match(moduleSource, /image\.setAttribute\('y', '0'\);/);
 assert.match(moduleSource, /image\.setAttribute\('image-rendering', 'pixelated'\);/);
 assert.match(moduleSource, /shape-rendering: crispEdges;/);
 assert.doesNotMatch(moduleSource, /<header class="mobile-header">/);
-assert.match(moduleSource, /<div class="browse-search-bar">\s*<div class="icon-btn-wrap" id="m-filter-btn-wrap">/s);
+assert.match(moduleSource, /<div class="ui-mobile-browse-search">\s*<div class="ui-mobile-catalog-toolbar">\s*<input[\s\S]*?id="m-search-input-panel"[\s\S]*?class="ui-button-surface ui-button-compact ui-mobile-catalog-filter"[\s\S]*?id="m-filter-btn"/s);
 assert.match(moduleSource, /document\.getElementById\('m-search-input-panel'\)\.addEventListener\('input', renderMobileBrowse\);/);
 
 console.log('cards/module.test.mjs passed');

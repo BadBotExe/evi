@@ -2,8 +2,10 @@
     flex: none;
 }
 
-.global-search-overlay {
-    width: min(47.5rem, calc(100% - 2 * var(--app-page-gutter)));
+@media (min-width: 901px) {
+    .global-search-overlay {
+        width: min(47.5rem, calc(100% - 2 * var(--app-page-gutter)));
+    }
 }
 
 .global-search-heading {
@@ -195,10 +197,6 @@ a.global-search-result.ui-contextual-link:is(:hover, :focus-visible) {
 }
 
 @media (max-width: 600px) {
-    .global-search-overlay.ui-overlay-fullscreen {
-        width: 100%;
-    }
-
     .global-search-overlay > .global-search-panel {
         flex: 1;
         border-radius: 0;

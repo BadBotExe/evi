@@ -1069,7 +1069,7 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
     await change(send, mobileQuantity, '50');
     const helpTrigger = sheet + ' .cards-fishing-help-trigger';
     const helpPanel = sheet + ' .cards-fishing-help';
-    const helpBack = sheet + ' .cards-fishing-help-back';
+    const helpBack = sheet + ' .ui-action-sheet-back';
     await evaluate(send, `window.cardsCalculationSheet = ${element(sheet)}`);
     await click(helpTrigger);
     await check(`${element(sheet)} === window.cardsCalculationSheet &&

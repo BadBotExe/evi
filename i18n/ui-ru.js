@@ -1179,6 +1179,7 @@ export default {
     'cards.configureCalculation': 'Настроить расчёт',
     'cards.resetCatalog': 'Сбросить фильтры карточек',
     'cards.showCards': 'Показать карточки ({count})',
+    'cards.count': 'Карточек в списке: {count}',
     'cards.showLoot': 'Показать добычу',
     'cards.resetCalculation': 'Сбросить параметры расчёта',
     'cards.baseDropChances': 'Базовые шансы выпадения',

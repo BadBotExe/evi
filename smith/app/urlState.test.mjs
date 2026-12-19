@@ -91,4 +91,10 @@ assert.equal(
     'a=a1&i=sbt&s=90&gs=2&mc=1'
 );
 
+assert.equal(decodeSmithRouteState({ act: 'a1-sm' }, { data }).act, 'act1,smeltery');
+assert.equal(decodeSmithRouteState({ act: 'a1,missing,a1-sm' }, { data }).act, 'act1,smeltery');
+assert.equal(decodeSmithRouteState({ act: 'missing' }, { data }).act, '');
+assert.equal(serializeSmithRouteState({ act: 'act1,smeltery', item: 'steel_boots' }, { data }).toString(), 'a=a1-sm&i=sbt');
+assert.equal(serializeSmithRouteState({ act: '', item: 'steel_boots' }, { data }).toString(), 'i=sbt');
+
 console.log('smith/app/urlState.test.mjs passed');
