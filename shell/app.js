@@ -9,7 +9,7 @@ import {
     installGlobalShellLoader,
     runWithGlobalShellLoader
 } from './loading/shellLoader.js?v=55923b6437';
-import { syncShellRouteStyles } from './loading/routeStyles.js?v=0135fbb56e';
+import { syncShellRouteStyles } from './loading/routeStyles.js?v=414358452f';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './search/searchQuery.js?v=a54272b00b';
 import {
     maybeNormalizeLegacyTopLevelRoute,
