@@ -461,9 +461,9 @@
       "$ref": "item:steel_belt",
       "slot": "belt",
       "bonuses": [
-        { "bonus": "respawn_time", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": { "init": -5, "coeff": 40, "max_tier": 5, "init_at_unlock_tier": true } },
-        { "bonus": "hp_regeneration", "unit_type": "flat", "value": 1 },
-        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10 }
+        { "bonus": "respawn_time", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": -10.0, "coeff": 10.0, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "combat_experience", "unit_type": "percent", "value": 10.0 }
       ]
     },
     {
@@ -1924,6 +1924,426 @@
         { "bonus": "drop_quantity", "unit_type": "flat", "value": 10 },
         { "bonus": "offline_gains", "unit_type": "percent", "value": 5 },
         { "bonus": "crit_damage", "unit_type": "percent", "value": 10 }
+      ]
+    },
+    {
+      "id": "steel_mining_belt",
+      "type": "gear",
+      "$ref": "item:steel_mining_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "mining_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 5.0, "coeff": 40.000001, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "mining_experience", "unit_type": "percent", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "steel_woodcutting_belt",
+      "type": "gear",
+      "$ref": "item:steel_woodcutting_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "woodcutting_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 5.0, "coeff": 40.000001, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "woodcutting_experience", "unit_type": "percent", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "steel_fishing_belt",
+      "type": "gear",
+      "$ref": "item:steel_fishing_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "fishing_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 5.0, "coeff": 40.000001, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "fishing_experience", "unit_type": "percent", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "thorium_belt",
+      "type": "gear",
+      "$ref": "item:thorium_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "respawn_time", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": -13.0, "coeff": 7.692308, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 12.0 },
+        { "bonus": "combat_experience", "unit_type": "percent", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "thorium_mining_belt",
+      "type": "gear",
+      "$ref": "item:thorium_mining_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "mining_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 10.0, "coeff": 20.0, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 12.0 },
+        { "bonus": "mining_experience", "unit_type": "percent", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "thorium_woodcutting_belt",
+      "type": "gear",
+      "$ref": "item:thorium_woodcutting_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "woodcutting_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 10.0, "coeff": 20.0, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 12.0 },
+        { "bonus": "woodcutting_experience", "unit_type": "percent", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "thorium_fishing_belt",
+      "type": "gear",
+      "$ref": "item:thorium_fishing_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "fishing_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 10.0, "coeff": 20.0, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 12.0 },
+        { "bonus": "fishing_experience", "unit_type": "percent", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "sunstone_belt",
+      "type": "gear",
+      "$ref": "item:sunstone_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "respawn_time", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": -16.0, "coeff": 6.25, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 15.0 },
+        { "bonus": "combat_experience", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "sunstone_mining_belt",
+      "type": "gear",
+      "$ref": "item:sunstone_mining_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "mining_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 15.0, "coeff": 13.333334, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 15.0 },
+        { "bonus": "mining_experience", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "sunstone_woodcutting_belt",
+      "type": "gear",
+      "$ref": "item:sunstone_woodcutting_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "woodcutting_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 15.0, "coeff": 13.333334, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 15.0 },
+        { "bonus": "woodcutting_experience", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "sunstone_fishing_belt",
+      "type": "gear",
+      "$ref": "item:sunstone_fishing_belt",
+      "slot": "belt",
+      "bonuses": [
+        { "bonus": "fishing_multiloot", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 15.0, "coeff": 13.333334, "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 15.0 },
+        { "bonus": "fishing_experience", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "infinite_pickaxe_1",
+      "type": "gear",
+      "$ref": "item:infinite_pickaxe_1",
+      "slot": "pickaxe",
+      "bonuses": [
+        { "bonus": "mining_power", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 130.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "percent", "value": 15.0 },
+        { "bonus": "mining_multiloot", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "strength", "unit_type": "flat", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "infinite_axe_1",
+      "type": "gear",
+      "$ref": "item:infinite_axe_1",
+      "slot": "axe",
+      "bonuses": [
+        { "bonus": "woodcutting_power", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 130.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "percent", "value": 15.0 },
+        { "bonus": "woodcutting_multiloot", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "dexterity", "unit_type": "flat", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "infinite_fishing_rod_1",
+      "type": "gear",
+      "$ref": "item:infinite_fishing_rod_1",
+      "slot": "fishing_rod",
+      "bonuses": [
+        { "bonus": "fishing_power", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 110.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "percent", "value": 15.0 },
+        { "bonus": "fishing_multiloot", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "intelligence", "unit_type": "flat", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "infinite_pickaxe_2",
+      "type": "gear",
+      "$ref": "item:infinite_pickaxe_2",
+      "slot": "pickaxe",
+      "bonuses": [
+        { "bonus": "mining_power", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 260.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "percent", "value": 30.0 },
+        { "bonus": "mining_multiloot", "unit_type": "flat", "value": 20.0 },
+        { "bonus": "strength", "unit_type": "flat", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "infinite_axe_2",
+      "type": "gear",
+      "$ref": "item:infinite_axe_2",
+      "slot": "axe",
+      "bonuses": [
+        { "bonus": "woodcutting_power", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 270.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "percent", "value": 30.0 },
+        { "bonus": "woodcutting_multiloot", "unit_type": "flat", "value": 20.0 },
+        { "bonus": "dexterity", "unit_type": "flat", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "infinite_fishing_rod_2",
+      "type": "gear",
+      "$ref": "item:infinite_fishing_rod_2",
+      "slot": "fishing_rod",
+      "bonuses": [
+        { "bonus": "fishing_power", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 220.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "percent", "value": 30.0 },
+        { "bonus": "fishing_multiloot", "unit_type": "flat", "value": 20.0 },
+        { "bonus": "intelligence", "unit_type": "flat", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_boots",
+      "type": "gear",
+      "$ref": "item:xmas_2026_boots",
+      "slot": "boots",
+      "bonuses": [
+        { "bonus": "all_experience", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": 40.0, "coeff": 5.0, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "offline_gains", "unit_type": "percent", "value": 5.0 },
+        { "bonus": "movement_speed", "unit_type": "percent", "value": 11.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_coat",
+      "type": "gear",
+      "$ref": "item:xmas_2026_coat",
+      "slot": "chest",
+      "bonuses": [
+        { "bonus": "all_experience", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": 40.0, "coeff": 5.0, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "offline_gains", "unit_type": "percent", "value": 5.0 },
+        { "bonus": "hp", "unit_type": "percent", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_gloves",
+      "type": "gear",
+      "$ref": "item:xmas_2026_gloves",
+      "slot": "gloves",
+      "bonuses": [
+        { "bonus": "all_experience", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": 40.0, "coeff": 5.0, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "offline_gains", "unit_type": "percent", "value": 5.0 },
+        { "bonus": "crit_damage", "unit_type": "percent", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_helmet",
+      "type": "gear",
+      "$ref": "item:xmas_2026_helmet",
+      "slot": "helmet",
+      "bonuses": [
+        { "bonus": "all_experience", "unit_type": "percent", "unlock_at_tier": 0, "tiers_formula": {"init": 40.0, "coeff": 5.0, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "offline_gains", "unit_type": "percent", "value": 5.0 },
+        { "bonus": "crit_chance", "unit_type": "percent", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_longsword",
+      "type": "gear",
+      "$ref": "item:xmas_2026_longsword",
+      "slot": "weapon",
+      "bonuses": [
+        { "bonus": "attack", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 142.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "strength", "unit_type": "flat", "value": 30.0 },
+        { "bonus": "respawn_time", "unit_type": "percent", "value": -10.0 },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "crit_damage", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_bow",
+      "type": "gear",
+      "$ref": "item:xmas_2026_bow",
+      "slot": "weapon",
+      "bonuses": [
+        { "bonus": "attack", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 142.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "dexterity", "unit_type": "flat", "value": 30.0 },
+        { "bonus": "respawn_time", "unit_type": "percent", "value": -10.0 },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "crit_damage", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "xmas_2026_staff",
+      "type": "gear",
+      "$ref": "item:xmas_2026_staff",
+      "slot": "weapon",
+      "bonuses": [
+        { "bonus": "attack", "unit_type": "flat", "unlock_at_tier": 0, "tiers_formula": {"init": 142.0, "coeff": 27.500001, "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "intelligence", "unit_type": "flat", "value": 30.0 },
+        { "bonus": "respawn_time", "unit_type": "percent", "value": -10.0 },
+        { "bonus": "drop_quantity", "unit_type": "flat", "value": 10.0 },
+        { "bonus": "crit_damage", "unit_type": "percent", "value": 30.0 }
+      ]
+    },
+    {
+      "id": "moon_pearl",
+      "type": "gear",
+      "tier_label": "Level {tier}",
+      "$ref": "item:moon_pearl",
+      "slot": "trinket",
+      "game_guid": "bb2bb0d6-587d-4638-904e-988e0c7f00a8",
+      "max_ascension": 6,
+      "random_bonus_count": 2,
+      "random_main_bonus_count": 1,
+      "random_additional_bonus_count": 1,
+      "bonuses": [
+        { "bonus": "Random Bonuses Applied", "format": "plain", "value": "2 (1 main + 1 additional)" },
+        { "bonus": "all_experience", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [16, 16.8, 17.6, 18.4, 19.2, 20, 20.8], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "gold_multiplier", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [12, 12.8, 13.6, 14.4, 15.2, 16, 16.8], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [40, 44, 48, 52, 56, 60, 64], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [20, 21.333333, 22.666667, 24, 25.333333, 26.666667, 28], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [20, 21.333333, 22.666667, 24, 25.333333, 26.666667, 28], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "attack", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [12, 12.8, 13.6, 14.4, 15.2, 16, 16.8], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [20, 21.333333, 22.666667, 24, 25.333333, 26.666667, 28], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "con", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [6, 7.2, 8.4], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "crit_chance", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.4, 0.8, 1.2], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "crit_damage", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 6, 8], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "dexterity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 5.2, 6.4], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1.6, 3.2, 4.8], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "intelligence", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 5.2, 6.4], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.8, 1.6, 2.4], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "men", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [6, 7.2, 8.4], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1.6, 3.2, 4.8], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1.6, 3.2, 4.8], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "offline_gains", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.4, 0.8, 1.2], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "strength", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 5.2, 6.4], "max_tier": 3, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1.6, 3.2, 4.8], "max_tier": 3, "init_at_unlock_tier": true} }
+      ]
+    },
+    {
+      "id": "captive_sun",
+      "type": "gear",
+      "tier_label": "Level {tier}",
+      "$ref": "item:captive_sun",
+      "slot": "trinket",
+      "game_guid": "4e697740-1094-44b0-b960-e6b993d8aa7a",
+      "max_ascension": 9,
+      "random_bonus_count": 3,
+      "random_main_bonus_count": 1,
+      "random_additional_bonus_count": 2,
+      "bonuses": [
+        { "bonus": "Random Bonuses Applied", "format": "plain", "value": "3 (1 main + 2 additional)" },
+        { "bonus": "all_experience", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [24, 25.2, 26.4, 27.6, 28.8, 30, 31.2, 32.4, 33.6, 34.8], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "gold_multiplier", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [18, 19.2, 20.4, 21.6, 22.8, 24, 25.2, 26.4, 27.6, 28.8], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [60, 66, 72, 78, 84, 90, 96, 102, 108, 114], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [30, 32, 34, 36, 38, 40, 42, 44, 46, 48], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [30, 32, 34, 36, 38, 40, 42, 44, 46, 48], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "attack", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [18, 19.2, 20.4, 21.6, 22.8, 24, 25.2, 26.4, 27.6, 28.8], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [30, 32, 34, 36, 38, 40, 42, 44, 46, 48], "max_tier": 9, "init_at_unlock_tier": true} },
+        { "bonus": "con", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [9, 10.8, 12.6, 14.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "crit_chance", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.6, 1.2, 1.8, 2.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "crit_damage", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [6, 9, 12, 15], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "dexterity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [6, 7.8, 9.6, 11.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [2.4, 4.8, 7.2, 9], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "intelligence", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [6, 7.8, 9.6, 11.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1.2, 2.4, 3.6, 4.8], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "men", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [9, 10.8, 12.6, 14.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [2.4, 4.8, 7.2, 9.6], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [2.4, 4.8, 7.2, 9.6], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "offline_gains", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.6, 1.2, 1.8, 2.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "strength", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [6, 7.8, 9.6, 11.4], "max_tier": 4, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [2.4, 4.8, 7.2, 9.6], "max_tier": 4, "init_at_unlock_tier": true} }
+      ]
+    },
+    {
+      "id": "void_knot",
+      "type": "gear",
+      "tier_label": "Level {tier}",
+      "$ref": "item:void_knot",
+      "slot": "trinket",
+      "game_guid": "e1539938-0da3-4a26-bc0a-9b0f312dc8e9",
+      "max_ascension": 12,
+      "random_bonus_count": 4,
+      "random_main_bonus_count": 1,
+      "random_additional_bonus_count": 3,
+      "bonuses": [
+        { "bonus": "Random Bonuses Applied", "format": "plain", "value": "4 (1 main + 3 additional)" },
+        { "bonus": "all_experience", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [32, 33.6, 35.2, 36.8, 38.4, 40, 41.6, 43.2, 44.8, 46.4, 48, 49.6, 51.2], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "gold_multiplier", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [24, 25.6, 27.2, 28.8, 30.4, 32, 33.6, 35.2, 36.8, 38.4, 40, 41.6, 43.2], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [40, 42.666667, 45.333333, 48, 50.666667, 53.333333, 56, 58.666667, 61.333333, 64, 66.666667, 69.333333, 72], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [40, 42.666667, 45.333333, 48, 50.666667, 53.333333, 56, 58.666667, 61.333333, 64, 66.666667, 69.333333, 72], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "attack", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [24, 25.6, 27.2, 28.8, 30.4, 32, 33.6, 35.2, 36.8, 38.4, 40, 41.6, 43.2], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [40, 42.666667, 45.333333, 48, 50.666667, 53.333333, 56, 58.666667, 61.333333, 64, 66.666667, 69.333333, 72], "max_tier": 12, "init_at_unlock_tier": true} },
+        { "bonus": "con", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [12, 14.4, 16.8, 19.2, 21.6], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "crit_chance", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.8, 1.6, 2.4, 3.2, 4], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "crit_damage", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [8, 12, 16, 20, 24], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "dexterity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [8, 10.4, 12.8, 15.2, 17.6], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [3.2, 6.4, 9.6, 12, 16], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "intelligence", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [8, 10.4, 12.8, 15.2, 17.6], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1.6, 3.2, 4.8, 6.4, 8], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "men", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [12, 14.4, 16.8, 19.2, 21.6], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [3.2, 6.4, 9.6, 12.8, 16], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [3.2, 6.4, 9.6, 12.8, 16], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "offline_gains", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [0.8, 1.6, 2.4, 3.2, 4], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "strength", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [8, 10.4, 12.8, 15.2, 17.6], "max_tier": 5, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [3.2, 6.4, 9.6, 12.8, 16], "max_tier": 5, "init_at_unlock_tier": true} }
+      ]
+    },
+    {
+      "id": "abyssal_heart",
+      "type": "gear",
+      "tier_label": "Level {tier}",
+      "$ref": "item:abyssal_heart",
+      "slot": "trinket",
+      "game_guid": "ceea59f6-e08d-4a34-8c08-f1a42e5acb8e",
+      "max_ascension": 15,
+      "random_bonus_count": 5,
+      "random_main_bonus_count": 1,
+      "random_additional_bonus_count": 4,
+      "bonuses": [
+        { "bonus": "Random Bonuses Applied", "format": "plain", "value": "5 (1 main + 4 additional)" },
+        { "bonus": "all_experience", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "gold_multiplier", "unit_type": "percent", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [50, 53.333333, 56.666667, 60, 63.333333, 66.666667, 70, 73.333333, 76.666667, 80, 83.333333, 86.666667, 90, 93.333333, 96.666667, 100], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [50, 53.333333, 56.666667, 60, 63.333333, 66.666667, 70, 73.333333, 76.666667, 80, 83.333333, 86.666667, 90, 93.333333, 96.666667, 100], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "attack", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "flat", "trinket_stat_group": "main", "unlock_at_tier": 0, "tiers_formula": {"type": "table", "values": [50, 53.333333, 56.666667, 60, 63.333333, 66.666667, 70, 73.333333, 76.666667, 80, 83.333333, 86.666667, 90, 93.333333, 96.666667, 100], "max_tier": 15, "init_at_unlock_tier": true} },
+        { "bonus": "con", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [15, 18, 21, 24, 27, 30], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "crit_chance", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1, 2, 3, 4, 5, 6], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "crit_damage", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [10, 15, 20, 25, 30, 35], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "dexterity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [10, 13, 16, 19, 22, 25], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "hp", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 8, 12, 15, 20, 24], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "intelligence", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [10, 13, 16, 19, 22, 25], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "drop_quantity", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [2, 4, 6, 8, 10, 12], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "men", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [15, 18, 21, 24, 27, 30], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "mining_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 8, 12, 16, 20, 24], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "fishing_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 8, 12, 16, 20, 24], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "offline_gains", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [1, 2, 3, 4, 5, 6], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "strength", "unit_type": "flat", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [10, 13, 16, 19, 22, 25], "max_tier": 6, "init_at_unlock_tier": true} },
+        { "bonus": "woodcutting_power", "unit_type": "percent", "trinket_stat_group": "additional", "unlock_at_tier": 1, "tier_label": "Tier {tier}", "tiers_formula": {"type": "table", "values": [4, 8, 12, 16, 20, 24], "max_tier": 6, "init_at_unlock_tier": true} }
       ]
     }
   ]

@@ -24,6 +24,10 @@ export class BonusDataLoader {
         ]);
 
         this.app.data.production_recipes = this.buildProductionRecipes(sourceArrays);
+        const engineering = sourceArrays.find(({ data }) => data.type === 'engineering_production')?.data;
+        this.app.data.engineering_stockpiles = Object.fromEntries(
+            (engineering?.planner?.slots ?? []).map(slot => [slot.id, slot.max_stockpile])
+        );
 
         this.app.data.item_sources = itemSourceArrays
             .flatMap(({ data }) => this.app._resolveItemSourceFileRefs(data))
@@ -44,7 +48,10 @@ export class BonusDataLoader {
 
         this.app.data.sources = resolvedSourceArrays.flatMap(file => {
             const sources = Array.isArray(file) ? file : (file.bonuses ?? []);
-            return sources.map(src => {
+            return sources.map(rawSource => {
+                const src = file.type === 'engineer_upgrades'
+                    ? this.app.resolveEngineeringUpgradeStockpile(rawSource, this.app.data.engineering_stockpiles)
+                    : rawSource;
                 const resolvedSrc = {
                     ...src,
                     type: src.type ?? file.type,
@@ -96,7 +103,12 @@ export class BonusDataLoader {
         return Promise.all(paths.map(async filePath => ({
             filePath,
             assetBasePath: assetBasePath(filePath),
-            data: await fetch(new URL(filePath, BONUSES_BASE_URL)).then(response => response.json())
+            data: await fetch(
+                new URL(filePath, BONUSES_BASE_URL),
+                /\/engineer(?:_upgrades|ing_production)\.json(?:\?|$)/.test(filePath)
+                    ? { cache: 'no-cache' }
+                    : undefined
+            ).then(response => response.json())
         })));
     }
 

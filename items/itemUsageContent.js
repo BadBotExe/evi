@@ -107,14 +107,14 @@ function isCampBuilding(source) {
     return source.type === 'camp_production' && source.id.endsWith('_building');
 }
 
-function campBuildingCosts(source, itemId) {
+function campBuildingCosts(source, itemId, bonusesApp) {
     if (!isCampBuilding(source)) return [];
     return source.enhancement.segments.flatMap(({ from_level, to_level, costs = [] }) => {
         if (!Number.isInteger(from_level) || from_level !== to_level) return [];
         const required = costs.filter(cost => cost.item === itemId);
         if (!required.length || !required.every(({ amount }) => Number.isFinite(amount))) return [];
         const quantity = required.reduce((sum, { amount }) => sum + amount, 0);
-        return quantity > 0 ? [{ stars: from_level, quantity: formatFixedNumber(quantity) }] : [];
+        return quantity > 0 ? [{ stars: from_level, quantity: bonusesApp.data.items?.get(itemId)?.category === 'fish' ? bonusesApp.formatResourceBreakdownAmount(quantity, itemId) : formatFixedNumber(quantity) }] : [];
     });
 }
 
@@ -134,7 +134,7 @@ function renderEnhancement(source, itemId, { node, bonusesApp, sourceNavigationL
         return row;
     }
 
-    const costs = campBuildingCosts(source, itemId);
+    const costs = campBuildingCosts(source, itemId, bonusesApp);
     if (costs.length) return costs.map(cost => renderLine(t('catalog.usage.campBuildingUpgrade', cost)));
     const mechanic = type?.label && translateLabel(type.label);
     return [renderLine(t(mechanic ? 'catalog.usage.enhancementInMechanic' : 'catalog.usage.enhancement', { mechanic }))];
@@ -178,7 +178,7 @@ function renderEquipmentStones(entries, { node, requirementLink }, isTrinket) {
 function renderOtherGroup(entries, item, context) {
     const { node, bonusesApp, sourceNavigationLink, requirementLink } = context;
     const first = entries[0];
-    if (first.kind === 'production') return context.renderFlatCatalogRecipe(entries);
+    if (first.kind === 'production') return context.renderFlatCatalogRecipe(entries, { quantityItem: item });
     if (first.kind === 'equipmentTarget') {
         const group = node('section');
         group.append(node('h3', t('catalog.usage.equipmentTarget.' + first.action), 'item-popover-bonus-section'),
@@ -290,7 +290,7 @@ export function renderItemUsage(item, usage, context) {
         appendGroup(null, [renderOtherGroup([socketing], item, context)]);
     }
     if (crafting.length) {
-        appendGroup('catalog.recipe', [context.renderFlatCatalogRecipe(crafting)],
+        appendGroup('catalog.recipe', [context.renderFlatCatalogRecipe(crafting, { quantityItem: item })],
             equipment.length ? 'catalog-source-group-accented' : undefined);
     }
 

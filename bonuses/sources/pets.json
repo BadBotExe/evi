@@ -520,6 +520,16 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pets_rolf",
+      "$ref": "item:pet_rolf",
+      "slot": "pet",
+      "bonuses": [
+        { "$ref": "#/bonus_refs/combat_pair" },
+        { "bonus": "all_experience", "unit_type": "percent", "tier_bases": [18, 24, 30, 32, 35, 38] },
+        { "bonus": "fishing_power", "unit_type": "flat", "tier_bases": [10, 20, 45, 50, 30, 45], "tier_unit_types": ["flat", "flat", "flat", "flat", "percent", "percent"] }
+      ]
     }
   ]
 }

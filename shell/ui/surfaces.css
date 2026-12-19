@@ -827,6 +827,11 @@ hr.ui-guide-divider {
     border-bottom: 1px solid var(--comparison-divider, var(--guide-divider));
 }
 
+.ui-comparison-table .ui-numeric-cell {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
 .ui-comparison-table th:first-child {
     text-align: start;
 }
@@ -913,6 +918,10 @@ hr.ui-guide-divider {
     place-items: start center;
     font-size: 1.5rem;
     line-height: 1;
+}
+
+.ui-panel-with-icon-centered {
+    align-items: center;
 }
 
 .ui-guide-info-row-roomy {

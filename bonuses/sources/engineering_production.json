@@ -13,6 +13,7 @@
     "slots": [
       {
         "id": "idea",
+        "max_stockpile": 10000000,
         "key": "i",
         "label": "Idea",
         "bonus": "engineer_idea_production_speed",
@@ -21,6 +22,7 @@
       },
       {
         "id": "blueprint",
+        "max_stockpile": 500000,
         "key": "b",
         "label": "Blueprint",
         "bonus": "engineer_blueprint_production_speed",
@@ -30,6 +32,7 @@
       },
       {
         "id": "runic_blueprint",
+        "max_stockpile": 200000,
         "key": "r",
         "label": "Runic Blueprint",
         "bonus": "engineer_runic_blueprint_production_speed",
@@ -39,6 +42,7 @@
       },
       {
         "id": "sun_scroll",
+        "max_stockpile": 50000,
         "key": "s",
         "label": "Sun Scroll",
         "bonus": "engineer_sun_scroll_production_speed",

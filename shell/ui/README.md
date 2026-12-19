@@ -80,6 +80,8 @@ Compose fill, border, radius, and padding as needed. Set layout through the owni
 | `.ui-guide-cell`, `.ui-diagram-flow`, `.ui-diagram-step` | Diagram cells, flows and steps |
 | `.ui-diagram-arrow-*`, `.ui-diagram-text`, `.ui-diagram-symbol` | Shared arrows, diagram labels and symbols |
 | `.ui-bar-track`, `.ui-bar`, `.ui-comparison-table` | Bars and comparison tables |
+| `.ui-numeric-cell` | Right-aligned, tabular numerical cells and their column headers in comparison tables |
+| `.ui-panel-with-icon-centered` | Vertically centered icon and text in a single-line icon row |
 | `.ui-resource-chain`, `.ui-numeric-rows` | Resource chains and numerical breakdowns |
 | `.ui-rarity-*`, `.ui-guide-positive`, `.ui-guide-critical` | Semantic colors backed by theme tokens |
 

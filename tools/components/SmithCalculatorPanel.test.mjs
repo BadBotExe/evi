@@ -212,3 +212,12 @@ assert.match(
 );
 
 console.log('tools/components/SmithCalculatorPanel.test.mjs passed');
+
+const fishRow = { itemId: 'sun_sprattus', item: { category: 'fish' } };
+const methods = SmithCalculatorPanel.methods;
+assert.equal(methods.formatFullQty.call({}, 2000000, fishRow.item), '200,000 kg');
+assert.equal(methods.isCompactQty.call({}, 2000000, fishRow.item), false);
+assert.equal(methods.ownedInputValue.call({ state: { owned: { sun_sprattus: 2000000 } } }, fishRow), 200000);
+let owned;
+methods.setOwnedInput.call({ setOwned: (id, value) => { owned = { id, value }; } }, fishRow, 123.4);
+assert.deepEqual(owned, { id: 'sun_sprattus', value: 1234 });

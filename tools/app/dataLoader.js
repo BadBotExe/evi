@@ -128,7 +128,7 @@ export class ToolsDataLoader {
         const shouldLoadSmithData = !!this.app?.smithCalculatorState;
         const [bonusesResponse, engineeringResponse, gemShopResponse, curiosResponse, gearResponse, itemsResponse, cardsResponse, curioAtlasResponse, smithData] = await Promise.all([
             fetch(BONUSES_DATA_URL),
-            fetch(ENGINEERING_DATA_URL),
+            fetch(ENGINEERING_DATA_URL, { cache: 'no-cache' }),
             fetch(GEM_SHOP_DATA_URL),
             fetch(CURIOS_DATA_URL),
             fetch(GEAR_DATA_URL),

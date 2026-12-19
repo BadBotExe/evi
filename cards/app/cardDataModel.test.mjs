@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 import {
+    availableCardModes,
     buildCardIndex,
     buildFooterItems,
     countCardsForBonus,
@@ -96,3 +98,11 @@ assert.deepEqual(buildFooterItems({ gold: 100, exp: null }, []), [{ image: null,
 assert.deepEqual(buildFooterItems({ gold: 100 }, [{ value: 9 }]), [{ value: 9 }]);
 
 console.log('cards/app/cardDataModel.test.mjs passed');
+
+const currentData = JSON.parse(readFileSync(new URL('../cards.json', import.meta.url), 'utf8'));
+assert.deepEqual(availableCardModes(currentData, 'act3').map(mode => mode.id), ['normal', 'hard']);
+assert.deepEqual(availableCardModes(currentData, 'act4').map(mode => mode.id), ['normal']);
+assert.deepEqual(availableCardModes(currentData, 'fishing', 'sea_shallows').map(mode => mode.id), ['normal', 'hard']);
+const sea = currentData.categories.find(category => category.id === 'fishing').cards.find(card => card.id === 'sea_shallows');
+sea.modes.nightmare = {};
+assert.deepEqual(availableCardModes(currentData, 'fishing', 'sea_shallows').map(mode => mode.id), ['normal', 'hard', 'nightmare']);

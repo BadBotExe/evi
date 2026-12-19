@@ -7,7 +7,7 @@ test('the three level-100 branches reproduce the studied mine setup', () => {
     const state = createCampState(true);
     const result = calculateCamp(state);
     const mine = result.production.find(row => row.id === 'mine');
-    assert.equal(Math.round(mine.rate), 238304);
+    assert.equal(Math.round(mine.rate), 357457);
     assert.equal(result.usedSlots, 1);
     assert.equal(result.resources[0].hourly, mine.rate);
     assert.equal(result.storageHours, result.capacity / mine.rate);
@@ -85,4 +85,13 @@ test('an unassigned worker can keep custom settings and uses the rank cap by def
     assert.equal(calculateCamp(state).production[0].rate, automatic);
     worker.level = 37;
     assert.ok(calculateCamp(state).production[0].rate < automatic);
+});
+
+test('camp applies the unlocked difficulty from its star configuration, independent of combat difficulty unlocks', () => {
+    const hall = CAMP.buildings.find(building => building.id === 'hall');
+    assert.equal(hall.stars, 3);
+    assert.equal(CAMP.zones[hall.stars - 1][2], 'N');
+    assert.equal(CAMP.zones[hall.stars][2], 'H');
+    const target = campTargets('pier', hall.stars).find(([id]) => id === 'sun_sprattus');
+    assert.equal(campWorkerRate('pier', hall.stars, target, { tier: 2, level: 40, job: 'fish', perk: '' }, 0, 1), 1500);
 });

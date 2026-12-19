@@ -49,6 +49,7 @@ export const SourceRow = {
                               @mousemove="app.showTooltip($event)"
                               @mouseleave="app.hideTooltip()">{{ app.sourceName(src) }}</span>
                         <span v-if="tierLabel" class="tag tag-tier">{{ tierLabel }}</span>
+                        <span v-if="src.type === 'engineer_upgrades' && Number.isInteger(src.enhancement?.max_level)" class="tag tag-tier engineer-max-level">{{ $label('Max Level: {0}', [src.enhancement.max_level]) }}</span>
                     </div>
                     <div class="src-tags">
                         <span v-for="b in aliasBonuses" :key="b.bonus" class="tag tag-alias"

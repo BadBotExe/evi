@@ -22,7 +22,8 @@ import {
     parseSmelteryMeasuredDuration
 } from './app/smelteryModel.js?v=af4efceeda';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
-import { formatCompactNumber } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
+import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
 
 const TEMPLATE = `
     <div class="smith-page">
@@ -413,7 +414,8 @@ function smithItemName(item, fallback = '') {
     return item ? gameTerm('item', item.id, translateLabel(item.name)) : fallback;
 }
 
-function formatRecipeQuantity(value) {
+function formatRecipeQuantity(value, item) {
+    if (item?.category === 'fish') return formatFishQuantity(value, localeState.current);
     const numeric = Number(value);
     if (Number.isFinite(numeric)) {
         return formatCompactNumber(numeric, { compactFrom: 1_000_000_000 });
@@ -683,7 +685,7 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranche
         if (showQuantity) {
             const quantityValue = document.createElement('span');
             quantityValue.className = 'smith-ingredient-quantity-value';
-            quantityValue.textContent = formatRecipeQuantity(entry.effectiveQuantity);
+            quantityValue.textContent = formatRecipeQuantity(entry.effectiveQuantity, entry.quantityItem ?? entry.item);
             quantity.appendChild(quantityValue);
         }
 

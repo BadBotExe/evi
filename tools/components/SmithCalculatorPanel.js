@@ -1,3 +1,5 @@
+import { formatFishQuantity, fishingUnitsToKg, FISH_UNITS_PER_KG } from '../../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
 
 export const SmithCalculatorPanel = {
@@ -85,6 +87,14 @@ export const SmithCalculatorPanel = {
         setOwned(itemId, value) {
             this.app.setSmithCalculatorOwnedAmount(itemId, value);
         },
+        ownedInputValue(row) {
+            const amount = this.state.owned[row.itemId] ?? 0;
+            return row.item?.category === 'fish' ? fishingUnitsToKg(amount) : amount;
+        },
+        setOwnedInput(row, value) {
+            const amount = row.item?.category === 'fish' ? Math.round(Number(value) * FISH_UNITS_PER_KG) : value;
+            this.setOwned(row.itemId, amount);
+        },
         setOwnedMin(itemId) {
             this.setOwned(itemId, 0);
         },
@@ -106,10 +116,12 @@ export const SmithCalculatorPanel = {
         formatDisplayQty(value) {
             return this.app.formatSmithCalculatorDisplayQuantity(value);
         },
-        formatFullQty(value) {
+        formatFullQty(value, item) {
+            if (item?.category === 'fish') return formatFishQuantity(value, localeState.current);
             return this.app.formatSmithCalculatorExactQuantity(value);
         },
-        isCompactQty(value) {
+        isCompactQty(value, item) {
+            if (item?.category === 'fish') return false;
             return this.app.smithCalculatorValueIsCompacted(value);
         },
         openValuePopover(label, value) {
@@ -369,12 +381,12 @@ export const SmithCalculatorPanel = {
                                             </div>
                                         </td>
                                         <td class="tools-number-col">
-                                            <button v-if="isCompactQty(row.required)"
+                                            <button v-if="isCompactQty(row.required, row.item)"
                                                     type="button"
                                                     class="tools-compact-value"
                                                     :aria-label="'Show exact required value for ' + (row.item?.name ?? row.itemId)"
                                                     @click="openValuePopover((row.item?.name ?? row.itemId) + ' Required', row.required)">{{ formatDisplayQty(row.required) }}</button>
-                                            <span v-else class="tools-ratio-value">{{ formatFullQty(row.required) }}</span>
+                                            <span v-else class="tools-ratio-value">{{ formatFullQty(row.required, row.item) }}</span>
                                         </td>
                                         <td class="tools-number-col">
                                             <div class="tools-number-input-actions">
@@ -382,7 +394,8 @@ export const SmithCalculatorPanel = {
                                                         class="engineering-card-badge tools-inline-action"
                                                         aria-label="Set owned amount to zero"
                                                         @click="setOwnedMin(row.itemId)">Min</button>
-                                                <input class="engineering-input tools-number-input" type="number" min="0" step="1" :value="state.owned[row.itemId] ?? 0" @input="setOwned(row.itemId, $event.target.value)">
+                                                <input class="engineering-input tools-number-input" type="number" min="0" :step="row.item?.category === 'fish' ? 0.1 : 1" :value="ownedInputValue(row)" @input="setOwnedInput(row, $event.target.value)">
+                                                <span v-if="row.item?.category === 'fish'">{{ $label('kg') }}</span>
                                                 <button type="button"
                                                         class="engineering-card-badge tools-inline-action"
                                                         aria-label="Set owned amount to required quantity"
@@ -390,12 +403,12 @@ export const SmithCalculatorPanel = {
                                             </div>
                                         </td>
                                         <td class="tools-number-col tools-needed-col">
-                                            <button v-if="isCompactQty(row.missing)"
+                                            <button v-if="isCompactQty(row.missing, row.item)"
                                                     type="button"
                                                     class="tools-compact-value"
                                                     :aria-label="'Show exact needed value for ' + (row.item?.name ?? row.itemId)"
                                                     @click="openValuePopover((row.item?.name ?? row.itemId) + ' Needed', row.missing)">{{ formatDisplayQty(row.missing) }}</button>
-                                            <span v-else class="tools-ratio-value">{{ formatFullQty(row.missing) }}</span>
+                                            <span v-else class="tools-ratio-value">{{ formatFullQty(row.missing, row.item) }}</span>
                                         </td>
                                         <td class="tools-number-col tools-percent-col">
                                             <span class="tools-summary-badge tools-inline-summary-badge tools-percent-badge"
@@ -441,12 +454,12 @@ export const SmithCalculatorPanel = {
                                             <span v-else>{{ formatFullQty(row.craftCount) }}</span>
                                         </td>
                                         <td class="tools-number-col">
-                                            <button v-if="isCompactQty(row.outputQuantity)"
+                                            <button v-if="isCompactQty(row.outputQuantity, row.item)"
                                                     type="button"
                                                     class="tools-compact-value"
                                                     :aria-label="'Show exact output value for ' + (row.item?.name ?? row.itemId)"
                                                     @click="openValuePopover((row.item?.name ?? row.itemId) + ' Out', row.outputQuantity)">{{ formatDisplayQty(row.outputQuantity) }}</button>
-                                            <span v-else>{{ formatFullQty(row.outputQuantity) }}</span>
+                                            <span v-else>{{ formatFullQty(row.outputQuantity, row.item) }}</span>
                                         </td>
                                         <td class="tools-number-col">{{ row.totalTimeLabel }}</td>
                                     </tr>
@@ -470,12 +483,12 @@ export const SmithCalculatorPanel = {
                             <div class="tools-per-item-main">
                                 <div class="tools-selected-name">{{ section.row.item?.name ?? section.row.itemId }}</div>
                                 <div class="tools-resource-hint">
-                                    <button v-if="isCompactQty(section.row.quantity)"
+                                    <button v-if="isCompactQty(section.row.quantity, section.row.item)"
                                             type="button"
                                             class="tools-compact-value tools-compact-value-inline"
                                             :aria-label="'Show exact quantity for ' + (section.row.item?.name ?? section.row.itemId)"
                                             @click.stop="openValuePopover((section.row.item?.name ?? section.row.itemId) + ' Quantity', section.row.quantity)">{{ formatDisplayQty(section.row.quantity) }}</button>
-                                    <span v-else>{{ formatFullQty(section.row.quantity) }}</span>
+                                    <span v-else>{{ formatFullQty(section.row.quantity, section.row.item) }}</span>
                                     item(s)
                                 </div>
                             </div>
@@ -512,17 +525,17 @@ export const SmithCalculatorPanel = {
                                     <div class="tools-resource-name">{{ resource.item?.name ?? resource.itemId }}</div>
                                 </div>
                                 <div class="tools-resource-quantity tools-per-item-tree-quantity">
-                                    <button v-if="isCompactQty(resource.ownedUsed)"
+                                    <button v-if="isCompactQty(resource.ownedUsed, resource.item)"
                                             type="button"
                                             class="tools-compact-value tools-compact-value-inline"
                                             :aria-label="'Show exact owned-used value for ' + (resource.item?.name ?? resource.itemId)"
                                             @click.stop="openValuePopover((resource.item?.name ?? resource.itemId) + ' Owned Used', resource.ownedUsed)">{{ formatDisplayQty(resource.ownedUsed) }}</button>
-                                    <span v-else>{{ formatFullQty(resource.ownedUsed) }}</span>/<button v-if="isCompactQty(resource.required)"
+                                    <span v-else>{{ formatFullQty(resource.ownedUsed, resource.item) }}</span>/<button v-if="isCompactQty(resource.required, resource.item)"
                                             type="button"
                                             class="tools-compact-value tools-compact-value-inline"
                                             :aria-label="'Show exact required value for ' + (resource.item?.name ?? resource.itemId)"
                                             @click.stop="openValuePopover((resource.item?.name ?? resource.itemId) + ' Required', resource.required)">{{ formatDisplayQty(resource.required) }}</button>
-                                    <span v-else>{{ formatFullQty(resource.required) }}</span>
+                                    <span v-else>{{ formatFullQty(resource.required, resource.item) }}</span>
                                 </div>
                                 <div class="tools-per-item-tree-percent">
                                     <span class="tools-summary-badge tools-inline-summary-badge tools-percent-badge"

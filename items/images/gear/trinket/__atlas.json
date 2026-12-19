@@ -1,11 +1,11 @@
 {
   "id": "items:gear:trinket",
-  "width": 81,
-  "height": 236,
+  "width": 88,
+  "height": 242,
   "entries": {
     "items:gear:trinket:abundant_overgrowth": {
       "x": 8,
-      "y": 8,
+      "y": 88,
       "width": 31,
       "height": 32,
       "source": {
@@ -15,9 +15,21 @@
         "extension": "png"
       }
     },
+    "items:gear:trinket:abyssal_heart": {
+      "x": 8,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/trinket",
+        "name": "abyssal_heart",
+        "extension": "png"
+      }
+    },
     "items:gear:trinket:black_candelabra": {
-      "x": 47,
-      "y": 48,
+      "x": 8,
+      "y": 128,
       "width": 26,
       "height": 31,
       "source": {
@@ -28,8 +40,8 @@
       }
     },
     "items:gear:trinket:black_candle": {
-      "x": 8,
-      "y": 88,
+      "x": 42,
+      "y": 128,
       "width": 22,
       "height": 31,
       "source": {
@@ -40,8 +52,8 @@
       }
     },
     "items:gear:trinket:black_candlestick": {
-      "x": 38,
-      "y": 88,
+      "x": 8,
+      "y": 167,
       "width": 31,
       "height": 30,
       "source": {
@@ -52,8 +64,8 @@
       }
     },
     "items:gear:trinket:bountiful_tusk": {
-      "x": 8,
-      "y": 201,
+      "x": 48,
+      "y": 205,
       "width": 32,
       "height": 27,
       "source": {
@@ -63,9 +75,21 @@
         "extension": "png"
       }
     },
+    "items:gear:trinket:captive_sun": {
+      "x": 48,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/trinket",
+        "name": "captive_sun",
+        "extension": "png"
+      }
+    },
     "items:gear:trinket:generous_cornucopia": {
-      "x": 8,
-      "y": 127,
+      "x": 47,
+      "y": 167,
       "width": 32,
       "height": 29,
       "source": {
@@ -76,8 +100,8 @@
       }
     },
     "items:gear:trinket:luminor": {
-      "x": 8,
-      "y": 48,
+      "x": 47,
+      "y": 88,
       "width": 31,
       "height": 32,
       "source": {
@@ -87,15 +111,39 @@
         "extension": "png"
       }
     },
+    "items:gear:trinket:moon_pearl": {
+      "x": 8,
+      "y": 48,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/trinket",
+        "name": "moon_pearl",
+        "extension": "png"
+      }
+    },
     "items:gear:trinket:plentiful_bihorn": {
       "x": 8,
-      "y": 164,
+      "y": 205,
       "width": 32,
       "height": 29,
       "source": {
         "root": "items",
         "dir": "images/gear/trinket",
         "name": "plentiful_bihorn",
+        "extension": "png"
+      }
+    },
+    "items:gear:trinket:void_knot": {
+      "x": 48,
+      "y": 48,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/trinket",
+        "name": "void_knot",
         "extension": "png"
       }
     }

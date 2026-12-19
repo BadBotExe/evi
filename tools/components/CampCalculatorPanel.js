@@ -72,7 +72,7 @@ export const CampCalculatorPanel = {
                 const slots = building.workerSlots[stars - 1] ?? 0;
                 const workers = config.workers.slice(0, slots);
                 return {
-                    ...building, stars, config,
+                    ...building, maxStars: building.stars, stars, config,
                     targets, workers,
                     production: this.result.production.find(row => row.id === id)
                 };
@@ -297,7 +297,7 @@ export const CampCalculatorPanel = {
                                     <button v-if="!building.starting_star" type="button" class="engineering-mode-btn"
                                             :class="{ active: !building.stars }" :aria-pressed="!building.stars"
                                             @click="building.config.stars = 0">0&#9733;</button>
-                                    <button v-for="stars in 3"
+                                    <button v-for="stars in building.maxStars"
                                             :key="stars" type="button" class="engineering-mode-btn"
                                             :class="{ active: stars === building.stars }" :aria-pressed="stars === building.stars"
                                             :disabled="building.id !== 'hall' && stars > state.buildings.hall.stars"
@@ -307,7 +307,7 @@ export const CampCalculatorPanel = {
                         </div>
                         <p v-if="building.id === 'house'" class="tools-info-note" role="note">Housing stars increase the active cat limit. Housing branch upgrades only increase cat XP.</p>
                         <div v-else class="engineering-mode-switch tools-camp-choices">
-                            <tools-field v-for="branch in 3" :key="branch" :label="$label('Branch') + ' ' + branch">
+                            <tools-field v-for="branch in building.maxStars" :key="branch" :label="$label('Branch') + ' ' + branch">
                                 <input class="engineering-input tools-number-input tools-number-input-compact" type="number"
                                        inputmode="numeric" min="0" step="1" :disabled="branch > building.stars"
                                        v-model.number="building.config.levels[branch - 1]">

@@ -1,7 +1,7 @@
 {
   "id": "items:gear:act1",
   "width": 208,
-  "height": 368,
+  "height": 396,
   "entries": {
     "items:gear:act1:ash_fishing_rod": {
       "x": 8,
@@ -376,8 +376,8 @@
       }
     },
     "items:gear:act1:ring_of_str": {
-      "x": 88,
-      "y": 328,
+      "x": 8,
+      "y": 368,
       "width": 17,
       "height": 20,
       "source": {
@@ -447,8 +447,20 @@
         "extension": "png"
       }
     },
-    "items:gear:act1:steel_gloves": {
+    "items:gear:act1:steel_fishing_belt": {
       "x": 48,
+      "y": 288,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act1",
+        "name": "steel_fishing_belt",
+        "extension": "png"
+      }
+    },
+    "items:gear:act1:steel_gloves": {
+      "x": 88,
       "y": 288,
       "width": 32,
       "height": 32,
@@ -460,7 +472,7 @@
       }
     },
     "items:gear:act1:steel_helmet": {
-      "x": 88,
+      "x": 128,
       "y": 288,
       "width": 32,
       "height": 32,
@@ -472,7 +484,7 @@
       }
     },
     "items:gear:act1:steel_longsword": {
-      "x": 128,
+      "x": 168,
       "y": 288,
       "width": 32,
       "height": 32,
@@ -483,9 +495,21 @@
         "extension": "png"
       }
     },
+    "items:gear:act1:steel_mining_belt": {
+      "x": 8,
+      "y": 328,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act1",
+        "name": "steel_mining_belt",
+        "extension": "png"
+      }
+    },
     "items:gear:act1:steel_pickaxe": {
-      "x": 168,
-      "y": 288,
+      "x": 48,
+      "y": 328,
       "width": 32,
       "height": 32,
       "source": {
@@ -496,7 +520,7 @@
       }
     },
     "items:gear:act1:steel_staff": {
-      "x": 8,
+      "x": 88,
       "y": 328,
       "width": 32,
       "height": 32,
@@ -507,9 +531,21 @@
         "extension": "png"
       }
     },
-    "items:gear:act1:straw_hat": {
-      "x": 113,
+    "items:gear:act1:steel_woodcutting_belt": {
+      "x": 128,
       "y": 328,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act1",
+        "name": "steel_woodcutting_belt",
+        "extension": "png"
+      }
+    },
+    "items:gear:act1:straw_hat": {
+      "x": 33,
+      "y": 368,
       "width": 14,
       "height": 14,
       "source": {
@@ -520,7 +556,7 @@
       }
     },
     "items:gear:act1:tower_ring": {
-      "x": 48,
+      "x": 168,
       "y": 328,
       "width": 32,
       "height": 32,

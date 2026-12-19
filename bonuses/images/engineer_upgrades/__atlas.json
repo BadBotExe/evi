@@ -1,10 +1,10 @@
 {
   "id": "bonuses:engineer_upgrades",
   "width": 174,
-  "height": 328,
+  "height": 363,
   "entries": {
     "bonuses:engineer_upgrades:4_star_cards": {
-      "x": 8,
+      "x": 43,
       "y": 292,
       "width": 34,
       "height": 28,
@@ -28,7 +28,7 @@
       }
     },
     "bonuses:engineer_upgrades:basic_keyring": {
-      "x": 8,
+      "x": 48,
       "y": 254,
       "width": 30,
       "height": 30,
@@ -64,7 +64,7 @@
       }
     },
     "bonuses:engineer_upgrades:combat_experience": {
-      "x": 44,
+      "x": 82,
       "y": 215,
       "width": 27,
       "height": 31,
@@ -76,7 +76,7 @@
       }
     },
     "bonuses:engineer_upgrades:daily_activity_enhancer": {
-      "x": 50,
+      "x": 85,
       "y": 292,
       "width": 27,
       "height": 28,
@@ -88,7 +88,7 @@
       }
     },
     "bonuses:engineer_upgrades:double_crit": {
-      "x": 84,
+      "x": 124,
       "y": 254,
       "width": 28,
       "height": 29,
@@ -100,7 +100,7 @@
       }
     },
     "bonuses:engineer_upgrades:faster_hatching": {
-      "x": 86,
+      "x": 126,
       "y": 175,
       "width": 30,
       "height": 31,
@@ -124,8 +124,8 @@
       }
     },
     "bonuses:engineer_upgrades:gold_research": {
-      "x": 121,
-      "y": 292,
+      "x": 8,
+      "y": 329,
       "width": 29,
       "height": 26,
       "source": {
@@ -171,8 +171,20 @@
         "extension": "png"
       }
     },
-    "bonuses:engineer_upgrades:infinite_ii_weapons": {
+    "bonuses:engineer_upgrades:infinite_ii_tools": {
       "x": 88,
+      "y": 135,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "bonuses",
+        "dir": "images/engineer_upgrades",
+        "name": "infinite_ii_tools",
+        "extension": "png"
+      }
+    },
+    "bonuses:engineer_upgrades:infinite_ii_weapons": {
+      "x": 128,
       "y": 135,
       "width": 32,
       "height": 32,
@@ -184,8 +196,8 @@
       }
     },
     "bonuses:engineer_upgrades:johnny_treeman": {
-      "x": 120,
-      "y": 254,
+      "x": 8,
+      "y": 292,
       "width": 27,
       "height": 29,
       "source": {
@@ -196,7 +208,7 @@
       }
     },
     "bonuses:engineer_upgrades:mining_industries": {
-      "x": 85,
+      "x": 120,
       "y": 292,
       "width": 28,
       "height": 27,
@@ -220,7 +232,7 @@
       }
     },
     "bonuses:engineer_upgrades:more_materials": {
-      "x": 79,
+      "x": 117,
       "y": 215,
       "width": 32,
       "height": 30,
@@ -244,7 +256,7 @@
       }
     },
     "bonuses:engineer_upgrades:pet_training": {
-      "x": 8,
+      "x": 46,
       "y": 215,
       "width": 28,
       "height": 31,
@@ -280,8 +292,8 @@
       }
     },
     "bonuses:engineer_upgrades:remote_engineering": {
-      "x": 128,
-      "y": 135,
+      "x": 8,
+      "y": 175,
       "width": 32,
       "height": 32,
       "source": {
@@ -292,7 +304,7 @@
       }
     },
     "bonuses:engineer_upgrades:remote_hourglass": {
-      "x": 8,
+      "x": 48,
       "y": 175,
       "width": 32,
       "height": 32,
@@ -328,8 +340,8 @@
       }
     },
     "bonuses:engineer_upgrades:rune_stacking": {
-      "x": 124,
-      "y": 175,
+      "x": 8,
+      "y": 215,
       "width": 30,
       "height": 31,
       "source": {
@@ -340,7 +352,7 @@
       }
     },
     "bonuses:engineer_upgrades:slime_feeding": {
-      "x": 46,
+      "x": 86,
       "y": 254,
       "width": 30,
       "height": 29,
@@ -352,7 +364,7 @@
       }
     },
     "bonuses:engineer_upgrades:smelting_patterns": {
-      "x": 48,
+      "x": 88,
       "y": 175,
       "width": 30,
       "height": 32,
@@ -364,8 +376,8 @@
       }
     },
     "bonuses:engineer_upgrades:vendor_stock": {
-      "x": 119,
-      "y": 215,
+      "x": 8,
+      "y": 254,
       "width": 32,
       "height": 30,
       "source": {

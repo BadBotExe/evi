@@ -1,3 +1,4 @@
+import { availableCardModes } from '../../cards/app/cardDataModel.js';
 import { gameTerm } from '../../i18n/locale.js?v=8eeb27c03b';
 import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=294d2b66de';
 import { fishingTalentModel } from './homepageFishingMath.js?v=8d7daaadee';
@@ -117,7 +118,7 @@ function updateLocations(fields, data, preferred) {
     const location = fields.get('location');
     options(location, ponds, preferred ?? location.value);
     const difficulty = fields.get('difficulty');
-    const modes = data.modes.filter(mode => act < 3 || mode.id === 'normal');
+    const modes = availableCardModes(data, 'fishing', location.value);
     options(difficulty, modes.map(({ id }) => [id, gameTerm('difficulty', id)]), difficulty.value);
 }
 
@@ -206,7 +207,7 @@ function mountCalculator(panel, page, data, species, memory, details, talents) {
     }
 
     panel.addEventListener('input', event => {
-        if (event.target.name === 'act') updateLocations(fields, data);
+        if (event.target.name === 'act' || event.target.name === 'location') updateLocations(fields, data);
         update();
     });
     panel.querySelector('.home-fishing-reset').addEventListener('click', () => {

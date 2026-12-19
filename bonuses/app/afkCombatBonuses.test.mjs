@@ -10,7 +10,7 @@ test('catalog can exclude an event weapon and require an alternative', async t =
     }));
     const catalog = await loadAfkCombatBonusCatalog();
     const initial = catalog.build();
-    const bow = initial.items.find(item => item.name === 'Christmas Bow');
+    const bow = initial.items.find(item => item.id === 'xmas_2026_bow');
     const belt = initial.items.find(item => item.name === 'Harvest Belt');
     assert.ok(initial.options.some(option => option.slots.some(item => item.id === bow.id)));
 

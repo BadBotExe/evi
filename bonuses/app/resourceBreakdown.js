@@ -1,4 +1,4 @@
-import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFixedNumber, FISH_UNITS_PER_KG, fishingUnitsToKg } from '../lib/utils.js?v=8bc0d5fe9d';
+import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFishQuantity, FISH_UNITS_PER_KG } from '../lib/utils.js?v=8bc0d5fe9d';
 
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 
@@ -602,15 +602,7 @@ export const resourceBreakdownMethods = {
 
     formatResourceBreakdownAmount(value, itemId) {
         const unit = this._resourceBreakdownWeightUnit(itemId);
-        if (unit) {
-            const ru = localeState.current === 'ru';
-            const weight = formatFixedNumber(fishingUnitsToKg(value ?? 0), {
-                maximumFractionDigits: 2,
-                wholeNumberFrom: Infinity,
-                groupSeparator: ru ? '\u00a0' : ','
-            });
-            return `${ru ? weight.replace('.', ',') : weight} ${unit}`;
-        }
+        if (unit) return formatFishQuantity(value, localeState.current);
         const normalized = this.normalizeValue(Number(value ?? 0), 2);
         return formatEngineeringNumber(normalized);
     },
@@ -866,6 +858,31 @@ export const resourceBreakdownMethods = {
                 )
             }))
             .filter(cost => cost.item && cost.amount != null && Number.isFinite(cost.amount));
+    },
+
+    resolveEngineeringUpgradeStockpile(src, stockpiles) {
+        const capacity = stockpiles[src.category];
+        if (!Number.isSafeInteger(capacity) || capacity < 0 || !src.enhancement) return src;
+        const breakdown = src.enhancement;
+        const configuredMax = breakdown.max_level ?? this._inferEnhancementMaxLevel(breakdown);
+        if (!breakdown.stockpile_limited && configuredMax == null) return src;
+
+        let maxLevel = 0;
+        for (let level = 1; breakdown.stockpile_limited || level <= configuredMax; level++) {
+            const costs = this._resolveEnhancementLevelCosts(src, level);
+            if (!costs.length || costs.some(({ item, amount }) => amount > (stockpiles[item] ?? Infinity))) break;
+            maxLevel = level;
+        }
+
+        return {
+            ...src,
+            stockpile_capacity: capacity,
+            available: maxLevel > 0 && (src.available ?? true),
+            enhancement: { ...breakdown, max_level: maxLevel },
+            bonuses: (src.bonuses ?? []).map(bonus => bonus.tiers_formula
+                ? { ...bonus, tiers_formula: { ...bonus.tiers_formula, max_tier: Math.min(maxLevel, bonus.tiers_formula.max_tier ?? Infinity) } }
+                : bonus)
+        };
     },
 
     _resourceBreakdownCostRow(item, amount) {

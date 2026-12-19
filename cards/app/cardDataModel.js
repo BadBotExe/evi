@@ -40,6 +40,12 @@ export function findFirstCardForMode(categories, modeId, predicate = () => true)
     return null;
 }
 
+export function availableCardModes(data, categoryId, cardId = null) {
+    const category = data.categories?.find(entry => entry.id === categoryId);
+    const cards = (category?.cards ?? []).filter(card => !card.placeholder && (!cardId || card.id === cardId));
+    return (data.modes ?? []).filter(mode => cards.some(card => Object.hasOwn(card.modes ?? {}, mode.id)));
+}
+
 export function resolveActiveModeId(data, requestedMode) {
     if (requestedMode && data.modes.find(mode => mode.id === requestedMode)) {
         return requestedMode;

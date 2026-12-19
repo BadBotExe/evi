@@ -1,7 +1,7 @@
 {
   "id": "items:gear:act3",
   "width": 88,
-  "height": 248,
+  "height": 328,
   "entries": {
     "items:gear:act3:anomalous_ring": {
       "x": 8,
@@ -39,9 +39,21 @@
         "extension": "png"
       }
     },
-    "items:gear:act3:sunstone_boots": {
+    "items:gear:act3:sunstone_belt": {
       "x": 48,
       "y": 48,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act3",
+        "name": "sunstone_belt",
+        "extension": "png"
+      }
+    },
+    "items:gear:act3:sunstone_boots": {
+      "x": 8,
+      "y": 88,
       "width": 32,
       "height": 32,
       "source": {
@@ -52,7 +64,7 @@
       }
     },
     "items:gear:act3:sunstone_bow": {
-      "x": 8,
+      "x": 48,
       "y": 88,
       "width": 32,
       "height": 32,
@@ -64,8 +76,8 @@
       }
     },
     "items:gear:act3:sunstone_chestplate": {
-      "x": 48,
-      "y": 88,
+      "x": 8,
+      "y": 128,
       "width": 32,
       "height": 32,
       "source": {
@@ -75,9 +87,21 @@
         "extension": "png"
       }
     },
+    "items:gear:act3:sunstone_fishing_belt": {
+      "x": 48,
+      "y": 128,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act3",
+        "name": "sunstone_fishing_belt",
+        "extension": "png"
+      }
+    },
     "items:gear:act3:sunstone_gloves": {
       "x": 8,
-      "y": 128,
+      "y": 168,
       "width": 32,
       "height": 32,
       "source": {
@@ -89,7 +113,7 @@
     },
     "items:gear:act3:sunstone_helmet": {
       "x": 48,
-      "y": 128,
+      "y": 168,
       "width": 32,
       "height": 32,
       "source": {
@@ -101,7 +125,7 @@
     },
     "items:gear:act3:sunstone_longsword": {
       "x": 8,
-      "y": 168,
+      "y": 208,
       "width": 32,
       "height": 32,
       "source": {
@@ -111,9 +135,21 @@
         "extension": "png"
       }
     },
-    "items:gear:act3:sunstone_pickaxe": {
+    "items:gear:act3:sunstone_mining_belt": {
       "x": 48,
-      "y": 168,
+      "y": 208,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act3",
+        "name": "sunstone_mining_belt",
+        "extension": "png"
+      }
+    },
+    "items:gear:act3:sunstone_pickaxe": {
+      "x": 8,
+      "y": 248,
       "width": 32,
       "height": 32,
       "source": {
@@ -124,14 +160,26 @@
       }
     },
     "items:gear:act3:sunstone_staff": {
-      "x": 8,
-      "y": 208,
+      "x": 48,
+      "y": 248,
       "width": 32,
       "height": 32,
       "source": {
         "root": "items",
         "dir": "images/gear/act3",
         "name": "sunstone_staff",
+        "extension": "png"
+      }
+    },
+    "items:gear:act3:sunstone_woodcutting_belt": {
+      "x": 8,
+      "y": 288,
+      "width": 32,
+      "height": 32,
+      "source": {
+        "root": "items",
+        "dir": "images/gear/act3",
+        "name": "sunstone_woodcutting_belt",
         "extension": "png"
       }
     }

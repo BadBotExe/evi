@@ -1,3 +1,5 @@
+import cardData from '../../cards/cards.json' with { type: 'json' };
+import { availableCardModes } from '../../cards/app/cardDataModel.js';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
 import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=8eeb27c03b';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=8bc0d5fe9d';
@@ -912,13 +914,14 @@ function difficultyName(mode) {
 
 function renderDifficultyMatrix() {
     const key = part => `home.difficulties.${part}`;
+    const acts = cardData.categories.filter(category => /^act\d+$/.test(category.id));
     return  `<table class="ui-comparison-table ui-comparison-table-mobile-compact" aria-label="${escapeMarkup(t(key('availability')))}">
         <thead><tr><th scope="col">${labelMarkup({ label: key('act') })}</th>${difficultyMultipliers.map(([mode]) =>
             `<th scope="col">${difficultyName(mode)}</th>`).join('')}</tr></thead>
-        <tbody>${[1, 2, 3, 4].map(act => `<tr>
-            <th scope="row">${escapeMarkup(gameTerm('display', `Act ${act}`))}</th>
+        <tbody>${acts.map(act => `<tr>
+            <th scope="row">${escapeMarkup(gameTerm('display', `Act ${act.id.slice(3)}`))}</th>
             ${difficultyMultipliers.map(([mode]) => {
-                const available = mode === 'normal' || act < 3 || (act === 3 && mode === 'hard');
+                const available = availableCardModes(cardData, act.id).some(entry => entry.id === mode);
                 return `<td class="${available ? 'is-available' : 'is-unavailable'}">
                     <span aria-label="${escapeMarkup(t(key(available ? 'available' : 'unavailable')))}" role="img">${available ? '✓' : '–'}</span>
                 </td>`;

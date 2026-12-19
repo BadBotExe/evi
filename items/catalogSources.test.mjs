@@ -15,15 +15,16 @@ test('Crimson Sap lists each Nightmare tree once and retains the card drop links
     assert.ok(sources.every(entry => entry.drop && entry.modes.length === 1 && entry.modes[0] === 'nightmare'));
 });
 
-test('Gem is a currency from daily quests, the premium shop and recurring monthly rewards', () => {
+test('Gem is a currency from daily quests, the premium shop, monthly and Christmas rewards', () => {
     const items = buildCatalog(read('./items.json'), read('./item-sources.json'), read('../cards/cards.json'));
     const gem = items.find(item => item.id === 'gem');
     assert.ok(gem.types.includes('currency'));
     const groups = catalogSourceGroups(gem);
     assert.deepEqual([...groups.values()].flat().map(({ source }) => source.id), [
-        'daily_quest_reward', 'premium_shop', 'monthly_rewards'
+        'daily_quest_reward', 'event_reward', 'premium_shop', 'monthly_rewards'
     ]);
     assert.equal(groups.get('monthly_reward')[0].source.name, 'Monthly Rewards');
+    assert.deepEqual(groups.get('reward').find(({ source }) => source.id === 'event_reward').source.during.map(event => event.id), ['christmas2_event']);
 });
 
 test('event consumables list the shared recurring event reward', () => {

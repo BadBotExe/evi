@@ -14,7 +14,9 @@ test('Smith requirements use only direct edges, including the recorded smelting 
     ]));
     const usage = buildItemUsage(items, { recipes: normalized });
     assert.deepEqual(usage.get('thorium_ore').crafting.map(({ target, quantity }) => [target, quantity]), [
-        ['thorium_bar', 42]
+        ['thorium_bar', 42],
+        ['infinite_pickaxe_1', 1000000],
+        ['infinite_axe_1', 1000000]
     ]);
     assert.ok(usage.get('thorium_bar').crafting.some(({ target }) => target === 'thorium_longsword'));
     assert.deepEqual(usage.get('curio_essence'), { crafting: [], other: [] });
@@ -74,4 +76,16 @@ test('Awakening uses the first Act 3 monster drops and the additional recorded m
     for (const id of ['orange_chroma', 'sunstone_bar', 'palm_face', 'boar_meat']) {
         assert.ok(!usage.get(id).other.some(entry => entry.kind === 'awakening'), id);
     }
+});
+
+
+test('reforge materials reflect eligible trinket rarities', () => {
+    const items = readJson('./items.json');
+    const flask = items.find(item => item.id === 'upgrade_flask');
+    const feather = items.find(item => item.id === 'reforge_feather');
+    assert.ok(flask.equipment_uses.reforge.includes('captive_sun'));
+    assert.ok(!flask.equipment_uses.reforge.includes('moon_pearl'));
+    assert.ok(feather.equipment_uses.reforge.includes('void_knot'));
+    assert.ok(feather.equipment_uses.reforge.includes('abyssal_heart'));
+    assert.ok(!feather.equipment_uses.reforge.includes('captive_sun'));
 });

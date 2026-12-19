@@ -7,6 +7,15 @@ export function fishingUnitsToKg(units) {
     return units / FISH_UNITS_PER_KG;
 }
 
+export function formatFishQuantity(units, locale = 'en') {
+    const ru = locale === 'ru';
+    const weight = formatFixedNumber(fishingUnitsToKg(units ?? 0), {
+        maximumFractionDigits: 2,
+        wholeNumberFrom: Infinity
+    });
+    return `${weight} ${ru ? 'кг' : 'kg'}`;
+}
+
 export const DEFAULT_UNITS = { flat: '', percent: '%', multiplier: '' };
 export const DEFAULT_ITEM_CATEGORY_ID = '__default__';
 export const DEFAULT_ITEM_CATEGORY_KEY = 'default';

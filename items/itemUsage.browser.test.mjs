@@ -23,13 +23,34 @@ async function browserScenario() {
         throw new Error('Timed out waiting for ' + stage);
     }
     const mobile = new URLSearchParams(location.search).has('mobile');
+    const fish = new URLSearchParams(location.search).has('fish');
     const frame = document.createElement('iframe');
     frame.width = mobile ? 600 : 1200;
     frame.height = 680;
-    frame.src = mobile ? '/items?i=thb' : '/items?i=thb,thor,es';
+    frame.src = fish ? '/items?i=i2r,susp' : mobile ? '/items?i=thb' : '/items?i=thb,thor,es';
     document.body.append(frame);
     const find = selector => frame.contentDocument?.querySelector(selector);
     const usage = 'details[data-section="usedIn"]';
+    if (fish) {
+        const quantities = selector => [...frame.contentDocument.querySelectorAll(selector + ' .smith-ingredient-quantity-value')]
+            .map(element => element.textContent.replace(/\s/g, ' '));
+        await until(() => find('details[data-section="recipe"] .smith-ingredient'), 'fish crafting recipe');
+        const locale = await frame.contentWindow.eval('import("/i18n/locale.js?v=bd29705bf6")');
+        locale.setLocale('en');
+        check(quantities('details[data-section="recipe"]').includes('200,000 kg'), 'recipe converts fish units to kilograms');
+        locale.setLocale('ru');
+        const localizedRecipe = quantities('details[data-section="recipe"]');
+        for (const value of ['200,000 кг', '100,000', '1,500,000', '10,000']) {
+            check(localizedRecipe.includes(value), 'Russian recipe displays the common number format: ' + value);
+        }
+        locale.setLocale('en');
+        find('#catalog-tab-sun_sprattus').click();
+        await until(() => find(usage + ' .smith-ingredient'), 'reverse fish usage');
+        check(quantities(usage).includes('200,000 kg'), 'reverse usage converts fish units to kilograms');
+        locale.setLocale('ru');
+        check(quantities(usage).includes('200,000 кг'), 'Russian fish weight');
+        return;
+    }
     if (mobile) {
         await until(() => find('.catalog-card button'), 'mobile catalog');
         check(!find('.catalog-desktop-layout'), 'desktop layout mounted on mobile');
@@ -66,7 +87,8 @@ async function browserScenario() {
     find('#catalog-tab-thorium_ore').click();
     await until(() => find(usage + ' section:nth-of-type(2) a'), 'structured Other uses');
     const rows = [...frame.contentDocument.querySelectorAll(recipeRow)];
-    check(rows.length === 1 && rows[0].querySelector('.smith-ingredient-quantity-value').textContent === '42', 'direct Thorium recipe');
+    check(rows.length === 3 && rows[0].querySelector('.smith-ingredient-quantity-value').textContent === '42', 'direct Thorium smelting recipe and two Infinite tools');
+    check(rows.slice(1).every(row => Number(row.querySelector('.smith-ingredient-quantity-value').textContent.replace(/\D/g, '')) === 1000000), 'Infinite tool quantities');
     find('#catalog-tab-curio_essence').click();
     await until(() => find('.catalog-desktop-body [data-item="curio_essence"]'), 'Curio Essence detail');
     check(!find(usage), 'empty usage disclosure');
@@ -110,3 +132,5 @@ async function runBrowser(t, search = '') {
 
 test('desktop item usage renders, localizes, and preserves navigation', { timeout: 40000 }, runBrowser);
 test('mobile item details include the shared item usage section', { timeout: 40000 }, t => runBrowser(t, '?mobile'));
+
+test('fish recipe and reverse usage display kilograms in both languages', { timeout: 40000 }, t => runBrowser(t, '?fish'));

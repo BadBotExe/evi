@@ -10,14 +10,14 @@ const index = buildSearchIndex();
 const recordsOf = kind => index.records.filter(row => index.kinds[row[0]] === kind);
 const find = (kind, id) => recordsOf(kind).find(row => row[1] === id);
 
-test('current data produces 729 distinct, navigable records across the supported kinds', () => {
+test('current data produces 758 distinct, navigable records across the supported kinds', () => {
     assert.equal(index.v, 1);
     assert.deepEqual(index.kinds.map(kind => [kind, recordsOf(kind).length]), [
-        ['item', 510], ['stat', 112], ['monster', 51], ['resource', 10],
+        ['item', 539], ['stat', 112], ['monster', 51], ['resource', 10],
         ['pond', 9], ['card', 5], ['guide', 26], ['tool', 6]
     ]);
-    assert.equal(index.records.length, 729);
-    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 729);
+    assert.equal(index.records.length, 758);
+    assert.equal(new Set(index.records.map(row => row[0] + ':' + row[1])).size, 758);
     assert(index.records.every(row => row[2] && row[4].startsWith('/')));
     assert.equal(find('tool', 'curio-gacha'), undefined);
     assert.deepEqual(recordsOf('tool').map(row => row[4]).sort(),
@@ -40,7 +40,7 @@ test('localized records preserve source artwork, location aliases, and Smithing 
     assert.deepEqual(sword.slice(2, 5), ['Copper Sword', 'Медный Меч', '/items?i=csw']);
     assert.match(sword[5], /^\/items\/images\/gear\/act1\/copper_sword\.png\?v=/);
     assert.deepEqual(sword[7].smith, ['/smith?a=a1&i=csw']);
-    assert.equal(recordsOf('item').filter(row => row[7]?.smith).length, 101);
+    assert.equal(recordsOf('item').filter(row => row[7]?.smith).length, 118);
     assert.deepEqual(find('item', 'rune_rys').slice(2, 4), ['RYS', null]);
     const aboutGame = find('guide', 'about-game');
     assert.deepEqual(aboutGame.slice(2, 5),

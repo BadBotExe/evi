@@ -46,7 +46,10 @@
         { "$ref": "item:steel_bow" },
         { "$ref": "item:steel_staff" },
         { "$ref": "item:repair_stone_1" },
-        { "$ref": "item:steel_belt" }
+        { "$ref": "item:steel_belt" },
+        { "$ref": "item:steel_mining_belt" },
+        { "$ref": "item:steel_woodcutting_belt" },
+        { "$ref": "item:steel_fishing_belt" }
       ]
     },
     {
@@ -70,7 +73,11 @@
         { "$ref": "item:thorium_sword" },
         { "$ref": "item:thorium_longsword" },
         { "$ref": "item:thorium_bow" },
-        { "$ref": "item:thorium_staff" }
+        { "$ref": "item:thorium_staff" },
+        { "$ref": "item:thorium_belt" },
+        { "$ref": "item:thorium_mining_belt" },
+        { "$ref": "item:thorium_woodcutting_belt" },
+        { "$ref": "item:thorium_fishing_belt" }
       ]
     },
     {
@@ -90,7 +97,11 @@
         { "$ref": "item:sunstone_longsword" },
         { "$ref": "item:sunstone_bow" },
         { "$ref": "item:sunstone_staff" },
-        { "$ref": "item:repair_stone_3" }
+        { "$ref": "item:repair_stone_3" },
+        { "$ref": "item:sunstone_belt" },
+        { "$ref": "item:sunstone_mining_belt" },
+        { "$ref": "item:sunstone_woodcutting_belt" },
+        { "$ref": "item:sunstone_fishing_belt" }
       ]
     },
     {
@@ -117,7 +128,13 @@
         { "$ref": "item:infinite_bow_2" },
         { "$ref": "item:infinite_staff_2" },
         { "$ref": "item:infinite_enhance_stone_2" },
-        { "$ref": "item:infinite_repair_stone_2" }
+        { "$ref": "item:infinite_repair_stone_2" },
+        { "$ref": "item:infinite_pickaxe_1" },
+        { "$ref": "item:infinite_axe_1" },
+        { "$ref": "item:infinite_fishing_rod_1" },
+        { "$ref": "item:infinite_pickaxe_2" },
+        { "$ref": "item:infinite_axe_2" },
+        { "$ref": "item:infinite_fishing_rod_2" }
       ]
     },
     {
@@ -415,9 +432,10 @@
     },
     "steel_belt": {
       "ingredients": [
-        { "$ref": "item:steel_bar", "quantity": 20 },
-        { "$ref": "item:deaths_flower", "quantity": 2 },
-        { "$ref": "item:dragon_horn", "quantity": 2 }
+        { "$ref": "item:steel_bar", "quantity": 100 },
+        { "$ref": "item:deaths_flower", "quantity": 10 },
+        { "$ref": "item:the_crabs_pickaxe", "quantity": 10 },
+        { "$ref": "item:dragon_horn", "quantity": 10 }
       ]
     },
     "perfect_fur": {
@@ -846,6 +864,148 @@
       "ingredients": [
         { "$ref": "item:sunstone_ore", "quantity": 480 },
         { "$ref": "item:palm_face", "quantity": 56 }
+      ]
+    },
+    "steel_mining_belt": {
+      "ingredients": [
+        { "$ref": "item:steel_bar", "quantity": 100 },
+        { "$ref": "item:deaths_flower", "quantity": 8 },
+        { "$ref": "item:the_crabs_pickaxe", "quantity": 14 },
+        { "$ref": "item:dragon_horn", "quantity": 8 }
+      ]
+    },
+    "steel_woodcutting_belt": {
+      "ingredients": [
+        { "$ref": "item:steel_bar", "quantity": 100 },
+        { "$ref": "item:deaths_flower", "quantity": 14 },
+        { "$ref": "item:the_crabs_pickaxe", "quantity": 8 },
+        { "$ref": "item:dragon_horn", "quantity": 8 }
+      ]
+    },
+    "steel_fishing_belt": {
+      "ingredients": [
+        { "$ref": "item:steel_bar", "quantity": 100 },
+        { "$ref": "item:deaths_flower", "quantity": 8 },
+        { "$ref": "item:the_crabs_pickaxe", "quantity": 8 },
+        { "$ref": "item:dragon_horn", "quantity": 14 }
+      ]
+    },
+    "thorium_belt": {
+      "ingredients": [
+        { "$ref": "item:thorium_bar", "quantity": 100 },
+        { "$ref": "item:mammoth_bitusk", "quantity": 10 },
+        { "$ref": "item:jotunn_eye", "quantity": 10 },
+        { "$ref": "item:maevaths_horn", "quantity": 10 }
+      ]
+    },
+    "thorium_mining_belt": {
+      "ingredients": [
+        { "$ref": "item:thorium_bar", "quantity": 100 },
+        { "$ref": "item:mammoth_bitusk", "quantity": 8 },
+        { "$ref": "item:jotunn_eye", "quantity": 14 },
+        { "$ref": "item:maevaths_horn", "quantity": 8 }
+      ]
+    },
+    "thorium_woodcutting_belt": {
+      "ingredients": [
+        { "$ref": "item:thorium_bar", "quantity": 100 },
+        { "$ref": "item:mammoth_bitusk", "quantity": 14 },
+        { "$ref": "item:jotunn_eye", "quantity": 8 },
+        { "$ref": "item:maevaths_horn", "quantity": 8 }
+      ]
+    },
+    "thorium_fishing_belt": {
+      "ingredients": [
+        { "$ref": "item:thorium_bar", "quantity": 100 },
+        { "$ref": "item:mammoth_bitusk", "quantity": 8 },
+        { "$ref": "item:jotunn_eye", "quantity": 8 },
+        { "$ref": "item:maevaths_horn", "quantity": 14 }
+      ]
+    },
+    "infinite_pickaxe_1": {
+      "ingredients": [
+        { "$ref": "item:tube_zander", "quantity": 500000 },
+        { "$ref": "item:icy_stone_1", "quantity": 100000 },
+        { "$ref": "item:thorium_ore", "quantity": 1000000 },
+        { "$ref": "item:the_crabs_pickaxe", "quantity": 5000 }
+      ]
+    },
+    "infinite_axe_1": {
+      "ingredients": [
+        { "$ref": "item:ghost_snapper", "quantity": 1000000 },
+        { "$ref": "item:icy_stone_1", "quantity": 100000 },
+        { "$ref": "item:thorium_ore", "quantity": 1000000 },
+        { "$ref": "item:deaths_flower", "quantity": 5000 }
+      ]
+    },
+    "infinite_fishing_rod_1": {
+      "ingredients": [
+        { "$ref": "item:yellowfin_tang", "quantity": 300000 },
+        { "$ref": "item:icy_stone_1", "quantity": 100000 },
+        { "$ref": "item:ironwood_log", "quantity": 1000000 },
+        { "$ref": "item:dragon_horn", "quantity": 5000 }
+      ]
+    },
+    "infinite_pickaxe_2": {
+      "ingredients": [
+        { "$ref": "item:sunstone_pickaxe", "quantity": 1 },
+        { "$ref": "item:infinite_pickaxe_1", "quantity": 1 },
+        { "$ref": "item:horned_snapper", "quantity": 4000000 },
+        { "$ref": "item:grassy_stone_2", "quantity": 100000 },
+        { "$ref": "item:sunstone_ore", "quantity": 1500000 },
+        { "$ref": "item:mammoth_bitusk", "quantity": 10000 }
+      ]
+    },
+    "infinite_axe_2": {
+      "ingredients": [
+        { "$ref": "item:sunstone_axe", "quantity": 1 },
+        { "$ref": "item:infinite_axe_1", "quantity": 1 },
+        { "$ref": "item:pog_blowfish", "quantity": 8000000 },
+        { "$ref": "item:grassy_stone_2", "quantity": 100000 },
+        { "$ref": "item:sunstone_ore", "quantity": 1500000 },
+        { "$ref": "item:jotunn_eye", "quantity": 10000 }
+      ]
+    },
+    "infinite_fishing_rod_2": {
+      "ingredients": [
+        { "$ref": "item:palmwood_fishing_rod", "quantity": 1 },
+        { "$ref": "item:infinite_fishing_rod_1", "quantity": 1 },
+        { "$ref": "item:sun_sprattus", "quantity": 2000000 },
+        { "$ref": "item:grassy_stone_2", "quantity": 100000 },
+        { "$ref": "item:palm_tree_log", "quantity": 1500000 },
+        { "$ref": "item:maevaths_horn", "quantity": 10000 }
+      ]
+    },
+    "sunstone_belt": {
+      "ingredients": [
+        { "$ref": "item:sunstone_bar", "quantity": 200 },
+        { "$ref": "item:gate_building_blocks", "quantity": 10 },
+        { "$ref": "item:prism_beacon", "quantity": 10 },
+        { "$ref": "item:sceptre_shards", "quantity": 10 }
+      ]
+    },
+    "sunstone_mining_belt": {
+      "ingredients": [
+        { "$ref": "item:sunstone_bar", "quantity": 200 },
+        { "$ref": "item:gate_building_blocks", "quantity": 8 },
+        { "$ref": "item:prism_beacon", "quantity": 14 },
+        { "$ref": "item:sceptre_shards", "quantity": 8 }
+      ]
+    },
+    "sunstone_woodcutting_belt": {
+      "ingredients": [
+        { "$ref": "item:sunstone_bar", "quantity": 200 },
+        { "$ref": "item:gate_building_blocks", "quantity": 14 },
+        { "$ref": "item:prism_beacon", "quantity": 8 },
+        { "$ref": "item:sceptre_shards", "quantity": 8 }
+      ]
+    },
+    "sunstone_fishing_belt": {
+      "ingredients": [
+        { "$ref": "item:sunstone_bar", "quantity": 200 },
+        { "$ref": "item:gate_building_blocks", "quantity": 8 },
+        { "$ref": "item:prism_beacon", "quantity": 8 },
+        { "$ref": "item:sceptre_shards", "quantity": 14 }
       ]
     }
   }

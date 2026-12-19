@@ -2,6 +2,7 @@ import { campCatReferencePanel } from './campCatReference.js?v=1c846efee1';
 import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=572c8752ef';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
+    formatFixedNumber,
 } from '../lib/utils.js?v=8bc0d5fe9d';
 
 function itemSubfilters(app, sources) {
@@ -212,6 +213,12 @@ export const viewStateComputed = {
 
     itemSectionPanels() {
         if (!this.activeItemType) return [];
+        if (this.activeItemType === 'engineering_production') {
+            const rows = Object.entries(this.data?.engineering_stockpiles ?? {})
+                .filter(([, capacity]) => Number.isSafeInteger(capacity))
+                .map(([id, capacity]) => ({ id, label: this.categoryLabel(id), value: formatFixedNumber(capacity) }));
+            return rows.length ? [{ id: 'engineering_stockpiles', title: 'Production limits', rows }] : [];
+        }
         if (this.activeItemType === 'camp_production') {
             const tavern = this.filteredItemSources.find(source => source.id === 'camp_tavern_building');
             const panel = campCatReferencePanel(tavern);

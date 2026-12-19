@@ -1,4 +1,4 @@
-﻿import { CAMP } from '../lib/campData.js?v=4281401f83';
+import { CAMP } from '../lib/campData.js?v=4281401f83';
 import { campInteger, createCampState } from '../lib/campCalculator.js?v=430b4e942b';
 
 const STORAGE_KEY = 'evitania_tools_camp';
@@ -14,9 +14,9 @@ function updateFields(state, update) {
     state.activeBought = update('active', state.activeBought, value => campInteger(value, CAMP.activePurchase.max_tier));
     state.slotsBought = update('slots', state.slotsBought, value => campInteger(value, CAMP.slotPurchase.max_tier));
 
-    for (const { id, starting_star: minimum } of CAMP.buildings) {
+    for (const { id, starting_star: minimum, stars: maximum } of CAMP.buildings) {
         const building = state.buildings[id];
-        building.stars = update(id, building.stars, value => Math.max(minimum, campInteger(value, 3)));
+        building.stars = update(id, building.stars, value => Math.max(minimum, campInteger(value, maximum)));
         building.levels = building.levels.map((level, index) =>
             update(id + '.branch.' + index, level, value => campInteger(value, Number.MAX_SAFE_INTEGER)));
         if (!CAMP.targets[id]) continue;

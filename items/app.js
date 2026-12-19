@@ -1,4 +1,5 @@
-import { formatFixedNumber } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
+import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
+import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=8bc0d5fe9d';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=8eeb27c03b';
 import { loadSmithData } from '../smith/app/dataLoader.js?v=2743944b6e';
 import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=c5135d7503';
@@ -545,14 +546,14 @@ export async function mountCatalog(root, getBonusesApp) {
         return { item_id: itemId, item: item && { ...item, image: catalogItemImage(item) }, depth: 0 };
     }
 
-    function renderFlatCatalogRecipe(entries, { showQuantity = true, showDescription = true } = {}) {
+    function renderFlatCatalogRecipe(entries, { showQuantity = true, showDescription = true, quantityItem = null } = {}) {
         const list = node('div', null, 'smith-root smith-recipe-list');
         const rows = entries.map(({ target, quantity }) => ({
-            ...catalogRecipeRow(target), effectiveQuantity: quantity
+            ...catalogRecipeRow(target), effectiveQuantity: quantity, quantityItem
         }));
         renderSmithRecipeRows(list, rows, smithData, null, {
             groupBranches: true,
-            renderName: entry => requirementLink(entry, 1, { showIcon: false }),
+            renderName: entry => requirementLink(entry, null, { showIcon: false }),
             showQuantity,
             showDescription
         });
@@ -584,16 +585,18 @@ export async function mountCatalog(root, getBonusesApp) {
                 renderName: entry => requirementLink({
                     item_id: entry.item_id,
                     name: entry.item?.name ?? entry.item_id
-                }, 1, { showIcon: false })
+                }, null, { showIcon: false })
             });
         }
         renderRows();
     }
 
-    function requirementLink(component, quantity = 1, { showIcon = true } = {}) {
+    function requirementLink(component, quantity = null, { showIcon = true } = {}) {
         const item = itemsById.get(component.item_id ?? component.id);
         const name = item ? itemName(item) : translateLabel(component.name);
-        const prefix = quantity > 1 ? '\u00d7' + formatFixedNumber(quantity) + ' ' : '';
+        const prefix = item?.category === 'fish' && quantity != null
+            ? formatFishQuantity(quantity, localeState.current) + ' '
+            : quantity > 1 ? '\u00d7' + formatFixedNumber(quantity) + ' ' : '';
         if (!item) return node('span', prefix + name);
 
         const link = node('a', name, 'catalog-requirement-link');

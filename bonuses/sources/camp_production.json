@@ -1,5 +1,6 @@
 {
   "type": "camp_production",
+  "zone_difficulties": [["N", "", ""], ["H", "H", ""], ["NM", "NM", "N"], ["NM", "NM", "H"]],
   "tiers_formula": { "type": "linear", "label_prefix": "Level" },
   "bonuses": [
     {
@@ -124,8 +125,6 @@
             "costs": [
               { "item": "camp_rp", "amount": 1000000 },
               { "item": "recipe_mine_3", "amount": 5 },
-              { "item": "azure_geode", "amount": 2 },
-              { "item": "crimson_geode", "amount": 2 },
               { "item": "sunstone_bar", "amount": 200 }
             ]
           }
@@ -219,8 +218,6 @@
             "costs": [
               { "item": "camp_rp", "amount": 1000000 },
               { "item": "recipe_nursery_3", "amount": 5 },
-              { "item": "azure_sap", "amount": 2 },
-              { "item": "crimson_sap", "amount": 2 },
               { "item": "palm_tree_log", "amount": 100000 }
             ]
           }
@@ -519,8 +516,8 @@
             "costs": [
               { "item": "camp_rp", "amount": 20000 },
               { "item": "recipe_hunting_lodge_2", "amount": 5 },
-              { "item": "grassy_stone_1", "amount": 100000 },
-              { "item": "icy_stone_1", "amount": 100000 }
+              { "item": "grassy_stone_1", "amount": 10000 },
+              { "item": "icy_stone_1", "amount": 10000 }
             ]
           },
           {
@@ -528,8 +525,8 @@
             "costs": [
               { "item": "camp_rp", "amount": 1000000 },
               { "item": "recipe_hunting_lodge_3", "amount": 5 },
-              { "item": "grassy_stone_2", "amount": 50000 },
-              { "item": "icy_stone_2", "amount": 50000 },
+              { "item": "grassy_stone_2", "amount": 5000 },
+              { "item": "icy_stone_2", "amount": 5000 },
               { "item": "palm_tree_log", "amount": 100000 }
             ]
           }

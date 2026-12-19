@@ -37,8 +37,8 @@ const approved = {
         '8ce2b6d30472e294b8d1771f776d6c916c798c347870de8e0f741b43cfec1ce4'
     ],
     'difficulties': [
-        '04443e4086acc4e248d2cbba0a0559834428d2914a9e98f89f6be1ea3157ffa1',
-        '4eed868525574f92b70142e59b2b479a4e3c5acf27c463179c767514731ba7ef'
+        'a9dfb91f185d4fb9d943464cbb83cec28070ff00ca1ddbaa96c2baebf435f237',
+        'df56b0d69e469e5397ada3b746b3dfdf55a451dcf9c98f7bf2fd5ac6a22368dd'
     ]
 };
 

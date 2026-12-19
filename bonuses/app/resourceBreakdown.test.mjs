@@ -174,8 +174,40 @@ test('camp fish costs show kilograms in level, range and formula views', () => {
     const previousLocale = localeState.current;
     try {
         localeState.current = 'ru';
-        assert.equal(context.formatResourceBreakdownAmount(100001, 'ghost_snapper'), '10\u00a0000,1 \u043a\u0433');
+        assert.equal(context.formatResourceBreakdownAmount(100001, 'ghost_snapper'), '10,000.1 \u043a\u0433');
     } finally {
         localeState.current = previousLocale;
     }
+});
+
+test('engineer upgrade levels follow the current warehouse capacity and exact price boundary', () => {
+    const upgrades = JSON.parse(readFileSync(new URL('../sources/engineer_upgrades.json', import.meta.url), 'utf8'));
+    const production = JSON.parse(readFileSync(new URL('../sources/engineering_production.json', import.meta.url), 'utf8'));
+    const stockpiles = Object.fromEntries(production.planner.slots.map(slot => [slot.id, slot.max_stockpile]));
+    const expected = new Map([
+        ['Mining Industries', 190], ['Johnny Treeman', 190],
+        ['Smelting Patterns', 197], ['Combat Experience', 197],
+        ['Bonfire Prototyping', 189], ['Pet Training', 189], ['Gold Research', 180]
+    ]);
+    for (const source of upgrades.bonuses.filter(entry => entry.enhancement.stockpile_limited)) {
+        const resolved = resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(source, stockpiles);
+        const level = expected.get(source.name);
+        assert.equal(resolved.enhancement.max_level, level);
+        assert.equal(resolved.bonuses[0].tiers_formula.max_tier, level);
+        assert.equal(resolved.stockpile_capacity, stockpiles[source.category]);
+        const price = resourceBreakdownMethods._resolveEnhancementLevelCosts(source, level)[0].amount;
+        const nextPrice = resourceBreakdownMethods._resolveEnhancementLevelCosts(source, level + 1)[0].amount;
+        assert.ok(price <= stockpiles[source.category]);
+        assert.ok(nextPrice > stockpiles[source.category]);
+        assert.equal(resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(source, {
+            ...stockpiles, [source.category]: nextPrice
+        }).enhancement.max_level, level + 1);
+    }
+    const mining = upgrades.bonuses.find(source => source.name === 'Mining Industries');
+    assert.ok(resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(mining, {
+        ...stockpiles, idea: 100000000
+    }).enhancement.max_level > 200);
+    const vendor = upgrades.bonuses.find(source => source.name === 'Vendor Stock' && source.category === 'idea');
+    assert.equal(resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(vendor, stockpiles).enhancement.max_level, 3);
+    assert.equal(resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(vendor, { ...stockpiles, idea: 3200 }).enhancement.max_level, 2);
 });

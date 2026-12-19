@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { formatCompactNumber, formatEngineeringNumber } from './utils.js';
+import { formatCompactNumber, formatEngineeringNumber, formatFishQuantity } from './utils.js';
 
 const normalizeSeparators = value => value.replace(/[\s,\u00A0]+/g, '_');
 
@@ -22,3 +22,7 @@ assert.equal(formatEngineeringNumber(1140000000000000000000000000000000000), '1.
 assert.equal(formatEngineeringNumber(-3250000000000000), '-3.25e15');
 
 console.log('bonuses/lib/utils.test.mjs passed');
+
+assert.equal(formatFishQuantity(2000000), '200,000 kg');
+assert.equal(formatFishQuantity(2000000, 'ru'), '200,000 кг');
+assert.equal(formatFishQuantity(3, 'ru'), '0.3 кг');

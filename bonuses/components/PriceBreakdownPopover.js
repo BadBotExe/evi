@@ -1,3 +1,4 @@
+import { formatFixedNumber } from '../lib/utils.js?v=8bc0d5fe9d';
 import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
 import { FormulaSections } from './FormulaSections.js?v=c12ef4c725';
 import { TotalsCalculator } from './TotalsCalculator.js?v=1d46e05bde';
@@ -70,6 +71,11 @@ export const PriceBreakdownPopover = {
             }
             if (this.displayConfig.infinite && this.shownLevelLimit != null) {
                 return this.$label('Max Level: not specified, prices shown up to level {0}', [this.shownLevelLimit.toLocaleString()]);
+            }
+            if (Number.isFinite(this.src.stockpile_capacity)) {
+                return this.maxLevelHeaderText + ' · ' + this.$label('Storage Capacity: {0}', [
+                    formatFixedNumber(this.src.stockpile_capacity)
+                ]);
             }
             return this.maxLevelHeaderText;
         },

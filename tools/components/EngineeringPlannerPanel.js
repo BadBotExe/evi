@@ -1,3 +1,4 @@
+import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=8bc0d5fe9d';
 import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=9b3eaa78f9';
 
 export const EngineeringPlannerPanel = {
@@ -186,6 +187,9 @@ export const EngineeringPlannerPanel = {
             if (!Number.isFinite(value)) return '--';
             const rounded = this.roundUp(value, digits);
             return `${rounded.toLocaleString()}%`;
+        },
+        storageCapacityLabel(value) {
+            return this.$label('Storage Capacity: {0}', [formatFixedNumber(value)]);
         },
         formatSeconds(value) {
             if (!Number.isFinite(value)) return '--';
@@ -432,6 +436,7 @@ export const EngineeringPlannerPanel = {
                             <div class="engineering-card-copy">
                                 <div class="engineering-card-title">{{ row.label }}</div>
                                 <div class="engineering-card-recipe">{{ row.recipe }}</div>
+                                <div v-if="row.max_stockpile != null" class="engineering-card-recipe">{{ storageCapacityLabel(row.max_stockpile) }}</div>
                             </div>
                             <button
                                     type="button"
@@ -556,6 +561,7 @@ export const EngineeringPlannerPanel = {
                                 <div>
                                     <div class="item-popover-name">{{ activeMobileRow.label }}</div>
                                     <div class="item-popover-type">{{ activeMobileRow.recipe }}</div>
+                                    <div v-if="activeMobileRow.max_stockpile != null" class="item-popover-type">{{ storageCapacityLabel(activeMobileRow.max_stockpile) }}</div>
                                 </div>
                                 </div>
                                 <div class="engineering-mobile-sheet-body">

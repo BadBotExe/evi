@@ -59,6 +59,7 @@ function buildItemsById(rawItems, atlasManifest, moduleUrl = SMITH_BASE_URL) {
             id: item.id,
             key: typeof item.key === 'string' ? item.key.trim() : '',
             name: item.name ?? item.id,
+            ...(item.category ? { category: item.category } : {}),
             image: mapItemAssetPath(item.icon ?? item.image ?? null, atlasManifest, moduleUrl),
             description: typeof item.description === 'string' ? item.description.trim() : ''
         };

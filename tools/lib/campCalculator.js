@@ -8,9 +8,9 @@ export function campInteger(value, max) {
 }
 
 export function createCampState(example = false) {
-    const buildings = Object.fromEntries(CAMP.buildings.map(({ id, starting_star, workerSlots }) => [id, {
-        stars: example ? 3 : starting_star,
-        levels: Array(3).fill(example ? 100 : 0),
+    const buildings = Object.fromEntries(CAMP.buildings.map(({ id, starting_star, workerSlots, stars }) => [id, {
+        stars: example ? stars : starting_star,
+        levels: Array(stars).fill(example ? 100 : 0),
         workers: Array.from({ length: workerSlots.at(-1) ?? 0 }, () => ({ target: '', tier: 0, level: null, job: '', perk: '' }))
     }]));
     if (example) {

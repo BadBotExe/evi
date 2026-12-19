@@ -16,8 +16,8 @@ test('Fishing roll weights account for both species, the card, junk, and extra d
         assert.equal(rows.find(row => row.item === card.item_id).rollChance, pond.card);
         assert.equal(rows.find(row => row.item === 'pet_orange_bubbler').rollChance, 0.000002);
     }
-    assert.equal(ponds.river_shallows.extra.recipe_pier_2, 0.00002);
-    assert.equal(ponds.sea_shallows.extra.recipe_pier_3, 0.00001);
+    assert.equal(ponds.river_shallows.extra.recipe_pier_2, 0.00008);
+    assert.equal(ponds.sea_shallows.extra.recipe_pier_3, 0.00004);
 });
 
 test('AFK landing uses Fishing Power and the fish weight distribution', () => {

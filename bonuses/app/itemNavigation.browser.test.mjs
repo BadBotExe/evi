@@ -33,6 +33,14 @@ async function browserScenario() {
     const nav = '.item-sidebar-nav';
     const find = selector => frame.contentDocument?.querySelector(selector);
     const findAll = selector => [...(frame.contentDocument?.querySelectorAll(selector) ?? [])];
+    function checkResourceIconLayout(row) {
+        const icon = row.querySelector('th svg, th img')?.getBoundingClientRect();
+        const label = row.querySelector('th .ui-panel-with-icon > span')?.getBoundingClientRect();
+        check(icon && label && icon.width === 24 && icon.height === 24, 'resource icon has the shared row-icon size');
+        check(label.left > icon.right
+            && Math.abs((icon.top + icon.bottom) / 2 - (label.top + label.bottom) / 2) <= 1,
+            'resource icon and label are on the same line and vertically centered');
+    }
     const row = id => nav + ' [data-nav-id="' + id + '"]';
     const selection = id => find(row(id) + ' .item-nav-btn');
     const disclosure = id => find(row(id) + ' [aria-expanded]');
@@ -122,8 +130,38 @@ async function browserScenario() {
     disclosure(engineer).click();
     await until(() => expanded(engineer), 'Engineer expansion');
     await select(production, 'ep');
+    const limits = Object.fromEntries(findAll('.item-section-panel [data-resource]').map(row =>
+        [row.dataset.resource, row.querySelector('td').textContent.trim()]));
+    check(limits.idea === '10,000,000' && limits.blueprint === '500,000'
+        && limits.runic_blueprint === '200,000' && limits.sun_scroll === '50,000',
+        'Production shows all four limits directly: ' + Object.entries(limits).join(', '));
+    for (const row of findAll('.item-section-panel [data-resource]')) {
+        const numeric = row.querySelector('td');
+        check(['right', 'end'].includes(view.getComputedStyle(numeric).textAlign), 'production limit is right aligned');
+        check(row.querySelector('th svg image, th img') != null, 'production resource displays its game sprite');
+        if (row.getClientRects().length) checkResourceIconLayout(row);
+    }
     check(expanded(progress), 'Progress retains its open state when selecting another view');
     await select(upgrades, 'e');
+    const miningUpgrade = findAll('.item-grid .item-card').find(card =>
+        card.querySelector('.item-popover-name')?.textContent.trim() === 'Mining Industries');
+    check(miningUpgrade, 'Mining Industries card is rendered');
+    const expectedLevels = new Map([
+        ['Mining Industries', 190], ['Johnny Treeman', 190], ['Smelting Patterns', 197],
+        ['Combat Experience', 197], ['Bonfire Prototyping', 189], ['Pet Training', 189], ['Gold Research', 180]
+    ]);
+    for (const [name, level] of expectedLevels) {
+        const card = findAll('.item-grid .item-card').find(item =>
+            item.querySelector('.item-popover-name')?.textContent.trim() === name);
+        check(card?.querySelector('.engineer-max-level')?.textContent.includes(String(level)),
+            name + ' shows its maximum level directly');
+    }
+    miningUpgrade.querySelector('.item-enhancement-badge').click();
+    const upgradePrice = '.price-breakdown-popover-content';
+    await until(() => find(upgradePrice + ' .item-popover-type'), 'Mining Industries price header');
+    check(find(upgradePrice + ' .item-popover-type').textContent.includes('190'),
+        'Mining Industries max level: ' + find(upgradePrice + ' .item-popover-type').textContent);
+    find(upgradePrice + ' .popover-close').click();
     disclosure(bonfire).click();
     await until(() => expanded(bonfire), 'Bonfire expansion');
     check(activeId() === upgrades && expanded(engineer), 'multiple branches can be open');
@@ -147,6 +185,18 @@ async function browserScenario() {
     frame.width = 400;
     await until(() => !find(nav)?.getClientRects().length && find('.mobile-bonus-wrap')?.getClientRects().length,
         'existing mobile item selector');
+    frame.src = '/bonuses?v=i&iy=ep';
+    await until(() => findAll('.mobile-item-browser .item-section-panel [data-resource]')
+        .filter(row => row.getClientRects().length).length === 4, 'production limits visible on mobile');
+    const mobileRows = findAll('.mobile-item-browser .item-section-panel [data-resource]');
+    check(mobileRows.every(row => row.querySelector('th svg image, th img') &&
+        ['right', 'end'].includes(view.getComputedStyle(row.querySelector('td')).textAlign)),
+        'mobile production limits have item artwork and right-aligned values');
+    for (const resource of mobileRows) checkResourceIconLayout(resource);
+    frame.src = '/bonuses?v=i&iy=e';
+    await until(() => findAll('.mobile-item-browser .engineer-max-level')
+        .some(label => label.getClientRects().length && label.textContent.includes('190')),
+        'maximum level is visible without popovers on mobile');
 }
 
 const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending"><script type="module">' +

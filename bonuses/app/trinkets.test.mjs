@@ -18,7 +18,11 @@ const expected = new Map([
     ['bountiful_tusk', { maxLevel: 6, total: 2, additional: 1, initialXp: 16, maxXp: 20.8 }],
     ['generous_cornucopia', { maxLevel: 9, total: 3, additional: 2, initialXp: 24, maxXp: 34.8 }],
     ['plentiful_bihorn', { maxLevel: 12, total: 4, additional: 3, initialXp: 32, maxXp: 51.2 }],
-    ['abundant_overgrowth', { maxLevel: 15, total: 5, additional: 4, initialXp: 40, maxXp: 70 }]
+    ['abundant_overgrowth', { maxLevel: 15, total: 5, additional: 4, initialXp: 40, maxXp: 70 }],
+    ['moon_pearl', { maxLevel: 6, total: 2, additional: 1, initialXp: 16, maxXp: 20.8 }],
+    ['captive_sun', { maxLevel: 9, total: 3, additional: 2, initialXp: 24, maxXp: 34.8 }],
+    ['void_knot', { maxLevel: 12, total: 4, additional: 3, initialXp: 32, maxXp: 51.2 }],
+    ['abyssal_heart', { maxLevel: 15, total: 5, additional: 4, initialXp: 40, maxXp: 70 }]
 ]);
 
 test('trinkets expose the complete random stat pool with item-specific bases', () => {
@@ -41,9 +45,11 @@ test('trinkets expose the complete random stat pool with item-specific bases', (
         assert.equal(source.random_bonus_count, values.total);
         assert.equal(source.random_main_bonus_count, 1);
         assert.equal(source.random_additional_bonus_count, values.additional);
-        assert.equal(source.bonuses.length, 19);
-        assert.equal(source.bonuses.filter(entry => entry.trinket_stat_group === 'main').length, 6);
-        assert.equal(source.bonuses.filter(entry => entry.trinket_stat_group === 'additional').length, 12);
+        const hasFishing = ['moon_pearl', 'captive_sun', 'void_knot', 'abyssal_heart'].includes(id);
+        assert.equal(source.bonuses.length, hasFishing ? 21 : 19);
+        assert.equal(source.bonuses.filter(entry => entry.trinket_stat_group === 'main').length, hasFishing ? 7 : 6);
+        assert.equal(source.bonuses.filter(entry => entry.trinket_stat_group === 'additional').length, hasFishing ? 13 : 12);
+        assert.deepEqual(source.bonuses.filter(entry => entry.bonus === 'fishing_power').map(entry => entry.unit_type), hasFishing ? ['flat', 'percent'] : []);
         assert.equal(source.bonuses.some(entry => entry.bonus.endsWith('_v2')), false);
         const appliedCount = source.bonuses.find(entry => entry.bonus === 'Random Bonuses Applied');
         assert.match(appliedCount.value, new RegExp(`^${values.total} \\(`));
@@ -131,6 +137,21 @@ test('Halloween and Harvest trinkets keep their event-specific gathering bases',
             assert.equal(harvestStat.tiers_formula.values[0], harvestBase);
             assert.equal(halloweenStat.tiers_formula.values.at(-1), halloweenMax);
             assert.equal(harvestStat.tiers_formula.values.at(-1), harvestMax);
+        }
+    }
+});
+
+
+test('Christmas trinkets use the current 50 to 100 gathering stat range and rarity scale', () => {
+    for (const [id, base, max] of [
+        ['moon_pearl', 20, 28], ['captive_sun', 30, 48],
+        ['void_knot', 40, 72], ['abyssal_heart', 50, 100]
+    ]) {
+        const source = gear.bonuses.find(entry => entry.id === id);
+        for (const stat of ['mining_power', 'woodcutting_power', 'fishing_power']) {
+            const bonus = source.bonuses.find(entry => entry.bonus === stat && entry.trinket_stat_group === 'main');
+            assert.equal(bonus.tiers_formula.values[0], base);
+            assert.equal(bonus.tiers_formula.values.at(-1), max);
         }
     }
 });

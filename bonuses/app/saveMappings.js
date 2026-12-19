@@ -215,7 +215,8 @@ export const ENGINEER_UPGRADE_KEYS = {
     engineer_upgrades_sun_scroll_remote_hunting: 'engineer_stash_hunter',
     engineer_upgrades_sun_scroll_remote_sacrificing: 'engineer_stash_sacrifice',
     engineer_upgrades_sun_scroll_infinite_ii_armor: 'engineer_infinite_2_armor',
-    engineer_upgrades_sun_scroll_infinite_ii_weapons: 'engineer_infinite_2_weapons'
+    engineer_upgrades_sun_scroll_infinite_ii_weapons: 'engineer_infinite_2_weapons',
+    engineer_upgrades_sun_scroll_infinite_ii_tools: 'engineer_infinite_2_tools'
 };
 
 // reviewed
