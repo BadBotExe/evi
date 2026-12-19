@@ -64,7 +64,11 @@ export const displayMethods = {
 
     sourceSearchText(src) {
         const name = this.sourceName(src);
-        return [name, this.$label?.(name)].filter(Boolean).join(' ').toLowerCase();
+        const labels = [name];
+        if (src?.type === 'base_stats') {
+            labels.push(...(src.bonuses ?? []).map(bonus => this.bonusLabel(bonus.bonus)));
+        }
+        return labels.flatMap(label => [label, this.$label?.(label)]).filter(Boolean).join(' ').toLowerCase();
     },
 
     paramLabel(id) {

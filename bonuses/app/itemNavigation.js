@@ -22,7 +22,10 @@ export const itemNavigation = {
     defaultEntryId: 'type:base_stats',
     groups: [
         group('character', [
-            view('base_stats'),
+            view('base_stats', undefined, [
+                'character', 'gathering', 'world', 'camp', 'bonfire', 'smithing',
+                'runes', 'curios', 'vendors', 'hunter', 'pets', 'hourglass'
+            ].map(id => section('base_stats', 'category', 'base_stats_' + id))),
             view('progression', message('progress'), [
                 group('classes', progressSections(['novice', 'warrior', 'rogue', 'mage'])),
                 group('professions', progressSections(['mining', 'woodcutting', 'fishing']))

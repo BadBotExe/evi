@@ -154,6 +154,18 @@
     { "id": "circle_3", "slots": 4 }
   ],
   "categories": [
+    { "id": "base_stats_character", "label": "Character", "color": "#b0a040", "key": "bs_character" },
+    { "id": "base_stats_gathering", "label": "Gathering", "color": "#b0a040", "key": "bs_gathering" },
+    { "id": "base_stats_world", "label": "World", "color": "#b0a040", "key": "bs_world" },
+    { "id": "base_stats_camp", "label": "Camp", "color": "#b0a040", "key": "bs_camp" },
+    { "id": "base_stats_bonfire", "label": "Bonfire", "color": "#b0a040", "key": "bs_bonfire" },
+    { "id": "base_stats_smithing", "label": "Smithing", "color": "#b0a040", "key": "bs_smithing" },
+    { "id": "base_stats_runes", "label": "Runes", "color": "#b0a040", "key": "bs_runes" },
+    { "id": "base_stats_curios", "label": "Curios", "color": "#b0a040", "key": "bs_curios" },
+    { "id": "base_stats_vendors", "label": "Vendors", "color": "#b0a040", "key": "bs_vendors" },
+    { "id": "base_stats_hunter", "label": "Hunter", "color": "#b0a040", "key": "bs_hunter" },
+    { "id": "base_stats_pets", "label": "Pets", "color": "#b0a040", "key": "bs_pets" },
+    { "id": "base_stats_hourglass", "label": "Hourglass", "color": "#b0a040", "key": "bs_hourglass" },
     { "id": "curio_common",           "label": "Common",            "color": "#d0d4dc", "key": "c"  },
     { "id": "curio_uncommon",         "label": "Uncommon",          "color": "#67b37a", "key": "u"  },
     { "id": "curio_rare",             "label": "Rare",              "color": "#5f8fe0", "key": "r"  },

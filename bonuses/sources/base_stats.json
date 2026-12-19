@@ -2,264 +2,142 @@
   "type": "base_stats",
   "bonuses": [
     {
-      "id": "base_stats_mob_spawn_time",
-      "name": "Mob Spawn Time",
+      "id": "base_stats_character",
+      "name": "Character",
+      "image": "../shell/images/mechanics/class-beginner.png",
+      "category": "base_stats_character",
       "bonuses": [
-        { "bonus": "respawn_time", "unit_type": "percent", "value": 100 }
+        { "bonus": "hp", "unit_type": "flat", "value": 10 },
+        { "bonus": "hp_regeneration", "unit_type": "flat", "value": 0.1 },
+        { "bonus": "mana", "unit_type": "flat", "value": 10 },
+        { "bonus": "mana_regeneration", "unit_type": "flat", "value": 1 }
       ]
     },
     {
-      "id": "base_stats_fuel_capacity",
-      "name": "Fuel capacity",
+      "id": "base_stats_combat",
+      "name": "Combat Stats",
+      "image": "images/progression/novice_attack_damage.png",
+      "category": "base_stats_character",
+      "bonuses": [
+        { "bonus": "attack", "unit_type": "flat", "value": 3 },
+        { "bonus": "attack_speed", "unit_type": "flat", "value": 1 },
+        { "bonus": "movement_speed", "unit_type": "flat", "value": 5 },
+        { "bonus": "crit_chance", "unit_type": "percent", "value": 5 },
+        { "bonus": "crit_damage", "unit_type": "percent", "value": 150 }
+      ]
+    },
+    {
+      "id": "base_stats_gathering",
+      "name": "Gathering",
+      "image": "../items/images/gear/act1/copper_pickaxe.png",
+      "category": "base_stats_gathering",
+      "bonuses": [
+        { "bonus": "mining_power", "unit_type": "flat", "value": 1 },
+        { "bonus": "mining_speed", "unit_type": "percent", "value": 100 },
+        { "bonus": "woodcutting_power", "unit_type": "flat", "value": 1 },
+        { "bonus": "woodcutting_speed", "unit_type": "percent", "value": 100 },
+        { "bonus": "fishing_power", "unit_type": "flat", "value": 1, "scales_with": "fishing_level" },
+        { "bonus": "fishing_speed", "unit_type": "percent", "value": 100 }
+      ]
+    },
+    {
+      "id": "base_stats_world",
+      "name": "World",
+      "image": "images/engineer_upgrades/faster_portals.png",
+      "category": "base_stats_world",
+      "bonuses": [
+        { "bonus": "respawn_time", "unit_type": "percent", "value": 100 },
+        { "bonus": "portal_kills", "unit_type": "flat", "value": 1 },
+        { "bonus": "gold_multiplier", "unit_type": "percent", "value": 100 },
+        { "bonus": "offline_gains", "unit_type": "percent", "value": 50 }
+      ]
+    },
+    {
+      "id": "base_stats_camp",
+      "name": "Camp",
+      "image": "../shell/images/mechanics/camp.png",
+      "category": "base_stats_camp",
+      "bonuses": [
+        { "bonus": "camp_active_cats", "unit_type": "flat", "value": 3 },
+        { "bonus": "camp_squad_size", "unit_type": "flat", "value": 10 },
+        { "bonus": "camp_tavern_offers", "unit_type": "flat", "value": 2 },
+        { "bonus": "camp_storage_item_slots", "unit_type": "flat", "value": 4 }
+      ]
+    },
+    {
+      "id": "base_stats_bonfire",
+      "name": "Bonfire",
+      "image": "../shell/images/mechanics/bonfire.png",
+      "category": "base_stats_bonfire",
       "bonuses": [
         { "bonus": "fuel_capacity", "unit_type": "flat", "value": 150000 }
       ]
     },
     {
-      "id": "base_stats_portal_kills",
-      "name": "Portal Kills",
-      "bonuses": [
-        { "bonus": "portal_kills", "unit_type": "flat", "value": 1 }
-      ]
-    },
-    {
-      "id": "base_stats_hp",
-      "name": "HP",
-      "bonuses": [
-        { "bonus": "hp", "unit_type": "flat", "value": 10 }
-      ]
-    },
-    {
-      "id": "base_stats_mana",
-      "name": "Mana",
-      "bonuses": [
-        { "bonus": "mana", "unit_type": "flat", "value": 10 }
-      ]
-    },
-    {
-      "id": "base_stats_attack",
-      "name": "Attack",
-      "bonuses": [
-        { "bonus": "attack", "unit_type": "flat", "value": 3 }
-      ]
-    },
-    {
-      "id": "base_stats_attack_speed",
-      "name": "Attack Speed",
-      "bonuses": [
-        { "bonus": "attack_speed", "unit_type": "flat", "value": 1 }
-      ]
-    },
-    {
-      "id": "base_stats_hp_regeneration",
-      "name": "HP Regeneration",
-      "bonuses": [
-        { "bonus": "hp_regeneration", "unit_type": "flat", "value": 0.1 }
-      ]
-    },
-    {
-      "id": "base_stats_mana_regeneration",
-      "name": "Mana Regeneration",
-      "bonuses": [
-        { "bonus": "mana_regeneration", "unit_type": "flat", "value": 1 }
-      ]
-    },
-    {
-      "id": "base_stats_movement_speed",
-      "name": "Movement Speed",
-      "bonuses": [
-        { "bonus": "movement_speed", "unit_type": "flat", "value": 5 }
-      ]
-    },
-    {
-      "id": "base_stats_crit_chance",
-      "name": "Crit Chance",
-      "bonuses": [
-        { "bonus": "crit_chance", "unit_type": "percent", "value": 5 }
-      ]
-    },
-    {
-      "id": "base_stats_crit_damage",
-      "name": "Crit Damage",
-      "bonuses": [
-        { "bonus": "crit_damage", "unit_type": "percent", "value": 150 }
-      ]
-    },
-    {
-      "id": "base_stats_mining_power",
-      "name": "Mining Power",
-      "bonuses": [
-        { "bonus": "mining_power", "unit_type": "flat", "value": 1 }
-      ]
-    },
-    {
-      "id": "base_stats_woodcutting_power",
-      "name": "Woodcutting Power",
-      "bonuses": [
-        { "bonus": "woodcutting_power", "unit_type": "flat", "value": 1 }
-      ]
-    },
-    {
-      "id": "base_stats_fishing_power",
-      "name": "Fishing Power",
-      "bonuses": [
-        { "bonus": "fishing_power", "unit_type": "flat", "value": 1, "scales_with": "fishing_level" }
-      ]
-    },
-    {
-      "id": "base_stats_camp_active_cats",
-      "name": "Camp Active Cats Limit",
-      "description": "Base number of cats that can work at the same time across the camp.",
-      "bonuses": [
-        { "bonus": "camp_active_cats", "unit_type": "flat", "value": 3 }
-      ]
-    },
-    {
-      "id": "base_stats_camp_squad_size",
-      "name": "Camp Squad Size",
-      "description": "Maximum number of cats in the camp roster.",
-      "bonuses": [
-        { "bonus": "camp_squad_size", "unit_type": "flat", "value": 10 }
-      ]
-    },
-    {
-      "id": "base_stats_camp_tavern_offers",
-      "name": "Tavern Candidates",
-      "description": "Number of candidates in a batch once the Tavern is built.",
-      "bonuses": [
-        { "bonus": "camp_tavern_offers", "unit_type": "flat", "value": 2 }
-      ]
-    },
-    {
-      "id": "base_stats_camp_storage_item_slots",
-      "name": "Camp Storage Item Slots",
-      "description": "Base number of different items the Camp Chest can hold.",
-      "bonuses": [
-        { "bonus": "camp_storage_item_slots", "unit_type": "flat", "value": 4 }
-      ]
-    },
-    {
-      "id": "base_stats_gold_multiplier",
-      "name": "Gold Multiplier",
-      "bonuses": [
-        { "bonus": "gold_multiplier", "unit_type": "percent", "value": 100 }
-      ]
-    },
-    {
-      "id": "base_stats_mining_speed",
-      "name": "Mining Speed",
-      "bonuses": [
-        { "bonus": "mining_speed", "unit_type": "percent", "value": 100 }
-      ]
-    },
-    {
-      "id": "base_stats_fishing_speed",
-      "name": "Fishing Speed",
-      "bonuses": [
-        { "bonus": "fishing_speed", "unit_type": "percent", "value": 100 }
-      ]
-    },
-    {
-      "id": "base_stats_woodcutting_speed",
-      "name": "Woodcutting Speed",
-      "bonuses": [
-        { "bonus": "woodcutting_speed", "unit_type": "percent", "value": 100 }
-      ]
-    },
-    {
-      "id": "base_stats_smeltery_capacity",
-      "name": "Smeltery Capacity",
+      "id": "base_stats_smithing",
+      "name": "Smithing",
+      "image": "../shell/images/mechanics/smithing.png",
+      "category": "base_stats_smithing",
       "bonuses": [
         { "bonus": "smeltery_capacity", "unit_type": "flat", "value": 2 }
       ]
     },
     {
-      "id": "base_stats_curio_coin_capacity",
-      "name": "Curio Coin Capacity",
+      "id": "base_stats_runes",
+      "name": "Runes",
+      "image": "../shell/images/mechanics/runes.png",
+      "category": "base_stats_runes",
       "bonuses": [
-        { "bonus": "curio_coin_capacity", "unit_type": "flat", "value": 2000 }
+        { "bonus": "rune_socket", "unit_type": "flat", "value": 7 },
+        { "bonus": "rune_inventory", "unit_type": "flat", "value": 14 },
+        { "bonus": "maximum_rune_stack", "unit_type": "flat", "value": 100 }
       ]
     },
     {
-      "id": "base_stats_rune_sockets",
-      "name": "Rune Sockets",
+      "id": "base_stats_curios",
+      "name": "Curios",
+      "image": "../shell/images/mechanics/curios.png",
+      "category": "base_stats_curios",
       "bonuses": [
-        { "bonus": "rune_socket", "unit_type": "flat", "value": 7 }
-      ]
-    },
-    {
-      "id": "base_stats_rune_inventory",
-      "name": "Rune Inventory Slots",
-      "bonuses": [
-        { "bonus": "rune_inventory", "unit_type": "flat", "value": 14 }
-      ]
-    },
-    {
-      "id": "base_stats_curio_inventory",
-      "name": "Curio Inventory Slots",
-      "bonuses": [
+        { "bonus": "curio_coin_capacity", "unit_type": "flat", "value": 2000 },
         { "bonus": "curio_inventory", "unit_type": "flat", "value": 6 }
       ]
     },
     {
-      "id": "base_stats_vendor_stock",
-      "name": "Vendor Stock I",
+      "id": "base_stats_vendors",
+      "name": "Vendors",
+      "image": "images/engineer_upgrades/vendor_stock.png",
+      "category": "base_stats_vendors",
       "bonuses": [
-        { "bonus": "vendor_stock_1", "unit_type": "flat", "value": 3 }
-      ]
-    },
-    {
-      "id": "base_stats_vendor_stock",
-      "name": "Vendor Stock II",
-      "bonuses": [
-        { "bonus": "vendor_stock_2", "unit_type": "flat", "value": 3 }
-      ]
-    },
-    {
-      "id": "base_stats_vendor_stock",
-      "name": "Vendor Stock III",
-      "bonuses": [
+        { "bonus": "vendor_stock_1", "unit_type": "flat", "value": 3 },
+        { "bonus": "vendor_stock_2", "unit_type": "flat", "value": 3 },
         { "bonus": "vendor_stock_3", "unit_type": "flat", "value": 3 }
       ]
     },
     {
-      "id": "base_stats_hunting_keys_capacity",
-      "name": "Hunting Keys Capacity",
+      "id": "base_stats_hunter",
+      "name": "Hunter",
+      "image": "../shell/images/mechanics/hunter.png",
+      "category": "base_stats_hunter",
       "bonuses": [
-        { "bonus": "hunting_keys_capacity", "unit_type": "flat", "value": 30 }
-      ]
-    },
-    {
-      "id": "base_stats_hunting_keys_from_quests",
-      "name": "Hunting Keys from Daily Quests",
-      "bonuses": [
+        { "bonus": "hunting_keys_capacity", "unit_type": "flat", "value": 30 },
         { "bonus": "hunting_keys_from_quests", "unit_type": "flat", "value": 3 }
       ]
     },
     {
-      "id": "base_stats_pet_egg_cooldown",
-      "name": "Pet Egg Cooldown",
+      "id": "base_stats_pets",
+      "name": "Pets",
+      "image": "../shell/images/mechanics/pets.png",
+      "category": "base_stats_pets",
       "bonuses": [
         { "bonus": "pet_egg_cooldown", "unit_type": "flat", "value": 15 }
       ]
     },
     {
-      "id": "base_stats_offline_gains",
-      "name": "Offline Gains",
-      "bonuses": [
-        { "bonus": "offline_gains", "unit_type": "percent", "value": 50 }
-      ]
-    },
-    {
-      "id": "base_stats_maximum_rune_stack",
-      "name": "Maximum Rune Stack",
-      "bonuses": [
-        { "bonus": "maximum_rune_stack", "unit_type": "flat", "value": 100 }
-      ]
-    },
-    {
-      "id": "base_stats_rift_worker",
-      "name": "Hourglass Rift Worker",
+      "id": "base_stats_hourglass",
+      "name": "Hourglass",
+      "image": "../shell/images/mechanics/hourglass.png",
+      "category": "base_stats_hourglass",
       "bonuses": [
         { "bonus": "rift_worker", "unit_type": "flat", "value": 1 }
       ]

@@ -33,7 +33,7 @@ test('Fishing progression exposes all 25 nodes with a rank cap and stat for each
 test('Fishing starts at level one and imports level, INT and per-hero node ranks', () => {
     const context = parseSaveText('{"Heroes":{"Heroes":[{"skillModels":[{"ESkill":3,"currentLevel":42}],"Enhancements":{"profession_fishing_m2":1}},{"skillModels":[]}]}}');
     assert.equal(context.heroes[1].fishingLevel, 1);
-    const sources = [...baseStats.filter(source => source.id.startsWith('base_stats_fishing_')), ...fishingTalents];
+    const sources = [...baseStats.filter(source => source.id === 'base_stats_gathering'), ...fishingTalents];
     const app = {
         data: { _base_sources: sources, parameters: catalog.parameters, conditions: [] },
         resetMaxPanel() {},
@@ -45,8 +45,9 @@ test('Fishing starts at level one and imports level, INT and per-hero node ranks
     new BonusSaveIntegration(app).applySaveContext(context, 0);
     assert.equal(app.parameters.find(parameter => parameter.id === 'int').value, 60);
     assert.equal(app.parameters.find(parameter => parameter.id === 'fishing_level').value, 42);
-    const power = app.data.sources.find(source => source.id === 'base_stats_fishing_power').bonuses[0];
-    const speed = app.data.sources.find(source => source.id === 'base_stats_fishing_speed').bonuses[0];
+    const gathering = app.data.sources.find(source => source.id === 'base_stats_gathering');
+    const power = gathering.bonuses.find(bonus => bonus.bonus === 'fishing_power');
+    const speed = gathering.bonuses.find(bonus => bonus.bonus === 'fishing_speed');
     assert.equal(bonusMethods._calculateValue.call(app, power.value, power.scales_with), 42);
     assert.equal(speed.value, 100);
     const focus = app.data.sources.find(source => source.id === 'progression_fishing_focus');

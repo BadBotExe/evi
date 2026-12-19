@@ -148,6 +148,7 @@ test('sidebar targets, filter chips and items share section state, independently
     assert.equal(app.activeItemNavigation.id, 'type:progression');
     app.itemSearch = '';
     assert.equal(app.visibleItemSections.length, 7);
+    assert.deepEqual(app.renderedItemSections, app.visibleItemSections);
 });
 
 test('gear slot links and sidebar selections share the existing slot filters', async () => {
@@ -194,4 +195,62 @@ test('direct links and legacy hidden filters round-trip, including both Rune key
     assert.equal(app._buildItemViewParams().toString(), 'v=i&iy=pr&ih=pn-pm');
     apply('iy=unknown&is=pfi');
     assert.equal(app.activeItemNavigation.id, 'type:base_stats');
+});
+
+
+test('base stats groups cover all 37 values and use the shared category filters', async t => {
+    t.after(() => setLocale('en'));
+    const app = makeApp();
+    const route = new BonusUrlState(app);
+    const groups = {
+        character: ['hp', 'hp_regeneration', 'mana', 'mana_regeneration', 'attack', 'attack_speed', 'movement_speed', 'crit_chance', 'crit_damage'],
+        gathering: ['mining_power', 'mining_speed', 'woodcutting_power', 'woodcutting_speed', 'fishing_power', 'fishing_speed'],
+        world: ['respawn_time', 'portal_kills', 'gold_multiplier', 'offline_gains'],
+        camp: ['camp_active_cats', 'camp_squad_size', 'camp_tavern_offers', 'camp_storage_item_slots'],
+        bonfire: ['fuel_capacity'],
+        smithing: ['smeltery_capacity'],
+        runes: ['rune_socket', 'rune_inventory', 'maximum_rune_stack'],
+        curios: ['curio_coin_capacity', 'curio_inventory'],
+        vendors: ['vendor_stock_1', 'vendor_stock_2', 'vendor_stock_3'],
+        hunter: ['hunting_keys_capacity', 'hunting_keys_from_quests'],
+        pets: ['pet_egg_cooldown'],
+        hourglass: ['rift_worker']
+    };
+    const sections = app.visibleItemSections;
+    assert.equal(app.renderedItemSections.length, 1);
+    assert.deepEqual(app.renderedItemSections[0].items, sections.flatMap(section => section.items));
+    assert.deepEqual(sections.map(section => section.id), Object.keys(groups).map(id => 'base_stats_' + id));
+    assert.equal(sections.reduce((count, section) => count + section.items.length, 0), 13);
+    for (const section of sections) {
+        assert.equal(section.items.length, section.id === 'base_stats_character' ? 2 : 1);
+        assert.deepEqual(section.items.flatMap(item => item.bonuses.map(bonus => bonus.bonus)), groups[section.id.slice('base_stats_'.length)]);
+    }
+    route.applyItemViewState(new URLSearchParams('iy=i&is=bs_character'));
+    assert.equal(app.activeItemNavigation.id, 'type:base_stats/category:base_stats_character');
+    const characterCards = app.renderedItemSections[0].items;
+    assert.deepEqual(characterCards.map(item => item.id), ['base_stats_character', 'base_stats_combat']);
+    assert.deepEqual(characterCards.map(item => item.bonuses.map(bonus => bonus.bonus)), [
+        ['hp', 'hp_regeneration', 'mana', 'mana_regeneration'],
+        ['attack', 'attack_speed', 'movement_speed', 'crit_chance', 'crit_damage']
+    ]);
+    assert.equal(app._buildItemViewParams().get('is'), 'bs_character');
+    const camp = 'type:base_stats/category:base_stats_camp';
+    route.applyItemViewState(new URLSearchParams('iy=i&is=bs_camp'));
+    assert.equal(app.activeItemNavigation.id, camp);
+    assert.deepEqual(app.visibleItemSections.map(section => section.id), ['base_stats_camp']);
+    assert.deepEqual(app.renderedItemSections[0].items.map(item => item.id), ['base_stats_camp']);
+    assert.equal(app.renderedItemSections[0].items[0].description, undefined);
+    assert.equal(app._buildItemViewParams().get('is'), 'bs_camp');
+    await app.selectItemNavigation({ typeId: 'base_stats' });
+    assert.equal(app.visibleItemSections.length, 12);
+    app.toggleItemSection('base_stats_gathering');
+    assert.equal(app.activeItemNavigation.id, 'type:base_stats/category:base_stats_gathering');
+    await app.selectItemNavigation({ typeId: 'base_stats' });
+    app.itemSearch = 'Fishing Power';
+    assert.deepEqual(app.visibleItemSections.map(section => section.id), ['base_stats_gathering']);
+    setLocale('ru');
+    assert.equal(app.itemNavigation.groups[0].children[0].children[0].label, 'Персонаж');
+    assert.equal(translateLabel(characterCards[1].name), 'Боевые характеристики');
+    app.itemSearch = translateLabel('Fishing Power');
+    assert.deepEqual(app.visibleItemSections.map(section => section.id), ['base_stats_gathering']);
 });

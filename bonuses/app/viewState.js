@@ -211,6 +211,17 @@ export const viewStateComputed = {
         return this.itemSections.filter(section => !this.hiddenItemSections.has(section.id));
     },
 
+    renderedItemSections() {
+        const sections = this.visibleItemSections;
+        if (this.activeItemType !== 'base_stats' || !sections.length) return sections;
+        return [{
+            id: 'base_stats',
+            label: this.itemTypeLabel('base_stats'),
+            color: this.typeColor('base_stats'),
+            items: sections.flatMap(section => section.items)
+        }];
+    },
+
     itemSectionPanels() {
         if (!this.activeItemType) return [];
         if (this.activeItemType === 'engineering_production') {

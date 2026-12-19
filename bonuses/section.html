@@ -256,7 +256,7 @@
                         </div>
                     </div>
 
-                    <div v-if="!visibleItemSections?.length" class="empty-state item-empty-state">
+                    <div v-if="!renderedItemSections?.length" class="empty-state item-empty-state">
                         <div class="empty-title">No items found</div>
                         <div class="empty-sub">Adjust the search or filters to see matching items.</div>
                     </div>
@@ -268,12 +268,12 @@
                                             :app="appRef"></item-section-panel>
                     </div>
 
-                    <div v-for="section in visibleItemSections" :key="section.id" class="item-section" :style="itemSectionStyle(section)">
-                        <div v-if="visibleItemSections?.length > 1" class="section-header item-section-header" @click="toggleSection(itemSectionKey(section))">
+                    <div v-for="section in renderedItemSections" :key="section.id" class="item-section" :style="itemSectionStyle(section)">
+                        <div v-if="renderedItemSections?.length > 1" class="section-header item-section-header" @click="toggleSection(itemSectionKey(section))">
                             <span>{{ section.label }}</span>
                             <span class="section-chev" :class="{ collapsed: collapsedSections.has(itemSectionKey(section)) }">&#x25BC;</span>
                         </div>
-                        <div v-show="visibleItemSections?.length <= 1 || !collapsedSections.has(itemSectionKey(section))" class="item-grid">
+                        <div v-show="renderedItemSections?.length <= 1 || !collapsedSections.has(itemSectionKey(section))" class="item-grid">
                             <article v-for="src in section.items" :key="src.id" class="item-card" :class="{ unavailable: src.available === false }">
                                 <item-popover-content :entry="src" :app="appRef" :embedded="true"></item-popover-content>
                             </article>
@@ -407,7 +407,7 @@
     </div>
 
     <div class="mobile-item-browser mobile-panel" v-else-if="viewMode === 'item'">
-        <div v-if="!visibleItemSections?.length" class="empty-state item-empty-state">
+        <div v-if="!renderedItemSections?.length" class="empty-state item-empty-state">
             <div class="empty-title">No items found</div>
             <div class="empty-sub">Adjust the search or filters to see matching items.</div>
         </div>
@@ -419,12 +419,12 @@
                                 :app="appRef"></item-section-panel>
         </div>
 
-        <div v-for="section in visibleItemSections" :key="section.id" class="item-section" :style="{ '--section-color': section.color }">
-            <div v-if="visibleItemSections?.length > 1" class="section-header item-section-header" @click="toggleSection(itemSectionKey(section))">
+        <div v-for="section in renderedItemSections" :key="section.id" class="item-section" :style="{ '--section-color': section.color }">
+            <div v-if="renderedItemSections?.length > 1" class="section-header item-section-header" @click="toggleSection(itemSectionKey(section))">
                 <span>{{ section.label }}</span>
                 <span class="section-chev" :class="{ collapsed: collapsedSections.has(itemSectionKey(section)) }">&#x25BC;</span>
             </div>
-            <div v-show="visibleItemSections?.length <= 1 || !collapsedSections.has(itemSectionKey(section))" class="item-grid">
+            <div v-show="renderedItemSections?.length <= 1 || !collapsedSections.has(itemSectionKey(section))" class="item-grid">
                 <article v-for="src in section.items" :key="src.id" class="item-card" :class="{ unavailable: src.available === false }">
                     <item-popover-content :entry="src" :app="appRef" :embedded="true"></item-popover-content>
                 </article>

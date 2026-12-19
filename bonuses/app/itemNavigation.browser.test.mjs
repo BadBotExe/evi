@@ -195,9 +195,30 @@ async function browserScenario() {
         'fish upgrade formula has a kilogram unit');
     find(price + ' .popover-close').click();
 
+    await select('type:base_stats', 'i');
+    check(findAll('.item-browser .item-grid').length === 1 &&
+        findAll('.item-browser .item-card').length === 13 &&
+        findAll('.item-browser .item-section-header').length === 0,
+        'Base Stats displays all thirteen cards in a single grid without category headings');
+    chip('Character').click();
+    await until(() => activeId() === 'type:base_stats/category:base_stats_character', 'Base Stats Character filter');
+    check(findAll('.item-browser .item-card .item-popover-name').map(node => node.textContent.trim()).join('|') === 'Character|Combat Stats',
+        'Character filter displays both character cards');
+    chip('Camp').click();
+    await until(() => activeId() === 'type:base_stats/category:base_stats_camp', 'Base Stats Camp filter');
+    check(findAll('.item-browser .item-card').length === 1 &&
+        find('.item-browser .item-popover-name').textContent.trim() === 'Camp',
+        'Base Stats grid respects the category filter');
+    chip('All').click();
+    await until(() => findAll('.item-browser .item-card').length === 13, 'Base Stats All filter');
+
     frame.width = 400;
     await until(() => !find(nav)?.getClientRects().length && find('.mobile-bonus-wrap')?.getClientRects().length,
         'existing mobile item selector');
+    await until(() => findAll('.mobile-item-browser .item-card').length === 13, 'Base Stats cards on mobile');
+    check(findAll('.mobile-item-browser .item-grid').length === 1 &&
+        findAll('.mobile-item-browser .item-section-header').length === 0,
+        'Mobile Base Stats uses a single grid without category headings');
     frame.src = '/bonuses?v=i&iy=ep';
     await until(() => findAll('.mobile-item-browser .item-section-panel [data-resource]')
         .filter(row => row.getClientRects().length).length === 4, 'production limits visible on mobile');
