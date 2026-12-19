@@ -120,6 +120,32 @@ export function getGuideSpriteFit(source) {
     };
 }
 
+export function escapeMarkup(value) {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+export function guideArtAttributes(src) {
+    const fit = getGuideSpriteFit(src);
+    if (!fit || (fit.scale === 1 && fit.x === 0 && fit.y === 0)) return '';
+    return guideArtStyle(fit);
+}
+
+function guideArtStyle({ scale, x, y }, suffix = '') {
+    return ` data-guide-art style="--guide-art-scale:${scale.toFixed(6)};--guide-art-x:${x.toFixed(6)}%;--guide-art-y:${y.toFixed(6)}%${suffix}"`;
+}
+
+// Keep the source URL inert until the manifest and sheet have been checked.
+export function stageHomepageImages(markup) {
+    return markup.replace(/(<img\b[^<>]*?\s)src="/g, '$1data-home-src="')
+        .replace(/(<image\b[^<>]*?\s)href="/g, '$1data-home-src="');
+}
+
+export function renderGuideSprite(src, variant, alt = '') {
+    const sizeClass = variant ? ` ui-guide-sprite-${variant}` : '';
+    return `<img class="ui-guide-sprite${sizeClass}" src="${escapeMarkup(src)}" alt="${escapeMarkup(alt)}"${guideArtAttributes(src)}>`;
+}
+
 export function getGuideCardIconSource([, , source]) {
     return source;
 }

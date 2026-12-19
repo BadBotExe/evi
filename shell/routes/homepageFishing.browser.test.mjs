@@ -82,7 +82,8 @@ async function change(send, selector, value) {
 
 async function verifyTableAlignment(send, scope = '.home-fishing-guide') {
     const misaligned = await evaluate(send, `[...${element(scope)}.querySelectorAll('table th, table td')]
-        .filter(cell => !['start', 'left'].includes(getComputedStyle(cell).textAlign))
+        .filter(cell => !(cell.matches('.ui-numeric-cell') ? ['end', 'right'] : ['start', 'left'])
+            .includes(getComputedStyle(cell).textAlign))
         .map(cell => cell.textContent.trim())`);
     assert.deepEqual(misaligned, []);
 }
@@ -363,6 +364,8 @@ async function testFishingGuide(send, url, mobile, lang) {
         await evaluate(send, 'document.querySelector("details summary").click()');
         await until(() => evaluate(send, 'document.querySelectorAll("details table tbody tr").length === 6'), 'lazy reference rows');
         await verifyTableAlignment(send, '.home-fishing-guide details');
+        await until(() => evaluate(send, 'document.querySelectorAll("details table tbody [data-home-atlas]").length === 6'), 'drop reference icons');
+        await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-result table tbody [data-home-atlas]").length === 12'), 'drop calculation icons');
         await change(send, '[name="act"]', '1');
         assert.equal(await evaluate(send, 'document.querySelectorAll("details table tbody tr").length'), 5);
         await change(send, '[name="act"]', '2');
@@ -381,6 +384,36 @@ async function testFishingGuide(send, url, mobile, lang) {
             if (page === 2 || page === 3) {
                 await evaluate(send, 'document.querySelector(".home-fishing-guide summary").click()');
                 await until(() => evaluate(send, 'Boolean(document.querySelector(".home-fishing-guide details table"))'), 'weight reference table');
+                await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-guide details table [data-home-atlas]").length === 12'), 'base weight fish icons');
+                const reference = await evaluate(send, `(() => {
+                    const rows = [...document.querySelectorAll('.home-fishing-guide details table tbody tr')];
+                    return {
+                        headings: rows.filter(row => row.querySelector('th')).map(row => row.textContent.trim()),
+                        numeric: [...document.querySelectorAll('.home-fishing-guide details table tr > :nth-child(2)')]
+                            .every(cell => ['right', 'end'].includes(getComputedStyle(cell).textAlign)),
+                        fish: rows.filter(row => row.querySelector('[data-fishing-item]')).map(row => [
+                            row.querySelector('[data-fishing-item]').dataset.fishingItem,
+                            row.cells[1].textContent
+                        ])
+                    };
+                })()`);
+                assert.deepEqual(reference.headings, []);
+                assert.equal(reference.numeric, true);
+                assert.deepEqual(reference.fish.map(([id]) => id), [
+                    'grey_bream', 'orange_snapper', 'toot_tang', 'daisy_scad',
+                    'yellowfin_tang', 'tube_zander', 'ghost_snapper', 'swordfish',
+                    'sun_sprattus', 'horned_snapper', 'pog_blowfish', 'bolt_fish'
+                ]);
+                assert.equal(reference.fish[0][1], lang === 'ru' ? '0,3 кг' : '0.3 kg');
+            }
+            if ([2, 3, 4, 5].includes(page)) {
+                const species = '[name="species"]';
+                assert.deepEqual(await evaluate(send, `[...${element(species)}.options].map(option => option.value)`), [
+                    'grey_bream', 'orange_snapper', 'toot_tang', 'daisy_scad',
+                    'yellowfin_tang', 'tube_zander', 'ghost_snapper', 'swordfish',
+                    'sun_sprattus', 'horned_snapper', 'pog_blowfish', 'bolt_fish'
+                ]);
+                assert.equal(await evaluate(send, `${element(species)}.tagName === 'SELECT' && ${element(species)}.getClientRects().length > 0`), true);
             }
             await verifyTableAlignment(send);
             const selector = selectors[page - 1];

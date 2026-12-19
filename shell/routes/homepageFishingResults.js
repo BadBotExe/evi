@@ -1,3 +1,4 @@
+import { renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js';
 import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
 import { gameTerm, translateLabel } from '../../i18n/locale.js?v=8eeb27c03b';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
@@ -21,10 +22,12 @@ const kg = value => fmt(value) + copy(' kg', ' кг');
 const pct = value => fmt(100 * value) + '%';
 const eq = tex => `<div class="ui-guide-formula"><span data-fishing-display data-fishing-tex="${html(tex)}"></span></div>`;
 const big = value => `<p class="home-fishing-value ui-guide-value ui-guide-positive">${html(value)}</p>`;
-const row = (columns, tag) => '<tr>' + columns.map(value => `<${tag}>${value}</${tag}>`).join('') + '</tr>';
-export function table(headers, rows) {
+const row = (columns, tag, numericColumns) => '<tr>' + columns.map((value, index) =>
+    `<${tag}${numericColumns.includes(index) ? ' class="ui-numeric-cell"' : ''}>${value}</${tag}>`).join('') + '</tr>';
+export function table(headers, rows, numericColumns = []) {
     return '<table class="ui-comparison-table ui-comparison-table-start ui-comparison-table-mobile-compact"><thead>' +
-        row(headers, 'th') + '</thead><tbody>' + rows.map(values => row(values, 'td')).join('') + '</tbody></table>';
+        row(headers, 'th', numericColumns) + '</thead><tbody>' +
+        rows.map(values => row(values, 'td', numericColumns)).join('') + '</tbody></table>';
 }
 
 const colors = ['var(--guide-positive)', 'var(--link-accent)', 'var(--muted)'];
@@ -84,6 +87,19 @@ export function itemName(data, id) {
     return gameTerm('item', id, data.items[id]?.name ?? id);
 }
 
+export function fishingItemLabel(data, id) {
+    const image = data.items[id]?.image?.replace(/^\.\.\//, '/');
+    return `<span class="ui-panel-with-icon ui-guide-info-row" data-fishing-item="${html(id)}">${image ? stageHomepageImages(renderGuideSprite(image)) : ''}<span>${html(itemName(data, id))}</span></span>`;
+}
+
+export function fishingSpecies(data) {
+    const { ponds } = data.fishing;
+    const locations = data.categories.find(category => category.id === 'fishing').cards
+        .filter(card => Object.hasOwn(ponds, card.id))
+        .sort((left, right) => ponds[left.id].act - ponds[right.id].act);
+    return new Map(locations.flatMap(({ id }) => Object.entries(ponds[id].fish)));
+}
+
 function bites(data, fields) {
     const { location, D } = fields;
     const base = biteRows(data, location);
@@ -92,13 +108,13 @@ function bites(data, fields) {
     const sum = q.reduce((total, coefficient) => total + coefficient, 0);
     const b0 = num(base[0].rollChance);
     const b1 = num(base[1].rollChance);
-    const labels = rows.map(row => html(itemName(data, row.item)));
+    const labels = rows.map(row => fishingItemLabel(data, row.item));
     return eq(`q_1=\\frac{${b1}(100+${num(D)})}{100\\cdot${b0}+${b1}\\cdot${num(D)}}=${num(q[1])}`) +
         table([copy('Outcome', 'Результат'), copy('Weight', 'Коэффициент')],
-            labels.map((name, i) => [name, fmt(q[i])]).concat([[copy('Total', 'Сумма'), fmt(sum)]])) +
+            labels.map((name, i) => [name, fmt(q[i])]).concat([[copy('Total', 'Сумма'), fmt(sum)]]), [1]) +
         eq(`P_1=\\frac{${num(q[1])}}{${num(sum)}}`) + big(pct(rows[1].rollChance)) +
         table([copy('Outcome', 'Результат'), 'MF 0', 'MF ' + fmt(D)],
-            labels.map((name, i) => [name, pct(base[i].rollChance), pct(rows[i].rollChance)])) +
+            labels.map((name, i) => [name, pct(base[i].rollChance), pct(rows[i].rollChance)]), [1, 2]) +
         bars(base.map(row => row.rollChance)) + bars(rows.map(row => row.rollChance));
 }
 
@@ -244,15 +260,15 @@ export function calculate(id, fields, data, species, talents) {
 export function referenceTable(page, data, species, fields) {
     if (page === 1) {
         return table([copy('Outcome', 'Результат'), copy('Probability', 'Вероятность'), copy('Fraction', 'Доля')],
-            biteRows(data, fields.location).map(row => [html(itemName(data, row.item)), pct(row.rollChance), fmt(row.rollChance)]));
+            biteRows(data, fields.location).map(row => [fishingItemLabel(data, row.item), pct(row.rollChance), fmt(row.rollChance)]), [1, 2]);
     }
-    const weights = [...species].map(([id, weight]) => [html(itemName(data, id)), kg(weight)]);
-    if (page === 2) return table([copy('Species', 'Вид'), copy('Weight', 'Вес')], weights);
+    const weights = [...species].map(([id, weight]) => [fishingItemLabel(data, id), kg(weight)]);
+    if (page === 2) return table([copy('Species', 'Вид'), copy('Weight', 'Вес')], weights, [1]);
     return table([copy('Parameter', 'Параметр'), copy('Value', 'Значение')], [
         ...weights,
         ...Object.entries(data.fishing.weightByDifficulty).map(([id, multiplier]) =>
             [html(gameTerm('difficulty', id)), '×' + fmt(multiplier)]),
         [copy('Focus', 'Концентрация'), [0, 1, 2].map(talents =>
             '×' + fmt(1 + talents / 100)).join(' / ')]
-    ]);
+    ], [1]);
 }

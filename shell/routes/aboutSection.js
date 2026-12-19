@@ -5,15 +5,10 @@ import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=8bc0d5fe9d';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=826a2e6671';
-import { createGuideAtlasSprite, getGuideCardIconSource, getGuideSpriteFit, renderGuideIcon } from '../ui/guideIcons.js?v=cb3830cff6';
+import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=cb3830cff6';
 import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=74d624aea1';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=2144bf289a', import.meta.url);
-
-function escapeMarkup(value) {
-    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-}
 
 function bonfireMessage(key) {
     const terms = {
@@ -223,11 +218,7 @@ function loadSprite(url) {
     });
 }
 
-// Keep the source URL inert until the manifest and sheet have been checked.
-export function stageHomepageImages(markup) {
-    return markup.replace(/(<img\b[^<>]*?\s)src="/g, '$1data-home-src="')
-        .replace(/(<image\b[^<>]*?\s)href="/g, '$1data-home-src="');
-}
+export { stageHomepageImages };
 
 export async function enhanceHomepageAtlasImages(root, { manifest, createAssetNode, preload }, { staged = false } = {}) {
     if (!manifest && !staged) return;
@@ -345,21 +336,6 @@ function renderDetailChecks(checks) {
             ${renderGuideIcon(positive ? 'check' : 'cross', positive ? 'ui-guide-positive' : 'ui-guide-critical')}
             ${labelMarkup({ label })}
         </div>`).join('')}</div>`;
-}
-
-function guideArtAttributes(src) {
-    const fit = getGuideSpriteFit(src);
-    if (!fit || (fit.scale === 1 && fit.x === 0 && fit.y === 0)) return '';
-    return guideArtStyle(fit);
-}
-
-function guideArtStyle({ scale, x, y }, suffix = '') {
-    return ` data-guide-art style="--guide-art-scale:${scale.toFixed(6)};--guide-art-x:${x.toFixed(6)}%;--guide-art-y:${y.toFixed(6)}%${suffix}"`;
-}
-
-function renderGuideSprite(src, variant, alt = '') {
-    const sizeClass = variant ? ` ui-guide-sprite-${variant}` : '';
-    return `<img class="ui-guide-sprite${sizeClass}" src="${escapeMarkup(src)}" alt="${escapeMarkup(alt)}"${guideArtAttributes(src)}>`;
 }
 
 function renderDiagramArrow(direction, { graphic = 'guide', color, spaced = false } = {}) {

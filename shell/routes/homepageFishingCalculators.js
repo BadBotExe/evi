@@ -3,7 +3,7 @@ import { gameTerm } from '../../i18n/locale.js?v=8eeb27c03b';
 import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=294d2b66de';
 import { fishingTalentModel } from './homepageFishingMath.js?v=8d7daaadee';
 import { loadCardsData } from '../../cards/app/cardsDataLoader.js?v=d090afc8ec';
-import { calculate, copy, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js?v=a87bea5057';
+import { calculate, copy, fishingSpecies, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js?v=a87bea5057';
 
 const cardsModule = new URL('../../cards/module.js?v=f530226682', import.meta.url);
 const mathSource = new URL('../vendor/mathjax/tex-svg.js?v=cfb8e18acf', import.meta.url).href;
@@ -258,7 +258,7 @@ export function prepareFishingGuide() {
             const talents = page >= 6 ? loadFishingTalents() : null;
             Promise.all([data, talents]).then(([catalog, talentModel]) => {
                 if (!article.isConnected) return;
-                const species = catalog && new Map(Object.values(catalog.fishing.ponds).flatMap(pond => Object.entries(pond.fish)));
+                const species = catalog && fishingSpecies(catalog);
                 for (const field of article.querySelectorAll('.home-fishing-example :is(input, select, button)')) field.disabled = false;
                 for (const panel of panels) mountCalculator(panel, page, catalog, species, memory, details, talentModel);
             }).catch(() => {
