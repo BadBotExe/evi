@@ -16,10 +16,6 @@
     display: grid;
 }
 
-html:has(#shell-route-host > .smith-root.smith-layout-desktop:not(.shell-hidden)) {
-    overflow-y: hidden;
-}
-
 .smith-root.smith-layout-mobile .smith-mobile-root {
     display: flex;
 }

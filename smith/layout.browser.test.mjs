@@ -17,7 +17,8 @@ async function startSmith(t, width, query = '') {
     const server = createServer(async (request, response) => {
         try {
             const pathname = new URL(request.url, 'http://localhost').pathname;
-            const file = resolve(root, '.' + (pathname === '/smith' ? '/smith/index.html' : decodeURIComponent(pathname)));
+            const page = ['/', '/smith', '/items', '/cards'].includes(pathname);
+            const file = resolve(root, '.' + (page ? pathname.replace(/\/$/, '') + '/index.html' : decodeURIComponent(pathname)));
             if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
             const extension = extname(file);
             const type = types.get(extension);
@@ -192,6 +193,53 @@ test('smith desktop uses standard width, a flexible left catalog and a fixed rig
     assert.equal((await names(send, captions)).length, reset.total);
 });
 
+test('desktop catalog pages share the same horizontal layout without an outer scrollbar', { timeout: 60000 }, async t => {
+    const send = await startSmith(t, 1800);
+    const origin = await evaluate(send, 'location.origin');
+    const pages = [
+        { path: '/smith', content: '.smith-content-center', end: '.smith-sidebar-right' },
+        { path: '/items', content: '.catalog-desktop-layout', end: '.catalog-desktop-layout' },
+        { path: '/cards', content: '.cards-desktop .cards-catalog-column', end: '.cards-desktop .drop-panel' },
+        { path: '/', content: '.about-view .about-shell', end: '.about-view .about-shell' }
+    ];
+    for (const [width, height] of [[1800, 900], [1150, 600]]) {
+        await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+        const measurements = [];
+        for (const page of pages) {
+            await send('Page.navigate', { url: origin + page.path });
+            await until(() => evaluate(send, `Boolean(document.querySelector(${encodeProtocol(page.content)})?.getBoundingClientRect().width)`), 'desktop layout on ' + page.path);
+            const measurement = await evaluate(send, '(' + function bounds(leftSelector, rightSelector) {
+                const doc = document.documentElement;
+                return {
+                    left: document.querySelector(leftSelector).getBoundingClientRect().left,
+                    right: document.querySelector(rightSelector).getBoundingClientRect().right,
+                    rootWidth: doc.clientWidth,
+                    viewport: window.innerWidth,
+                    overflow: doc.scrollHeight - doc.clientHeight,
+                    scrollStyle: getComputedStyle(doc).overflowY,
+                    scrollbarWidth: getComputedStyle(doc).scrollbarWidth
+                };
+            } + ')(' + encodeProtocol(page.content) + ',' + encodeProtocol(page.end) + ')');
+            measurements.push({ path: page.path, ...measurement });
+            if (page.path === '/') {
+                await evaluate(send, 'window.scrollTo(0, 100)');
+                await until(() => evaluate(send, 'window.scrollY > 0'), 'homepage document still scrolls');
+            }
+        }
+        const reference = measurements[0];
+        for (const measurement of measurements) {
+            assert.equal(measurement.rootWidth, measurement.viewport, 'document scrollbar reserves width on ' + measurement.path);
+            assert.equal(measurement.scrollbarWidth, 'none', 'visible outer scrollbar on ' + measurement.path);
+            assert.equal(measurement.rootWidth, reference.rootWidth, `root width at ${width}: ${measurements.map(row => row.path + ' ' + Object.entries(row).join(';')).join(' | ')}`);
+            assert.equal(measurement.left, reference.left, 'left edge at ' + width + ' on ' + measurement.path);
+            assert.equal(measurement.right, reference.right, 'right edge at ' + width + ' on ' + measurement.path);
+            assert.notEqual(measurement.scrollStyle, 'scroll', 'forced document scrollbar on ' + measurement.path);
+            if (measurement.path !== '/') assert.ok(measurement.overflow <= 1, 'outer scrolling on ' + measurement.path + ': ' + measurement.overflow);
+            else assert.ok(measurement.overflow > 0, 'homepage must remain scrollable');
+        }
+    }
+});
+
 test('smith desktop columns scroll independently without moving the page', { timeout: 30000 }, async t => {
     const send = await startSmith(t, 1440, '?i=csw');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 420, deviceScaleFactor: 1, mobile: false });
@@ -225,7 +273,7 @@ test('smith desktop columns scroll independently without moving the page', { tim
         return state.leftMax > 0 && state.rightMax > 0 ? state : null;
     }, 'both smith columns scroll independently');
     assert.equal(initial.pageMax, 0);
-    assert.equal(initial.rootOverflow, 'hidden');
+    assert.equal(initial.rootOverflow, 'auto');
     assert.deepEqual(initial.scrollbars, ['none', 'none']);
     const wheel = (point, deltaY) => send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...point, deltaX: 0, deltaY });
     await wheel(initial.leftPoint, 200);
@@ -361,10 +409,17 @@ test('smith desktop calculation settings expand, recalculate and reset using sha
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: calculatorClose.x, y: calculatorClose.y });
     assert.equal(await evaluate(send, "(() => { const { width, height } = document.querySelector('.shell-text-popover .ui-overlay-close').getBoundingClientRect(); return width === height; })()"), true);
     assert.ok(await evaluate(send, "Math.abs(parseFloat(getComputedStyle(document.querySelector('#smith-smeltery-calc-content .ui-popover-description')).fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize) - 0.95) < 0.001"));
-    await evaluate(send, "import('/i18n/locale.js?v=89179a156e').then(locale => locale.setLocale('ru'))");
+    const localeUrl = await evaluate(send, "performance.getEntriesByType('resource').find(entry => new URL(entry.name).pathname === '/i18n/locale.js').name");
+    await send('Runtime.evaluate', {
+        expression: `import(${encodeProtocol(localeUrl)}).then(locale => locale.setLocale('ru'))`,
+        awaitPromise: true
+    });
     assert.deepEqual(await names(send, '#smith-stats-table td'), ['Базовое время', '10 с', 'Эффективное время', '10 с']);
     assert.deepEqual(await evaluate(send, "[...document.querySelectorAll('#smith-smeltery-calc-content input')].map(field => field.placeholder)"), ['чч', 'мм', 'сс']);
-    await evaluate(send, "import('/i18n/locale.js?v=89179a156e').then(locale => locale.setLocale('en'))");
+    await send('Runtime.evaluate', {
+        expression: `import(${encodeProtocol(localeUrl)}).then(locale => locale.setLocale('en'))`,
+        awaitPromise: true
+    });
     assert.deepEqual(await names(send, '#smith-stats-table td'), ['Base Time', '10s', 'Effective Time', '10s']);
     await evaluate(send, "document.querySelector('#smith-calculation-details summary').click()");
     assert.equal(await evaluate(send, "document.querySelector('#smith-calculation-details').open"), false);
