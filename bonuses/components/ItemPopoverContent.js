@@ -99,7 +99,6 @@ export const ItemPopoverContent = {
                             {{ app.categoryLabel(src.category) }}
                         </span>
                     </div>
-                    <div v-if="src.type === 'engineer_upgrades' && Number.isInteger(src.enhancement?.max_level)" class="item-popover-type engineer-max-level">{{ $label('Max Level: {0}', [src.enhancement.max_level]) }}</div>
                 </div>
                 <button class="popover-close" @click="$emit('close')">&times;</button>
             </div>

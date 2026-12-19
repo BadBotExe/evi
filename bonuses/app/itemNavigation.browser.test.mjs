@@ -161,18 +161,20 @@ async function browserScenario() {
         ['Mining Industries', 190], ['Johnny Treeman', 190], ['Smelting Patterns', 197],
         ['Combat Experience', 197], ['Bonfire Prototyping', 189], ['Pet Training', 189], ['Gold Research', 180]
     ]);
+    const upgradePrice = '.price-breakdown-popover-content';
     for (const [name, level] of expectedLevels) {
         const card = findAll('.item-grid .item-card').find(item =>
             item.querySelector('.item-popover-name')?.textContent.trim() === name);
-        check(card?.querySelector('.engineer-max-level')?.textContent.includes(String(level)),
-            name + ' shows its maximum level directly');
+        const header = card?.querySelector('.item-popover-header');
+        check(header && !header.textContent.includes('Max Level') && !header.textContent.includes('Storage Capacity'),
+            name + ' uses the standard item card header');
+        card.querySelector('.item-enhancement-badge').click();
+        await until(() => find(upgradePrice + ' .item-popover-type'), name + ' price header');
+        check(find(upgradePrice + ' .item-popover-type').textContent.trim() === 'Max Level: ' + level,
+            name + ' price header shows its maximum level');
+        find(upgradePrice + ' .popover-close').click();
+        await until(() => !find(upgradePrice), name + ' price popover closes');
     }
-    miningUpgrade.querySelector('.item-enhancement-badge').click();
-    const upgradePrice = '.price-breakdown-popover-content';
-    await until(() => find(upgradePrice + ' .item-popover-type'), 'Mining Industries price header');
-    check(find(upgradePrice + ' .item-popover-type').textContent.includes('190'),
-        'Mining Industries max level: ' + find(upgradePrice + ' .item-popover-type').textContent);
-    find(upgradePrice + ' .popover-close').click();
     disclosure(bonfire).click();
     await until(() => expanded(bonfire), 'Bonfire expansion');
     check(activeId() === upgrades && expanded(engineer), 'multiple branches can be open');
@@ -205,9 +207,12 @@ async function browserScenario() {
         'mobile production limits have item artwork and right-aligned values');
     for (const resource of mobileRows) checkResourceIconLayout(resource);
     frame.src = '/bonuses?v=i&iy=e';
-    await until(() => findAll('.mobile-item-browser .engineer-max-level')
-        .some(label => label.getClientRects().length && label.textContent.includes('190')),
-        'maximum level is visible without popovers on mobile');
+    await until(() => findAll('.mobile-item-browser .item-popover-header')
+        .some(header => header.getClientRects().length && header.textContent.includes('Mining Industries')),
+        'engineering upgrade cards are visible on mobile');
+    check(findAll('.mobile-item-browser .item-popover-header').every(header =>
+        !header.textContent.includes('Max Level') && !header.textContent.includes('Storage Capacity')),
+        'mobile upgrades use the standard item card header');
 }
 
 const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending"><script type="module">' +
