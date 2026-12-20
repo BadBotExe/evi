@@ -27,11 +27,11 @@ export function createPublishedRouteRegistry(entries) {
     const byPath = new Map();
     const byLegacy = new Map();
     const byEntity = new Map();
-    for (const [path, href, names] of entries) {
+    for (const [path, href, names, metadata] of entries) {
         if (typeof path !== 'string' || !path.startsWith('/') || !path.endsWith('/') || typeof href !== 'string' || !href.startsWith('/')) {
             throw new Error('Invalid published route');
         }
-        const route = { path, href, names };
+        const route = { path, href, names, metadata };
         const key = legacyRouteKey(href);
         if (byPath.has(path) || byLegacy.has(key)) throw new Error('Duplicate published route');
         byPath.set(path, route);
@@ -118,6 +118,23 @@ export function syncPublishedMetadata(doc = globalThis.document) {
         alternate.href = origin + '/' + (alternate.hreflang === 'x-default' ? 'en' : alternate.hreflang) + route.path;
     }
     if (route.names?.[locale]) doc.title = route.names[locale];
+    const metadata = route.metadata?.[locale];
+    if (!metadata) return;
+    const values = {
+        'meta[name="description"]': metadata.description,
+        'meta[property="og:title"]': route.names[locale],
+        'meta[property="og:description"]': metadata.description,
+        'meta[property="og:url"]': canonical.href,
+        'meta[property="og:image"]': metadata.image,
+        'meta[property="og:locale"]': locale === 'ru' ? 'ru_RU' : 'en_US',
+        'meta[property="og:locale:alternate"]': locale === 'ru' ? 'en_US' : 'ru_RU'
+    };
+    for (const [selector, value] of Object.entries(values)) {
+        const node = doc.querySelector(selector);
+        if (node) node.setAttribute('content', value);
+    }
+    const schema = doc.getElementById('ssg-structured-data');
+    if (schema) schema.textContent = structuredPageData(origin, locale, '/' + locale + route.path, route.names[locale], metadata.description, metadata.trail);
 }
 
 export function refreshPublishedLinks(container, locale = globalThis.document?.documentElement?.lang) {
@@ -127,4 +144,32 @@ export function refreshPublishedLinks(container, locale = globalThis.document?.d
         const published = publishedLinkHref(href, locale);
         if (href !== published) link.setAttribute('href', published);
     }
+}
+
+const escapes = { '"': '\\"', '\\': '\\\\' };
+
+export function encodeCompact(value) {
+    if (typeof value === 'string') {
+        return '"' + value.replace(/["\\\u0000-\u001f\ud800-\udfff]/gu,
+            char => escapes[char] ?? '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
+    }
+    if (value === null || Number.isFinite(value)) return String(value);
+    if (Array.isArray(value)) return '[' + value.map(encodeCompact).join(',') + ']';
+    return '{' + Object.entries(value).map(([key, entry]) => encodeCompact(key) + ':' + encodeCompact(entry)).join(',') + '}';
+}
+
+export function structuredPageData(origin, locale, path, title, description, trail) {
+    const canonical = origin + path;
+    const website = { '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: 'Evitania Online', inLanguage: ['en', 'ru'] };
+    const webpage = { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title, description,
+        inLanguage: locale, isPartOf: { '@id': website['@id'] } };
+    const graph = [website, webpage];
+    if (trail.length > 1) {
+        const breadcrumb = { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb',
+            itemListElement: trail.map(([name, href], index) => ({ '@type': 'ListItem', position: index + 1,
+                name, item: origin + href })) };
+        webpage.breadcrumb = { '@id': breadcrumb['@id'] };
+        graph.push(breadcrumb);
+    }
+    return encodeCompact({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 }

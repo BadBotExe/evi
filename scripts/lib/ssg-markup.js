@@ -14,6 +14,7 @@ import { fishingDropRows } from '../../cards/app/fishingOdds.js';
 import { getShellRouteStyleHref } from '../../shell/loading/routeStyles.js';
 import { publishedLinkHref } from '../../shell/routing/publishedRoutes.js';
 import { siteOrigin, siteLocales, localizedPath, legacyKey } from './ssg-pages.js';
+import { structuredPageData } from '../../shell/routing/publishedRoutes.js';
 
 const panel = 'ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md';
 const text = value => escape(String(value ?? ''));
@@ -57,16 +58,81 @@ function block(title, markup) {
 function article(title, body) {
     return `<div class="layout about-view"><div class="content-center about-shell ui-guide-stack"><h1>${text(title)}</h1>${body}</div></div>`;
 }
+const siteName = 'Evitania Online';
+const titleSuffix = {
+    en: { item: 'Item guide', stat: 'Bonus sources', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
+    ru: { item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
+};
+const homeTitles = {
+    en: 'Evitania Online: game guides, item catalog and calculators',
+    ru: 'Evitania Online: гайды, каталог предметов и калькуляторы'
+};
+
+function itemSources(item) {
+    return [...new Set([...catalogSourceGroups(item).values()].flat().map(({ source, drop }) => {
+        const name = drop ? gameTerm('card', drop.card.id, drop.name) : translateLabel(source?.name ?? source?.zone_name ?? source?.id ?? '');
+        return [name, sourceLocation(source, drop), ...(source?.during ?? []).map(event => translateLabel(event.name))].filter(Boolean).join(', ');
+    }).filter(Boolean))].slice(0, 3).join(' / ');
+}
+
 function description(page, data, locale) {
-    const item = page.kind === 'item' && data.items.get(page.id);
-    if (item?.description) return translateLabel(item.description);
-    if (page.kind === 'tool') return toolDescription(page);
-    const title = pageTitle(page, locale);
-    const section = page.routeId;
+    const name = pageTitle(page, locale);
+    const heading = /[.!?]$/.test(name) ? name : name + '.';
+    const ru = locale === 'ru';
+    if (page.kind === 'item') {
+        const item = data.items.get(page.id);
+        const sources = itemSources(item);
+        const details = item.description ? translateLabel(item.description) : '';
+        const acquisition = sources ? t('catalog.acquisition') + ': ' + sources + '.' : '';
+        return [heading, acquisition, details].filter(Boolean).join(' ');
+    }
+    if (page.kind === 'stat') {
+        const sources = [...new Set(data.sources.filter(source => source.bonuses.some(bonus => bonus.bonus === page.id))
+            .map(source => sourceName(source, data)))].slice(0, 4);
+        return [heading, t('about.bonus.copy'), sources.length ? (ru ? 'Источники: ' : 'Sources: ') + sources.join(', ') + '.' : ''].filter(Boolean).join(' ');
+    }
+    if (page.kind === 'guide') {
+        const nodes = [...walk(parseFragment(guideContent(page, data)))];
+        const paragraph = nodes.filter(node => node.tagName === 'p').map(node => contents(node).replace(/\s+/g, ' ').trim()).find(value => value.length >= 35);
+        return heading + ' ' + (paragraph ?? t('home.intro'));
+    }
+    if (page.kind === 'tool') return heading + ' ' + toolDescription(page);
+    if (page.kind !== 'section') {
+        const { card, cat } = data.cardIndex[page.id];
+        const drops = [...new Set(Object.values(card.modes).flatMap(mode => (mode.drops ?? [])
+            .filter(drop => (drop.rollChance ?? drop.baseRate) > 0).map(drop => gameTerm('item', drop.item, data.items.get(drop.item)?.name ?? drop.item))))].slice(0, 4);
+        return [heading, translateLabel(cat.label) + '.', t('about.cards.copy'), drops.length ? (ru ? 'Добыча: ' : 'Drops: ') + drops.join(', ') + '.' : ''].filter(Boolean).join(' ');
+    }
     const copy = { about: 'home.intro', bonuses: 'about.bonus.copy', cards: 'about.cards.copy',
         catalog: 'catalog.acquisition', smith: 'about.smith.copy', tools: 'about.tools.copy' };
-    return page.kind === 'section' ? t(copy[section]) : `${title}. ${t(copy[section])}`;
+    if (page.id === 'about') return homeTitles[locale] + '. ' + t('home.intro');
+    if (page.id === 'catalog') return ru ? 'Каталог предметов Evitania Online: источники получения, характеристики, рецепты и применение.'
+        : 'Evitania Online item catalog: acquisition sources, stats, recipes and item usage.';
+    return heading + ' ' + t(copy[page.id]);
 }
+
+export function siteIcon(catalog) {
+    return new URL(catalog.byEntity.get('guide:about-game').icon, siteOrigin).pathname;
+}
+
+export function pageMetadata(page, data, catalog, locale) {
+    setLocale(locale);
+    const name = pageTitle(page, locale);
+    const suffix = titleSuffix[locale][page.kind];
+    const duplicateItem = page.kind === 'item' && catalog.pages.some(entry => entry !== page && entry.kind === 'item' && entry.names[locale] === name);
+    const events = duplicateItem ? [...new Set([...catalogSourceGroups(data.items.get(page.id)).values()].flat()
+        .flatMap(({ source }) => (source?.during ?? []).map(event => translateLabel(event.name))))] : [];
+    const qualifiedName = events.length ? name + ' (' + events.join(', ') + ')' : name;
+    const title = page.id === 'about' && page.kind === 'section' ? homeTitles[locale]
+        : [qualifiedName, suffix, siteName].filter(Boolean).join(' | ');
+    const summary = description(page, data, locale);
+    const image = new URL(page.icon ?? siteIcon(catalog), siteOrigin).href;
+    const home = catalog.byEntity.get('section:about');
+    const parent = catalog.byEntity.get('section:' + page.routeId);
+    const trail = [...new Set([home, parent, page])].map(entry => [pageTitle(entry, locale), localizedPath(entry, locale)]);
+    return { title, description: summary, image, trail };
+}
+
 function toolDescription(page) {
     const key = new URL(page.href, siteOrigin).searchParams.get('x');
     if (key === 'e') return t('home.engineering.calculatorNote');
@@ -131,7 +197,8 @@ function itemContent(page, data, catalog, locale) {
     const sources = [...catalogSourceGroups(item).values()].flat().map(({ source, modes, drop }) => {
         const name = source ? translateLabel(source.name ?? source.zone_name ?? source.id) : '';
         const card = drop && cardPage(drop.card.id, catalog);
-        const label = drop ? link(card, gameTerm('card', drop.card.id, drop.name), locale) : text(name);
+        const guide = source?.type === 'engineer' ? catalog.byEntity.get('guide:engineer') : null;
+        const label = drop ? link(card, gameTerm('card', drop.card.id, drop.name), locale) : link(guide, name, locale);
         const details = [sourceLocation(source, drop), source?.description && translateLabel(source.description),
             ...(source?.during ?? []).map(event => translateLabel(event.name)),
             modes.length ? t('catalog.difficulty', { modes: modes.map(mode => gameTerm('difficulty', mode)).join(', ') }) : ''].filter(Boolean);
@@ -242,7 +309,8 @@ function localizeAndLink(doc, catalog, locale) {
 
 export function renderPage(template, page, data, catalog, locale, { legacy = false } = {}) {
     setLocale(locale);
-    const title = pageTitle(page, locale) + ' | Evitania Online';
+    const { title, description: summary, image, trail } = pageMetadata(page, data, catalog, locale);
+    const schema = structuredPageData(siteOrigin, locale, localizedPath(page, locale), title, summary, trail);
     const path = legacy ? page.href : localizedPath(page, locale);
     const canonical = siteOrigin + localizedPath(page, locale);
     const doc = parse(template);
@@ -267,7 +335,18 @@ export function renderPage(template, page, data, catalog, locale, { legacy = fal
     localizeAndLink(root, catalog, locale);
     const alternates = [...siteLocales.map(language => `<link rel="alternate" hreflang="${language}" href="${siteOrigin + localizedPath(page, language)}">`),
         `<link rel="alternate" hreflang="x-default" href="${siteOrigin + localizedPath(page, 'en')}">`].join('\n');
-    const metadata = `<meta name="description" content="${text(description(page, data, locale))}"><link rel="canonical" href="${canonical}">${alternates}`;
+    const metadata = `<meta name="description" content="${text(summary)}">
+<link rel="icon" type="image/png" href="${siteIcon(catalog)}">
+<link rel="canonical" href="${canonical}">${alternates}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${siteName}">
+<meta property="og:title" content="${text(title)}">
+<meta property="og:description" content="${text(summary)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${text(image)}">
+<meta property="og:locale" content="${locale === 'ru' ? 'ru_RU' : 'en_US'}">
+<meta property="og:locale:alternate" content="${locale === 'ru' ? 'en_US' : 'ru_RU'}">
+<script id="ssg-structured-data" type="application/ld+json">${schema}</script>`;
     for (const child of parseFragment(metadata).childNodes) { child.parentNode = head; head.childNodes.push(child); }
     const routeStyle = getShellRouteStyleHref(page.routeId);
     if (routeStyle && !nodes.some(node => attr(node, 'id') === 'shell-route-style')) {

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'parse5';
 import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin } from './lib/ssg-pages.js';
-import { renderPage } from './lib/ssg-markup.js';
+import { renderPage, pageMetadata, siteIcon } from './lib/ssg-markup.js';
 import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
 import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
 
@@ -42,7 +42,7 @@ test('all public entities have stable, unique links and reciprocal localized sit
 });
 
 test('live links use the same static routes while multiple item IDs retain the existing shared address', () => {
-    const registry = createPublishedRouteRegistry(JSON.parse(serializePublishedRoutes(catalog)));
+    const registry = createPublishedRouteRegistry(JSON.parse(serializePublishedRoutes(catalog, data)));
     assert.equal(publishedLinkHref('/items?i=bl', 'ru', registry), '/ru/items/blueprint/');
     assert.equal(publishedLinkHref('/items?i=bl,id', 'ru', registry), '/ru/items/?i=bl,id');
     assert.equal(publishedLinkHref('/items?i=bl&q=ore', 'en', registry), '/en/items/blueprint/?q=ore');
@@ -87,6 +87,32 @@ test('item, bonus, card and calculator pages use current catalog data and origin
     assert.match(content(tool.find(node => node.tagName === 'main')), /Calculate production rates/);
 });
 
+test('SEO metadata describes actual localized content and distinguishes seasonal item variants', () => {
+    const registry = createPublishedRouteRegistry(JSON.parse(serializePublishedRoutes(catalog, data)));
+    for (const locale of siteLocales) {
+        const titles = new Set();
+        const descriptions = new Set();
+        for (const page of catalog.pages) {
+            const metadata = pageMetadata(page, data, catalog, locale);
+            assert(!titles.has(metadata.title), metadata.title);
+            assert(!descriptions.has(metadata.description), metadata.description);
+            titles.add(metadata.title);
+            descriptions.add(metadata.description);
+            assert(metadata.description.length > 25, page.path);
+            assert.equal(registry.byPath.get(page.path).names[locale], metadata.title);
+            assert.equal(registry.byPath.get(page.path).metadata[locale].description, metadata.description);
+        }
+        const blueprint = documentFor('item', 'blueprint', locale);
+        const description = attr(blueprint.find(node => attr(node, 'name') === 'description'), 'content');
+        assert.match(description, locale === 'ru' ? /Инженер.*Город акта 1/ : /Engineer.*Act 1 town/);
+        assert(blueprint.some(node => node.tagName === 'a' && attr(node, 'href') === '/' + locale + '/guides/engineer/'));
+        const home = documentFor('section', 'about', locale);
+        assert.equal(attr(home.find(node => attr(node, 'rel') === 'icon'), 'href'), siteIcon(catalog));
+        const schema = JSON.parse(content(home.find(node => attr(node, 'id') === 'ssg-structured-data')));
+        assert.equal(schema['@graph'].find(node => node['@type'] === 'WebSite').url, siteOrigin + '/');
+    }
+});
+
 test('publication preserves existing asset policies and makes all generated HTML revalidate', () => {
     const old = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
     const headers = publicationHeaders(old);
@@ -105,6 +131,7 @@ test('complete output contains every sitemap page and deployable public assets',
         const result = buildSsg(dest);
         assert.equal(result.pages, catalog.pages.length * 2);
         assert(result.files < 20000);
+        const registry = createPublishedRouteRegistry(JSON.parse(readFileSync(join(dest, 'generated/published-routes.json'), 'utf8')));
         const byUrl = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
         for (const pagePath of byUrl) {
             const file = join(dest, pagePath, 'index.html');
@@ -113,6 +140,32 @@ test('complete output contains every sitemap page and deployable public assets',
             const main = nodes.find(node => node.tagName === 'main');
             assert(main && content(main).trim(), 'Missing visible HTML text: ' + pagePath);
             assert.equal(attr(nodes.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + pagePath);
+            const locale = pagePath.split('/')[1];
+            const entry = registry.byPath.get(pagePath.slice(3));
+            const meta = selector => attr(nodes.find(node => attr(node, 'property') === selector), 'content');
+            const title = content(nodes.find(node => node.tagName === 'title'));
+            const description = attr(nodes.find(node => attr(node, 'name') === 'description'), 'content');
+            assert.equal(title, entry.names[locale]);
+            assert.equal(description, entry.metadata[locale].description);
+            assert.equal(meta('og:title'), title);
+            assert.equal(meta('og:description'), description);
+            assert.equal(meta('og:url'), siteOrigin + pagePath);
+            const image = new URL(meta('og:image'));
+            assert.equal(image.origin, siteOrigin);
+            assert(existsSync(join(dest, image.pathname)), image.pathname);
+            const icon = attr(nodes.find(node => attr(node, 'rel') === 'icon'), 'href');
+            assert(existsSync(join(dest, icon)), icon);
+            const graph = JSON.parse(content(nodes.find(node => attr(node, 'id') === 'ssg-structured-data')))['@graph'];
+            const webpage = graph.find(node => node['@type'] === 'WebPage');
+            assert.equal(webpage.url, siteOrigin + pagePath);
+            assert.equal(webpage.name, title);
+            assert.equal(webpage.description, description);
+            assert.equal(webpage.inLanguage, locale);
+            const breadcrumbs = graph.find(node => node['@type'] === 'BreadcrumbList');
+            if (breadcrumbs) for (const entry of breadcrumbs.itemListElement) {
+                assert(byUrl.has(new URL(entry.item).pathname), entry.item);
+            }
+
             assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), pagePath.split('/')[1]);
             for (const node of nodes) {
                 const href = attr(node, 'href');

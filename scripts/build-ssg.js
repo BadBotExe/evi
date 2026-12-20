@@ -4,7 +4,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin } from './lib/ssg-pages.js';
-import { renderPage, pageTitle } from './lib/ssg-markup.js';
+import { renderPage, pageMetadata } from './lib/ssg-markup.js';
 import { setLocale } from '../i18n/locale.js';
 import { encodeCompact, serializeSearchIndex, publishSearchIndex } from './build-search-index.js';
 
@@ -66,13 +66,15 @@ function validateOutput(directory) {
     assert(files <= fileLimit, 'Cloudflare file count limit exceeded: ' + files);
     return { files, bytes };
 }
-export function serializePublishedRoutes(catalog) {
+export function serializePublishedRoutes(catalog, data) {
     const entries = catalog.pages.map(page => {
-        const names = Object.fromEntries(siteLocales.map(locale => {
-            setLocale(locale);
-            return [locale, pageTitle(page, locale) + ' | Evitania Online'];
+        const metadata = Object.fromEntries(siteLocales.map(locale => [locale, pageMetadata(page, data, catalog, locale)]));
+        const names = Object.fromEntries(siteLocales.map(locale => [locale, metadata[locale].title]));
+        const details = Object.fromEntries(siteLocales.map(locale => {
+            const { description, image, trail } = metadata[locale];
+            return [locale, { description, image, trail }];
         }));
-        return [page.path, page.href, names];
+        return [page.path, page.href, names, details];
     });
     setLocale('en');
     return encodeCompact(entries) + '\n';
@@ -92,7 +94,7 @@ function buildFiles(directory, catalog, data) {
             write(directory, templateByRoute[page.routeId], renderPage(template, page, data, catalog, 'en', { legacy: true }));
         }
     }
-    write(directory, 'generated/published-routes.json', serializePublishedRoutes(catalog));
+    write(directory, 'generated/published-routes.json', serializePublishedRoutes(catalog, data));
     write(directory, 'robots.txt', `User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`);
     write(directory, 'sitemap.xml', sitemap(catalog));
     write(directory, '_headers', publicationHeaders(readFileSync(join(repository, '_headers'), 'utf8')));

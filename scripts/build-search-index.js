@@ -1,3 +1,5 @@
+import { encodeCompact } from '../shell/routing/publishedRoutes.js';
+export { encodeCompact } from '../shell/routing/publishedRoutes.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, openSync, closeSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -230,19 +232,6 @@ export function buildSearchIndex() {
     ];
     records.sort((left, right) => left[0] - right[0] || Number(left[1] > right[1]) - Number(left[1] < right[1]));
     return { v: version, kinds, records };
-}
-
-// The repository has no compact serializer suitable for this schema.
-const escapes = { '"': '\\"', '\\': '\\\\' };
-
-export function encodeCompact(value) {
-    if (typeof value === 'string') {
-        return '"' + value.replace(/["\\\u0000-\u001f\ud800-\udfff]/gu,
-            char => escapes[char] ?? '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
-    }
-    if (value === null || Number.isFinite(value)) return String(value);
-    if (Array.isArray(value)) return '[' + value.map(encodeCompact).join(',') + ']';
-    return '{' + Object.entries(value).map(([key, entry]) => encodeCompact(key) + ':' + encodeCompact(entry)).join(',') + '}';
 }
 
 export function serializeSearchIndex(index = buildSearchIndex()) {

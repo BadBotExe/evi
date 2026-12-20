@@ -18,7 +18,7 @@ const types = new Map([['.html', 'text/html'], ['.js', 'text/javascript'], ['.mj
 async function startServer(t) {
     const pages = new Map(catalog.pages.flatMap(page => ['en', 'ru'].map(locale => [localizedPath(page, locale), { page, locale }])));
     const template = await readBrowserTestAsset(resolve(root, 'index.html'), 'utf8');
-    const manifest = serializePublishedRoutes(catalog);
+    const manifest = serializePublishedRoutes(catalog, data);
     const server = createServer(async (request, response) => {
         try {
             const { pathname } = new URL(request.url, 'http://localhost');
@@ -76,6 +76,7 @@ test('published pages render without JavaScript and activate original routes wit
     await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('Чертёж') && !document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
     assert.equal(await evaluate(send, 'location.pathname'), '/ru/items/blueprint/');
     assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
+    assert.equal(await evaluate(send, `document.querySelector('meta[property="og:locale"]').content`), 'ru_RU');
     assert.equal(await evaluate(send, `document.querySelector('[data-catalog-item="blueprint"]').getAttribute('href')`), '/ru/items/blueprint/');
     await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('#catalog-desktop-details a[href="/ru/items/idea/"]').click()`);
     await until(() => evaluate(send, `document.querySelector('#catalog-tab-idea') && document.querySelector('#catalog-tab-blueprint') && location.pathname === '/ru/items/' && new URLSearchParams(location.search).get('i')?.includes('bl,id')`), 'linked item opens an additional tab and updates share URL');
@@ -91,6 +92,10 @@ test('published pages render without JavaScript and activate original routes wit
     assert.equal(await evaluate(send, `new URL(document.querySelector('#thumb-bat').href).pathname`), '/en/cards/bat/');
     await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('#thumb-bat').click()`);
     await until(() => evaluate(send, `location.pathname === '/en/cards/bat/' && document.querySelector('#card-name').textContent.includes('Bat')`), 'card selection changes URL without reloading');
+    await until(() => evaluate(send, `document.title.startsWith('Bat |') && document.querySelector('meta[name="description"]').content.startsWith('Bat.')`), 'SEO metadata updates with card selection');
+    assert.equal(await evaluate(send, `document.querySelector('meta[property="og:url"]').content`), 'https://evitania-online.com/en/cards/bat/');
+    assert.equal(await evaluate(send, `JSON.parse(document.getElementById('ssg-structured-data').textContent)['@graph'].find(node => node['@type'] === 'WebPage').url`), 'https://evitania-online.com/en/cards/bat/');
+
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
     await navigate(send, base + '/en/bonuses/attack-speed/', `Array.from(document.querySelectorAll('.bonus-select-label')).some(node => node.textContent.includes('Attack Speed'))`);
     assert.equal(await evaluate(send, 'location.pathname'), '/en/bonuses/attack-speed/');
