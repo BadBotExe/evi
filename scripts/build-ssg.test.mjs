@@ -125,6 +125,7 @@ test('complete output contains every sitemap page and deployable public assets',
         for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'generated/search/index.json', 'generated/published-routes.json']) {
             assert(existsSync(join(dest, file)), file);
         }
+        assert(!existsSync(join(dest, 'fonts')), 'Build must not depend on the empty, untracked local fonts directory');
         assert(!existsSync(join(dest, 'node_modules')));
         assert(!existsSync(join(dest, 'shell/routing/routeResolver.test.mjs')));
         assert.equal(readFileSync(join(dest, 'items/items.json'), 'utf8'), readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'));

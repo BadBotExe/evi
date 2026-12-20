@@ -9,7 +9,7 @@ import { setLocale } from '../i18n/locale.js';
 import { encodeCompact, serializeSearchIndex, publishSearchIndex } from './build-search-index.js';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
-const publicDirectories = ['bonuses', 'cards', 'fonts', 'generated', 'i18n', 'images', 'items', 'shell', 'smith', 'tools'];
+const publicDirectories = ['bonuses', 'cards', 'generated', 'i18n', 'images', 'items', 'shell', 'smith', 'tools'];
 const templateByRoute = { about: 'index.html', bonuses: 'bonuses/index.html', catalog: 'items/index.html', cards: 'cards/index.html', smith: 'smith/index.html', tools: 'tools/index.html' };
 const fileLimit = 20000;
 const sizeLimit = 25 * 1024 * 1024;
