@@ -1,8 +1,8 @@
-import { toggleShellPopover } from '../shell/layout/shellLayout.js?v=3031a670bc';
-import { effectiveRouteSearch, preservePublishedHref, resolvePublishedPath } from '../shell/routing/routeResolver.js';
-import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
-import { CampCalculatorPanel } from './components/CampCalculatorPanel.js?v=31e316c0b7';
-import { persistCampState, restoreCampState } from './app/campState.js?v=5375e2879d';
+import { toggleShellPopover } from '../shell/layout/shellLayout.js?v=e2d9a42461';
+import { effectiveRouteSearch, preservePublishedHref, resolvePublishedPath } from '../shell/routing/routeResolver.js?v=ec79dcd941';
+import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=21f4b6fc4d';
+import { CampCalculatorPanel } from './components/CampCalculatorPanel.js?v=c3192d143f';
+import { persistCampState, restoreCampState } from './app/campState.js?v=4ce30e9cce';
 import { HourglassRebirthCalculatorPanel } from './components/HourglassRebirthCalculatorPanel.js?v=b08ab70658';
 import { restoreHourglassState } from './app/hourglassRebirthState.js?v=02a53a2b83';
 import { restoreOfflineFishingInputs } from './app/offlineFishingState.js?v=07ba43de9f';
@@ -11,17 +11,17 @@ import { createApp, nextTick } from 'vue';
 import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=538287fa94';
 import { translateLabel } from '../i18n/locale.js?v=4b38534be7';
 import { TooltipMixin } from '../bonuses/components/TooltipMixin.js?v=0adc6b8624';
-import { normalizeValue, formatCompactNumber, formatFixedNumber, makeDraggable } from '../bonuses/lib/utils.js?v=5f3b0e9795';
+import { normalizeValue, formatCompactNumber, formatFixedNumber, makeDraggable } from '../bonuses/lib/utils.js?v=c411872a46';
 import { SAVE_TOOL_TOGGLE_CODE } from '../bonuses/app/saveMappings.js?v=0a04b533a8';
 import { engineeringPlannerMethods } from './app/engineeringPlanner.js?v=08182a6ca9';
-import { ToolsDataLoader } from './app/dataLoader.js?v=3b86d6cbcb';
+import { ToolsDataLoader } from './app/dataLoader.js?v=7a6ff56813';
 import { resolveToolsRouteState, buildToolsRouteQuery } from './app/urlState.js?v=2a8f21972d';
 import { publicCalculatorEntries, saveCalculatorEntry } from './app/calculatorEntries.js?v=741fcd1ecc';
-import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js?v=438bc72bcc';
-import { SmithCalculatorPanel } from './components/SmithCalculatorPanel.js?v=4fc9ed8c1c';
+import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js?v=9cdceaa296';
+import { SmithCalculatorPanel } from './components/SmithCalculatorPanel.js?v=1eb48f1586';
 import { CurioGachaPanel } from './components/CurioGachaPanel.js?v=7352573252';
-import { AfkCombatCalculatorPanel } from './components/AfkCombatCalculatorPanel.js?v=2a0557da60';
-import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js?v=d1b9997d9f';
+import { AfkCombatCalculatorPanel } from './components/AfkCombatCalculatorPanel.js?v=1fc6a2af34';
+import { OfflineFishingCalculatorPanel } from './components/OfflineFishingCalculatorPanel.js?v=d748c985f1';
 import {
     calculateSmelteryGemshopMultiplier,
     calculateSmelterySpeedFromMeasuredSeconds,
@@ -57,7 +57,7 @@ import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=5592
 
 const SMITH_CALCULATOR_STORAGE_KEY = 'evitania_tools_smith_calculator';
 const CURIO_GACHA_STORAGE_KEY = 'evitania_tools_curio_gacha';
-import { loadAfkCombatBonusCatalog } from '../bonuses/app/afkCombatBonuses.js?v=77c800e5b6';
+import { loadAfkCombatBonusCatalog } from '../bonuses/app/afkCombatBonuses.js?v=44e43b6854';
 
 const AFK_COMBAT_STORAGE_KEY = 'evitania_tools_afk_combat';
 

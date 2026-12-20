@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { makeDraggable, positionPopover } from '../lib/utils.js?v=5f3b0e9795';
+import { makeDraggable, positionPopover } from '../lib/utils.js?v=c411872a46';
 
 function closeMobilePopovers(state, except = null) {
     if (except !== 'source') {

@@ -1,18 +1,18 @@
 import { createApp, nextTick } from 'vue';
 import { installVueLocale, localizeComponents } from '../i18n/vueLocale.js?v=538287fa94';
-import { bonusMethods } from './app/bonuses.js?v=f26271d505';
-import { displayMethods } from './app/display.js?v=4180e2a69e';
-import { itemBonusMethods } from './app/ItemBonus.js?v=56666c113b';
-import { resourceBreakdownMethods } from './app/resourceBreakdown.js?v=9d41599cce';
-import { actionsMethods } from './app/actions.js?v=bc2a8cb8d8';
+import { bonusMethods } from './app/bonuses.js?v=79764d8829';
+import { displayMethods } from './app/display.js?v=28868b1185';
+import { itemBonusMethods } from './app/ItemBonus.js?v=7d6f02f12b';
+import { resourceBreakdownMethods } from './app/resourceBreakdown.js?v=03c329a065';
+import { actionsMethods } from './app/actions.js?v=1fefd056a7';
 import { formulaMethods } from './app/formula.js?v=791d4ab466';
 import { petReferenceMethods } from './app/petReference.js?v=34088cf07e';
-import { popoverMethods } from './app/popovers.js?v=fcdd977053';
+import { popoverMethods } from './app/popovers.js?v=546d21f6ce';
 import { EmptyState } from './components/EmptyState.js?v=62cae79893';
 import { SourceRow } from './components/SourceRow.js?v=72010e5fa8';
 import { TooltipMixin } from './components/TooltipMixin.js?v=0adc6b8624';
 import { MixedBreakdown } from './components/MixedBreakdown.js?v=c68ec99571';
-import { MaxPanel } from './components/MaxPanel.js?v=2ab8482f4b';
+import { MaxPanel } from './components/MaxPanel.js?v=a3f569a6a8';
 import { ItemPopoverContent } from './components/ItemPopoverContent.js?v=4ba6065c79';
 import { PriceBreakdownPopover } from './components/PriceBreakdownPopover.js?v=4e65f158e0';
 import { ItemSectionPanel } from './components/ItemSectionPanel.js?v=643a29502b';
@@ -24,14 +24,14 @@ import { TotalsCalculator } from './components/TotalsCalculator.js?v=1d46e05bde'
 import { SpriteImage } from './components/SpriteImage.js?v=a6508ec846';
 import { BonusSourceResolver } from './app/sourceResolver.js?v=78dadad4eb';
 import { BonusDataLoader } from './app/dataLoader.js?v=7ac30b6edc';
-import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=5ed68f8760';
-import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=c97f407dec';
+import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=54b304e499';
+import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=1f0c4738b1';
 import { BonusSaveIntegration } from './app/saveIntegration.js?v=784a98fa96';
 import { saveActionMethods } from './app/saveActions.js?v=26f957f1f6';
 import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=032d2c35d2';
-import { viewStateComputed } from './app/viewState.js?v=77e39f47e3';
+import { viewStateComputed } from './app/viewState.js?v=7666833051';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { effectiveRouteSearch } from '../shell/routing/routeResolver.js';
+import { effectiveRouteSearch } from '../shell/routing/routeResolver.js?v=ec79dcd941';
 
 const BONUSES_BASE_URL = new URL('./', import.meta.url);
 

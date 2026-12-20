@@ -1,5 +1,5 @@
 import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=3031a670bc';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=e2d9a42461';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 import { normalizeSearchText } from '../shell/search/searchQuery.js?v=a54272b00b';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=4b38534be7';
@@ -23,7 +23,7 @@ import {
 } from './app/smelteryModel.js?v=af4efceeda';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
-import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=5f3b0e9795';
+import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=c411872a46';
 
 const TEMPLATE = `
     <div class="smith-page">

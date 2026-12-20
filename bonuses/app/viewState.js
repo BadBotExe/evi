@@ -1,9 +1,9 @@
-import { campCatReferencePanel } from './campCatReference.js?v=6a12b7caa2';
-import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=1e47085ba5';
+import { campCatReferencePanel } from './campCatReference.js?v=d718bd8942';
+import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=5d24907a8b';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
     formatFixedNumber,
-} from '../lib/utils.js?v=5f3b0e9795';
+} from '../lib/utils.js?v=c411872a46';
 
 function itemSubfilters(app, sources) {
     if (app.itemSubfilterMode === 'category') {

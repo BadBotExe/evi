@@ -1,6 +1,6 @@
 import gemShop from '../../bonuses/sources/gem_shop.json?v=9d586e3ffc' with { type: 'json' };
 import campSource from '../../bonuses/sources/camp_production.json?v=e982e4e5c1' with { type: 'json' };
-import { availableCampTiers, campRarity } from '../../bonuses/app/campCatReference.js?v=6a12b7caa2';
+import { availableCampTiers, campRarity } from '../../bonuses/app/campCatReference.js?v=d718bd8942';
 
 const buildings = campSource.bonuses.filter(({ id }) => id.endsWith('_building'));
 const cats = buildings.find(({ id }) => id === 'camp_tavern_building').cat_reference;

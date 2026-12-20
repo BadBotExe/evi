@@ -1,4 +1,4 @@
-import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFishQuantity, FISH_UNITS_PER_KG } from '../lib/utils.js?v=5f3b0e9795';
+import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFishQuantity, FISH_UNITS_PER_KG } from '../lib/utils.js?v=c411872a46';
 
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 

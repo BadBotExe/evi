@@ -14,7 +14,7 @@ const GEAR_DATA_URL = new URL('../../bonuses/sources/gear.json?v=c3bac5111f', im
 const ITEMS_DATA_URL = new URL('../../items/items.json?v=ef8596e9aa', import.meta.url);
 const CARDS_DATA_URL = new URL('../../cards/cards.json?v=f52b443083', import.meta.url);
 const IMAGE_ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json?v=b9927d3da7', import.meta.url);
-const SMITH_MODULE_URL = new URL('../../smith/module.js?v=f5e1f85c37', import.meta.url).toString();
+const SMITH_MODULE_URL = new URL('../../smith/module.js?v=7d24ea595d', import.meta.url).toString();
 
 function buildItemsMap(rawItems, curioAtlasManifest = null) {
     return new Map(

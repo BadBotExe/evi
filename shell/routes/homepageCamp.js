@@ -1,7 +1,7 @@
 import { gameTerm, t, translateLabel } from '../../i18n/locale.js?v=4b38534be7';
 
-import { CAMP } from '../../tools/lib/campData.js?v=06856ed366';
-import { campHiringGuide } from '../../tools/lib/campCalculator.js?v=990e0d328a';
+import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
+import { campHiringGuide } from '../../tools/lib/campCalculator.js?v=7407a2bcb3';
 
 const catPortraits = [
     '/shell/images/mechanics/camp-cat-greya.png?v=9c996a08e2',
