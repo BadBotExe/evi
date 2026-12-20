@@ -1,5 +1,5 @@
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=5f3b0e9795';
-import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=92145562c3';
+import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=3031a670bc';
 
 export const EngineeringPlannerPanel = {
     props: ['app'],
