@@ -11,6 +11,7 @@ import { encodeCompact, serializeSearchIndex, publishSearchIndex } from './build
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const publicDirectories = ['bonuses', 'cards', 'generated', 'i18n', 'images', 'items', 'shell', 'smith', 'tools'];
 const templateByRoute = { about: 'index.html', bonuses: 'bonuses/index.html', catalog: 'items/index.html', cards: 'cards/index.html', smith: 'smith/index.html', tools: 'tools/index.html' };
+const verificationFiles = ['yandex_5bc06d7e70b17065.html'];
 const fileLimit = 20000;
 const sizeLimit = 25 * 1024 * 1024;
 
@@ -43,7 +44,8 @@ export function publicationHeaders(current) {
     const paths = ['/', '/index.html', ...Object.values(templateByRoute).filter(path => path !== 'index.html')
         .flatMap(path => ['/' + dirname(path), '/' + dirname(path) + '/', '/' + path]),
         '/en', '/en/*', '/ru', '/ru/*', '/404.html', '/robots.txt', '/sitemap.xml'];
-    return current.trimEnd() + '\n\n' + paths.map(path => path + htmlHeaders).join('\n') +
+    const verificationPaths = verificationFiles.flatMap(file => ['/' + file, '/' + basename(file, '.html')]);
+    return current.trimEnd() + '\n\n' + [...paths, ...verificationPaths].map(path => path + htmlHeaders).join('\n') +
         '\n/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate\n' +
         `\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:worker.:account.workers.dev/*\n  X-Robots-Tag: noindex\n`;
 }
@@ -82,6 +84,8 @@ export function serializePublishedRoutes(catalog, data) {
 function buildFiles(directory, catalog, data) {
     for (const name of publicDirectories) copyPublicDirectory(join(repository, name), join(directory, name));
     copyFileSync(join(repository, '_routes.json'), join(directory, '_routes.json'));
+    for (const file of verificationFiles) copyFileSync(join(repository, file), join(directory, file));
+    write(directory, '_redirects', verificationFiles.map(file => '/' + file + ' /' + basename(file, '.html') + ' 200').join('\n') + '\n');
     const templates = Object.fromEntries(Object.entries(templateByRoute)
         .map(([routeId, path]) => [routeId, readFileSync(join(repository, path), 'utf8')]));
     for (const page of catalog.pages) {

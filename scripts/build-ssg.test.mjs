@@ -178,6 +178,13 @@ test('complete output contains every sitemap page and deployable public assets',
         for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'generated/search/index.json', 'generated/published-routes.json']) {
             assert(existsSync(join(dest, file)), file);
         }
+        const verificationFile = 'yandex_5bc06d7e70b17065.html';
+        const verification = readFileSync(join(dest, verificationFile), 'utf8');
+        assert.equal(verification, readFileSync(new URL('../' + verificationFile, import.meta.url), 'utf8'));
+        assert.match(verification, /<body>Verification: 5bc06d7e70b17065<\/body>/);
+        assert.equal(readFileSync(join(dest, '_redirects'), 'utf8'), '/yandex_5bc06d7e70b17065.html /yandex_5bc06d7e70b17065 200\n');
+        assert(!readFileSync(join(dest, 'sitemap.xml'), 'utf8').includes(verificationFile));
+        assert(readFileSync(join(dest, '_headers'), 'utf8').includes('/' + verificationFile + '\n  Cache-Control: no-cache, no-store, must-revalidate'));
         assert(!existsSync(join(dest, 'fonts')), 'Build must not depend on the empty, untracked local fonts directory');
         assert(!existsSync(join(dest, 'node_modules')));
         assert(!existsSync(join(dest, 'shell/routing/routeResolver.test.mjs')));
