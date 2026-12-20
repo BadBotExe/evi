@@ -1,3 +1,5 @@
+import { isHiddenCalculatorRequest } from '../tools/app/calculatorEntries.js';
+
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
@@ -8,7 +10,9 @@ export async function onRequest(context) {
 
   const response = await next();
 
-  if (!htmlPaths.includes(path)) {
+  const hiddenCalculator = isHiddenCalculatorRequest(url);
+  const localizedHtml = /^\/(en|ru)\/(tools|bonuses)(?:\/|$)/.test(path);
+  if (!htmlPaths.includes(path) && !localizedHtml && !hiddenCalculator) {
     return response;
   }
 
@@ -17,7 +21,7 @@ export async function onRequest(context) {
   // Явно сбрасываем Cloudflare edge cache
   headers.set('CDN-Cache-Control', 'no-store');
   headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
-  if (url.hostname.endsWith('.pages.dev') || url.hostname.endsWith('.workers.dev')) {
+  if (hiddenCalculator || url.hostname.endsWith('.pages.dev') || url.hostname.endsWith('.workers.dev')) {
     headers.set('X-Robots-Tag', 'noindex');
   }
 

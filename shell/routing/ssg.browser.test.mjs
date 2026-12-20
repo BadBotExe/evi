@@ -108,6 +108,14 @@ test('published pages render without JavaScript and activate original routes wit
     assert.equal(await evaluate(send, `document.querySelector('.calc-nav-btn[href="/en/tools/engineering-planner/"]')?.getAttribute('href')`), '/en/tools/engineering-planner/');
     await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('.calc-nav-btn[href="/en/tools/engineering-planner/"]').click()`);
     await until(() => evaluate(send, `location.pathname === '/en/tools/engineering-planner/' && document.querySelector('.calc-nav-btn.active')?.textContent.includes('Engineering')`), 'calculator changes URL inside SPA');
+    assert.equal(await evaluate(send, `Array.from(document.querySelectorAll('.calc-nav-btn')).some(node => node.textContent.includes('Curio Gacha History'))`), false);
+    await evaluate(send, `for (const key of 'evisave') document.dispatchEvent(new KeyboardEvent('keydown', { key }));`);
+    await until(() => evaluate(send, `Array.from(document.querySelectorAll('button.calc-nav-btn')).some(node => node.textContent.includes('Curio Gacha History'))`), 'private calculator appears as a button');
+    await evaluate(send, `Array.from(document.querySelectorAll('button.calc-nav-btn')).find(node => node.textContent.includes('Curio Gacha History')).click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/tools/' && new URLSearchParams(location.search).get('x') === 'g' && document.querySelector('meta[name="robots"][content="noindex"]')`), 'private calculator remains non-indexable inside SPA');
+    await evaluate(send, `document.querySelector('.calc-nav-btn[href="/en/tools/engineering-planner/"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/tools/engineering-planner/' && !document.querySelector('meta[data-hidden-calculator-robots]')`), 'public calculator remains indexable after leaving private calculator');
+
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
     await navigate(send, base + '/en/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/en/items/blueprint/'`);
     await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('[data-catalog-item="blueprint"]').click()`);

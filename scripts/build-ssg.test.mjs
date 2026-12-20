@@ -8,6 +8,7 @@ import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin 
 import { renderPage, pageMetadata, siteIcon } from './lib/ssg-markup.js';
 import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
 import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
+import { onRequest } from '../functions/_middleware.js';
 
 const catalog = buildPageCatalog();
 const data = loadPageData();
@@ -122,6 +123,31 @@ test('publication preserves existing asset policies and makes all generated HTML
     }
     assert(headers.includes('https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex'));
     assert(headers.includes('/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate'));
+});
+
+test('private calculator requests and implementation files prohibit indexing without altering public pages', async () => {
+    const routes = JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8'));
+    const matchesRoute = path => routes.include.some(rule => rule.endsWith('*') ? path.startsWith(rule.slice(0, -1)) : path === rule);
+    const hidden = ['/tools?x=g', '/tools/?x=curio-gacha', '/tools/index.html?x=g',
+        '/en/tools/?x=g', '/ru/tools?x=g', '/ru/tools/camp/?x=c&x=g',
+        '/bonuses?v=c&x=g', '/en/bonuses/?x=g&v=c', '/ru/bonuses/attack-speed/?v=c&x=g'];
+    const publicPaths = ['/tools/?x=e', '/en/tools/', '/en/tools/camp/', '/ru/bonuses/attack-speed/', '/bonuses?v=b&x=g'];
+    for (const [paths, expected] of [[hidden, 'noindex'], [publicPaths, null]]) {
+        for (const path of paths) {
+            const url = new URL(path, siteOrigin);
+            assert(matchesRoute(url.pathname), 'Missing middleware route: ' + path);
+            const response = await onRequest({ request: new Request(url), next: async () => new Response('page') });
+            assert.equal(response.status, 200);
+            assert.equal(response.headers.get('X-Robots-Tag'), expected, path);
+            assert.equal(response.headers.get('Cache-Control'), 'no-cache, no-store, must-revalidate');
+            assert.equal(await response.text(), 'page');
+        }
+    }
+    const assets = ['/bonuses/app/saveMappings.js', '/tools/module.js', '/tools/app/calculatorEntries.js',
+        '/tools/lib/curioGacha.js', '/tools/components/CurioGachaPanel.js', '/tools/section.html', '/tools/section'];
+    const headers = publicationHeaders(readFileSync(new URL('../_headers', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    for (const asset of assets) assert(headers.includes(asset + '\n  X-Robots-Tag: noindex'), asset);
+    assert(!headers.includes('/en/tools/*\n  X-Robots-Tag: noindex'));
 });
 
 test('complete output contains every sitemap page and deployable public assets', { timeout: 90000 }, () => {

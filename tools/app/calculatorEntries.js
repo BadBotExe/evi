@@ -10,3 +10,10 @@ export const publicCalculatorEntries = Object.freeze([
 export const saveCalculatorEntry = Object.freeze({
     id: 'curio-gacha', key: 'g', label: 'Curio Gacha History'
 });
+
+export function isHiddenCalculatorRequest(url) {
+    const path = url.pathname.replace(/^\/(en|ru)(?=\/)/, '');
+    const hiddenCalculator = url.searchParams.getAll('x').some(value => value === saveCalculatorEntry.key || value === saveCalculatorEntry.id);
+    return hiddenCalculator && (/^\/tools(?:\/|$)/.test(path) ||
+        /^\/bonuses(?:\/|$)/.test(path) && url.searchParams.getAll('v').includes('c'));
+}

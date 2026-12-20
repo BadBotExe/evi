@@ -14,7 +14,15 @@
     "/cards/index.html",
     "/tools",
     "/tools/",
-    "/tools/index.html"
+    "/tools/index.html",
+    "/en/tools",
+    "/en/tools/*",
+    "/ru/tools",
+    "/ru/tools/*",
+    "/en/bonuses",
+    "/en/bonuses/*",
+    "/ru/bonuses",
+    "/ru/bonuses/*"
   ],
   "exclude": []
 }

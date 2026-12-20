@@ -910,6 +910,7 @@ export function createToolsApp({
             },
 
             calculatorPublicHref(entry) {
+                if (entry.id === saveCalculatorEntry.id) return null;
                 return publishedEntityLink('tools', 'x', entry.key);
             },
 

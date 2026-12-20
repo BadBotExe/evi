@@ -1,3 +1,5 @@
+import { isHiddenCalculatorRequest } from '../../tools/app/calculatorEntries.js';
+
 ﻿const base = 'https://evitania.local';
 const locales = ['en', 'ru'];
 let registry = { byPath: new Map(), byLegacy: new Map(), byEntity: new Map() };
@@ -107,6 +109,19 @@ export function syncPublishedMetadata(doc = globalThis.document) {
     const canonical = doc?.querySelector?.('link[rel="canonical"]');
     const location = doc?.defaultView?.location;
     if (!canonical || !location) return;
+    let robots = doc.querySelector('meta[data-hidden-calculator-robots]');
+    if (isHiddenCalculatorRequest(new URL(location.href))) {
+        if (!robots) {
+            robots = doc.createElement('meta');
+            robots.name = 'robots';
+            robots.content = 'noindex';
+            robots.setAttribute('data-hidden-calculator-robots', '');
+            doc.head.append(robots);
+        }
+    } else {
+        robots?.remove();
+    }
+
     const locale = doc.documentElement.lang;
     const href = publishedLinkHref(location.pathname + location.search + location.hash, locale);
     const section = publishedLinkHref(location.pathname, locale);
