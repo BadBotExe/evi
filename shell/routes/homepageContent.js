@@ -369,7 +369,7 @@ const fishingSections = createFishingSections({
             paragraphs: ['home.progressionCopy'],
             resource: link('home.fishing.progression', '/bonuses?v=i&iy=pr&is=pfi')
         },
-        hourglassTimeSkip('home.timeSkip.fishing'),
+        { ...hourglassTimeSkip('home.timeSkip.fishing'), afterPanels: ['home.timeSkip.fishingRecords'] },
         {
             heading: 'home.mining.relatedStats', divided: true,
             groups: [

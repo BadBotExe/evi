@@ -132,6 +132,8 @@ async function verifyOverview(send, lang) {
         return {
             links: [...article.querySelectorAll('a[href]')].map(link => link.getAttribute('href')),
             backlink: backlink.getAttribute('href'),
+            timeSkipCopy: article.querySelector('[data-i18n="home.timeSkip.fishing"]').textContent.trim(),
+            timeSkipRecords: article.querySelector('p[data-i18n="home.timeSkip.fishingRecords"]').textContent.trim(),
             lastHeadings: guideSections.slice(-5, -1).map(details),
             formulasLast: Boolean(guideSections.at(-1)?.querySelector('[data-guide-reference="1"]')),
             modeIcons: [...modes.querySelectorAll('.ui-guide-pair [data-home-atlas]')].map(${atlasArtwork}),
@@ -152,6 +154,12 @@ async function verifyOverview(send, lang) {
     assert.deepEqual(resources.lastHeadings, lang === 'ru'
         ? ['Удочки', 'Прогресс', 'Пропуск времени', 'Связанные характеристики']
         : ['Fishing Rods', 'Progression', 'Time skip', 'Related stats']);
+    assert.equal(resources.timeSkipCopy, lang === 'ru'
+        ? 'проматывают время рыбалки. Игра считает, что текущий персонаж провёл это время в офлайне, и начисляет ему улов за этот период по правилам офлайн-рыбалки.'
+        : 'fast-forward time in fishing. Your current character receives the catch they would have earned offline during that time, calculated using offline fishing rules.');
+    assert.ok(resources.timeSkipRecords.includes(lang === 'ru'
+        ? 'оставшиеся 7 часов уже рассчитываются с повышенным бонусом веса этой рыбы'
+        : 'the remaining 7 hours are calculated using the increased weight bonus for that species'));
     assert.equal(resources.formulasLast, true);
     assert.equal(resources.backlink, '/#mf');
     assert.deepEqual(resources.modeHeadings, lang === 'ru' ? ['Онлайн', 'Офлайн'] : ['Online', 'Offline']);

@@ -74,6 +74,7 @@ export default {
     'home.fishing.stat.fishing_experience': 'Fishing XP',
     'home.fishing.stat.all_experience': 'All XP',
     'home.timeSkip.fishing': ' fast-forward time in fishing. Your current character receives the catch they would have earned offline during that time, calculated using offline fishing rules.',
+    'home.timeSkip.fishingRecords': 'The game simulates each cast individually. For example, if you set a new trophy record one hour into an 8-hour time skip, the remaining 7 hours are calculated using the increased weight bonus for that species. Your record can improve several times within a single time skip.',
     'home.fishingGuide.0': 'Fishing',
     'home.fishingGuide.1': 'Magic Find: Choosing an Outcome',
     'home.fishingGuide.2': 'Trophy Record Weight Bonus',
