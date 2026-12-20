@@ -153,6 +153,8 @@ const moduleUrl = 'https://example.com/tools/cards/module.js';
 
 const sample = {
     image_card: 'images/cards/alpha.png',
+    experience: '../cards/images/items/exp.png?v=123',
+    equipment: '../bonuses/images/example.png?v=123',
     nested: {
         image: 'images/icons/beta.png',
         untouched: '../shared/icon.png'
@@ -166,6 +168,8 @@ const sample = {
 normalizeCardsAssetPaths(sample, moduleUrl);
 
 assert.equal(sample.image_card, 'https://example.com/tools/cards/images/cards/alpha.png');
+assert.equal(sample.experience, 'https://example.com/tools/cards/images/items/exp.png?v=123');
+assert.equal(sample.equipment, 'https://example.com/tools/bonuses/images/example.png?v=123');
 assert.equal(sample.nested.image, 'https://example.com/tools/cards/images/icons/beta.png');
 assert.equal(sample.nested.untouched, '../shared/icon.png');
 assert.equal(sample.array[0].image_thumb, 'https://example.com/tools/cards/images/thumbs/gamma.png');

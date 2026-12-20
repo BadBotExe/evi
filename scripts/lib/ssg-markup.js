@@ -1,0 +1,278 @@
+﻿import assert from 'node:assert/strict';
+import { parse, parseFragment, serialize } from 'parse5';
+import { gameTerm, setLocale, t, translateLabel } from '../../i18n/locale.js';
+import { escapeMarkup as escape } from '../../shell/ui/guideIcons.js';
+import { renderShellLayoutMarkup } from '../../shell/layout/shellLayout.js';
+import { homepageMessage, renderAboutSectionMarkup, renderHomepageDetailMarkup } from '../../shell/routes/aboutSection.js';
+import { homepageDetails, homepageGuideSections } from '../../shell/routes/homepageContent.js';
+import { formatVal, unitFor, formatFixedNumber, formatFishQuantity } from '../../bonuses/lib/utils.js';
+import { catalogSourceGroups, sourceLocation } from '../../items/catalog.js';
+import { itemUsageDescriptions } from '../../items/itemUsageContent.js';
+import { resolveCardField, resolveCardFooter } from '../../cards/app/cardDataModel.js';
+import { formatDropRate } from '../../cards/app/dropRates.js';
+import { fishingDropRows } from '../../cards/app/fishingOdds.js';
+import { getShellRouteStyleHref } from '../../shell/loading/routeStyles.js';
+import { publishedLinkHref } from '../../shell/routing/publishedRoutes.js';
+import { siteOrigin, siteLocales, localizedPath, legacyKey } from './ssg-pages.js';
+
+const panel = 'ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md';
+const text = value => escape(String(value ?? ''));
+const term = key => {
+    const [group, id] = key.split(':');
+    return id === undefined ? t(key) : gameTerm(group, id);
+};
+const attr = (node, name) => node.attrs?.find(entry => entry.name === name)?.value;
+function setAttr(node, name, value) {
+    const entry = node.attrs.find(entry => entry.name === name);
+    if (entry) entry.value = value;
+    else node.attrs.push({ name, value });
+}
+function* walk(node) {
+    yield node;
+    for (const child of node.childNodes ?? []) yield* walk(child);
+}
+function replaceChildren(node, markup) {
+    node.childNodes = parseFragment(markup).childNodes;
+    for (const child of node.childNodes) child.parentNode = node;
+}
+function contents(node) {
+    if (node.nodeName === '#text') return node.value;
+    return (node.childNodes ?? []).map(contents).join('');
+}
+
+export function pageTitle(page, locale) {
+    return page.names ? page.names[locale] : term(page.titleKey);
+}
+
+function link(page, label, locale) {
+    if (!page) return text(label);
+    return `<a class="ui-contextual-link" href="${text(localizedPath(page, locale))}">${text(label)}</a>`;
+}
+function list(rows) {
+    return `<ul class="ui-bulleted-list">${rows.map(row => `<li>${row}</li>`).join('')}</ul>`;
+}
+function block(title, markup) {
+    return markup ? `<section class="${panel}"><h2>${text(title)}</h2>${markup}</section>` : '';
+}
+function article(title, body) {
+    return `<div class="layout about-view"><div class="content-center about-shell ui-guide-stack"><h1>${text(title)}</h1>${body}</div></div>`;
+}
+function description(page, data, locale) {
+    const item = page.kind === 'item' && data.items.get(page.id);
+    if (item?.description) return translateLabel(item.description);
+    if (page.kind === 'tool') return toolDescription(page);
+    const title = pageTitle(page, locale);
+    const section = page.routeId;
+    const copy = { about: 'home.intro', bonuses: 'about.bonus.copy', cards: 'about.cards.copy',
+        catalog: 'catalog.acquisition', smith: 'about.smith.copy', tools: 'about.tools.copy' };
+    return page.kind === 'section' ? t(copy[section]) : `${title}. ${t(copy[section])}`;
+}
+function toolDescription(page) {
+    const key = new URL(page.href, siteOrigin).searchParams.get('x');
+    if (key === 'e') return t('home.engineering.calculatorNote');
+    if (key === 'f') return t('home.fishing.offlineCopy');
+    return t('home.tool.' + key);
+}
+
+function sourceName(source, data) {
+    const item = data.items.get(source.item_id ?? source.id);
+    return item ? gameTerm('item', item.id, item.name) : translateLabel(source.name ?? source.id);
+}
+function statLink(id, data, catalog, locale) {
+    const stat = data.stats.get(id);
+    return link(catalog.byEntity.get('stat:' + id), gameTerm('stat', id, stat?.label ?? id), locale);
+}
+function describeBonus(bonus, data, catalog, locale) {
+    const label = statLink(bonus.bonus, data, catalog, locale);
+    const value = typeof bonus.value === 'number' && Number.isFinite(bonus.value)
+        ? formatVal(bonus.value, unitFor(data.bonuses.bonus_types, bonus.bonus, bonus.unit_type), bonus.unit_type, locale)
+        : '';
+    return label + (value ? ' ' + text(value) : '');
+}
+function itemLink(id, data, catalog, locale) {
+    const item = data.items.get(id);
+    return link(catalog.byEntity.get('item:' + id), gameTerm('item', id, item?.name ?? (id === 'exp' ? translateLabel('Experience') : id)), locale);
+}
+function cardPage(id, catalog) {
+    return ['monster', 'resource', 'pond', 'card'].map(kind => catalog.byEntity.get(kind + ':' + id)).find(Boolean);
+}
+
+function quantityLabel(value, item, locale) {
+    return item?.category === 'fish' ? formatFishQuantity(value, locale) : formatFixedNumber(value);
+}
+function usageContent(item, data, catalog, locale) {
+    const usage = data.usage.get(item.id);
+    const entries = [...(usage?.crafting ?? []), ...(usage?.other ?? [])];
+    const notes = itemUsageDescriptions(item).flatMap(description => {
+        const blocks = description.productionBlocks && entries.some(entry => entry.kind === 'production')
+            ? description.productionBlocks : description.blocks;
+        return blocks.map(block => {
+            if (block.type === 'description') return `<p>${text(translateLabel(item.description))}</p>`;
+            const parts = block.parts ?? [];
+            return `<p>${parts.map(part => {
+                if (part.inlineLink) {
+                    const [before, after] = t(part.key).split('{link}');
+                    const target = catalog.byLegacy.get(legacyKey(part.inlineLink.href));
+                    return text(before) + link(target, t(part.inlineLink.label), locale) + text(after);
+                }
+                return text(t(part.key));
+            }).join('')}</p>`;
+        });
+    });
+    const targets = entries.filter(entry => entry.target && entry.target !== item.id).map(entry => {
+        const label = itemLink(entry.target, data, catalog, locale);
+        return label + (entry.quantity ? ' × ' + text(quantityLabel(entry.quantity, item, locale)) : '');
+    });
+    return notes.join('') + (targets.length ? list([...new Set(targets)]) : '');
+}
+function itemContent(page, data, catalog, locale) {
+    const item = data.items.get(page.id);
+    assert(item, 'Missing item: ' + page.id);
+    const sources = [...catalogSourceGroups(item).values()].flat().map(({ source, modes, drop }) => {
+        const name = source ? translateLabel(source.name ?? source.zone_name ?? source.id) : '';
+        const card = drop && cardPage(drop.card.id, catalog);
+        const label = drop ? link(card, gameTerm('card', drop.card.id, drop.name), locale) : text(name);
+        const details = [sourceLocation(source, drop), source?.description && translateLabel(source.description),
+            ...(source?.during ?? []).map(event => translateLabel(event.name)),
+            modes.length ? t('catalog.difficulty', { modes: modes.map(mode => gameTerm('difficulty', mode)).join(', ') }) : ''].filter(Boolean);
+        const recipes = (source?.recipes ?? []).flatMap(recipe => (recipe.ingredients ?? []).map(ingredient => {
+            const id = typeof ingredient === 'string' ? ingredient : ingredient.item ?? ingredient.id;
+            return id ? itemLink(id, data, catalog, locale) + (ingredient.quantity ? ' × ' + text(quantityLabel(ingredient.quantity, data.items.get(id), locale)) : '') : '';
+        })).filter(Boolean);
+        return label + (details.length ? ' ' + text(details.join(', ')) : '') + (recipes.length ? list(recipes) : '');
+    });
+    const recipe = data.smith.recipesByItemId[item.id];
+    const ingredients = (data.production.get(item.id) ?? recipe?.ingredients ?? []).map(entry => {
+        const id = entry.item ?? entry.item_id;
+        return itemLink(id, data, catalog, locale) + ' × ' + text(quantityLabel(entry.quantity, data.items.get(id), locale));
+    });
+    const stats = data.sources.filter(source => (source.item_id ?? source.id) === item.id)
+        .flatMap(source => source.bonuses.map(bonus => describeBonus(bonus, data, catalog, locale)));
+    return (page.icon ? `<img class="ui-guide-sprite" src="${text(page.icon)}" alt="">` : '') +
+        (item.description ? `<p>${text(translateLabel(item.description))}</p>` : '') +
+        block(t('catalog.characteristics'), stats.length ? list([...new Set(stats)]) : '') +
+        block(t('catalog.acquisition'), sources.length ? list(sources) : '') +
+        block(t('catalog.recipe'), ingredients.length ? list(ingredients) : '') +
+        block(t('catalog.usedIn'), usageContent(item, data, catalog, locale));
+}
+function bonusContent(page, data, catalog, locale) {
+    const rows = data.sources.flatMap(source => source.bonuses.filter(bonus => bonus.bonus === page.id).map(bonus => {
+        const item = data.items.get(source.item_id ?? source.id);
+        const name = sourceName(source, data);
+        const label = item ? itemLink(item.id, data, catalog, locale) : text(name);
+        const value = typeof bonus.value === 'number' && Number.isFinite(bonus.value)
+            ? formatVal(bonus.value, unitFor(data.bonuses.bonus_types, bonus.bonus, bonus.unit_type), bonus.unit_type, locale) : '';
+        return label + (value ? ' ' + text(value) : '');
+    }));
+    return block(t('about.bonus.title'), list([...new Set(rows)]));
+}
+function cardContent(page, data, catalog, locale) {
+    const { card, cat } = data.cardIndex[page.id];
+    const pond = data.cards.fishing?.ponds?.[card.id];
+    const sections = data.cards.modes.filter(mode => card.modes[mode.id]).map(mode => {
+        const entry = card.modes[mode.id];
+        const stats = resolveCardField('stats', entry, card, cat, mode.id) ?? {};
+        const statsRows = data.cards.statDefs.filter(stat => stats[stat.key] != null)
+            .map(stat => text(translateLabel(stat.label)) + ' ' + text(stats[stat.key]));
+        const footer = resolveCardFooter(entry, card, cat, mode.id)
+            .map(row => itemLink(row.item, data, catalog, locale) + ' ' + text(row.value));
+        const drops = pond ? fishingDropRows(data.cards.fishing.settings, pond, card.item_id, entry.drops ?? []) : entry.drops ?? [];
+        const dropRows = drops.filter(drop => (drop.rollChance ?? drop.baseRate) > 0)
+            .map(drop => itemLink(drop.item, data, catalog, locale) + ' ' + text(formatDropRate(drop.rollChance ?? drop.baseRate)));
+        return block(gameTerm('difficulty', mode.id, mode.label), (statsRows.length ? list(statsRows) : '') +
+            (footer.length ? list(footer) : '') + (dropRows.length ? `<h3>${text(t('cards.baseDropChances'))}</h3>${list(dropRows)}` : ''));
+    });
+    return itemLink(card.item_id, data, catalog, locale) + sections.join('');
+}
+function guideContent(page, data) {
+    const definitions = data.bonuses.bonus_types;
+    const guide = homepageDetails[page.id];
+    const trigger = data.guides.get(page.id);
+    const bonusRows = trigger?.bonusSource ? data.files.find(file => file.type === trigger.bonusSource)?.bonuses
+        .flatMap(group => group.bonuses) : undefined;
+    const sections = homepageGuideSections[page.id];
+    return sections ? sections.map(section => `<section class="ui-guide-stack">${term(section.title) === term(guide.title) ? '' : `<h2>${text(term(section.title))}</h2>`}${renderHomepageDetailMarkup(section, definitions, false, bonusRows)}</section>`).join('')
+        : renderHomepageDetailMarkup(guide, definitions, false, bonusRows);
+}
+function sectionContent(page, data, catalog, locale) {
+    if (page.id === 'about') return renderAboutSectionMarkup(data.bonuses.bonus_types);
+    const entries = catalog.pages.filter(entry => entry.kind !== 'section' &&
+        (page.id === 'smith' ? entry.kind === 'item' && data.smith.recipesByItemId[entry.id] : entry.routeId === page.routeId));
+    return article(pageTitle(page, locale), block(pageTitle(page, locale), list(entries.map(entry => link(entry, pageTitle(entry, locale), locale)))));
+}
+function renderContent(page, data, catalog, locale) {
+    if (page.kind === 'section') return sectionContent(page, data, catalog, locale);
+    const renderers = { item: itemContent, stat: bonusContent, guide: guideContent, tool: () => `<p>${text(toolDescription(page))}</p>` };
+    return article(pageTitle(page, locale), (renderers[page.kind] ?? cardContent)(page, data, catalog, locale));
+}
+
+function localizeAndLink(doc, catalog, locale) {
+    for (const node of walk(doc)) {
+        if (!node.attrs) continue;
+        // The shared renderer already fills parametric labels. Complete only the
+        // empty labels that the browser normally fills when mounting.
+        const key = attr(node, 'data-i18n');
+        const message = key ? homepageMessage(key) : undefined;
+        if (message !== undefined && message !== null) replaceChildren(node, text(message));
+        else if (key && !contents(node).trim()) replaceChildren(node, text(term(key)));
+        const hourly = attr(node, 'data-home-hourly-value');
+        if (hourly !== undefined) replaceChildren(node, text(t('home.engineering.hourly', { value: hourly })));
+        const day = attr(node, 'data-home-hunter-day');
+        if (day !== undefined) replaceChildren(node, text(t('home.hunter.day', { day })));
+        if (node.tagName === 'option' && attr(node, 'value') === locale) setAttr(node, 'selected', '');
+        for (const name of ['title', 'placeholder', 'aria-label']) {
+            const label = attr(node, 'data-i18n-' + name);
+            if (label) setAttr(node, name, term(label));
+        }
+        const detail = attr(node, 'data-home-detail');
+        if (detail && node.tagName === 'button') {
+            const page = catalog.byEntity.get('guide:' + detail);
+            if (page) {
+                node.tagName = node.nodeName = 'a';
+                node.attrs = node.attrs.filter(entry => !['type', 'aria-haspopup', 'aria-expanded'].includes(entry.name));
+                setAttr(node, 'href', localizedPath(page, locale));
+            }
+        }
+        const href = attr(node, 'href');
+        if (node.tagName !== 'a' || !href?.startsWith('/')) continue;
+        const published = publishedLinkHref(href, locale, catalog.registry);
+        if (published !== href) setAttr(node, 'href', published);
+    }
+}
+
+export function renderPage(template, page, data, catalog, locale, { legacy = false } = {}) {
+    setLocale(locale);
+    const title = pageTitle(page, locale) + ' | Evitania Online';
+    const path = legacy ? page.href : localizedPath(page, locale);
+    const canonical = siteOrigin + localizedPath(page, locale);
+    const doc = parse(template);
+    const nodes = [...walk(doc)];
+    const html = nodes.find(node => node.tagName === 'html');
+    const head = nodes.find(node => node.tagName === 'head');
+    const titleNode = nodes.find(node => node.tagName === 'title');
+    const root = nodes.find(node => attr(node, 'id') === 'shell-root');
+    assert(html && head && titleNode && root, 'Invalid application HTML template');
+    setAttr(html, 'lang', locale);
+    replaceChildren(titleNode, text(title));
+    root.attrs = root.attrs.filter(entry => entry.name !== 'data-shell-cloak');
+    setAttr(root, 'data-ssg-rendered', '');
+    if (!legacy) {
+        setAttr(root, 'data-ssg-path', path);
+        setAttr(root, 'data-ssg-href', page.href);
+        setAttr(root, 'data-ssg-title', title);
+    }
+    replaceChildren(root, renderShellLayoutMarkup(pageTitle(page, locale)));
+    const host = [...walk(root)].find(node => attr(node, 'id') === 'shell-route-host');
+    replaceChildren(host, renderContent(page, data, catalog, locale));
+    localizeAndLink(root, catalog, locale);
+    const alternates = [...siteLocales.map(language => `<link rel="alternate" hreflang="${language}" href="${siteOrigin + localizedPath(page, language)}">`),
+        `<link rel="alternate" hreflang="x-default" href="${siteOrigin + localizedPath(page, 'en')}">`].join('\n');
+    const metadata = `<meta name="description" content="${text(description(page, data, locale))}"><link rel="canonical" href="${canonical}">${alternates}`;
+    for (const child of parseFragment(metadata).childNodes) { child.parentNode = head; head.childNodes.push(child); }
+    const routeStyle = getShellRouteStyleHref(page.routeId);
+    if (routeStyle && !nodes.some(node => attr(node, 'id') === 'shell-route-style')) {
+        const child = parseFragment(`<link id="shell-route-style" rel="stylesheet" href="${routeStyle}">`).childNodes[0];
+        child.parentNode = head; head.childNodes.push(child);
+    }
+    return serialize(doc) + '\n';
+}

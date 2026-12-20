@@ -41,3 +41,10 @@ assert.equal(
     maybeNormalizeLegacyTopLevelRoute('https://evitania.local/cards?card=ghost'),
     null
 );
+
+// Language-specific public URLs restore the same existing application state.
+assert.equal(resolveTopLevelRoute('/ru/items/blueprint/'), 'catalog');
+assert.equal(resolveTopLevelRoute('/en/bonuses/attack-speed/'), 'bonuses');
+assert.equal(resolveTopLevelRoute('/ru/cards/boar/'), 'cards');
+assert.equal(resolveTopLevelRoute('/en/guides/fishing/'), 'about');
+assert.equal(resolveTopLevelRoute('/ru/tools/camp/'), 'tools');

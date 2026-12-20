@@ -4,11 +4,13 @@ import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v
 import { loadSmithData } from '../smith/app/dataLoader.js?v=6f50730a77';
 import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=f5e1f85c37';
 import { searchIcon } from '../shell/layout/shellLayout.js?v=3031a670bc';
+import { effectiveRouteSearch, preservePublishedHref, resolveTopLevelRoute, resolvePublishedPath } from '../shell/routing/routeResolver.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
 import { openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=da4d80f411';
-import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch } from './catalog.js?v=7ca79b3c84';
+import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch, sourceLocation } from './catalog.js?v=7ca79b3c84';
 import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=fbb4b3cf04';
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
@@ -39,7 +41,7 @@ function sortedFilterChoices(ids, labelFor) {
 function sourceNavigationLink(name, href, _desktop, variant = 'navigation') {
     const link = node('a', name, 'ui-contextual-link');
     link.dataset.contextualLink = variant;
-    link.href = href;
+    link.href = publishedLinkHref(href);
     link.dataset.shellLink = '';
     return link;
 }
@@ -52,14 +54,6 @@ function dropLink(drop, source) {
     link.title = t('catalog.dropTable');
     link.setAttribute('aria-label', t('catalog.dropCard', { source }));
     return link;
-}
-
-function sourceLocation(source, drop) {
-    const act = source?.act ?? drop?.act;
-    if (!act) return null;
-    const actLabel = translateLabel('Act {0}', [String(act)]);
-    if (source?.place) return t('catalog.location.' + source.place, { act }, actLabel);
-    return source?.zone ? translateLabel('Act {0} Zone {1}', [String(act), String(source.zone)]) : actLabel;
 }
 
 function ingredientCombination(components, chance) {
@@ -204,12 +198,25 @@ function itemGroupLink(data, source) {
     };
 }
 
-function createItemCard(item, openItem, typeLabel, atlasAsset) {
+function createItemCard(item, openItem, typeLabel, atlasAsset, keyById) {
     const card = node('li', null, 'catalog-card');
-    const title = itemTitle(item, 'button', typeLabel, atlasAsset);
-    title.type = 'button';
+    const legacy = catalogHref([item.id], keyById);
+    const href = publishedLinkHref(legacy);
+    const linked = href !== legacy;
+    const title = itemTitle(item, linked ? 'a' : 'button', typeLabel, atlasAsset);
+    if (linked) {
+        title.href = href;
+        title.setAttribute('role', 'button');
+        title.addEventListener('keydown', event => {
+            if (event.key === ' ') { event.preventDefault(); title.click(); }
+        });
+    } else title.type = 'button';
     title.setAttribute('aria-haspopup', 'dialog');
-    title.addEventListener('click', () => openItem(item, title));
+    title.addEventListener('click', event => {
+        if (linked && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+        if (linked) event.preventDefault();
+        openItem(item, title);
+    });
     card.append(title);
     return card;
 }
@@ -251,7 +258,7 @@ export async function mountCatalog(root, getBonusesApp) {
     const mobileReset = node('button', null, 'ui-button-text ui-action-sheet-reset catalog-mobile-filter-reset');
     mobileReset.type = 'button';
     const openAll = node('a');
-    openAll.href = catalogHref();
+    openAll.href = publishedLinkHref(catalogHref());
     openAll.dataset.shellLink = '';
     const summary = node('p', null, 'catalog-count');
     const count = node('span');
@@ -289,6 +296,7 @@ export async function mountCatalog(root, getBonusesApp) {
     let lastDesktopHref;
     let rememberedDesktop;
     let includeOpenedInUrl = true;
+    let trackPublishedSelection = false;
     let filterSheet;
     let typeChoices;
     let mechanicChoices;
@@ -434,6 +442,7 @@ export async function mountCatalog(root, getBonusesApp) {
             activationOrder: tabs.activationOrder,
             visible: tabs.visible,
             includeOpenedInUrl,
+            trackPublishedSelection,
             scroll: desktop.scroll.scrollTop
         };
     }
@@ -477,21 +486,22 @@ export async function mountCatalog(root, getBonusesApp) {
     }
 
     function catalogLocation(ids) {
-        return catalogHref(route.shared ? route.ids : ids, keyById, {
+        const selection = route.shared && (!trackPublishedSelection || !ids.length) ? route.ids : ids;
+        return publishedLinkHref(catalogHref(selection, keyById, {
             query: query.value,
             type: [...selections.type].at(-1),
             mechanic: [...selections.mechanic].at(-1),
             shared: route.shared
-        }, filterKeys);
+        }, filterKeys));
     }
 
     function updateUrl() {
         clearTimeout(urlTimer);
-        if (location.pathname.replace(/\/$/, '') !== '/items') return;
+        if (resolveTopLevelRoute(location.pathname) !== 'catalog') return;
         const mobile = mobileLayout.matches;
         const ids = mobile ? (mobileDetail ? [mobileDetail.item.id] : [])
             : includeOpenedInUrl ? [...tabs.ids] : [];
-        const href = catalogLocation(ids);
+        const href = preservePublishedHref(catalogLocation(ids));
         if (!mobile) {
             lastDesktopHref = href;
             history.replaceState({
@@ -504,6 +514,7 @@ export async function mountCatalog(root, getBonusesApp) {
                 catalogMobile: { ...filterHistory(), href }
             }, '', href + location.hash);
         }
+        syncPublishedMetadata();
     }
 
     function removeSharedContent(state) {
@@ -526,7 +537,7 @@ export async function mountCatalog(root, getBonusesApp) {
             const link = node('a', text, 'ui-contextual-link');
             link.title = label;
             link.setAttribute('aria-label', label);
-            link.href = href;
+            link.href = publishedLinkHref(href);
             link.dataset.shellLink = '';
             body.append(link);
         }
@@ -606,7 +617,7 @@ export async function mountCatalog(root, getBonusesApp) {
             icon.setAttribute('aria-hidden', 'true');
             link.prepend(icon);
         }
-        link.href = catalogHref([item.id], keyById);
+        link.href = publishedLinkHref(catalogHref([item.id], keyById));
         link.classList.add('ui-reference-link');
         link.addEventListener('click', event => {
             if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -797,7 +808,7 @@ export async function mountCatalog(root, getBonusesApp) {
     }
 
     function mobileCard(id) {
-        return [...results.querySelectorAll('button[data-catalog-item]')]
+        return [...results.querySelectorAll('[data-catalog-item]')]
             .find(button => button.dataset.catalogItem === id);
     }
 
@@ -861,6 +872,7 @@ export async function mountCatalog(root, getBonusesApp) {
         if (!entry || entry.session !== mobileSession?.id) return false;
         if (mobileCatalogSession !== mobileSession.id) {
             route = parseCatalogSearch(mobileSession.search, idByKey);
+            trackPublishedSelection = mobileSession.trackPublishedSelection;
             const filters = parseCatalogFilters(mobileSession.search, types, visibleMechanics(), filterKeys);
             restoreFilters(filters, mobileSession.filters);
             render(mobileSession.search);
@@ -896,7 +908,8 @@ export async function mountCatalog(root, getBonusesApp) {
                 id: crypto.getRandomValues(new Uint32Array(2)).join('-'),
                 entries: [],
                 catalogScroll: window.scrollY,
-                search: location.search,
+                search: effectiveRouteSearch(),
+                trackPublishedSelection,
                 filters: filterHistory()
             };
             mobileCatalogSession = mobileSession.id;
@@ -1014,7 +1027,7 @@ export async function mountCatalog(root, getBonusesApp) {
         if (!route.shared) filtered.sort((a, b) => itemName(a).localeCompare(itemName(b)));
         const missing = route.ids.filter(id => !itemsById.has(id));
         const cards = filtered.map(item => {
-            const card = createItemCard(item, openItem, typeLabel, smithData?.itemsById[item.id]?.image);
+            const card = createItemCard(item, openItem, typeLabel, smithData?.itemsById[item.id]?.image, keyById);
             const button = card.firstElementChild;
             button.dataset.catalogItem = item.id;
             if (!mobile) {
@@ -1057,6 +1070,7 @@ export async function mountCatalog(root, getBonusesApp) {
     function render(search) {
         reopen.textContent = t('catalog.openItems');
         openAll.textContent = t('catalog.openAll');
+        openAll.href = publishedLinkHref(catalogHref());
         openAll.hidden = !route.shared;
         query.placeholder = t('catalog.search');
         query.setAttribute('aria-label', t('catalog.search'));
@@ -1085,7 +1099,7 @@ export async function mountCatalog(root, getBonusesApp) {
         scrollTimer = setTimeout(() => {
             const state = history.state?.catalogDesktop;
             const scroll = desktop.scroll.scrollTop;
-            if (location.pathname.replace(/\/$/, '') !== '/items' || mobileLayout.matches ||
+            if (resolveTopLevelRoute(location.pathname) !== 'catalog' || mobileLayout.matches ||
                 state?.href !== location.pathname + location.search || state.scroll === scroll) return;
             history.replaceState({ ...history.state, catalogDesktop: { ...state, scroll } }, '');
         }, 250);
@@ -1173,6 +1187,7 @@ export async function mountCatalog(root, getBonusesApp) {
             if (bonusesApp) bonusesApp.viewMode = 'item';
             const url = search ?? '';
             route = parseCatalogSearch(url, idByKey);
+            trackPublishedSelection = Boolean(resolvePublishedPath(location.pathname) && route.ids.length === 1);
             if (mobileLayout.matches) {
                 const href = location.pathname + location.search;
                 const saved = history.state?.catalogMobile;
@@ -1187,7 +1202,7 @@ export async function mountCatalog(root, getBonusesApp) {
             let saved = historyEntry?.href === href ? historyEntry : null;
             if (restoreFromSectionState && !url && rememberedDesktop) {
                 saved = rememberedDesktop;
-                route = parseCatalogSearch(new URL(saved.href, location.origin).search, idByKey);
+                route = parseCatalogSearch(effectiveRouteSearch(new URL(saved.href, location.origin)), idByKey);
             } else if (saved && rememberedDesktop?.href === href) {
                 saved = rememberedDesktop;
             }
@@ -1195,6 +1210,7 @@ export async function mountCatalog(root, getBonusesApp) {
             const returning = !route.shared && !url ? fullCatalogTabs : null;
             fullCatalogTabs = null;
             includeOpenedInUrl = returning ? false : saved?.includeOpenedInUrl ?? true;
+            trackPublishedSelection = saved?.trackPublishedSelection ?? trackPublishedSelection;
             const filters = parseCatalogFilters(url, types, visibleMechanics(), filterKeys);
             restoreFilters(filters, saved);
             restoreDesktopTabs(saved?.ids ?? returning?.ids ?? route.ids, saved ?? returning);

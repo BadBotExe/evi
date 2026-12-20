@@ -754,6 +754,7 @@
   padding: 0;
   color: inherit;
   font: inherit;
+  text-decoration: none;
   aspect-ratio: 2 / 3;
   border-radius: calc(10px * var(--thumb-scale));
   border: calc(2px * var(--thumb-scale)) solid transparent;
@@ -1066,6 +1067,8 @@
 
   .m-thumb {
     width: 100%;
+    color: inherit;
+    text-decoration: none;
     border-radius: 10px;
     border: 2px solid transparent;
     border-color: #c8a020;

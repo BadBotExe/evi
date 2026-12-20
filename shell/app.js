@@ -12,10 +12,11 @@ import {
 import { syncShellRouteStyles } from './loading/routeStyles.js?v=5d734e2165';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './search/searchQuery.js?v=a54272b00b';
 import {
-    maybeNormalizeLegacyTopLevelRoute,
+    effectiveRouteSearch, maybeNormalizeLegacyTopLevelRoute,
     resolveShellRoute,
     resolveTopLevelRoute
 } from './routing/routeResolver.js?v=e9b5811898';
+import { loadPublishedRoutes, publishedLinkHref, publishedRouteTitle, refreshPublishedLinks, syncPublishedMetadata } from './routing/publishedRoutes.js';
 
 const sectionCache = {
     about: null,
@@ -37,7 +38,8 @@ const SAVE_TOOLS_STORAGE_KEY = 'evitania_bonuses_save_tools';
 function ensureShellLayout() {
     const root = document.getElementById('shell-root');
     if (!root) return;
-    if (document.getElementById('shell-route-host')) return;
+    if (document.getElementById('shell-route-host') && !root.hasAttribute('data-ssg-rendered')) return;
+    root.removeAttribute('data-ssg-rendered');
     const initialMobileTitle = root.dataset.shellMobileTitle || 'Menu';
     root.innerHTML = renderShellLayoutMarkup(initialMobileTitle);
     installSiteLanguage(document, navigator, () => localStorage, SITE_LOCALES);
@@ -70,7 +72,10 @@ function currentMobileTitle(routeId, search = window.location.search) {
 }
 
 function setSectionTitle(routeId, search) {
-    document.title = routeId === 'about' ? t('about.eyebrow') : `Evitania - ${currentMobileTitle(routeId, search)}`;
+    const root = document.getElementById('shell-root');
+    const publishedTitle = publishedRouteTitle(location.pathname) ?? (root?.dataset.ssgPath === location.pathname ? root.dataset.ssgTitle : undefined);
+    document.title = publishedTitle ?? (routeId === 'about' ? t('about.eyebrow') : `Evitania - ${currentMobileTitle(routeId, search)}`);
+    syncPublishedMetadata();
 }
 
 function setText(id, value) {
@@ -322,7 +327,7 @@ async function activateRoute(routeId, {
 
         if (routeId === 'catalog') {
             const section = await ensureCatalogSection();
-            if (resolveTopLevelRoute(window.location.pathname) !== routeId || window.location.search !== search) return;
+            if (resolveTopLevelRoute(window.location.pathname) !== routeId || effectiveRouteSearch() !== search) return;
             attachMount(routeId, section);
             section.handle.syncRouteState(search, { restoreFromSectionState });
             updateActiveNav(routeId, window.location.search);
@@ -391,14 +396,18 @@ async function syncFromLocation() {
     if (normalized) {
         history.replaceState(null, '', normalized);
     }
-    const routeId = resolveTopLevelRoute(window.location.pathname);
-    await activateRoute(routeId, { search: window.location.search });
+    const location = window.location;
+    const current = location.pathname + location.search + location.hash;
+    const localized = publishedLinkHref(current);
+    if (localized !== current) history.replaceState(history.state, '', localized);
+    const routeId = resolveTopLevelRoute(location.pathname);
+    await activateRoute(routeId, { search: effectiveRouteSearch() });
 }
 
 async function navigate(path) {
     const target = new URL(path, window.location.origin);
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    const next = `${target.pathname}${target.search}${target.hash}`;
+    const next = publishedLinkHref(`${target.pathname}${target.search}${target.hash}`);
     if (current !== next) {
         sectionCache.catalog?.handle.rememberRouteState();
         history.pushState(null, '', next);
@@ -409,7 +418,7 @@ async function navigate(path) {
 
 async function navigateToRoute(routeKey) {
     const targetRoute = resolveShellRoute(routeKey);
-    const target = new URL(targetRoute.href, window.location.origin);
+    const target = new URL(publishedLinkHref(targetRoute.href), window.location.origin);
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     const next = `${target.pathname}${target.search}${target.hash}`;
     if (current !== next) {
@@ -418,7 +427,7 @@ async function navigateToRoute(routeKey) {
     }
     closeShellDrawer();
     await activateRoute(targetRoute.routeId, {
-        search: target.search,
+        search: effectiveRouteSearch(target),
         routeKey,
         restoreFromSectionState: true
     });
@@ -529,6 +538,8 @@ function installShellNavigation() {
         if (event.defaultPrevented) return;
         if (event.button !== 0) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const target = new URL(link.href, location.href);
+        if (target.origin !== location.origin) return;
         event.preventDefault();
         if (link.dataset.shellRoute) {
             navigateToRoute(link.dataset.shellRoute).catch((error) => console.error(error));
@@ -592,12 +603,16 @@ window.EvitaniaShell = {
 
 function refreshShellLanguage() {
     translateMarkup(document.getElementById('shell-root'));
+    refreshPublishedLinks(document.getElementById('shell-root'));
     sectionCache.about?.handle.refreshLanguage();
     const routeId = resolveTopLevelRoute(location.pathname);
     setText('shell-mobile-title', currentMobileTitle(routeId));
     setSectionTitle(routeId);
 }
 
+const initialStaticMarkup = document.getElementById('shell-root')?.hasAttribute('data-ssg-rendered')
+    ? document.getElementById('shell-root').innerHTML : null;
+await loadPublishedRoutes().catch(error => console.error(error));
 ensureShellLayout();
 ensureShellLoader();
 document.getElementById('shell-root')?.removeAttribute('data-shell-cloak');
@@ -609,6 +624,10 @@ runWithGlobalShellLoader(() => syncFromLocation(), { immediate: true })
     .catch((error) => {
         console.error(error);
         const routeHost = host();
+        if (initialStaticMarkup !== null) {
+            document.getElementById('shell-root').innerHTML = initialStaticMarkup;
+            return;
+        }
         if (routeHost) {
             routeHost.innerHTML = '<p style="color:#f88;padding:2rem;font-size:16px" data-i18n="shell.loadError"></p>';
             translateMarkup(routeHost);

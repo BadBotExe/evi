@@ -1,4 +1,6 @@
 import { toggleShellPopover } from '../shell/layout/shellLayout.js?v=3031a670bc';
+import { effectiveRouteSearch, preservePublishedHref, resolvePublishedPath } from '../shell/routing/routeResolver.js';
+import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
 import { CampCalculatorPanel } from './components/CampCalculatorPanel.js?v=31e316c0b7';
 import { persistCampState, restoreCampState } from './app/campState.js?v=5375e2879d';
 import { HourglassRebirthCalculatorPanel } from './components/HourglassRebirthCalculatorPanel.js?v=b08ab70658';
@@ -457,7 +459,7 @@ export function createToolsApp({
             this.restoreAfkCombatState();
             this.restoreCurioGachaState();
             this.ensureAfkCombatSelection();
-            this.applyRouteState(window.location.search);
+            this.applyRouteState(effectiveRouteSearch());
             this.syncShellMobileActions?.();
         },
 
@@ -844,7 +846,7 @@ export function createToolsApp({
                 this.applyResolvedRouteState(resolveToolsRouteState(search), search);
             },
 
-            applyResolvedRouteState(state, search = window.location.search) {
+            applyResolvedRouteState(state, search = effectiveRouteSearch()) {
                 const requestedCalc = state?.calc;
                 if (requestedCalc) {
                     const matched = this.calcEntries.find(entry => entry.id === requestedCalc || entry.key === requestedCalc);
@@ -898,13 +900,21 @@ export function createToolsApp({
 
             syncUrl({ push = false } = {}) {
                 const query = buildToolsRouteQuery(this).toString();
-                const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+                const pathname = resolvePublishedPath(window.location.pathname) ? '/tools' : window.location.pathname;
+                const nextUrl = preservePublishedHref(publishedLinkHref(`${pathname}${query ? `?${query}` : ''}${window.location.hash}`));
                 onRouteStateChange?.(query ? `?${query}` : '');
                 if (push) {
                     history.pushState(null, '', nextUrl);
-                    return;
-                }
-                history.replaceState(null, '', nextUrl);
+                } else history.replaceState(null, '', nextUrl);
+                syncPublishedMetadata();
+            },
+
+            calculatorPublicHref(entry) {
+                return publishedEntityLink('tools', 'x', entry.key);
+            },
+
+            selectCalculatorLink(event, entry) {
+                if (activatePublishedLink(event)) this.selectCalc(entry.id);
             },
 
             selectCalc(id) {

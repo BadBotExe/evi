@@ -17,6 +17,9 @@ export async function onRequest(context) {
   // Явно сбрасываем Cloudflare edge cache
   headers.set('CDN-Cache-Control', 'no-store');
   headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+  if (url.hostname.endsWith('.pages.dev') || url.hostname.endsWith('.workers.dev')) {
+    headers.set('X-Robots-Tag', 'noindex');
+  }
 
   return new Response(response.body, {
     status: response.status,

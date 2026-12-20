@@ -1,5 +1,7 @@
 import { nextTick } from 'vue';
-import { DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=5f3b0e9795';
+import { preservePublishedHref, resolvePublishedPath } from '../../shell/routing/routeResolver.js';
+import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../../shell/routing/publishedRoutes.js';
+import { bonusRouteValue, DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=5f3b0e9795';
 import {
     BONUS_TYPE_ALL_SUBFILTER,
     buildBonusTypeSubfilterEntries,
@@ -147,6 +149,16 @@ export const actionsMethods = {
             this.mobileTab = ['sources', 'avail'][idx] ?? 'sources';
         };
         scroller.addEventListener('scrollend', this._mobileScrollEndHandler);
+    },
+
+    bonusPublicHref(bonus) {
+        return publishedEntityLink('bonuses', 'b', bonusRouteValue(bonus, this.data.bonus_types));
+    },
+
+    selectBonusLink(event, bonus) {
+        if (!activatePublishedLink(event)) return;
+        this.selectBonus(bonus.id);
+        this.dropdownOpen = false;
     },
 
     async selectBonus(id) {
@@ -356,7 +368,8 @@ export const actionsMethods = {
         if (this.bonusSourceSearch) params.set('bq', this.bonusSourceSearch);
         if (this.selectedBonus) {
             const bt = this.data.bonus_types.find(b => b.id === this.selectedBonus);
-            if (bt?.key) params.set('b', bt.key);
+            const value = bonusRouteValue(bt, this.data.bonus_types);
+            if (value) params.set('b', value);
         }
         if (this.selectedClass) {
             const cls = this.data.classes.find(c => c.id === this.selectedClass);
@@ -429,16 +442,16 @@ export const actionsMethods = {
             params.set(modifier.key, value);
         }
         const query = params.toString();
-        return `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+        const pathname = resolvePublishedPath(window.location.pathname) ? '/bonuses' : window.location.pathname;
+        return publishedLinkHref(`${pathname}${query ? `?${query}` : ''}${window.location.hash}`);
     },
 
     syncUrl({ push = false } = {}) {
         if (!this.data && ['bonus', 'item', 'calc'].includes(this.viewMode)) return;
-        const url = this._buildCurrentViewUrl();
+        const url = preservePublishedHref(this._buildCurrentViewUrl());
         if (push) {
             history.pushState(null, '', url);
-            return;
-        }
-        history.replaceState(null, '', url);
+        } else history.replaceState(null, '', url);
+        syncPublishedMetadata();
     },
 };

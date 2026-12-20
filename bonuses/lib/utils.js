@@ -23,6 +23,11 @@ export const DEFAULT_ITEM_CATEGORY_KEY = 'default';
 /* ==========================================
    SHARED HELPERS (pure functions, no state)
 ========================================== */
+export function bonusRouteValue(bonus, definitions) {
+    if (!bonus) return null;
+    return bonus.key && definitions.filter(entry => entry.key === bonus.key).length === 1 ? bonus.key : bonus.id;
+}
+
 export function unitFor(bonusTypes, bonusId, unitType) {
     const bt = bonusTypes.find(b => b.id === bonusId);
     const ut = unitType || 'flat';

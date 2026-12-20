@@ -4,6 +4,7 @@ import { mkdirSync, openSync, closeSync, readFileSync, readdirSync, renameSync, 
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCardIndex } from '../cards/app/cardDataModel.js';
+import { bonusRouteValue } from '../bonuses/lib/utils.js';
 import { decodeCardsRouteState, resolveCardsRouteState, serializeCardsRouteState } from '../cards/app/urlState.js';
 import { gameTerm, setLocale, t, translateLabel } from '../i18n/locale.js';
 import { localeState } from '../i18n/localeState.js';
@@ -129,12 +130,8 @@ function itemRecords(items, bonuses, smith) {
 
 function statRecords(stats) {
     uniqueBy(stats, 'id', 'stat');
-    const counts = new Map();
-    for (const { key } of stats) {
-        if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
     return stats.map(stat => {
-        const routeValue = counts.get(stat.key) === 1 ? stat.key : stat.id;
+        const routeValue = bonusRouteValue(stat, stats);
         const href = TOP_LEVEL_ROUTES.bonuses + '?' + new URLSearchParams({ b: routeValue });
         const value = new URL(href, origin).searchParams.get('b');
         // BonusUrlState resolves a short key before falling back to the full ID.
@@ -238,7 +235,7 @@ export function buildSearchIndex() {
 // The repository has no compact serializer suitable for this schema.
 const escapes = { '"': '\\"', '\\': '\\\\' };
 
-function encodeCompact(value) {
+export function encodeCompact(value) {
     if (typeof value === 'string') {
         return '"' + value.replace(/["\\\u0000-\u001f\ud800-\udfff]/gu,
             char => escapes[char] ?? '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')) + '"';

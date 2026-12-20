@@ -6,6 +6,7 @@ import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.j
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
 import { createAssetNode } from '../../smith/module.js?v=f5e1f85c37';
 import { loadSearchEngine } from './searchLoader.js?v=02478d4a21';
+import { publishedLinkHref } from '../routing/publishedRoutes.js';
 
 const categoryLabels = {
     item: 'search.item', stat: 'search.stat', monster: 'cards.filterMonsters', resource: 'search.resource',
@@ -46,7 +47,7 @@ function renderArtwork(slot, { icon, metadata }) {
 
 function resultRow(doc, result) {
     const row = node(doc, 'a', 'global-search-result ui-contextual-link');
-    row.href = result.href;
+    row.href = publishedLinkHref(result.href, doc.documentElement.lang);
     row.dataset.shellLink = '';
     const sprite = node(doc, 'span', 'global-search-sprite');
     sprite.setAttribute('aria-hidden', 'true');

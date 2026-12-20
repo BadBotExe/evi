@@ -1,3 +1,13 @@
+import { t, translateLabel } from '../i18n/locale.js';
+
+export function sourceLocation(source, drop) {
+    const act = source?.act ?? drop?.act;
+    if (!act) return null;
+    const actLabel = translateLabel('Act {0}', [String(act)]);
+    if (source?.place) return t('catalog.location.' + source.place, { act }, actLabel);
+    return source?.zone ? translateLabel('Act {0} Zone {1}', [String(act), String(source.zone)]) : actLabel;
+}
+
 const typeFamilies = ['curio', 'pet', 'rune'];
 const typeByAssetFolder = {
     cards: 'card', materials: 'material', runes: 'rune', pets: 'pet',

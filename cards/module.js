@@ -1,5 +1,7 @@
 import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
 import { searchIcon } from '../shell/layout/shellLayout.js?v=3031a670bc';
+import { preservePublishedHref } from '../shell/routing/routeResolver.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
 import { createLocalizedCardsData } from './app/localizedCardsData.js?v=594ce6d1e6';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=4b38534be7';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=a3288f877a';
@@ -269,7 +271,7 @@ function normalizeCardsAssetPaths(node, moduleUrl = import.meta.url, atlasManife
 function resolveCardsAtlasSourcePath(value) {
     if (typeof value !== 'string') return null;
     if (value.startsWith('images/')) return `cards/${value}`;
-    if (value.startsWith('../items/images/')) return value.slice(3);
+    if (/^\.\.\/(?:items|cards|bonuses)\/images\//.test(value)) return value.slice(3);
     return null;
 }
 
@@ -348,7 +350,10 @@ function updateHostRouteState() {
         data: DATA,
         cardIndex
     });
-    history.replaceState(null, '', `?${params.toString()}`);
+    const legacy = '/cards?' + params.toString();
+    const published = publishedLinkHref(legacy);
+    history.replaceState(null, '', published === legacy ? preservePublishedHref(`?${params.toString()}`) : published);
+    syncPublishedMetadata();
 }
 
 function isMobile() {
@@ -910,11 +915,30 @@ function setGlobalMode(id) {
     updateModeBtns();
 }
 
+function cardNavigationHref(card) {
+    const selectedMode = card.modes[currentMode] ? currentMode : Object.keys(card.modes)[0];
+    const params = serializeCardsRouteState({ card: card.id, mode: selectedMode }, { data: DATA, cardIndex });
+    const legacy = '/cards?' + params;
+    const href = publishedLinkHref(legacy);
+    return href === legacy ? null : href;
+}
+
+function selectCardFromLink(event, card, mobile = false) {
+    if (event.currentTarget.tagName === 'A') {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+    }
+    selectCard(card.id);
+    if (mobile) switchTab('card');
+}
+
 function createDesktopThumbCard(entry) {
     const { card, isSelected } = entry;
     const colors = sc(0);
-    const cardEl = document.createElement('button');
-    cardEl.type = 'button';
+    const href = cardNavigationHref(card);
+    const cardEl = document.createElement(href ? 'a' : 'button');
+    if (href) cardEl.href = href;
+    else cardEl.type = 'button';
     cardEl.className = `thumb-card${isSelected ? ' selected' : ''}`;
     cardEl.id = `thumb-${card.id}`;
     cardEl.setAttribute('aria-pressed', String(isSelected));
@@ -965,14 +989,16 @@ function createDesktopThumbCard(entry) {
         cardEl.appendChild(badge);
     }
 
-    cardEl.addEventListener('click', () => selectCard(card.id));
+    cardEl.addEventListener('click', event => selectCardFromLink(event, card));
     return cardEl;
 }
 
 function createMobileThumbCard(entry) {
     const { card, isSelected } = entry;
     const colors = sc(0);
-    const thumb = document.createElement('div');
+    const href = cardNavigationHref(card);
+    const thumb = document.createElement(href ? 'a' : 'div');
+    if (href) thumb.href = href;
     thumb.className = `m-thumb${isSelected ? ' selected' : ''}`;
     thumb.id = `m-thumb-${card.id}`;
     applyDynamicNodeClass(thumb, 'mobileThumbBorder', 'cards-mobile-thumb-border', colors.border, `border-color: ${colors.border};`);
@@ -1009,10 +1035,7 @@ function createMobileThumbCard(entry) {
     labelEl.textContent = name;
     thumb.appendChild(labelEl);
 
-    thumb.addEventListener('click', () => {
-        selectCard(card.id);
-        switchTab('card');
-    });
+    thumb.addEventListener('click', event => selectCardFromLink(event, card, true));
 
     return thumb;
 }

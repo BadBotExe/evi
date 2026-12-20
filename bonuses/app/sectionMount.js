@@ -1,5 +1,6 @@
 import { createRouteSyncBuffer } from './urlState.js?v=5ed68f8760';
 import { installVueLocale } from '../../i18n/vueLocale.js?v=538287fa94';
+import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js';
 
 const SECTION_TEMPLATE_URL = new URL('../section.html?v=78f7723eec', import.meta.url);
 let sectionTemplateMarkupPromise = null;
@@ -57,7 +58,7 @@ export async function mountBonusesSection({
     installVueLocale(app, mountTarget);
     const vm = app.mount(mountTarget);
     const routeSyncBuffer = createRouteSyncBuffer((search) => vm._applyUrlState(search));
-    routeSyncBuffer.markReady(window.location.search);
+    routeSyncBuffer.markReady(effectiveRouteSearch());
     mountTarget?.removeAttribute('v-cloak');
     return {
         vm,

@@ -31,6 +31,7 @@ import { saveActionMethods } from './app/saveActions.js?v=26f957f1f6';
 import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=032d2c35d2';
 import { viewStateComputed } from './app/viewState.js?v=77e39f47e3';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
+import { effectiveRouteSearch } from '../shell/routing/routeResolver.js';
 
 const BONUSES_BASE_URL = new URL('./', import.meta.url);
 
@@ -169,7 +170,7 @@ const app = createApp({
     },
 
     async mounted() {
-        const initialSearch = window.location.search;
+        const initialSearch = effectiveRouteSearch();
         this.saveToolsVisible = localStorage.getItem('evitania_bonuses_save_tools') === '1';
         const initialParams = new URLSearchParams(initialSearch);
         this.viewMode = resolveInitialViewMode(this.sectionKind, initialParams.get('v'));
@@ -235,7 +236,7 @@ const app = createApp({
         itemSourceDisplayEntries(src) {
             return this._sourceResolver.itemSourceDisplayEntries(src);
         },
-        _applyUrlState(search = window.location.search) {
+        _applyUrlState(search = effectiveRouteSearch()) {
             this._urlState.apply(search);
         },
         _bonusEntriesForBonusView(src, bonusIds) {

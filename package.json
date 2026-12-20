@@ -13,6 +13,7 @@
     "postinstall": "node scripts/browserTestBinary.js",
     "build:image-atlases": "node scripts/build-image-atlases.js",
     "build:search-index": "node scripts/build-search-index.js",
+    "build:ssg": "node scripts/build-ssg.js",
     "prebuild": "npm run build:search-index",
     "build:stamp-bonuses": "node scripts/stamp-bonuses-cache.js",
     "build": "npm run build:image-atlases && npm run build:stamp-bonuses"

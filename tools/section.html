@@ -11,12 +11,12 @@
     <div class="layout calc-view">
         <aside class="sidebar-left">
             <div class="item-nav-panel" v-if="calcEntries?.length">
-                <button v-for="entry in calcEntries" :key="entry.id"
-                        class="item-nav-btn calc-nav-btn"
+                <component :is="calculatorPublicHref(entry) ? 'a' : 'button'" v-for="entry in calcEntries" :key="entry.id"
+                        :href="calculatorPublicHref(entry) || undefined" class="item-nav-btn calc-nav-btn"
                         :class="{ active: activeCalc === entry.id }"
-                        @click="selectCalc(entry.id)">
+                        @click="selectCalculatorLink($event, entry)">
                     <span class="item-nav-label">{{ entry.label }}</span>
-                </button>
+                </component>
             </div>
         </aside>
 
@@ -41,12 +41,12 @@
             </div>
             <div class="tools-calculator-dropdown mobile-dropdown" :class="{ open: calcDropdownOpen }" @click.stop>
                 <div class="tools-calculator-options">
-                    <div v-for="entry in calcEntries" :key="entry.id"
-                         class="tools-calculator-option"
+                    <component :is="calculatorPublicHref(entry) ? 'a' : 'div'" v-for="entry in calcEntries" :key="entry.id"
+                         :href="calculatorPublicHref(entry) || undefined" class="tools-calculator-option"
                          :class="{ selected: activeCalc === entry.id }"
-                         @click="selectCalc(entry.id); calcDropdownOpen = false">
+                         @click="selectCalculatorLink($event, entry)">
                         <span>{{ entry.label }}</span>
-                    </div>
+                    </component>
                 </div>
             </div>
         </div>

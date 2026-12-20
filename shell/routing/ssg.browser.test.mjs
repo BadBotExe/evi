@@ -1,0 +1,162 @@
+﻿import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { extname, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { buildPageCatalog, loadPageData, localizedPath } from '../../scripts/lib/ssg-pages.js';
+import { renderPage } from '../../scripts/lib/ssg-markup.js';
+import { serializePublishedRoutes } from '../../scripts/build-ssg.js';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const catalog = buildPageCatalog();
+const data = loadPageData();
+const types = new Map([['.html', 'text/html'], ['.js', 'text/javascript'], ['.mjs', 'text/javascript'], ['.css', 'text/css'], ['.json', 'application/json'], ['.svg', 'image/svg+xml'], ['.png', 'image/png'], ['.webp', 'image/webp']]);
+
+async function startServer(t) {
+    const pages = new Map(catalog.pages.flatMap(page => ['en', 'ru'].map(locale => [localizedPath(page, locale), { page, locale }])));
+    const template = await readBrowserTestAsset(resolve(root, 'index.html'), 'utf8');
+    const manifest = serializePublishedRoutes(catalog);
+    const server = createServer(async (request, response) => {
+        try {
+            const { pathname } = new URL(request.url, 'http://localhost');
+            if (pathname === '/generated/published-routes.json') {
+                response.writeHead(200, { 'Content-Type': 'application/json' });
+                response.end(manifest);
+                return;
+            }
+            const published = pages.get(pathname);
+            if (published) {
+                response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+                response.end(localizeBrowserTestAssets(renderPage(template, published.page, data, catalog, published.locale)));
+                return;
+            }
+            const legacy = catalog.byLegacy.get(pathname.replace(/\/$/, '') || '/');
+            if (legacy?.kind === 'section') {
+                response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+                response.end(localizeBrowserTestAssets(renderPage(template, legacy, data, catalog, 'en', { legacy: true })));
+                return;
+            }
+            const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
+            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const ext = extname(file);
+            const type = types.get(ext);
+            const body = await readBrowserTestAsset(file, ['.html', '.css', '.js', '.mjs', '.json', '.svg'].includes(ext) ? 'utf8' : undefined);
+            response.writeHead(200, { 'Content-Type': type ?? 'application/octet-stream' });
+            response.end(ext === '.html' ? localizeBrowserTestAssets(body) : body);
+        } catch { response.writeHead(404); response.end(); }
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => { server.closeAllConnections(); return new Promise(done => server.close(done)); });
+    return 'http://127.0.0.1:' + server.address().port;
+}
+
+async function navigate(send, url, expected) {
+    await send('Page.navigate', { url });
+    await until(async () => {
+        const state = await evaluate(send, expected);
+        return state || null;
+    }, 'published route ' + url, 400).catch(async error => { const state = await evaluate(send, '[location.href, document.readyState, document.documentElement.lang, document.querySelector("#shell-root")?.hasAttribute("data-ssg-rendered"), document.body?.innerText.slice(0, 1000)]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
+}
+
+test('published pages render without JavaScript and activate original routes with the requested language', { timeout: 90000 }, async t => {
+    const base = await startServer(t);
+    const send = await startBrowser(t);
+    await send('Runtime.enable');
+    await send('Log.enable');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
+    await send('Emulation.setScriptExecutionDisabled', { value: true });
+    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('main')?.textContent.includes('Чертёж') && document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
+    assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
+    await send('Emulation.setScriptExecutionDisabled', { value: false });
+    await send('Page.navigate', { url: 'about:blank' });
+    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('Чертёж') && !document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/ru/items/blueprint/');
+    assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
+    assert.equal(await evaluate(send, `document.querySelector('[data-catalog-item="blueprint"]').getAttribute('href')`), '/ru/items/blueprint/');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('#catalog-desktop-details a[href="/ru/items/idea/"]').click()`);
+    await until(() => evaluate(send, `document.querySelector('#catalog-tab-idea') && document.querySelector('#catalog-tab-blueprint') && location.pathname === '/ru/items/' && new URLSearchParams(location.search).get('i')?.includes('bl,id')`), 'linked item opens an additional tab and updates share URL');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/en/guides/hunter/', `document.querySelector('.ui-guide-overlay .shell-popover-title')?.textContent.includes('Hunter')`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/en/guides/hunter/');
+    assert.equal(await evaluate(send, 'document.documentElement.lang'), 'en');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('.ui-guide-overlay .ui-overlay-close').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/' && !document.querySelector('.ui-guide-overlay')`), 'closing a guide stays inside SPA');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/en/cards/boar/', `document.querySelector('#card-name')?.textContent.includes('Boar')`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/en/cards/boar/');
+    assert.equal(await evaluate(send, `new URL(document.querySelector('#thumb-bat').href).pathname`), '/en/cards/bat/');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('#thumb-bat').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/cards/bat/' && document.querySelector('#card-name').textContent.includes('Bat')`), 'card selection changes URL without reloading');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/en/bonuses/attack-speed/', `Array.from(document.querySelectorAll('.bonus-select-label')).some(node => node.textContent.includes('Attack Speed'))`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/en/bonuses/attack-speed/');
+    assert.equal(await evaluate(send, `document.querySelector('.bonus-option[href="/en/bonuses/attack/"]')?.getAttribute('href')`), '/en/bonuses/attack/');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('.bonus-option[href="/en/bonuses/attack/"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/bonuses/attack' + '/' && Array.from(document.querySelectorAll('.bonus-select-label')).some(node => node.textContent.trim() === 'ATK')`), 'bonus selection updates its public address').catch(async error => { const state = await evaluate(send, '[location.href, Array.from(document.querySelectorAll(".bonus-select-label"), node => node.textContent), document.title]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/en/tools/camp/', `document.querySelector('.calc-nav-btn.active')?.textContent.includes('Camp')`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/en/tools/camp/');
+    assert.equal(await evaluate(send, `document.querySelector('.calc-nav-btn[href="/en/tools/engineering-planner/"]')?.getAttribute('href')`), '/en/tools/engineering-planner/');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('.calc-nav-btn[href="/en/tools/engineering-planner/"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/tools/engineering-planner/' && document.querySelector('.calc-nav-btn.active')?.textContent.includes('Engineering')`), 'calculator changes URL inside SPA');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/en/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/en/items/blueprint/'`);
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('[data-catalog-item="blueprint"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/items/blueprint/' && document.querySelector('#catalog-tab-blueprint')`), 'single selection has its published address');
+    await evaluate(send, `document.querySelector('[data-catalog-item="idea"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/items/' && new URLSearchParams(location.search).get('i') === 'bl,id' && document.querySelector('#catalog-tab-idea')`), 'multiple selected items retain the shared URL');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/items?i=bl,id', `document.querySelector('#catalog-tab-blueprint') && document.querySelector('#catalog-tab-idea')`);
+});
+
+test('mobile item links update history and restore details without replacing the document', { timeout: 60000 }, async t => {
+    const base = await startServer(t);
+    const send = await startBrowser(t);
+    await send('Runtime.enable');
+    await send('Log.enable');
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 840, deviceScaleFactor: 1, mobile: true });
+    await navigate(send, base + '/en/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/en/items/blueprint/'`);
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('[data-catalog-item="blueprint"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/items/blueprint/' && document.querySelector('.catalog-item-overlay a[href="/en/items/idea/"]')`), 'mobile blueprint overlay and URL');
+    await evaluate(send, `document.querySelector('.catalog-item-overlay a[href="/en/items/idea/"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/items/idea/' && document.querySelector('.catalog-item-overlay .mobile-drawer-title')?.textContent.includes('Idea')`), 'mobile related item overlay and URL');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await evaluate(send, 'history.back()');
+    await until(() => evaluate(send, `location.pathname === '/en/items/blueprint/' && document.querySelector('.catalog-item-overlay .mobile-drawer-title')?.textContent.includes('Blueprint')`), 'browser Back restores the first item');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+});
+
+test('all section navigation keeps the current language and language changes keep the current route', { timeout: 90000 }, async t => {
+    const base = await startServer(t);
+    const send = await startBrowser(t);
+    await send('Runtime.enable');
+    await send('Log.enable');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navigate(send, base + '/ru/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/ru/items/blueprint/'`);
+    await evaluate(send, `window.__ssgLanguageMarker = 'same-document'; document.querySelector('.app-nav [data-shell-route="bonus"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && document.querySelector('.bonus-select-box')`), 'Russian bonus section');
+    await evaluate(send, `document.querySelector('.class-btn').click()`);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'b' && new URLSearchParams(location.search).has('c')`), 'bonus state preserves Russian URL');
+    await evaluate(send, `document.querySelector('.app-nav [data-shell-route="item"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'i' && document.querySelector('.item-nav-panel')`), 'mechanics preserves Russian URL');
+    for (const [route, path, selector] of [['cards', '/ru/cards/', '#game-card'], ['smith', '/ru/smith/', '.smith-root'], ['tools', '/ru/tools/', '.calc-nav-btn'], ['catalog', '/ru/items/', '[data-catalog-item="blueprint"]']]) {
+        await evaluate(send, `document.querySelector('.app-nav [data-shell-route="${route}"]').click()`);
+        await until(() => evaluate(send, `location.pathname.startsWith('${path}') && document.querySelector('${selector}') && document.documentElement.lang === 'ru'`), 'Russian section ' + route);
+        assert.equal(await evaluate(send, 'window.__ssgLanguageMarker'), 'same-document');
+    }
+    await navigate(send, base + '/ru/bonuses/?v=b&c=w', `document.querySelector('.class-btn.active, .class-btn') && document.documentElement.lang === 'ru'`);
+    const before = await evaluate(send, `(() => {
+        const select = document.querySelector('.site-language-desktop');
+        const before = document.documentElement.lang;
+        select.value = 'en';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return [before, document.documentElement.lang];
+    })()`);
+    assert.deepEqual(before, ['ru', 'ru']);
+    await until(() => evaluate(send, `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.documentElement?.lang === 'en' && document.querySelector('.class-btn')`), 'English bonus page keeps settings');
+    await navigate(send, base + '/bonuses?v=b&c=w', `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.querySelector('.class-btn')`);
+});

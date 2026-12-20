@@ -1,3 +1,5 @@
+import { publishedDestination, publishedLinkHref } from './publishedRoutes.js';
+
 export const TOP_LEVEL_ROUTES = Object.freeze({
     about: '/',
     bonuses: '/bonuses',
@@ -14,6 +16,8 @@ function normalizePathname(pathname = '/') {
 }
 
 export function resolveTopLevelRoute(pathname = '/') {
+    const published = resolvePublishedPath(pathname);
+    if (published) return published.routeId;
     const normalizedPath = normalizePathname(pathname);
     if (normalizedPath === '/bonuses') return 'bonuses';
     if (normalizedPath === '/cards') return 'cards';
@@ -21,6 +25,46 @@ export function resolveTopLevelRoute(pathname = '/') {
     if (normalizedPath === '/smith') return 'smith';
     if (normalizedPath === '/tools') return 'tools';
     return 'about';
+}
+
+// Published pages carry the existing application destination in their HTML. The
+// explicit language and entity pathname remain the public address.
+export function resolvePublishedPath(pathname) {
+    const match = /^\/(en|ru)(?:\/(items|bonuses|cards|guides|smith|tools)(?:\/[^/]+)?)?\/?$/.exec(pathname);
+    if (!match) return null;
+    const [, locale, section] = match;
+    const routeId = section === 'items' ? 'catalog' : section === 'guides' || !section ? 'about' : section;
+    return { locale, routeId };
+}
+
+export function publishedRouteDestination(location = globalThis.location, doc = globalThis.document) {
+    const destination = publishedDestination(location);
+    if (destination) return destination;
+    const root = doc?.getElementById?.('shell-root');
+    if (!root || !location || root.dataset.ssgPath !== location.pathname || !root.dataset.ssgHref) return null;
+    return new URL(root.dataset.ssgHref, location.origin);
+}
+
+export function effectiveRouteSearch(location = globalThis.location, doc = globalThis.document) {
+    const destination = publishedRouteDestination(location, doc);
+    if (!destination?.search) return location.search || '';
+    if (!location.search) return destination.search;
+    const params = new URLSearchParams(destination.search);
+    for (const [key, value] of new URLSearchParams(location.search)) params.set(key, value);
+    return '?' + params.toString();
+}
+
+export function effectiveRouteHash(location = globalThis.location, doc = globalThis.document) {
+    return location.hash || publishedRouteDestination(location, doc)?.hash || '';
+}
+
+export function preservePublishedHref(href, location = globalThis.location, doc = globalThis.document) {
+    const destination = publishedRouteDestination(location, doc);
+    if (!destination) return href;
+    const target = new URL(href, location.origin);
+    if ((normalizePathname(target.pathname) === normalizePathname(destination.pathname) || target.pathname === location.pathname) &&
+        target.search === destination.search && target.hash === destination.hash) return location.pathname;
+    return href;
 }
 
 export function buildTopLevelHref(routeId) {
@@ -68,14 +112,15 @@ export function resolveShellRoute(routeKey) {
 export function maybeNormalizeLegacyTopLevelRoute(urlLike) {
     const url = new URL(urlLike.toString(), 'https://evitania.local');
     const route = resolveTopLevelRoute(url.pathname);
+    const locale = resolvePublishedPath(url.pathname)?.locale;
     if (route === 'bonuses' && url.searchParams.get('v') === 'cards') {
         url.pathname = TOP_LEVEL_ROUTES.cards;
         url.searchParams.delete('v');
-        return url.pathname + url.search + url.hash;
+        return publishedLinkHref(url.pathname + url.search + url.hash, locale);
     }
     if (route === 'bonuses' && url.searchParams.get('v') === 'c') {
         url.pathname = TOP_LEVEL_ROUTES.tools;
-        return url.pathname + url.search + url.hash;
+        return publishedLinkHref(url.pathname + url.search + url.hash, locale);
     }
     return null;
 }

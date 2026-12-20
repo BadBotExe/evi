@@ -1,5 +1,7 @@
 import cardData from '../../cards/cards.json?v=f52b443083' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
+import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js';
+import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
 import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=4b38534be7';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=5f3b0e9795';
@@ -55,12 +57,13 @@ function labelMarkup({ label, displayLabel, localized = false }, tag = 'span') {
 }
 
 function linkAttributes(destination, shellNavigation = true) {
-    if (!shellNavigation) return `href="${escapeMarkup(destination.href)}"`;
+    const href = publishedLinkHref(destination.href);
+    if (!shellNavigation && href === destination.href) return `href="${escapeMarkup(href)}"`;
     const route = destination.route && !destination.href.includes('?')
         ? ` data-shell-route="${destination.route}"`
         : '';
     const detail = destination.detail ? ` data-home-overlay-detail="${destination.detail}"` : '';
-    return `href="${escapeMarkup(destination.href)}" data-shell-link${route}${detail}`;
+    return `href="${escapeMarkup(href)}" data-shell-link${route}${detail}`;
 }
 
 function renderLink(destination, classes, {
@@ -85,9 +88,11 @@ function renderIcon(icon) {
 
 function renderCard(card, sectionIndex, cardIndex) {
     const hasOverlay = hasHomepageOverlay(card);
-    const tag = hasOverlay ? 'button' : 'a';
+    const legacy = card.detail ? homepageDetailHref(card.detail) : '';
+    const href = publishedLinkHref(legacy);
+    const tag = hasOverlay && href === legacy ? 'button' : 'a';
     const attributes = hasOverlay
-        ? `type="button" aria-haspopup="dialog" aria-expanded="false" data-home-card="${sectionIndex}:${cardIndex}"${card.detail ? ` data-home-detail="${card.detail}"` : ''}`
+        ? `${tag === 'button' ? 'type="button"' : `href="${escapeMarkup(href)}"`} aria-haspopup="dialog" aria-expanded="false" data-home-card="${sectionIndex}:${cardIndex}"${card.detail ? ` data-home-detail="${card.detail}"` : ''}`
         : linkAttributes(card.primary);
     return `<${tag} class="home-card ui-surface-link ui-surface-radius-sm${hasOverlay ? '' : ' ui-contextual-link'}" ${attributes}>
         ${renderIcon(card.icon)}
@@ -130,9 +135,13 @@ function renderResourceItem(link) {
 }
 
 function renderGoalDetailTrigger(card) {
-    return `<button type="button" class="home-detail-trigger ui-contextual-link ui-button-text" data-home-detail="${card.detail}"
+    const legacy = homepageDetailHref(card.detail);
+    const href = publishedLinkHref(legacy);
+    const tag = href === legacy ? 'button' : 'a';
+    const attributes = tag === 'button' ? 'type="button"' : `href="${escapeMarkup(href)}"`;
+    return `<${tag} ${attributes} class="home-detail-trigger ui-contextual-link ui-button-text" data-home-detail="${card.detail}"
         aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
-        ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></button>`;
+        ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></${tag}>`;
 }
 
 function renderDetailedGoal(card) {
@@ -961,35 +970,18 @@ export function resolveHomepageDetail(address) {
     return resolveHomepageAnchor(address.startsWith('#') ? address : '', address)?.id ?? null;
 }
 
-function translatePilotCopy(root) {
-    for (const node of root.querySelectorAll('[data-i18n^="home.engineering."], [data-i18n="home.engineeringGoalCopy"]')) {
-        node.textContent = engineeringMessage(node.dataset.i18n);
-    }
-    for (const node of root.querySelectorAll('[data-home-hourly-value]')) {
-        node.textContent = t('home.engineering.hourly', { value: node.dataset.homeHourlyValue });
-    }
-
-    const bonfireCopy = root.querySelectorAll('[data-i18n^="home.bonfire."]');
-    if (bonfireCopy.length) {
-        for (const node of bonfireCopy) node.textContent = bonfireMessage(node.dataset.i18n);
-    }
-
-    const hunterCopy = root.querySelectorAll('[data-i18n="home.hunter.intro"], [data-i18n="home.hunter.discountCopy"], [data-i18n="home.hunter.bonuses"]');
-    if (hunterCopy.length) {
-        const terms = {
+export function homepageMessage(key) {
+    if (key.startsWith('home.engineering.') || key === 'home.engineeringGoalCopy') return engineeringMessage(key);
+    if (key.startsWith('home.bonfire.')) return bonfireMessage(key);
+    if (['home.hunter.intro', 'home.hunter.discountCopy', 'home.hunter.bonuses'].includes(key)) {
+        return t(key, {
             hunter: gameTerm('mechanic', 'hunter'),
             act: gameTerm('display', 'Act 1'),
             gemShop: gameTerm('mechanic', 'gem_shop')
-        };
-        for (const node of hunterCopy) node.textContent = t(node.dataset.i18n, terms);
+        });
     }
-    for (const node of root.querySelectorAll('[data-home-hunter-day]')) {
-        node.textContent = t('home.hunter.day', { day: node.dataset.homeHunterDay });
-    }
-
-    const woodcutting = root.querySelectorAll('[data-i18n^="home.woodcutting."], [data-i18n="home.chopCopy"]');
-    if (woodcutting.length) {
-        const terms = {
+    if (key.startsWith('home.woodcutting.') || key === 'home.chopCopy') {
+        return t(key, {
             profession: gameTerm('display', 'Woodcutting'),
             charcoal: gameTerm('item', 'charcoal'),
             smeltery: gameTerm('display', 'Smeltery'),
@@ -1000,37 +992,46 @@ function translatePilotCopy(root) {
             multiloot: gameTerm('stat', 'woodcutting_multiloot'),
             dropQuantity: gameTerm('stat', 'drop_quantity'),
             offlineGains: gameTerm('stat', 'woodcutting_offline_gains')
-        };
-        for (const node of woodcutting) node.textContent = t(node.dataset.i18n, terms);
+        });
     }
-
-    const mining = root.querySelectorAll('[data-i18n^="home.mining."]');
-    if (mining.length) {
-        const terms = {
+    if (key.startsWith('home.mining.')) {
+        return t(key, {
             miningAfk: gameTerm('stat', 'mining_offline_gains'),
             miningSpeed: gameTerm('stat', 'mining_speed'),
             miningMultiloot: gameTerm('stat', 'mining_multiloot'),
             dropQuantity: gameTerm('stat', 'drop_quantity'),
             smeltery: gameTerm('display', 'Smeltery')
-        };
-        for (const node of mining) node.textContent = t(node.dataset.i18n, terms);
+        });
     }
-    const nodes = root.querySelectorAll('[data-i18n^="home.pilot."], [data-i18n="home.killCopy"], [data-i18n="home.loot.bonusesCopy"], [data-i18n="home.loot.cardsRunesCopy"]');
-    if (!nodes.length) return;
-    const terms = {
-        attack: gameTerm('stat', 'attack'),
-        attackSpeed: gameTerm('stat', 'attack_speed'),
-        movementSpeed: gameTerm('stat', 'movement_speed'),
-        respawnTime: gameTerm('stat', 'respawn_time'),
-        hp: gameTerm('stat', 'hp'),
-        defence: gameTerm('stat', 'phys_defence'),
-        offlineGains: gameTerm('stat', 'combat_offline_gains'),
-        autoFight: gameTerm('combatUi', 'auto_fight'),
-        skills: gameTerm('combatUi', 'skills'),
-        combatMultiloot: gameTerm('stat', 'combat_multiloot'),
-        dropQuantity: gameTerm('stat', 'drop_quantity')
-    };
-    for (const node of nodes) node.textContent = t(node.dataset.i18n, terms);
+    if (key.startsWith('home.pilot.') || ['home.killCopy', 'home.loot.bonusesCopy', 'home.loot.cardsRunesCopy'].includes(key)) {
+        return t(key, {
+            attack: gameTerm('stat', 'attack'),
+            attackSpeed: gameTerm('stat', 'attack_speed'),
+            movementSpeed: gameTerm('stat', 'movement_speed'),
+            respawnTime: gameTerm('stat', 'respawn_time'),
+            hp: gameTerm('stat', 'hp'),
+            defence: gameTerm('stat', 'phys_defence'),
+            offlineGains: gameTerm('stat', 'combat_offline_gains'),
+            autoFight: gameTerm('combatUi', 'auto_fight'),
+            skills: gameTerm('combatUi', 'skills'),
+            combatMultiloot: gameTerm('stat', 'combat_multiloot'),
+            dropQuantity: gameTerm('stat', 'drop_quantity')
+        });
+    }
+    return undefined;
+}
+
+function translatePilotCopy(root) {
+    for (const node of root.querySelectorAll('[data-i18n]')) {
+        const message = homepageMessage(node.dataset.i18n);
+        if (message !== undefined) node.textContent = message;
+    }
+    for (const node of root.querySelectorAll('[data-home-hourly-value]')) {
+        node.textContent = t('home.engineering.hourly', { value: node.dataset.homeHourlyValue });
+    }
+    for (const node of root.querySelectorAll('[data-home-hunter-day]')) {
+        node.textContent = t('home.hunter.day', { day: node.dataset.homeHunterDay });
+    }
 }
 
 function localizeHomepageMarkup(root) {
@@ -1223,6 +1224,7 @@ export function bindAboutSection(mount) {
 
     function refreshLanguage() {
         localizeHomepageMarkup(mount);
+        refreshPublishedLinks(mount);
         if (!active) return;
         const { overlay, entry, icon, sections } = active;
         const title = active.title();
@@ -1243,9 +1245,22 @@ export function bindAboutSection(mount) {
 
     function updateDetailUrl(id, section = 0) {
         const url = new URL(view.location.href);
-        if (url.searchParams.has('detail')) url.searchParams.delete('detail');
-        url.hash = id ? homepageDetailHref(id, section).slice(1) : '';
-        if (url.href !== view.location.href) view.history.replaceState(view.history.state, '', url);
+        const published = publishedRouteDestination(view.location, view.document);
+        const legacy = id ? homepageDetailHref(id, section) : '/';
+        const destination = publishedLinkHref(legacy, mount.ownerDocument.documentElement?.lang);
+        if (destination !== legacy || published?.hash) {
+            const next = new URL(destination, view.location.origin);
+            url.pathname = next.pathname;
+            url.search = next.search;
+            url.hash = next.hash;
+        } else {
+            if (url.searchParams.has('detail')) url.searchParams.delete('detail');
+            url.hash = id ? homepageDetailHref(id, section).slice(1) : '';
+        }
+        if (url.href !== view.location.href) {
+            view.history.replaceState(view.history.state, '', url);
+            syncPublishedMetadata(mount.ownerDocument);
+        }
     }
 
     function showEntry(trigger, entry, section = 0) {
@@ -1269,7 +1284,7 @@ export function bindAboutSection(mount) {
                 const destination = link && new URL(link.href, view.location.href);
                 const leaving = destination?.origin === view.location.origin && destination.pathname !== view.location.pathname;
                 if (!routeClosing && !leaving && entry.id &&
-                    resolveHomepageAnchor(view.location.hash, view.location.search)?.id === entry.id) {
+                    resolveHomepageAnchor(effectiveRouteHash(view.location, view.document), effectiveRouteSearch(view.location, view.document))?.id === entry.id) {
                     updateDetailUrl(null);
                 }
             }
@@ -1355,7 +1370,7 @@ export function bindAboutSection(mount) {
     }
 
     function syncDetail() {
-        const destination = resolveHomepageAnchor(view.location.hash, view.location.search);
+        const destination = resolveHomepageAnchor(effectiveRouteHash(view.location, view.document), effectiveRouteSearch(view.location, view.document));
         if (!destination) {
             if (active?.entry.id) active.overlay.close();
             return;
@@ -1371,6 +1386,10 @@ export function bindAboutSection(mount) {
     mount.addEventListener('click', event => {
         const trigger = event.target.closest('[data-home-detail], [data-home-card]');
         if (!trigger) return;
+        if (trigger.tagName === 'A') {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+        }
         const { homeDetail, homeCard } = trigger.dataset;
         if (homeDetail) {
             updateDetailUrl(homeDetail);

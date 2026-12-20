@@ -1,0 +1,133 @@
+﻿import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { parse } from 'parse5';
+import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin } from './lib/ssg-pages.js';
+import { renderPage } from './lib/ssg-markup.js';
+import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
+import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
+
+const catalog = buildPageCatalog();
+const data = loadPageData();
+const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+function* walk(node) {
+    yield node;
+    for (const child of node.childNodes ?? []) yield* walk(child);
+}
+const attr = (node, name) => node.attrs?.find(entry => entry.name === name)?.value;
+const content = node => [...walk(node)].filter(child => child.nodeName === '#text').map(child => child.value.trim()).join(' ');
+function documentFor(kind, id, locale) {
+    const page = catalog.byEntity.get(kind + ':' + id);
+    assert(page, kind + ':' + id);
+    return [...walk(parse(renderPage(template, page, data, catalog, locale)))];
+}
+
+test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
+    assert.equal(catalog.pages.length, 764);
+    const paths = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
+    assert.equal(paths.size, catalog.pages.length * 2);
+    assert.equal(catalog.byEntity.get('stat:con').path, '/bonuses/con-id/');
+    assert([...paths].every(path => !path.split('/').some(segment => /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(segment))));
+    const xml = sitemap(catalog);
+    for (const page of catalog.pages) {
+        for (const locale of siteLocales) {
+            assert(xml.includes('<loc>' + siteOrigin + localizedPath(page, locale) + '</loc>'));
+        }
+    }
+    assert.equal(xml.match(/<loc>/g).length, paths.size);
+    assert(!xml.includes('curio-gacha'));
+    assert(!/<loc>[^<]*\?/.test(xml));
+});
+
+test('live links use the same static routes while multiple item IDs retain the existing shared address', () => {
+    const registry = createPublishedRouteRegistry(JSON.parse(serializePublishedRoutes(catalog)));
+    assert.equal(publishedLinkHref('/items?i=bl', 'ru', registry), '/ru/items/blueprint/');
+    assert.equal(publishedLinkHref('/items?i=bl,id', 'ru', registry), '/ru/items/?i=bl,id');
+    assert.equal(publishedLinkHref('/items?i=bl&q=ore', 'en', registry), '/en/items/blueprint/?q=ore');
+    assert.equal(publishedLinkHref('/cards?c=bo&t=d', 'en', registry), '/en/cards/boar/?t=d');
+    assert.equal(publishedLinkHref('/#hh10', 'ru', registry), '/ru/guides/hourglass/#hh10');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/bonuses/?v=i&iy=g');
+    assert.equal(publishedLinkHref('/bonuses?v=b&c=w', 'ru', registry), '/ru/bonuses/?v=b&c=w');
+    assert.equal(publishedLinkHref('/smith?a=sm', 'ru', registry), '/ru/smith/?a=sm');
+});
+
+test('homepage and guides contain localized gameplay information and crawlable links without JavaScript', () => {
+    for (const locale of siteLocales) {
+        const home = documentFor('section', 'about', locale);
+        assert.equal(attr(home.find(node => node.tagName === 'html'), 'lang'), locale);
+        assert(home.some(node => node.tagName === 'a' && attr(node, 'href') === '/' + locale + '/guides/engineer/'));
+        assert(!/\{[a-zA-Z]+\}/.test(content(home.find(node => node.tagName === 'main'))));
+        for (const guide of catalog.pages.filter(page => page.kind === 'guide')) {
+            const nodes = documentFor('guide', guide.id, locale);
+            assert(nodes.some(node => node.tagName === 'h1'));
+            const main = content(nodes.find(node => node.tagName === 'main'));
+            assert(main.length > 100, guide.id);
+            assert(!/\{[a-zA-Z]+\}/.test(main), guide.id);
+        }
+    }
+});
+
+test('item, bonus, card and calculator pages use current catalog data and original application destinations', () => {
+    const blueprint = documentFor('item', 'blueprint', 'ru');
+    const main = blueprint.find(node => node.tagName === 'main');
+    assert.match(content(main), /Чертёж/);
+    assert.match(content(main), /Инженер/);
+    const root = blueprint.find(node => attr(node, 'id') === 'shell-root');
+    assert.equal(attr(root, 'data-ssg-href'), '/items?i=bl');
+    assert.equal(attr(root, 'data-ssg-path'), '/ru/items/blueprint/');
+    assert.equal(attr(blueprint.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + '/ru/items/blueprint/');
+    const bonus = documentFor('stat', 'attack_speed', 'en');
+    assert.match(content(bonus.find(node => node.tagName === 'main')), /Bone Dagger/);
+    const card = documentFor('monster', 'boar', 'en');
+    assert.match(content(card.find(node => node.tagName === 'main')), /Boar Meat 1 in 4/);
+    assert(card.some(node => attr(node, 'href') === '/en/items/boar-meat/'));
+    const tool = documentFor('tool', 'engineering-planner', 'en');
+    assert.match(content(tool.find(node => node.tagName === 'main')), /Calculate production rates/);
+});
+
+test('publication preserves existing asset policies and makes all generated HTML revalidate', () => {
+    const old = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+    const headers = publicationHeaders(old);
+    assert(headers.startsWith(old.trimEnd()));
+    for (const path of ['/en/*', '/ru/*', '/smith/', '/robots.txt', '/sitemap.xml']) {
+        assert(headers.includes(path + '\n  Cache-Control: no-cache, no-store, must-revalidate'));
+    }
+    assert(headers.includes('https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex'));
+    assert(headers.includes('/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate'));
+});
+
+test('complete output contains every sitemap page and deployable public assets', { timeout: 90000 }, () => {
+    const work = mkdtempSync(join(tmpdir(), 'evi-ssg-test-'));
+    try {
+        const dest = join(work, 'site');
+        const result = buildSsg(dest);
+        assert.equal(result.pages, catalog.pages.length * 2);
+        assert(result.files < 20000);
+        const byUrl = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
+        for (const pagePath of byUrl) {
+            const file = join(dest, pagePath, 'index.html');
+            assert(existsSync(file), pagePath);
+            const nodes = [...walk(parse(readFileSync(file, 'utf8')))];
+            const main = nodes.find(node => node.tagName === 'main');
+            assert(main && content(main).trim(), 'Missing visible HTML text: ' + pagePath);
+            assert.equal(attr(nodes.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + pagePath);
+            assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), pagePath.split('/')[1]);
+            for (const node of nodes) {
+                const href = attr(node, 'href');
+                if (node.tagName !== 'a' || !/^\/(en|ru)\//.test(href ?? '')) continue;
+                const url = new URL(href, siteOrigin);
+                assert(byUrl.has(url.pathname), 'Broken published link: ' + pagePath + ' -> ' + href);
+                assert.equal(url.pathname.split('/')[1], pagePath.split('/')[1], 'Link changes language: ' + pagePath + ' -> ' + href);
+            }
+        }
+        for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'generated/search/index.json', 'generated/published-routes.json']) {
+            assert(existsSync(join(dest, file)), file);
+        }
+        assert(!existsSync(join(dest, 'node_modules')));
+        assert(!existsSync(join(dest, 'shell/routing/routeResolver.test.mjs')));
+        assert.equal(readFileSync(join(dest, 'items/items.json'), 'utf8'), readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'));
+        assert.equal(readFileSync(join(dest, 'shell/app.js'), 'utf8'), readFileSync(new URL('../shell/app.js', import.meta.url), 'utf8'));
+    } finally { rmSync(work, { recursive: true, force: true }); }
+});

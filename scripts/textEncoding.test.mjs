@@ -14,6 +14,9 @@ const questionPlaceholders = new Map([
 const localizationFiles = /^i18n\/(?:game|ui|section)-(?:en|ru)\.js$/;
 
 function findEncodingProblems(path, text) {
+    // Published assets are byte-for-byte copies of the source catalogs. Apply
+    // the same known placeholder exceptions while checking generated HTML too.
+    const sourcePath = path.startsWith('dist/') ? path.slice('dist/'.length) : path;
     const problems = [];
     const patterns = [
         ['invalid UTF-8 or Unicode replacement character', /\uFFFD/g],
@@ -25,7 +28,7 @@ function findEncodingProblems(path, text) {
     ];
     for (const [index, original] of text.split(/\r?\n/).entries()) {
         let line = original;
-        for (const placeholder of questionPlaceholders.get(path) ?? []) {
+        for (const placeholder of questionPlaceholders.get(sourcePath) ?? []) {
             line = line.replaceAll(placeholder, ' '.repeat(placeholder.length));
         }
         for (const [reason, pattern] of patterns) {
@@ -33,7 +36,7 @@ function findEncodingProblems(path, text) {
                 problems.push(`${path}:${index + 1}:${match.index + 1}: ${reason}`);
             }
         }
-        if (localizationFiles.test(path)) {
+        if (localizationFiles.test(sourcePath)) {
             const value = line.match(/:\s*(['"])(.*)\1,?\s*$/)?.[2];
             if (value && /\?{2,}|^\?|[\p{L}\p{N}]\?[\p{L}\p{N}]|\s\?(?=\s|\d)/u.test(value)) {
                 problems.push(`${path}:${index + 1}: suspicious question mark in localized text`);
@@ -43,7 +46,7 @@ function findEncodingProblems(path, text) {
     return problems;
 }
 
-const excludedDirectories = new Set(['.git', '.idea', 'node_modules']);
+const excludedDirectories = new Set(['.git', '.idea', 'node_modules', '.wrangler']);
 
 function* repositoryFiles(directory) {
     for (const entry of readdirSync(directory, { withFileTypes: true, encoding: 'utf8' })) {
@@ -86,4 +89,6 @@ test('encoding check catches common forms of corruption and reports the location
     }
     assert.deepEqual(findEncodingProblems('i18n/ui-ru.js', `    'key': '${russian}?',`), []);
     assert.deepEqual(findEncodingProblems('example.js', 'const value = a ?? b;'), []);
+    assert.deepEqual(findEncodingProblems('dist/cards/cards.json', '"name": "' + '?'.repeat(3) + '",'), []);
+    assert(findEncodingProblems('dist/en/index.html', '<p>' + '?'.repeat(3) + '</p>').length > 0);
 });

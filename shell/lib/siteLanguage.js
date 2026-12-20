@@ -1,4 +1,6 @@
 import { setLocale, SITE_LOCALES } from '../../i18n/locale.js?v=4b38534be7';
+import { resolvePublishedPath } from '../routing/routeResolver.js';
+import { publishedLinkHref } from '../routing/publishedRoutes.js';
 
 export { SITE_LOCALES };
 
@@ -57,10 +59,14 @@ export function installSiteLanguage(
         // The browser can block storage.
     }
 
+    function preferredLocale(value) {
+        const browserLanguages = browser.languages?.length ? browser.languages : [browser.language].filter(Boolean);
+        return resolveSiteLocale(value, browserLanguages, available);
+    }
+
     function applyPreference(value) {
         preference = Object.hasOwn(available, value) ? value : '';
-        const browserLanguages = browser.languages?.length ? browser.languages : [browser.language].filter(Boolean);
-        const locale = resolveSiteLocale(preference, browserLanguages, available);
+        const locale = preferredLocale(preference);
         doc.documentElement.lang = locale;
         setLocale(locale);
         controls.forEach(control => {
@@ -68,16 +74,32 @@ export function installSiteLanguage(
         });
     }
 
-    applyPreference(preference);
+    const location = doc.defaultView?.location;
+    const published = location && resolvePublishedPath(location.pathname);
+    applyPreference(published?.locale ?? preference);
     controls.forEach(control => {
         control.addEventListener('change', () => {
-            applyPreference(control.value);
+            const nextPreference = Object.hasOwn(available, control.value) ? control.value : '';
+            const nextLocale = preferredLocale(nextPreference);
             try {
-                if (preference) getStorage()?.setItem(STORAGE_KEY, preference);
+                if (nextPreference) getStorage()?.setItem(STORAGE_KEY, nextPreference);
                 else getStorage()?.removeItem(STORAGE_KEY);
             } catch {
                 // The preference is still applied for this page.
             }
+            if (location) {
+                const current = location.pathname + location.search + location.hash;
+                const published = resolvePublishedPath(location.pathname);
+                let destination = publishedLinkHref(current, nextLocale);
+                if (destination === current && published && published.locale !== nextLocale) {
+                    destination = current.replace(/^\/(en|ru)(?=\/|$)/, '/' + nextLocale);
+                }
+                if (destination !== current) {
+                    location.assign(destination);
+                    return;
+                }
+            }
+            applyPreference(nextPreference);
         });
     });
 }

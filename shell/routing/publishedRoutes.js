@@ -1,0 +1,130 @@
+﻿const base = 'https://evitania.local';
+const locales = ['en', 'ru'];
+let registry = { byPath: new Map(), byLegacy: new Map(), byEntity: new Map() };
+
+function normalizedPath(path) {
+    return path.replace(/\/$/, '') || '/';
+}
+
+export function legacyRouteKey(href) {
+    const url = new URL(href, base);
+    url.searchParams.sort();
+    return normalizedPath(url.pathname) + url.search + url.hash;
+}
+
+function entityKey(url) {
+    const path = normalizedPath(url.pathname);
+    const params = url.searchParams;
+    if (path === '/' && /^#[a-z]+\d*$/.test(url.hash)) return '/#' + url.hash.slice(1).replace(/\d+$/, '');
+    const keys = { '/items': 'i', '/cards': 'c', '/bonuses': 'b', '/tools': 'x' };
+    const key = keys[path];
+    if (!key || path === '/bonuses' && params.get('v') === 'i') return null;
+    const id = params.get(key);
+    return id && !id.includes(',') ? path + '?' + key + '=' + id : null;
+}
+
+export function createPublishedRouteRegistry(entries) {
+    const byPath = new Map();
+    const byLegacy = new Map();
+    const byEntity = new Map();
+    for (const [path, href, names] of entries) {
+        if (typeof path !== 'string' || !path.startsWith('/') || !path.endsWith('/') || typeof href !== 'string' || !href.startsWith('/')) {
+            throw new Error('Invalid published route');
+        }
+        const route = { path, href, names };
+        const key = legacyRouteKey(href);
+        if (byPath.has(path) || byLegacy.has(key)) throw new Error('Duplicate published route');
+        byPath.set(path, route);
+        byLegacy.set(key, route);
+        const entity = entityKey(new URL(href, base));
+        if (entity) byEntity.set(entity, route);
+    }
+    return { byPath, byLegacy, byEntity };
+}
+
+export function configurePublishedRoutes(entries) {
+    registry = createPublishedRouteRegistry(entries);
+}
+
+export async function loadPublishedRoutes(doc = globalThis.document, fetchImpl = globalThis.fetch) {
+    if (!doc?.getElementById('shell-root')?.hasAttribute('data-ssg-rendered')) return;
+    const response = await fetchImpl('/generated/published-routes.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Could not load published routes: ' + response.status);
+    configurePublishedRoutes(await response.json());
+}
+
+function localizedRoute(pathname, routeRegistry = registry) {
+    const match = /^\/(en|ru)(\/.*)?$/.exec(pathname);
+    if (!match) return null;
+    const path = (match[2] || '/').replace(/\/?$/, '/');
+    const entry = routeRegistry.byPath.get(path);
+    return entry ? { ...entry, locale: match[1] } : null;
+}
+
+export function publishedDestination(location = globalThis.location) {
+    const route = location && localizedRoute(location.pathname);
+    return route ? new URL(route.href, location.origin) : null;
+}
+
+export function publishedLinkHref(href, locale = globalThis.document?.documentElement?.lang, routeRegistry = registry) {
+    if (!locales.includes(locale) || !routeRegistry.byPath.size || typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')) return href;
+    const url = new URL(href, base);
+    // Existing public links are also localized when the language changes.
+    const current = localizedRoute(url.pathname, routeRegistry);
+    if (current) return '/' + locale + current.path + url.search + url.hash;
+    const sectionPath = normalizedPath(url.pathname);
+    const section = routeRegistry.byPath.get(sectionPath === '/' ? '/' : sectionPath + '/');
+    const route = routeRegistry.byLegacy.get(legacyRouteKey(href)) ?? routeRegistry.byEntity.get(entityKey(url)) ?? section;
+    if (!route) return href;
+    const initial = new URL(route.href, base);
+    for (const [key, value] of initial.searchParams) {
+        if (url.searchParams.get(key) === value) url.searchParams.delete(key);
+    }
+    return '/' + locale + route.path + url.search + (url.hash === initial.hash ? '' : url.hash);
+}
+
+export function publishedEntityLink(section, key, value) {
+    if (!value) return null;
+    const legacy = '/' + section + '?' + new URLSearchParams({ [key]: value });
+    const href = publishedLinkHref(legacy);
+    return href === legacy ? null : href;
+}
+
+export function activatePublishedLink(event) {
+    if (event.currentTarget.tagName !== 'A') return true;
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
+    event.preventDefault();
+    return true;
+}
+
+export function publishedRouteTitle(pathname) {
+    const route = localizedRoute(pathname);
+    return route?.names?.[route.locale];
+}
+
+export function syncPublishedMetadata(doc = globalThis.document) {
+    if (!registry.byPath.size) return;
+    const canonical = doc?.querySelector?.('link[rel="canonical"]');
+    const location = doc?.defaultView?.location;
+    if (!canonical || !location) return;
+    const locale = doc.documentElement.lang;
+    const href = publishedLinkHref(location.pathname + location.search + location.hash, locale);
+    const section = publishedLinkHref(location.pathname, locale);
+    const route = localizedRoute(new URL(href, base).pathname) ?? localizedRoute(new URL(section, base).pathname);
+    if (!route) return;
+    const origin = new URL(canonical.href).origin;
+    canonical.href = origin + '/' + locale + route.path;
+    for (const alternate of doc.querySelectorAll('link[rel="alternate"][hreflang]')) {
+        alternate.href = origin + '/' + (alternate.hreflang === 'x-default' ? 'en' : alternate.hreflang) + route.path;
+    }
+    if (route.names?.[locale]) doc.title = route.names[locale];
+}
+
+export function refreshPublishedLinks(container, locale = globalThis.document?.documentElement?.lang) {
+    if (!registry.byPath.size) return;
+    for (const link of container.querySelectorAll('a[href]')) {
+        const href = link.getAttribute('href');
+        const published = publishedLinkHref(href, locale);
+        if (href !== published) link.setAttribute('href', published);
+    }
+}

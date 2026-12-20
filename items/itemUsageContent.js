@@ -57,7 +57,7 @@ const sacrifice = {
     links: []
 };
 
-function itemUsageDescriptions(item) {
+export function itemUsageDescriptions(item) {
     const entries = [...(descriptions[item.id] ?? [])];
     for (const ref of item.usage_refs ?? []) {
         const description = usageDescriptions.get(ref);

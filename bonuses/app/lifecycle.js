@@ -1,6 +1,7 @@
 import { clampPopover, observePopoverResize } from '../lib/utils.js?v=5f3b0e9795';
 import { installTabRestoreRecovery } from '../lib/restore.js?v=eb86b87c5d';
 import { SAVE_TOOL_TOGGLE_CODE } from './saveMappings.js?v=0a04b533a8';
+import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js';
 
 const popoverResizeObservers = new WeakMap();
 
@@ -49,7 +50,7 @@ export class BonusAppLifecycle {
         installTabRestoreRecovery({
             rehydrate: () => {
                 if (!this.app.data) return false;
-                this.app._applyUrlState(window.location.search);
+                this.app._applyUrlState(effectiveRouteSearch());
                 this.clampAllPopovers();
                 return true;
             }
@@ -79,7 +80,7 @@ export class BonusAppLifecycle {
     };
 
     handlePopstate = async () => {
-        const search = window.location.search;
+        const search = effectiveRouteSearch();
         const params = new URLSearchParams(search);
         const nextView = this.app.sectionKind === 'tools'
             ? 'calc'

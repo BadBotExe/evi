@@ -69,11 +69,11 @@
                                ref="bonusSearchInput">
                     </div>
                     <div class="bonus-options">
-                        <div v-for="bt in filteredBonusTypes" :key="bt.id"
-                             class="bonus-option" :class="{ selected: selectedBonus === bt.id }"
-                             @click="selectBonus(bt.id); dropdownOpen = false">
+                        <component :is="bonusPublicHref(bt) ? 'a' : 'div'" v-for="bt in filteredBonusTypes" :key="bt.id"
+                             :href="bonusPublicHref(bt) || undefined" class="bonus-option" :class="{ selected: selectedBonus === bt.id }"
+                             @click="selectBonusLink($event, bt)">
                             {{ bt.label }}
-                        </div>
+                        </component>
                     </div>
                 </div>
             </div>
@@ -302,11 +302,11 @@
                            ref="bonusSearchInputMobile">
                 </div>
                 <div class="bonus-options">
-                    <div v-for="bt in filteredBonusTypes" :key="bt.id"
-                         class="bonus-option" :class="{ selected: selectedBonus === bt.id }"
-                         @click="selectBonus(bt.id); dropdownOpen = false">
+                    <component :is="bonusPublicHref(bt) ? 'a' : 'div'" v-for="bt in filteredBonusTypes" :key="bt.id"
+                         :href="bonusPublicHref(bt) || undefined" class="bonus-option" :class="{ selected: selectedBonus === bt.id }"
+                         @click="selectBonusLink($event, bt)">
                         {{ bt.label }}
-                    </div>
+                    </component>
                 </div>
             </div>
         </div>
