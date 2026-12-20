@@ -187,6 +187,7 @@ async function checkMobileRoute(path) {
 
 async function checkMobileCatalogToolbars(width) {
     const layouts = [];
+    let desktopHeadingStyle;
     for (const path of ['/items', '/cards', '/smith']) {
         const frame = document.createElement('iframe');
         frame.width = width;
@@ -203,7 +204,10 @@ async function checkMobileCatalogToolbars(width) {
             }, 'visible mobile catalog toolbar on ' + path);
             const input = toolbar.querySelector('input');
             const button = toolbar.querySelector('.ui-mobile-catalog-filter');
-            check(toolbar.firstElementChild === input && input.nextElementSibling === button, path + ': search must precede filter');
+            const field = input.closest('.global-search-field');
+            const searchIcon = field?.querySelector('svg[aria-hidden="true"]');
+            check(field && searchIcon && toolbar.firstElementChild === field && field.nextElementSibling === button, path + ': shared search field with icon must precede filter');
+            check(searchIcon.getBoundingClientRect().width > 0 && searchIcon.getBoundingClientRect().right < input.getBoundingClientRect().left, path + ': search icon is not visible to the left of the input');
             check(button.firstElementChild.textContent === '☷' && button.lastElementChild.textContent === '', path + ': filter icon or empty count differs');
             const measure = element => {
                 const css = view.getComputedStyle(element);
@@ -228,8 +232,30 @@ async function checkMobileCatalogToolbars(width) {
             const count = () => Number(counter.textContent.match(/\d+$/)?.[0]);
             const initialCount = visibleCount();
             check(count() === initialCount, path + ': result count is incorrect');
+            if (path !== '/items') {
+                const headingStyle = heading => {
+                    const css = view.getComputedStyle(heading);
+                    return [css.fontSize, css.fontWeight, css.color, css.backgroundColor, css.borderRadius,
+                        css.letterSpacing, css.textTransform, css.padding, css.marginBottom];
+                };
+                if (path === '/cards') {
+                    const heading = doc.querySelector('#browser .ui-catalog-section-heading');
+                    check(heading?.tagName === 'H3', 'desktop category heading is missing');
+                    desktopHeadingStyle = headingStyle(heading).join('|');
+                }
+                const headings = [...doc.querySelectorAll('.ui-mobile-browse-content .ui-catalog-section-heading')];
+                check(headings.length > 0 && headings.every(heading => heading.tagName === 'H3' &&
+                    heading.getBoundingClientRect().height > 0 && headingStyle(heading).join('|') === desktopHeadingStyle),
+                    path + ': mobile category headings differ from desktop');
+                check(headings.length > 1 && headings.slice(1).every(heading => {
+                    const previous = heading.parentElement.previousElementSibling;
+                    return Math.abs(heading.getBoundingClientRect().top - previous.getBoundingClientRect().bottom - 24) < 1;
+                }), path + ': mobile category spacing is not 24px');
+            }
             const listGap = path === '/items' ? null : Math.round(list.getBoundingClientRect().top - toolbar.parentElement.getBoundingClientRect().bottom + parseFloat(view.getComputedStyle(list).paddingTop));
             const initialInput = measure(input);
+            const initialField = measure(field);
+            const initialSearchIcon = measure(searchIcon);
             const initialButton = measure(button);
             const initialReset = measure(reset);
             const summaryStyle = measure(summary);
@@ -250,7 +276,7 @@ async function checkMobileCatalogToolbars(width) {
             await until(() => count() === initialCount && visibleCount() === initialCount, 'reset result count on ' + path);
             check(input.value === '' && button.getAttribute('aria-pressed') === 'false' && button.lastElementChild.textContent === '', path + ': reset did not clear search and filters');
             layouts.push({
-                path, input: initialInput, button: initialButton, selectedInput, selectedButton,
+                path, input: initialInput, field: initialField, searchIcon: initialSearchIcon, button: initialButton, selectedInput, selectedButton,
                 summary: summaryStyle, reset: initialReset,
                 counter: { font: counterStyle.fontSize, color: counterStyle.color },
                 icon: view.getComputedStyle(button.firstElementChild).fontSize,
@@ -263,7 +289,7 @@ async function checkMobileCatalogToolbars(width) {
     }
     const [catalog, cards, smith] = layouts;
     for (const route of [cards, smith]) {
-        for (const key of ['input', 'button', 'selectedInput', 'selectedButton', 'summary', 'reset', 'counter', 'icon', 'gap']) {
+        for (const key of ['input', 'field', 'searchIcon', 'button', 'selectedInput', 'selectedButton', 'summary', 'reset', 'counter', 'icon', 'gap']) {
             const actual = typeof route[key] === 'object' ? route[key] : { value: route[key] };
             const expected = typeof catalog[key] === 'object' ? catalog[key] : { value: catalog[key] };
             for (const property of Object.keys(expected)) {

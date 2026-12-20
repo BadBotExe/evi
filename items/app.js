@@ -234,7 +234,7 @@ export async function mountCatalog(root, getBonusesApp) {
     const controls = node('div', null, 'item-browser-sticky catalog-controls ui-panel-fixed');
     const filterPanel = node('div', null, 'item-browser-panel');
     const toolbar = node('div', null, 'item-browser-toolbar');
-    const query = node('input', null, 'item-search');
+    const query = node('input', null, 'item-search global-search-input ui-input');
     query.autocomplete = 'off';
     query.spellcheck = false;
     query.type = 'search';
@@ -372,6 +372,7 @@ export async function mountCatalog(root, getBonusesApp) {
     const selectedHeading = node('h2');
     const searchField = node('div', null, 'global-search-field catalog-search-field');
     searchField.insertAdjacentHTML('beforeend', searchIcon);
+    searchField.append(query);
     const reopen = node('button', null, 'ui-button-surface ui-button-compact catalog-reopen-items');
     reopen.hidden = true;
     reopen.type = 'button';
@@ -392,19 +393,14 @@ export async function mountCatalog(root, getBonusesApp) {
         if (mobileLayout.matches) {
             summary.append(mobileReset);
             selectionHeader.replaceChildren(selectedHeading, openAll);
-            query.classList.add('ui-input', 'ui-input-surface', 'ui-input-filled');
-            query.classList.remove('global-search-input');
             toolbar.classList.add('ui-mobile-catalog-toolbar');
             summary.classList.add('ui-mobile-catalog-summary');
-            toolbar.replaceChildren(query, filterTrigger);
+            toolbar.replaceChildren(searchField, filterTrigger);
             controls.replaceChildren(toolbar, summary);
             root.replaceChildren(controls, selectionHeader, results);
             return;
         }
         mobileReset.remove();
-        query.classList.remove('ui-input-surface', 'ui-input-filled');
-        query.classList.add('global-search-input', 'ui-input');
-        searchField.append(query);
         toolbar.classList.remove('ui-mobile-catalog-toolbar');
         summary.classList.remove('ui-mobile-catalog-summary');
         toolbar.replaceChildren(searchField);

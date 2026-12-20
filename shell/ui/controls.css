@@ -156,7 +156,8 @@
     gap: 8px;
 }
 
-.ui-mobile-catalog-toolbar > .item-search {
+.ui-mobile-catalog-toolbar > .global-search-field {
+    flex: 1;
     min-width: 0;
 }
 
@@ -206,7 +207,7 @@
     .ui-mobile-browse-search { padding-block-start: var(--app-mobile-gutter); }
 }
 
-.ui-mobile-catalog-toolbar > .item-search::-webkit-search-cancel-button {
+.ui-mobile-catalog-toolbar .global-search-input::-webkit-search-cancel-button {
     cursor: pointer;
     -webkit-appearance: auto;
 }
@@ -432,6 +433,20 @@ a.ui-reference-link {
 .ui-disclosure > summary {
     font: inherit;
     font-weight: 700;
+}
+
+/* Catalog group headings share the same typography in every viewport. */
+.ui-catalog-section-heading {
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-block-end: 8px;
+    padding-inline-start: 2px;
+}
+
+.ui-mobile-browse-content .ui-catalog-section-heading {
+    margin-inline: 12px;
 }
 
 .ui-disclosure > summary {

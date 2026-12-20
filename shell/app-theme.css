@@ -79,6 +79,7 @@
     --app-mobile-panel-gap: 0px;
     --app-mobile-content-top: calc(var(--app-mobile-header-height) + var(--app-mobile-topbar-height) + var(--app-mobile-panel-gap));
     --app-page-bottom: 28px;
+    --app-panel-max-height: calc(100dvh - var(--app-panel-sticky-offset) - var(--app-page-bottom));
     --app-page-max-wide: 1720px;
     --app-page-max-content: 1600px;
 }

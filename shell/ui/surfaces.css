@@ -8,7 +8,11 @@
 
 .ui-panel-fixed { flex: none; }
 
-.ui-mobile-browse-content { padding-block-start: 8px; }
+.ui-mobile-browse-content {
+    display: grid;
+    gap: 24px;
+    padding-block-start: 8px;
+}
 
 .ui-scroll-region,
 .ui-scroll-panel {

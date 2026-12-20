@@ -1,4 +1,5 @@
 import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=92145562c3';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 import { normalizeSearchText } from '../shell/search/searchQuery.js?v=a54272b00b';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=fd40c64119';
@@ -27,9 +28,12 @@ import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js
 const TEMPLATE = `
     <div class="smith-page">
         <main class="smith-content-center ui-panel-stack">
-            <section class="smith-catalog-controls ui-panel-fixed ui-surface-panel ui-surface-radius-sm ui-surface-pad-md">
-                <input id="smith-search-input" class="ui-input ui-input-surface ui-input-filled ui-input-full"
-                    type="search" aria-label="Search items..." placeholder="Search items..." autocomplete="off" spellcheck="false">
+            <section class="smith-catalog-controls ui-panel-fixed ui-surface-panel ui-surface-radius-sm ui-surface-pad-sm">
+                <div class="global-search-field">
+                    ${searchIcon}
+                    <input id="smith-search-input" class="global-search-input ui-input"
+                        type="search" aria-label="Search items..." placeholder="Search items..." autocomplete="off" spellcheck="false">
+                </div>
                 <div class="ui-filter-toolbar" id="smith-tab-bar" role="group" aria-label="Categories">
                     <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="smith-reset-catalog">Reset</button>
                 </div>
@@ -95,8 +99,11 @@ const TEMPLATE = `
             <section class="smith-mobile-panel smith-mobile-browse-panel ui-scroll-panel active" data-panel="browse">
                 <div class="ui-mobile-browse-search">
                     <div class="ui-mobile-catalog-toolbar">
-                        <input id="m-smith-search-input" class="item-search ui-input ui-input-surface ui-input-filled"
-                            type="search" aria-label="Search items..." placeholder="Search items..." autocomplete="off" spellcheck="false">
+                        <div class="global-search-field">
+                            ${searchIcon}
+                            <input id="m-smith-search-input" class="global-search-input ui-input"
+                                type="search" aria-label="Search items..." placeholder="Search items..." autocomplete="off" spellcheck="false">
+                        </div>
                         <button type="button" class="ui-button-surface ui-button-compact ui-mobile-catalog-filter" id="m-smith-filter-trigger" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false">
                             <span aria-hidden="true">☷</span><span id="m-smith-filter-count" aria-hidden="true"></span>
                         </button>
@@ -924,8 +931,8 @@ function renderMobileBrowse() {
         const block = document.createElement('section');
         block.className = 'smith-mobile-section';
 
-        const label = document.createElement('div');
-        label.className = 'smith-mobile-section-label';
+        const label = document.createElement('h3');
+        label.className = 'ui-section-heading ui-catalog-section-heading';
         label.textContent = translateLabel(section.label);
 
         const grid = document.createElement('div');

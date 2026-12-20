@@ -101,7 +101,8 @@ test('smith desktop uses standard width, a flexible left catalog and a fixed rig
         return {
             separate: controls.parentElement === results.parentElement && controlRect.bottom < resultRect.top,
             aligned: controlRect.left === resultRect.left && controlRect.width === resultRect.width,
-            surfaces: [controls, results].every(panel => panel.matches('.ui-surface-panel.ui-surface-radius-sm.ui-surface-pad-md')),
+            surfaces: controls.matches('.ui-surface-panel.ui-surface-radius-sm.ui-surface-pad-sm') &&
+                results.matches('.ui-surface-panel.ui-surface-radius-sm.ui-surface-pad-md'),
             chipStyle: chip.matches('.ui-button-surface.ui-button-compact'),
             countStyle: Boolean(chip.querySelector('.ui-control-count')),
             selectedFilters: controls.querySelectorAll('[aria-pressed=true]').length,
@@ -193,7 +194,7 @@ test('smith desktop uses standard width, a flexible left catalog and a fixed rig
     assert.equal((await names(send, captions)).length, reset.total);
 });
 
-test('desktop catalog pages share the same horizontal layout without an outer scrollbar', { timeout: 60000 }, async t => {
+test('desktop catalog pages share the same edges and menu spacing without an outer scrollbar', { timeout: 60000 }, async t => {
     const send = await startSmith(t, 1800);
     const origin = await evaluate(send, 'location.origin');
     const pages = [
@@ -210,17 +211,51 @@ test('desktop catalog pages share the same horizontal layout without an outer sc
             await until(() => evaluate(send, `Boolean(document.querySelector(${encodeProtocol(page.content)})?.getBoundingClientRect().width)`), 'desktop layout on ' + page.path);
             const measurement = await evaluate(send, '(' + function bounds(leftSelector, rightSelector) {
                 const doc = document.documentElement;
+                const left = document.querySelector(leftSelector);
+                const field = left.querySelector('.global-search-field');
+                const input = field?.querySelector('input');
+                const icon = field?.querySelector('svg[aria-hidden="true"]');
+                const fieldRect = field?.getBoundingClientRect();
+                const iconRect = icon?.getBoundingClientRect();
+                const inputRect = input?.getBoundingClientRect();
+                const styles = element => {
+                    const css = getComputedStyle(element);
+                    return [css.backgroundColor, css.color, css.borderTop, css.borderRadius, css.padding, css.fontSize, css.lineHeight];
+                };
                 return {
                     left: document.querySelector(leftSelector).getBoundingClientRect().left,
                     right: document.querySelector(rightSelector).getBoundingClientRect().right,
+                    top: document.querySelector(leftSelector).getBoundingClientRect().top,
+                    rightTop: document.querySelector(rightSelector).getBoundingClientRect().top,
+                    headerBottom: document.querySelector('#shell-shared-header').getBoundingClientRect().bottom,
+                    expectedGap: parseFloat(getComputedStyle(doc).getPropertyValue('--app-layout-top-padding')),
                     rootWidth: doc.clientWidth,
                     viewport: window.innerWidth,
                     overflow: doc.scrollHeight - doc.clientHeight,
                     scrollStyle: getComputedStyle(doc).overflowY,
-                    scrollbarWidth: getComputedStyle(doc).scrollbarWidth
+                    scrollbarWidth: getComputedStyle(doc).scrollbarWidth,
+                    search: field && input && icon ? {
+                        top: fieldRect.top - left.getBoundingClientRect().top,
+                        left: fieldRect.left - left.getBoundingClientRect().left,
+                        height: fieldRect.height,
+                        fieldStyle: styles(field),
+                        inputStyle: styles(input),
+                        iconSize: [iconRect.width, iconRect.height],
+                        iconColor: getComputedStyle(icon).color,
+                        inputInset: inputRect.left - fieldRect.left
+                    } : null
                 };
             } + ')(' + encodeProtocol(page.content) + ',' + encodeProtocol(page.end) + ')');
             measurements.push({ path: page.path, ...measurement });
+            if (page.path === '/items') {
+                await until(() => evaluate(send, "Boolean(document.querySelector('[data-catalog-item]'))"), 'catalog entries loaded');
+                await evaluate(send, "document.querySelector('[data-catalog-item]').click()");
+                await until(() => evaluate(send, "document.querySelector('.catalog-desktop-details').getBoundingClientRect().width > 0"), 'catalog details opened');
+                assert.equal(await evaluate(send, "document.querySelector('.catalog-desktop-details').getBoundingClientRect().top"), measurement.top);
+            }
+            if (page.path === '/cards') {
+                assert.equal(await evaluate(send, "document.querySelector('.cards-desktop .card-panel').getBoundingClientRect().top"), measurement.top);
+            }
             if (page.path === '/') {
                 await evaluate(send, 'window.scrollTo(0, 100)');
                 await until(() => evaluate(send, 'window.scrollY > 0'), 'homepage document still scrolls');
@@ -233,6 +268,12 @@ test('desktop catalog pages share the same horizontal layout without an outer sc
             assert.equal(measurement.rootWidth, reference.rootWidth, `root width at ${width}: ${measurements.map(row => row.path + ' ' + Object.entries(row).join(';')).join(' | ')}`);
             assert.equal(measurement.left, reference.left, 'left edge at ' + width + ' on ' + measurement.path);
             assert.equal(measurement.right, reference.right, 'right edge at ' + width + ' on ' + measurement.path);
+            assert.equal(measurement.top - measurement.headerBottom, measurement.expectedGap, 'top gap at ' + width + ': ' + measurements.map(row => row.path + ' ' + (row.top - row.headerBottom)).join(', '));
+            assert.equal(measurement.rightTop, measurement.top, 'panel top alignment on ' + measurement.path);
+            if (measurement.path !== '/') {
+                assert.ok(measurement.search?.iconSize.every(size => size > 0), 'missing search icon on ' + measurement.path);
+                assert.deepEqual(measurement.search, measurements.find(row => row.path === '/items').search, 'search field appearance on ' + measurement.path);
+            }
             assert.notEqual(measurement.scrollStyle, 'scroll', 'forced document scrollbar on ' + measurement.path);
             if (measurement.path !== '/') assert.ok(measurement.overflow <= 1, 'outer scrolling on ' + measurement.path + ': ' + measurement.overflow);
             else assert.ok(measurement.overflow > 0, 'homepage must remain scrollable');

@@ -36,7 +36,7 @@
   max-width: var(--app-page-max-wide);
   min-height: calc(100vh - var(--app-header-height) - 40px);
   min-height: calc(100dvh - var(--app-header-height) - 40px);
-  padding: 20px var(--app-page-gutter) var(--app-page-bottom);
+  padding: var(--app-layout-top-padding) var(--app-page-gutter) var(--app-page-bottom);
   margin: 0 auto;
   min-width: 0;
   overflow: visible;
@@ -84,8 +84,6 @@
 @media (min-width: 980px) {
   .cards-app-section.cards-layout-desktop {
     max-width: var(--app-page-max-content);
-    --cards-desktop-height: calc(100dvh - var(--app-header-height) - var(--app-header-border-width) - 24px - var(--app-page-bottom));
-    padding-top: 24px;
   }
 }
 
@@ -151,7 +149,7 @@
 .cards-catalog-column,
 .cards-desktop .card-panel,
 .cards-desktop .drop-panel {
-  max-height: var(--cards-desktop-height);
+  max-height: var(--app-panel-max-height);
 }
 
 .cards-desktop .card-panel,
@@ -722,26 +720,6 @@
   overflow: hidden;
 }
 
-.browser-search-input {
-  width: 100%;
-  background: var(--bg-row);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 7px 14px;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.95rem;
-  outline: none;
-  transition: border-color 0.15s;
-}
-
-.browser-search-input:focus { border-color: #5a5080; }
-.browser-search-input::placeholder { color: var(--hint); }
-.browser-search-input::-webkit-search-cancel-button {
-  cursor: pointer;
-  -webkit-appearance: auto;
-}
-
 .browser-empty-msg {
   padding: 32px 16px;
   text-align: center;
@@ -762,16 +740,6 @@
 }
 
 .cat-block + .cat-block { margin-top: 16px; }
-
-.cat-lbl {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 8px;
-  padding-left: 2px;
-}
 
 .thumb-grid {
   display: grid;
@@ -1087,21 +1055,6 @@
   }
 
   .browse-content { padding-bottom: 20px; }
-
-  .m-cat-block { margin-bottom: 12px; }
-
-  .m-cat-lbl {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: var(--bg-stat);
-    border-radius: 8px;
-    padding: 3px 10px;
-    margin: 0 12px 6px;
-    display: inline-block;
-  }
 
   /* Wrapping grid per category (item 3: multiple rows) */
   .m-card-row {

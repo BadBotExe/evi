@@ -1,4 +1,5 @@
 import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=92145562c3';
 import { createLocalizedCardsData } from './app/localizedCardsData.js?v=76ef51bcca';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=fd40c64119';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=c1402ba473';
@@ -47,10 +48,13 @@ const DROP_QUANTITY_FIELD = `<label class="ui-field">
 const TEMPLATE = `
     <div class="app cards-desktop">
         <div class="cards-catalog-column ui-panel-stack ui-scroll-region">
-            <section class="cards-catalog-controls ui-panel-fixed ui-surface-panel ui-surface-radius-sm ui-surface-pad-md">
-                <input id="browser-search-input" class="ui-input ui-input-surface ui-input-filled ui-input-full"
-                    type="search" aria-label="Search cards" data-i18n-aria-label="cards.search"
-                    placeholder="Search cards" data-i18n-placeholder="cards.search" autocomplete="off" spellcheck="false">
+            <section class="cards-catalog-controls ui-panel-fixed ui-surface-panel ui-surface-radius-sm ui-surface-pad-sm">
+                <div class="global-search-field">
+                    ${searchIcon}
+                    <input id="browser-search-input" class="global-search-input ui-input"
+                        type="search" aria-label="Search cards" data-i18n-aria-label="cards.search"
+                        placeholder="Search cards" data-i18n-placeholder="cards.search" autocomplete="off" spellcheck="false">
+                </div>
                 <div id="cards-category-chips" class="ui-filter-toolbar" role="group"
                     aria-label="Categories" data-i18n-aria-label="cards.filterCategories">
                     <button type="button" class="ui-button-text ui-contextual-link" data-contextual-link="plain" id="cards-reset-catalog"
@@ -167,14 +171,17 @@ const TEMPLATE = `
             <div class="m-panel m-browse-tab ui-scroll-panel active" data-panel="browse">
                 <div class="ui-mobile-browse-search">
                     <div class="ui-mobile-catalog-toolbar">
-                        <input
-                            class="item-search ui-input ui-input-surface ui-input-filled"
-                            id="m-search-input-panel"
-                            type="search"
-                            placeholder="Search cards&#8230;" data-i18n-placeholder="cards.search"
-                            autocomplete="off"
-                            spellcheck="false"
-                        >
+                        <div class="global-search-field">
+                            ${searchIcon}
+                            <input
+                                class="global-search-input ui-input"
+                                id="m-search-input-panel"
+                                type="search"
+                                placeholder="Search cards&#8230;" data-i18n-placeholder="cards.search"
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+                        </div>
                         <button type="button" class="ui-button-surface ui-button-compact ui-mobile-catalog-filter"
                                 id="m-filter-btn" title="Filters" data-i18n-title="cards.filter" aria-label="Filters"
                                 aria-haspopup="dialog" aria-expanded="false" aria-pressed="false">
@@ -1026,7 +1033,7 @@ function renderBrowser() {
         const block = document.createElement('div');
         block.className = 'cat-block';
         const label = document.createElement('h3');
-        label.className = 'cat-lbl';
+        label.className = 'ui-section-heading ui-catalog-section-heading';
         label.textContent = section.label;
         block.appendChild(label);
         const grid = document.createElement('div');
@@ -1069,8 +1076,8 @@ function renderMobileBrowse() {
     for (const section of browserState.sections) {
         const block = document.createElement('div');
         block.className = 'm-cat-block';
-        const label = document.createElement('div');
-        label.className = 'm-cat-lbl';
+        const label = document.createElement('h3');
+        label.className = 'ui-section-heading ui-catalog-section-heading';
         label.textContent = section.label;
         block.appendChild(label);
         const row = document.createElement('div');

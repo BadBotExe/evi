@@ -206,7 +206,7 @@
 @media (min-width: 901px) {
     .item-catalog:has(.catalog-desktop-layout) {
         max-width: calc(var(--app-page-max-content) - 2 * var(--app-page-gutter));
-        padding-inline: 0;
+        padding: 0;
         background: transparent;
         border: 0;
     }
@@ -223,8 +223,6 @@
         grid-template-columns: minmax(0, 1fr);
         align-items: start;
         --catalog-surface-gap: 12px;
-        /* Leave room for the catalog surface's 16px block padding on both edges. */
-        --catalog-panel-max-height: calc(100dvh - var(--app-panel-sticky-offset) - var(--app-page-bottom) - 2 * 16px);
     }
 
     .catalog-desktop-layout:has(.catalog-desktop-divider:not([hidden])) {
@@ -238,7 +236,7 @@
 
     .catalog-desktop-list,
     .catalog-desktop-details {
-        max-block-size: var(--catalog-panel-max-height);
+        max-block-size: var(--app-panel-max-height);
     }
 
     .catalog-desktop-list {
@@ -277,7 +275,7 @@
     }
 
     .catalog-desktop-list .catalog-controls {
-        max-block-size: calc(var(--catalog-panel-max-height) - var(--catalog-surface-gap));
+        max-block-size: calc(var(--app-panel-max-height) - var(--catalog-surface-gap));
         position: static;
         padding: 0;
         background-image: none;
