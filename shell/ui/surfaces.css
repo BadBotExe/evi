@@ -8,9 +8,14 @@
 
 .ui-panel-fixed { flex: none; }
 
+.ui-desktop-browse-content,
 .ui-mobile-browse-content {
     display: grid;
+    align-content: start;
     gap: 24px;
+}
+
+.ui-mobile-browse-content {
     padding-block-start: 8px;
 }
 

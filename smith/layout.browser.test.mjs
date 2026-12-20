@@ -113,7 +113,10 @@ test('smith desktop uses standard width, a flexible left catalog and a fixed rig
     assert.ok(panels.separate && panels.aligned && panels.surfaces && panels.chipStyle && panels.countStyle);
     assert.equal(panels.selectedFilters, 0);
     assert.equal(panels.total, panels.shown);
-    assert.equal(await evaluate(send, "Boolean(document.querySelector('.smith-section-label'))"), false);
+    const desktopHeadings = await names(send, '#smith-grid .ui-catalog-section-heading');
+    assert.ok(desktopHeadings.includes('Act 1') && desktopHeadings.includes('Act 2'));
+    assert.deepEqual(desktopHeadings, await names(send, '#m-smith-browse-content .ui-catalog-section-heading'));
+    assert.equal(await evaluate(send, "document.querySelectorAll('#smith-grid > section > .smith-grid').length"), desktopHeadings.length);
     const initialItem = await evaluate(send, "document.querySelector('#smith-item-name').textContent");
 
     const input = '#smith-search-input';
@@ -125,6 +128,8 @@ test('smith desktop uses standard width, a flexible left catalog and a fixed rig
     assert.equal(await evaluate(send, "document.querySelector('.smith-tab[data-category=smeltery] .ui-control-count').textContent"), '1');
     await evaluate(send, "document.querySelector('.smith-tab[data-category=smeltery]').click()");
     assert.deepEqual(await names(send, captions), ['Copper Bar']);
+    assert.deepEqual(await names(send, '#smith-grid .ui-catalog-section-heading'), await names(send, '#m-smith-browse-content .ui-catalog-section-heading'));
+    assert.equal((await names(send, '#smith-grid .ui-catalog-section-heading')).length, 1);
     assert.equal(await evaluate(send, "document.querySelector('.smith-tab[data-category=smeltery]').getAttribute('aria-pressed')"), 'true');
     assert.equal(await evaluate(send, "document.querySelector('.smith-cell').getBoundingClientRect().left === document.querySelector('.smith-grid').getBoundingClientRect().left"), true);
     assert.equal(await evaluate(send, "document.querySelector('#smith-item-name').textContent"), initialItem);
@@ -148,6 +153,7 @@ test('smith desktop uses standard width, a flexible left catalog and a fixed rig
     assert.equal(await evaluate(send, "new URLSearchParams(location.search).get('i')"), 'cbr');
     await search(send, input, 'no matching smith item 123456');
     assert.deepEqual(await names(send, captions), []);
+    assert.deepEqual(await names(send, '#smith-grid .ui-catalog-section-heading'), []);
     assert.equal(await evaluate(send, "document.querySelector('#smith-search-empty').classList.contains('shell-hidden')"), false);
     assert.equal(await evaluate(send, "[...document.querySelectorAll('.smith-tab .ui-control-count')].every(count => count.textContent === '0')"), true);
     await search(send, input, '');
@@ -213,6 +219,8 @@ test('desktop catalog pages share the same edges and menu spacing without an out
                 const doc = document.documentElement;
                 const left = document.querySelector(leftSelector);
                 const field = left.querySelector('.global-search-field');
+                const heading = left.querySelector('.ui-catalog-section-heading');
+                const grid = left.querySelector('.smith-grid, .thumb-grid');
                 const input = field?.querySelector('input');
                 const icon = field?.querySelector('svg[aria-hidden="true"]');
                 const fieldRect = field?.getBoundingClientRect();
@@ -234,6 +242,13 @@ test('desktop catalog pages share the same edges and menu spacing without an out
                     overflow: doc.scrollHeight - doc.clientHeight,
                     scrollStyle: getComputedStyle(doc).overflowY,
                     scrollbarWidth: getComputedStyle(doc).scrollbarWidth,
+                    gridGap: grid ? [getComputedStyle(grid).columnGap, getComputedStyle(grid).rowGap] : null,
+                    categoryHeading: heading ? {
+                        style: styles(heading),
+                        letterSpacing: getComputedStyle(heading).letterSpacing,
+                        textTransform: getComputedStyle(heading).textTransform,
+                        actualGap: heading.parentElement.nextElementSibling.getBoundingClientRect().top - heading.parentElement.getBoundingClientRect().bottom
+                    } : null,
                     search: field && input && icon ? {
                         top: fieldRect.top - left.getBoundingClientRect().top,
                         left: fieldRect.left - left.getBoundingClientRect().left,
@@ -262,6 +277,15 @@ test('desktop catalog pages share the same edges and menu spacing without an out
             }
         }
         const reference = measurements[0];
+        const cardsHeading = measurements.find(row => row.path === '/cards').categoryHeading;
+        assert.ok(cardsHeading);
+        const { actualGap: cardsGroupGap, ...cardsHeadingStyle } = cardsHeading;
+        const { actualGap: smithGroupGap, ...smithHeadingStyle } = reference.categoryHeading;
+        assert.equal(cardsGroupGap, 16);
+        assert.equal(smithGroupGap, 24);
+        assert.deepEqual(smithHeadingStyle, cardsHeadingStyle, 'desktop smith category headings match cards');
+        assert.deepEqual(reference.gridGap, ['8px', '12px']);
+        assert.deepEqual(measurements.find(row => row.path === '/cards').gridGap, ['7px', '7px']);
         for (const measurement of measurements) {
             assert.equal(measurement.rootWidth, measurement.viewport, 'document scrollbar reserves width on ' + measurement.path);
             assert.equal(measurement.scrollbarWidth, 'none', 'visible outer scrollbar on ' + measurement.path);

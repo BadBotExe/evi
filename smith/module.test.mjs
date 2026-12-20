@@ -38,7 +38,7 @@ assert.match(
     /id="smith-recipe-list"><\/div>[\s\S]*?id="smith-recipe-empty">Recipe data has not been added yet\.<\/div>/s,
     'smith module should include a recipe empty-state message'
 );
-assert.doesNotMatch(source, /class="smith-section-label"/);
+assert.match(source, /label\.className = 'ui-section-heading ui-catalog-section-heading'/);
 
 assert.match(
     source,
@@ -92,8 +92,8 @@ assert.match(
 
 assert.match(
     source,
-    /buildSmithBrowseSections\(DATA, selectedItemId, searchQuery, activeActIds\)[\s\S]*?entries\.forEach\(entry => \{[\s\S]*?grid\.appendChild\(createGridCell\(entry\)\);[\s\S]*?\}\);/,
-    'smith grid should append flat cells directly so CSS can fit as many items per row as available'
+    /buildSmithBrowseSections\(DATA, selectedItemId, searchQuery, activeActIds\)[\s\S]*?renderSmithBrowseGroups\(root, sections, 'smith-grid', createGridCell\)/,
+    'smith desktop grid should use the same category groups as mobile'
 );
 
 assert.match(

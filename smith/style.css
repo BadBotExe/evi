@@ -207,7 +207,7 @@
     grid-template-columns: repeat(auto-fit, 96px);
     justify-content: start;
     column-gap: 8px;
-    row-gap: 8px;
+    row-gap: 12px;
     width: 100%;
 }
 
@@ -375,10 +375,6 @@
 
     .smith-mobile-browse-content > .smith-empty-state {
         margin-inline: 12px;
-    }
-
-    .smith-mobile-section {
-        display: grid;
     }
 
     .smith-mobile-grid {

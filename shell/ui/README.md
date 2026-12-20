@@ -37,6 +37,7 @@ Set `--section-color` on an accented surface to override its leading border colo
 | `ui-mobile-catalog-toolbar`, `ui-mobile-catalog-filter` | Mobile catalog row with the shared `global-search-field` on the left and a filter button with its count on the right. |
 | `ui-mobile-catalog-summary` | Visible result count and reset action below the toolbar. |
 | `ui-mobile-browse-search`, `ui-mobile-browse-content` | Sticky mobile search row in a scrollable browse panel and its list spacing. |
+| `ui-desktop-browse-content` | Shared spacing between desktop catalog groups. |
 | `ui-section-heading ui-catalog-section-heading` | Shared category heading for grouped desktop and mobile catalogs. |
 | `ui-button-choice` | Choice button. Add `active` for the selected appearance and set the appropriate accessible selection state. |
 | `ui-button-help`, `ui-button-help-icon` | Help button and its icon-size modifier |

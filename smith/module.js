@@ -39,7 +39,7 @@ const TEMPLATE = `
                 </div>
             </section>
             <section class="smith-results-panel ui-scroll-panel ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
-                <div class="smith-grid" id="smith-grid"></div>
+                <div class="ui-desktop-browse-content" id="smith-grid"></div>
                 <div class="smith-empty-state shell-hidden" id="smith-search-empty" role="status">No items found</div>
             </section>
         </main>
@@ -533,18 +533,32 @@ function createMobileBrowseCell(entry) {
     return button;
 }
 
+function renderSmithBrowseGroups(root, sections, gridClass, createCell) {
+    for (const section of sections) {
+        const block = document.createElement('section');
+        const label = document.createElement('h3');
+        label.className = 'ui-section-heading ui-catalog-section-heading';
+        label.textContent = translateLabel(section.label);
+
+        const grid = document.createElement('div');
+        grid.className = gridClass;
+        section.entries.forEach(entry => {
+            grid.appendChild(createCell(entry));
+        });
+
+        block.append(label, grid);
+        root.appendChild(block);
+    }
+}
+
 function renderGrid() {
-    const grid = document.getElementById('smith-grid');
-    if (!grid || !DATA) return;
-    clearNode(grid);
+    const root = document.getElementById('smith-grid');
+    if (!root || !DATA) return;
+    clearNode(root);
 
-    const entries = buildSmithBrowseSections(DATA, selectedItemId, searchQuery, activeActIds)
-        .flatMap(section => section.entries);
-
-    entries.forEach(entry => {
-        grid.appendChild(createGridCell(entry));
-    });
-    document.getElementById('smith-search-empty').classList.toggle('shell-hidden', entries.length > 0 || !(searchQuery || activeActIds.size));
+    const sections = buildSmithBrowseSections(DATA, selectedItemId, searchQuery, activeActIds);
+    renderSmithBrowseGroups(root, sections, 'smith-grid', createGridCell);
+    document.getElementById('smith-search-empty').classList.toggle('shell-hidden', sections.length > 0 || !(searchQuery || activeActIds.size));
 }
 
 function renderStatsTable(tableId, stats) {
@@ -927,24 +941,7 @@ function renderMobileBrowse() {
     if (mobileFilterSheet) {
         mobileFilterSheet.show.textContent = t('catalog.applyMobileFilters', { count });
     }
-    sections.forEach(section => {
-        const block = document.createElement('section');
-        block.className = 'smith-mobile-section';
-
-        const label = document.createElement('h3');
-        label.className = 'ui-section-heading ui-catalog-section-heading';
-        label.textContent = translateLabel(section.label);
-
-        const grid = document.createElement('div');
-        grid.className = 'smith-mobile-grid';
-
-        section.entries.forEach(entry => {
-            grid.appendChild(createMobileBrowseCell(entry));
-        });
-
-        block.append(label, grid);
-        root.appendChild(block);
-    });
+    renderSmithBrowseGroups(root, sections, 'smith-mobile-grid', createMobileBrowseCell);
 
     if (!sections.length && (searchQuery || activeActIds.size)) {
         const empty = document.createElement('div');
