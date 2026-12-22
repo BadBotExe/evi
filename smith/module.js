@@ -1,5 +1,5 @@
 import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=e2d9a42461';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=315c857679';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 import { normalizeSearchText } from '../shell/search/searchQuery.js?v=a54272b00b';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=4b38534be7';

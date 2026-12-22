@@ -24,7 +24,7 @@ function ensureRouteStyleLink(doc) {
     link.id = ROUTE_STYLE_LINK_ID;
     link.rel = 'stylesheet';
     const shellStyle = doc.head?.querySelector?.(
-        'link[rel="stylesheet"][href="/shell/style.css?v=1cd39e23d5"], link[rel="stylesheet"][href^="/shell/style.css?v=1cd39e23d5"]'
+        'link[rel="stylesheet"][href="/shell/style.css?v=5e8aa6782d"], link[rel="stylesheet"][href^="/shell/style.css?v=5e8aa6782d"]'
     );
     if (shellStyle) shellStyle.after(link);
     else doc.head?.appendChild?.(link);

@@ -1,4 +1,4 @@
-import { isHiddenCalculatorRequest } from '../../tools/app/calculatorEntries.js';
+import { isHiddenCalculatorRequest } from '../../tools/app/calculatorEntries.js?v=f2321b8070';
 
 ﻿const base = 'https://evitania.local';
 const locales = ['en', 'ru'];

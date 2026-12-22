@@ -1,1 +1,1 @@
-export { mountSmithSection, resolveSmithRouteState } from './app/sectionMount.js?v=5a6bc81e70';
+export { mountSmithSection, resolveSmithRouteState } from './app/sectionMount.js?v=976c79ac98';

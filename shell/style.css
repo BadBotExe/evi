@@ -59,7 +59,7 @@
     }
 
     #shell-root[data-ssg-rendered]:not([data-shell-startup-failed]) .shell-loader-frame-host {
-        background: url('/images/loading/flying_1.png') center / contain no-repeat;
+        background: url('/images/loading/flying_1.png?v=8e1486f6e2') center / contain no-repeat;
     }
 }
 

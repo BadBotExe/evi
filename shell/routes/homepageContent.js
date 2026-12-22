@@ -1,9 +1,9 @@
-import { resolveShellRoute } from '../routing/routeResolver.js?v=ec79dcd941';
+import { resolveShellRoute } from '../routing/routeResolver.js?v=e13cf2f1a2';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=2dec42a3e8';
 import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
 import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=2dce7f39e4';
 import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=eb455e15b7';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=fee1696948';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=979fd865d8';
 import { trophyWeightBonus } from './homepageFishingMath.js?v=f24d78c816';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
