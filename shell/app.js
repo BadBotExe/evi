@@ -218,7 +218,6 @@ async function ensureCatalogSection() {
         const handle = await mountCatalog(mount, async () => {
             const { handle } = await ensureBonusesSection();
             if (!await handle.vm.ensureDataLoaded()) throw new Error('Could not load bonuses');
-            if (resolveTopLevelRoute(location.pathname) === 'catalog') handle.vm.viewMode = 'item';
             return handle.vm;
         });
         sectionCache.catalog = { mount, handle };

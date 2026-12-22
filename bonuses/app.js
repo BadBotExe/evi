@@ -43,7 +43,8 @@ const app = createApp({
     mixins: [TooltipMixin],
     components: {
         ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage }),
-        ItemNavigation
+        ItemNavigation,
+        SectionView: { template: '<slot></slot>' }
     },
 
     directives: {
@@ -157,6 +158,12 @@ const app = createApp({
         },
         mobileSearchPopoverOpen() {
             this.syncShellMobileActions?.();
+        },
+        isMobileViewport() {
+            nextTick(() => {
+                this._bindMobileScroll();
+                if (this.viewMode === 'bonus') this._scrollTo?.(['sources', 'avail'].indexOf(this.mobileTab));
+            });
         }
     },
 

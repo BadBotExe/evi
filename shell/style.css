@@ -47,6 +47,22 @@
     visibility: visible;
 }
 
+@media (scripting: enabled) {
+    #shell-root[data-ssg-rendered]:not([data-shell-startup-failed]) > :not(#shell-loader) {
+        display: none;
+    }
+
+    #shell-root[data-ssg-rendered]:not([data-shell-startup-failed]) #shell-loader {
+        opacity: 1;
+        visibility: visible;
+        transition: none;
+    }
+
+    #shell-root[data-ssg-rendered]:not([data-shell-startup-failed]) .shell-loader-frame-host {
+        background: url('/images/loading/flying_1.png') center / contain no-repeat;
+    }
+}
+
 .shell-loader-panel {
     display: flex;
     flex-direction: column;

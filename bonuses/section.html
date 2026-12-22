@@ -157,8 +157,9 @@
             </div>
         </aside>
 
-        <main class="content-center">
-            <template v-if="viewMode === 'bonus'">
+        <main v-if="!isMobileViewport" class="content-center">
+            <keep-alive>
+            <section-view v-if="viewMode === 'bonus'" key="bonus">
             <empty-state :selected-bonus="selectedBonus"></empty-state>
 
             <template v-if="selectedBonus">
@@ -231,9 +232,9 @@
                     </div>
                 </div>
             </template>
-            </template>
+            </section-view>
 
-            <template v-else-if="viewMode === 'item'">
+            <section-view v-else-if="viewMode === 'item'" key="item">
                 <div class="item-browser" ref="itemBrowser">
                     <div class="item-browser-sticky">
                         <div class="item-browser-panel">
@@ -275,12 +276,13 @@
                         </div>
                         <div v-show="renderedItemSections?.length <= 1 || !collapsedSections.has(itemSectionKey(section))" class="item-grid">
                             <article v-for="src in section.items" :key="src.id" class="item-card" :class="{ unavailable: src.available === false }">
-                                <item-popover-content :entry="src" :app="appRef" :embedded="true"></item-popover-content>
+                                <item-popover-content :entry="src" :app="appRef" :embedded="true" display-mode="item"></item-popover-content>
                             </article>
                         </div>
                     </div>
                 </div>
-            </template>
+            </section-view>
+            </keep-alive>
         </main>
 
     </div>
@@ -347,7 +349,9 @@
         </div>
     </div>
     <!-- MOBILE SCROLL PANELS -->
-    <div class="mobile-scroll-container" ref="mobileScroll" v-if="viewMode === 'bonus'">
+    <keep-alive v-if="isMobileViewport">
+    <section-view v-if="viewMode === 'bonus'" key="bonus">
+    <div class="mobile-scroll-container" ref="mobileScroll">
         <main class="content-center mobile-panel">
             <empty-state :selected-bonus="selectedBonus"></empty-state>
 
@@ -405,8 +409,10 @@
         </div>
 
     </div>
+    </section-view>
 
-    <div class="mobile-item-browser mobile-panel" v-else-if="viewMode === 'item'">
+    <section-view v-else-if="viewMode === 'item'" key="item">
+    <div class="mobile-item-browser mobile-panel">
         <div v-if="!renderedItemSections?.length" class="empty-state item-empty-state">
             <div class="empty-title">No items found</div>
             <div class="empty-sub">Adjust the search or filters to see matching items.</div>
@@ -426,14 +432,17 @@
             </div>
             <div v-show="renderedItemSections?.length <= 1 || !collapsedSections.has(itemSectionKey(section))" class="item-grid">
                 <article v-for="src in section.items" :key="src.id" class="item-card" :class="{ unavailable: src.available === false }">
-                    <item-popover-content :entry="src" :app="appRef" :embedded="true"></item-popover-content>
+                    <item-popover-content :entry="src" :app="appRef" :embedded="true" display-mode="item"></item-popover-content>
                 </article>
             </div>
         </div>
     </div>
+    </section-view>
 
-    <div class="mobile-item-browser mobile-panel" v-else-if="viewMode === 'calc'">
-    </div>
+    <section-view v-else-if="viewMode === 'calc'" key="calc">
+        <div class="mobile-item-browser mobile-panel"></div>
+    </section-view>
+    </keep-alive>
 
     <!-- MOBILE TAB BAR -->
     <div class="mobile-tabbar" v-if="data && viewMode === 'bonus'">
@@ -468,7 +477,7 @@
     </div>
 
     <teleport v-for="[target, source] in catalogItemPanels" :key="target" :to="target">
-        <item-popover-content :entry="source" :app="appRef" :hide-header="true" :hide-sources="true"></item-popover-content>
+        <item-popover-content :entry="source" :app="appRef" :hide-header="true" :hide-sources="true" display-mode="item"></item-popover-content>
     </teleport>
 
     <teleport to="body">

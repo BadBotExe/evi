@@ -15,14 +15,20 @@ const catalog = buildPageCatalog();
 const data = loadPageData();
 const types = new Map([['.html', 'text/html'], ['.js', 'text/javascript'], ['.mjs', 'text/javascript'], ['.css', 'text/css'], ['.json', 'application/json'], ['.svg', 'image/svg+xml'], ['.png', 'image/png'], ['.webp', 'image/webp']]);
 
-async function startServer(t) {
+async function startServer(t, { publishedRoutesReady, failShellModule = false } = {}) {
     const pages = new Map(catalog.pages.flatMap(page => ['en', 'ru'].map(locale => [localizedPath(page, locale), { page, locale }])));
     const template = await readBrowserTestAsset(resolve(root, 'index.html'), 'utf8');
     const manifest = serializePublishedRoutes(catalog, data);
     const server = createServer(async (request, response) => {
         try {
             const { pathname } = new URL(request.url, 'http://localhost');
+            if (failShellModule && pathname === '/shell/app.js') {
+                response.writeHead(503);
+                response.end();
+                return;
+            }
             if (pathname === '/generated/published-routes.json') {
+                await publishedRoutesReady;
                 response.writeHead(200, { 'Content-Type': 'application/json' });
                 response.end(manifest);
                 return;
@@ -62,6 +68,36 @@ async function navigate(send, url, expected) {
     }, 'published route ' + url, 400).catch(async error => { const state = await evaluate(send, '[location.href, document.readyState, document.documentElement.lang, document.querySelector("#shell-root")?.hasAttribute("data-ssg-rendered"), document.body?.innerText.slice(0, 1000)]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
 }
 
+test('published bonus pages show the loader before the application can start', { timeout: 60000 }, async t => {
+    let releasePublishedRoutes;
+    const publishedRoutesReady = new Promise(resolve => { releasePublishedRoutes = resolve; });
+    const base = await startServer(t, { publishedRoutesReady });
+    const send = await startBrowser(t);
+    await send('Runtime.enable');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
+    try {
+        await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('#shell-root[data-ssg-rendered]') && document.querySelector('#shell-loader') && document.querySelector('#shell-route-host')`);
+        await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).position === 'fixed'`), 'shell stylesheet applied');
+        assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility`), 'visible');
+        assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).opacity`), '1');
+        assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
+        assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-shared-header')).display`), 'none');
+    } finally {
+        releasePublishedRoutes();
+    }
+    await until(() => evaluate(send, `document.querySelector('.bonus-select-box') && !document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`), 'interactive bonuses');
+    assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
+});
+
+test('published pages reveal their static content if the application module fails', { timeout: 60000 }, async t => {
+    const base = await startServer(t, { failShellModule: true });
+    const send = await startBrowser(t);
+    await send('Runtime.enable');
+    await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('#shell-root[data-ssg-rendered][data-shell-startup-failed]') && document.querySelector('#shell-route-host')`);
+    assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
+    await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility === 'hidden'`), 'loader hidden after module failure');
+});
+
 test('published pages render without JavaScript and activate original routes with the requested language', { timeout: 90000 }, async t => {
     const base = await startServer(t);
     const send = await startBrowser(t);
@@ -71,6 +107,9 @@ test('published pages render without JavaScript and activate original routes wit
     await send('Emulation.setScriptExecutionDisabled', { value: true });
     await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('main')?.textContent.includes('Чертёж') && document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
     assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
+    await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).position === 'fixed'`), 'shell stylesheet applied without JavaScript');
+    assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
+    assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility`), 'hidden');
     await send('Emulation.setScriptExecutionDisabled', { value: false });
     await send('Page.navigate', { url: 'about:blank' });
     await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('Чертёж') && !document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
@@ -149,16 +188,17 @@ test('all section navigation keeps the current language and language changes kee
     await send('Runtime.enable');
     await send('Log.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
-    await navigate(send, base + '/ru/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/ru/items/blueprint/'`);
+    const ready = `!document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`;
+    await navigate(send, base + '/ru/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/ru/items/blueprint/' && ${ready}`);
     await evaluate(send, `window.__ssgLanguageMarker = 'same-document'; document.querySelector('.app-nav [data-shell-route="bonus"]').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && document.querySelector('.bonus-select-box')`), 'Russian bonus section');
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && document.querySelector('.bonus-select-box') && ${ready}`), 'Russian bonus section', 400);
     await evaluate(send, `document.querySelector('.class-btn').click()`);
     await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'b' && new URLSearchParams(location.search).has('c')`), 'bonus state preserves Russian URL');
     await evaluate(send, `document.querySelector('.app-nav [data-shell-route="item"]').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'i' && document.querySelector('.item-nav-panel')`), 'mechanics preserves Russian URL');
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'i' && document.querySelector('.item-nav-panel') && ${ready}`), 'mechanics preserves Russian URL', 400);
     for (const [route, path, selector] of [['cards', '/ru/cards/', '#game-card'], ['smith', '/ru/smith/', '.smith-root'], ['tools', '/ru/tools/', '.calc-nav-btn'], ['catalog', '/ru/items/', '[data-catalog-item="blueprint"]']]) {
         await evaluate(send, `document.querySelector('.app-nav [data-shell-route="${route}"]').click()`);
-        await until(() => evaluate(send, `location.pathname.startsWith('${path}') && document.querySelector('${selector}') && document.documentElement.lang === 'ru'`), 'Russian section ' + route);
+        await until(() => evaluate(send, `location.pathname.startsWith('${path}') && document.querySelector('${selector}') && document.documentElement.lang === 'ru' && ${ready}`), 'Russian section ' + route, 400);
         assert.equal(await evaluate(send, 'window.__ssgLanguageMarker'), 'same-document');
     }
     await navigate(send, base + '/ru/bonuses/?v=b&c=w', `document.querySelector('.class-btn.active, .class-btn') && document.documentElement.lang === 'ru'`);
@@ -173,3 +213,44 @@ test('all section navigation keeps the current language and language changes kee
     await until(() => evaluate(send, `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.documentElement?.lang === 'en' && document.querySelector('.class-btn')`), 'English bonus page keeps settings');
     await navigate(send, base + '/bonuses?v=b&c=w', `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.querySelector('.class-btn')`);
 });
+
+
+for (const mobile of [false, true]) {
+    test(`warm bonus, mechanics and catalog navigation preserves rendered views (${mobile ? 'mobile' : 'desktop'})`, { timeout: 90000 }, async t => {
+        const base = await startServer(t);
+        const send = await startBrowser(t);
+        await send('Runtime.enable');
+        await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1300, height: 900, deviceScaleFactor: 1, mobile });
+        const bonusRow = mobile ? '.mobile-scroll-container .source-row-wrap' : '.bonus-desktop-sources .source-row-wrap';
+        const itemCard = mobile ? '.mobile-item-browser .item-card' : '.item-browser .item-card';
+        const ready = `!document.querySelector('#shell-root').classList.contains('shell-loading-active')`;
+        await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('${bonusRow}') && ${ready}`);
+        await evaluate(send, `window.originalBonus = document.querySelector('${bonusRow}')`);
+        assert.equal(await evaluate(send, `document.querySelector('${mobile ? '.bonus-desktop-sources' : '.mobile-scroll-container'}') === null`), true);
+        async function switchTo(route, selector) {
+            await evaluate(send, `window.EvitaniaShell.navigateToRoute('${route}')`);
+            await until(() => evaluate(send, `document.querySelector('${selector}') && ${ready}`), 'route ' + route);
+        }
+        await switchTo('item', itemCard);
+        await evaluate(send, `window.originalMechanic = document.querySelector('${itemCard}')`);
+        await switchTo('bonus', bonusRow);
+        assert.equal(await evaluate(send, `document.querySelector('${bonusRow}') === window.originalBonus`), true);
+        if (mobile) {
+            const scroll = `document.querySelector('.mobile-scroll-container')`;
+            await evaluate(send, `document.querySelector('.mobile-tabbar .mobile-tab').click()`);
+            await until(() => evaluate(send, `${scroll}.scrollLeft < 2`), 'sources tab after cache restore');
+            await evaluate(send, `document.querySelector('.mobile-tabbar .mobile-tab:last-child').click()`);
+            await until(() => evaluate(send, `${scroll}.scrollLeft >= ${scroll}.clientWidth - 2`), 'max tab after cache restore');
+        }
+        await switchTo('item', itemCard);
+        assert.equal(await evaluate(send, `document.querySelector('${itemCard}') === window.originalMechanic`), true);
+        await switchTo('bonus', bonusRow);
+        await switchTo('catalog', '[data-catalog-item="blueprint"]');
+        await evaluate(send, `window.originalCatalog = document.querySelector('[data-catalog-item="blueprint"]')`);
+        assert.equal(await evaluate(send, `document.querySelector('${bonusRow}') === window.originalBonus`), true);
+        await switchTo('bonus', bonusRow);
+        assert.equal(await evaluate(send, `document.querySelector('${bonusRow}') === window.originalBonus`), true);
+        await switchTo('catalog', '[data-catalog-item="blueprint"]');
+        assert.equal(await evaluate(send, `document.querySelector('[data-catalog-item="blueprint"]') === window.originalCatalog`), true);
+    });
+}

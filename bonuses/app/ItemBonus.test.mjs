@@ -21,3 +21,18 @@ test('pet popover ranges progress toward the best value for each bonus', () => {
         ['offline_gains', '+0% -> +8%']
     ]);
 });
+
+
+test('catalog item display mode is independent of the active bonuses view', () => {
+    const source = { bonuses: [{ bonus: 'attack', scales_with: 'str' }] };
+    const app = {
+        ...itemBonusMethods,
+        viewMode: 'bonus',
+        itemBonusDisplay: (_source, _bonus, viewMode) => ({ viewMode })
+    };
+    assert.equal(app.itemBonusUsesFormula(source, source.bonuses[0]), false);
+    assert.equal(app.itemBonusUsesFormula(source, source.bonuses[0], 'item'), true);
+    assert.equal(app.popoverBonuses(source, 'item')[0]._display.viewMode, 'item');
+    assert.equal(app.popoverBonuses(source)[0]._display.viewMode, 'bonus');
+    assert.equal(app.viewMode, 'bonus');
+});

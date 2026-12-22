@@ -3,7 +3,7 @@ import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
 
 export const ItemPopoverContent = {
     components: { MixedBreakdown, SpriteImage },
-    props: ['entry', 'app', 'embedded', 'hideHeader', 'hideSources'],
+    props: ['entry', 'app', 'embedded', 'hideHeader', 'hideSources', 'displayMode'],
     emits: ['close'],
     data() {
         return {
@@ -14,7 +14,7 @@ export const ItemPopoverContent = {
     computed: {
         src() { return this.entry?.src ?? this.entry; },
         maxItemContext() { return this.entry?.maxItemContext ?? null; },
-        bonusRows() { return this.app.popoverBonuses(this.src); },
+        bonusRows() { return this.app.popoverBonuses(this.src, this.displayMode); },
         breakdownBadges() { return this.app.getResourceBreakdownBadges(this.src); },
         sourceEntries() { return this.app.itemSourceDisplayEntries(this.src); },
         whereToGet() {
@@ -112,7 +112,7 @@ export const ItemPopoverContent = {
                         {{ app.itemBonusGroupTitle(bonusRows, bi) }}
                     </div>
                     <div class="item-popover-row"
-                     :class="{ 'item-popover-row-tiers': app.bonusHasTiers(src, b), 'item-popover-row-formula': app.itemBonusUsesFormula(src, b) }"
+                     :class="{ 'item-popover-row-tiers': app.bonusHasTiers(src, b), 'item-popover-row-formula': app.itemBonusUsesFormula(src, b, displayMode) }"
                     @click.stop="app.bonusHasTiers(src, b) ? app.openTierPopoverForBonus(src, b, $event, { maxItemContext }) : null">
                     <span class="item-popover-bonus-label">
                         <span v-if="b._is_ascension" class="tag tag-tier">{{ app.srcTierLabel(src, b) }}</span>

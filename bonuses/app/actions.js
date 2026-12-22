@@ -131,20 +131,20 @@ export const actionsMethods = {
     },
 
     _bindMobileScroll() {
-        const scroller = this.$refs.mobileScroll;
-        if (!scroller) {
-            this._scrollTo = null;
-            return;
-        }
-        if (this._mobileScrollEl === scroller) return;
+        const scroller = this.viewMode === 'bonus' && this.isMobileViewport ? this.$refs.mobileScroll : null;
+        if (this._mobileScrollEl === scroller && this._scrollTo) return;
         if (this._mobileScrollEl && this._mobileScrollEndHandler) {
             this._mobileScrollEl.removeEventListener('scrollend', this._mobileScrollEndHandler);
         }
         this._mobileScrollEl = scroller;
+        this._scrollTo = null;
+        this._mobileScrollEndHandler = null;
+        if (!scroller) return;
         this._scrollTo = idx => {
             scroller.scrollTo({ left: idx * window.innerWidth, behavior: 'smooth' });
         };
         this._mobileScrollEndHandler = () => {
+            if (this.viewMode !== 'bonus') return;
             const idx = Math.round(scroller.scrollLeft / window.innerWidth);
             this.mobileTab = ['sources', 'avail'][idx] ?? 'sources';
         };

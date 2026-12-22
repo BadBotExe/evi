@@ -300,6 +300,7 @@ export async function mountCatalog(root, getBonusesApp) {
     let filterSheet;
     let typeChoices;
     let mechanicChoices;
+    let renderedCards;
     const filterActions = {
         changeCategory(id) {
             category = id;
@@ -1026,6 +1027,12 @@ export async function mountCatalog(root, getBonusesApp) {
         if (!refreshCards) return;
         if (!route.shared) filtered.sort((a, b) => itemName(a).localeCompare(itemName(b)));
         const missing = route.ids.filter(id => !itemsById.has(id));
+        const locale = localeState.current;
+        if (renderedCards?.locale === locale && renderedCards.mobile === mobile && renderedCards.smithData === smithData &&
+            renderedCards.items.length === filtered.length && filtered.every((item, index) => item === renderedCards.items[index]) &&
+            renderedCards.missing.length === missing.length && missing.every((id, index) => id === renderedCards.missing[index])) {
+            return;
+        }
         const cards = filtered.map(item => {
             const card = createItemCard(item, openItem, typeLabel, smithData?.itemsById[item.id]?.image, keyById);
             const button = card.firstElementChild;
@@ -1047,6 +1054,7 @@ export async function mountCatalog(root, getBonusesApp) {
         if (missing.length) cards.push(node('li', t('catalog.missing', { ids: missing.join(', ') }), 'catalog-message'));
         const offset = desktop.scroll.scrollTop;
         results.replaceChildren(...cards);
+        renderedCards = { locale, mobile, smithData, items: [...filtered], missing };
         if (!mobile) desktop.scroll.scrollTop = offset;
     }
 
@@ -1184,7 +1192,6 @@ export async function mountCatalog(root, getBonusesApp) {
             if (mobileLayout.matches && restoreMobileEntry()) return;
             mobileCatalogSession = undefined;
             closeItem();
-            if (bonusesApp) bonusesApp.viewMode = 'item';
             const url = search ?? '';
             route = parseCatalogSearch(url, idByKey);
             trackPublishedSelection = Boolean(resolvePublishedPath(location.pathname) && route.ids.length === 1);

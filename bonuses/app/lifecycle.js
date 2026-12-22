@@ -1,7 +1,7 @@
 import { clampPopover, observePopoverResize } from '../lib/utils.js?v=c411872a46';
 import { installTabRestoreRecovery } from '../lib/restore.js?v=eb86b87c5d';
 import { SAVE_TOOL_TOGGLE_CODE } from './saveMappings.js?v=0a04b533a8';
-import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=ec79dcd941';
+import { effectiveRouteSearch, resolveTopLevelRoute } from '../../shell/routing/routeResolver.js?v=ec79dcd941';
 
 const popoverResizeObservers = new WeakMap();
 
@@ -80,6 +80,7 @@ export class BonusAppLifecycle {
     };
 
     handlePopstate = async () => {
+        if (this.app.useShellChrome && resolveTopLevelRoute(window.location.pathname) !== this.app.sectionKind) return;
         const search = effectiveRouteSearch();
         const params = new URLSearchParams(search);
         const nextView = this.app.sectionKind === 'tools'

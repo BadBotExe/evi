@@ -122,19 +122,19 @@ export const itemBonusMethods = {
         );
     },
 
-    itemBonusUsesFormula(src, bonus) {
+    itemBonusUsesFormula(src, bonus, viewMode = this.viewMode) {
         const group = bonus._groupBonuses ?? [bonus];
-        return this.viewMode === 'item' && group.some(entry => entry.format !== 'plain' && !!entry.scales_with);
+        return viewMode === 'item' && group.some(entry => entry.format !== 'plain' && !!entry.scales_with);
     },
 
-    itemBonusDisplay(src, bonus) {
+    itemBonusDisplay(src, bonus, viewMode = this.viewMode) {
         const group = bonus._groupBonuses ?? [bonus];
         const icon = group.find(entry => entry.icon)?.icon ?? null;
         if (group.length === 1 && group[0].format === 'plain') {
             return { text: translateLabel(group[0].value), rows: null, flat: null, percent: null, multiplier: null, icon };
         }
 
-        if (this.viewMode === 'item') {
+        if (viewMode === 'item') {
             const valueRows = group
                 .filter(entry => entry.format !== 'plain')
                 .flatMap(entry => this._displayBonusVariants(src, entry).map(variant => {
@@ -666,19 +666,19 @@ export const itemBonusMethods = {
 
     /* -- Item popover bonus display -- */
 
-    popoverBonuses(src) {
+    popoverBonuses(src, viewMode = this.viewMode) {
         const visible = (src.bonuses ?? []).filter(b => this.resolveBonusPopover(src, b) !== false);
         const grouped = groupBonusesByLabel(visible);
 
         for (const b of grouped) {
-            b._display = this.itemPopoverBonusResult(src, b);
+            b._display = this.itemPopoverBonusResult(src, b, viewMode);
         }
 
         return grouped;
     },
 
-    itemPopoverBonusResult(src, bonus) {
-        return this.itemBonusDisplay(src, bonus);
+    itemPopoverBonusResult(src, bonus, viewMode = this.viewMode) {
+        return this.itemBonusDisplay(src, bonus, viewMode);
     },
 
     resolveItemPopover(src) {

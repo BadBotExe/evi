@@ -175,9 +175,11 @@ export class BonusUrlState {
             this.app.mobileTab = tabParam === 'a' || tabParam === 'l' ? 'avail' : 'sources';
         }
 
-        this.app._bindMobileScroll();
         if (this.app.viewMode === 'bonus') {
-            nextTick(() => this.app._scrollTo?.(['sources', 'avail'].indexOf(this.app.mobileTab)));
+            nextTick(() => {
+                this.app._bindMobileScroll();
+                this.app._scrollTo?.(['sources', 'avail'].indexOf(this.app.mobileTab));
+            });
         } else {
             this.app._scrollTo = null;
         }
