@@ -1,4 +1,4 @@
-import { toggleShellTextPopover } from '../../shell/layout/shellLayout.js?v=315c857679';
+import { toggleShellTextPopover } from '../../shell/layout/shellLayout.js?v=e4b9c8d840';
 import { gameTerm, t } from '../../i18n/locale.js?v=4b38534be7';
 import { formatDropRate } from './dropRates.js?v=329b077fcd';
 import { fishingDropRows, fishingLandChance, guaranteedFishingWeight, minimumFishingPower } from './fishingOdds.js?v=b9f6067067';

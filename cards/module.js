@@ -1,11 +1,11 @@
 import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=315c857679';
-import { preservePublishedHref } from '../shell/routing/routeResolver.js?v=e13cf2f1a2';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=f49e4568f5';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=e4b9c8d840';
+import { preservePublishedHref } from '../shell/routing/routeResolver.js?v=b0d5d4fd2e';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=f82a59528f';
 import { createLocalizedCardsData } from './app/localizedCardsData.js?v=594ce6d1e6';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=4b38534be7';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=329b077fcd';
-import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=6c00455a15';
+import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=6b2c7db7ce';
 import {
     buildCardIndex,
     buildFooterItems,

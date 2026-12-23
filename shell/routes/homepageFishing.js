@@ -3,7 +3,7 @@ import { gameTerm, translateLabel } from '../../i18n/locale.js?v=4b38534be7';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { fishingCopy } from './homepageFishingCopy.js?v=88af38ec97';
 import { fishingTemplate } from './homepageFishingTemplate.js?v=d6ae7c0be0';
-import { prepareFishingGuide } from './homepageFishingCalculators.js?v=99a22fa840';
+import { prepareFishingGuide } from './homepageFishingCalculators.js?v=6a7c7487c8';
 
 const key = name => 'home.fishingGuide.' + name;
 const math = (tex, display = false) => {
