@@ -1,6 +1,6 @@
 import { setLocale, SITE_LOCALES } from '../../i18n/locale.js?v=4b38534be7';
-import { resolvePublishedPath } from '../routing/routeResolver.js?v=b0d5d4fd2e';
-import { publishedLinkHref } from '../routing/publishedRoutes.js?v=f82a59528f';
+import { resolvePublishedPath } from '../routing/routeResolver.js?v=d6c3ab1a1a';
+import { publishedLinkHref } from '../routing/publishedRoutes.js?v=3773ce5e78';
 
 export { SITE_LOCALES };
 
