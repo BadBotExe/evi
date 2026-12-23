@@ -4,7 +4,7 @@ import { bonusMethods } from './app/bonuses.js?v=79764d8829';
 import { displayMethods } from './app/display.js?v=28868b1185';
 import { itemBonusMethods } from './app/ItemBonus.js?v=ef87939e0b';
 import { resourceBreakdownMethods } from './app/resourceBreakdown.js?v=03c329a065';
-import { actionsMethods } from './app/actions.js?v=78bc259ce7';
+import { actionsMethods } from './app/actions.js?v=79f1ad198b';
 import { formulaMethods } from './app/formula.js?v=791d4ab466';
 import { petReferenceMethods } from './app/petReference.js?v=34088cf07e';
 import { popoverMethods } from './app/popovers.js?v=546d21f6ce';
@@ -25,13 +25,13 @@ import { SpriteImage } from './components/SpriteImage.js?v=a6508ec846';
 import { BonusSourceResolver } from './app/sourceResolver.js?v=78dadad4eb';
 import { BonusDataLoader } from './app/dataLoader.js?v=7ac30b6edc';
 import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=c89b494031';
-import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=fad1342cdd';
+import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=58973bd482';
 import { BonusSaveIntegration } from './app/saveIntegration.js?v=784a98fa96';
 import { saveActionMethods } from './app/saveActions.js?v=26f957f1f6';
 import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=032d2c35d2';
 import { viewStateComputed } from './app/viewState.js?v=7666833051';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { effectiveRouteSearch } from '../shell/routing/routeResolver.js?v=d6c3ab1a1a';
+import { effectiveRouteSearch } from '../shell/routing/routeResolver.js?v=9aabc193ff';
 
 const BONUSES_BASE_URL = new URL('./', import.meta.url);
 

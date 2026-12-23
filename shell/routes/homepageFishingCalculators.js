@@ -5,7 +5,7 @@ import { fishingTalentModel } from './homepageFishingMath.js?v=f24d78c816';
 import { loadCardsData } from '../../cards/app/cardsDataLoader.js?v=235204039b';
 import { calculate, copy, fishingSpecies, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js?v=0158505059';
 
-const cardsModule = new URL('../../cards/module.js?v=aded75fdd1', import.meta.url);
+const cardsModule = new URL('../../cards/module.js?v=d82d6dcc9f', import.meta.url);
 const mathSource = new URL('../vendor/mathjax/tex-svg.js?v=cfb8e18acf', import.meta.url).href;
 let cardsData;
 let fishingTalents;

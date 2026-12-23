@@ -1,6 +1,6 @@
 import { createRouteSyncBuffer } from './urlState.js?v=c89b494031';
 import { installVueLocale } from '../../i18n/vueLocale.js?v=538287fa94';
-import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=d6c3ab1a1a';
+import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=9aabc193ff';
 
 const SECTION_TEMPLATE_URL = new URL('../section.html?v=78f7723eec', import.meta.url);
 let sectionTemplateMarkupPromise = null;
