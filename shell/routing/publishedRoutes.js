@@ -22,7 +22,7 @@ function entityKey(url) {
     const key = keys[path];
     if (path === '/bonuses' && params.get('v') === 'i') {
         const type = params.get('iy');
-        if (!type) return null;
+        if (!type) return '/bonuses?v=i';
         const section = params.has('ih') ? null : params.get('is');
         return '/bonuses?v=i&iy=' + type + (section && !section.includes('-') ? '&is=' + section : '');
     }
@@ -85,9 +85,10 @@ export function publishedLinkHref(href, locale = globalThis.document?.documentEl
         } else return '/' + locale + current.path + url.search + url.hash;
     }
     const sectionPath = normalizedPath(url.pathname);
-    const section = routeRegistry.byPath.get(sectionPath === '/' ? '/' : sectionPath + '/');
+    const isMechanics = sectionPath === '/bonuses' && url.searchParams.get('v') === 'i';
+    const section = routeRegistry.byPath.get(isMechanics ? '/mechanics/' : sectionPath === '/' ? '/' : sectionPath + '/');
     const route = routeRegistry.byLegacy.get(legacyRouteKey(url.href)) ?? routeRegistry.byEntity.get(entityKey(url)) ??
-        (url.pathname === '/bonuses' && url.searchParams.get('v') === 'i' ? routeRegistry.byEntity.get('/bonuses?v=i&iy=' + url.searchParams.get('iy')) : null) ?? section;
+        (isMechanics ? routeRegistry.byEntity.get('/bonuses?v=i&iy=' + url.searchParams.get('iy')) : null) ?? section;
     if (!route) return href;
     const initial = new URL(route.href, base);
     for (const [key, value] of initial.searchParams) {

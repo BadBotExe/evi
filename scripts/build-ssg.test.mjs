@@ -28,7 +28,7 @@ function documentFor(kind, id, locale) {
 }
 
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
-    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 764);
+    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 765);
     assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 99);
     const paths = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
     assert.equal(paths.size, catalog.pages.length * 2);
@@ -52,7 +52,9 @@ test('live links use the same static routes while multiple item IDs retain the e
     assert.equal(publishedLinkHref('/items?i=bl&q=ore', 'en', registry), '/en/items/blueprint/?q=ore');
     assert.equal(publishedLinkHref('/cards?c=bo&t=d', 'en', registry), '/en/cards/boar/?t=d');
     assert.equal(publishedLinkHref('/#hh10', 'ru', registry), '/ru/guides/hourglass/#hh10');
-    assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/bonuses/source-gear/');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/mechanics/gear/');
+    assert.equal(publishedLinkHref('/bonuses?v=i', 'ru', registry), '/ru/mechanics/');
+    assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=g&ih=weapon', 'ru', registry), '/ru/mechanics/gear/?ih=weapon');
     assert.equal(publishedLinkHref('/bonuses?v=b&c=w', 'ru', registry), '/ru/bonuses/?v=b&c=w');
     assert.equal(publishedLinkHref('/smith?a=sm', 'ru', registry), '/ru/smith/?a=sm');
 });
@@ -65,9 +67,9 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
             assert.equal(publishedLinkHref(page.href, locale, registry), localizedPath(page, locale));
         }
     }
-    const path = '/ru/bonuses/source-hourglass/';
+    const path = '/ru/mechanics/hourglass/';
     assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=hg', 'ru', registry), path);
-    assert.equal(publishedLinkHref('/bonuses?v=i&iy=hg&is=hr&iq=rift', 'ru', registry), '/ru/bonuses/source-hourglass-rift/?iq=rift');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=hg&is=hr&iq=rift', 'ru', registry), '/ru/mechanics/hourglass-rift/?iq=rift');
     const page = documentFor('bonus-source', 'hourglass', 'ru');
     assert.match(content(page.find(node => node.tagName === 'title')), /Песочные часы/);
     assert.match(content(page.find(node => node.tagName === 'main')), /Рифт песков времени/);
@@ -81,6 +83,18 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
     });
     assert.equal(response.status, 301);
     assert.equal(response.headers.get('Location'), siteOrigin + path);
+    const rootResponse = await onRequest({
+        request: new Request(siteOrigin + '/ru/bonuses/?v=i'),
+        env: { ASSETS: { fetch: async () => new Response(manifest) } },
+        next: async () => { throw new Error('Legacy mechanics URL should redirect'); }
+    });
+    assert.equal(rootResponse.status, 301);
+    assert.equal(rootResponse.headers.get('Location'), siteOrigin + '/ru/mechanics/');
+    const mechanics = documentFor('section', 'mechanics', 'ru');
+    const bonuses = documentFor('section', 'bonuses', 'ru');
+    assert(mechanics.some(node => node.tagName === 'a' && attr(node, 'href') === path));
+    assert(!bonuses.some(node => node.tagName === 'a' && attr(node, 'href') === path));
+    assert.equal(catalog.byEntity.get('bonus-source:hourglass').routeId, 'bonuses');
 });
 
 test('homepage and guides contain localized gameplay information and crawlable links without JavaScript', () => {
@@ -146,7 +160,7 @@ test('SEO metadata describes actual localized content and distinguishes seasonal
 test('bonus and mechanic pages have individually written localized previews covering their public routes', () => {
     const sources = catalog.pages.filter(page => page.kind === 'bonus-source');
     const stats = catalog.pages.filter(page => page.kind === 'stat');
-    assert.deepEqual(new Set(Object.keys(sourceDescriptions)), new Set(sources.map(page => page.path.slice('/bonuses/source-'.length, -1))));
+    assert.deepEqual(new Set(Object.keys(sourceDescriptions)), new Set(sources.map(page => page.path.slice('/mechanics/'.length, -1))));
     assert.deepEqual(new Set(Object.keys(statDescriptions)), new Set(stats.map(page => page.id)));
     for (const locale of siteLocales) {
         for (const page of [...sources, ...stats]) {
@@ -182,7 +196,7 @@ test('private calculator requests and implementation files prohibit indexing wit
     const hidden = ['/tools?x=g', '/tools/?x=curio-gacha', '/tools/index.html?x=g',
         '/en/tools/?x=g', '/ru/tools?x=g', '/ru/tools/camp/?x=c&x=g',
         '/bonuses?v=c&x=g', '/en/bonuses/?x=g&v=c', '/ru/bonuses/attack-speed/?v=c&x=g'];
-    const publicPaths = ['/tools/?x=e', '/en/tools/', '/en/tools/camp/', '/ru/bonuses/attack-speed/', '/bonuses?v=b&x=g'];
+    const publicPaths = ['/tools/?x=e', '/en/tools/', '/en/tools/camp/', '/ru/bonuses/attack-speed/', '/ru/mechanics/', '/en/mechanics/hourglass/', '/bonuses?v=b&x=g'];
     for (const [paths, expected] of [[hidden, 'noindex'], [publicPaths, null]]) {
         for (const path of paths) {
             const url = new URL(path, siteOrigin);

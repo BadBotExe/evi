@@ -19,7 +19,7 @@ export function resolveTopLevelRoute(pathname = '/') {
     const published = resolvePublishedPath(pathname);
     if (published) return published.routeId;
     const normalizedPath = normalizePathname(pathname);
-    if (normalizedPath === '/bonuses') return 'bonuses';
+    if (normalizedPath === '/bonuses' || normalizedPath === '/mechanics') return 'bonuses';
     if (normalizedPath === '/cards') return 'cards';
     if (normalizedPath === '/items' || normalizedPath === '/items/index.html') return 'catalog';
     if (normalizedPath === '/smith') return 'smith';
@@ -30,10 +30,10 @@ export function resolveTopLevelRoute(pathname = '/') {
 // Published pages carry the existing application destination in their HTML. The
 // explicit language and entity pathname remain the public address.
 export function resolvePublishedPath(pathname) {
-    const match = /^\/(en|ru)(?:\/(items|bonuses|cards|guides|smith|tools)(?:\/[^/]+)?)?\/?$/.exec(pathname);
+    const match = /^\/(en|ru)(?:\/(items|bonuses|mechanics|cards|guides|smith|tools)(?:\/[^/]+)?)?\/?$/.exec(pathname);
     if (!match) return null;
     const [, locale, section] = match;
-    const routeId = section === 'items' ? 'catalog' : section === 'guides' || !section ? 'about' : section;
+    const routeId = section === 'items' ? 'catalog' : section === 'mechanics' ? 'bonuses' : section === 'guides' || !section ? 'about' : section;
     return { locale, routeId };
 }
 

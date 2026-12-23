@@ -94,7 +94,7 @@ function buildFiles(directory, catalog, data) {
             const path = localizedPath(page, locale).slice(1) + 'index.html';
             write(directory, path, renderPage(template, page, data, catalog, locale));
         }
-        if (page.kind === 'section') {
+        if (page.kind === 'section' && page.id === page.routeId) {
             write(directory, templateByRoute[page.routeId], renderPage(template, page, data, catalog, 'en', { legacy: true }));
         }
     }

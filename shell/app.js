@@ -55,12 +55,12 @@ function ensureShellLoader() {
     return shellLoader;
 }
 
-function currentBonusesMode(search = window.location.search) {
+function currentBonusesMode(search = effectiveRouteSearch()) {
     const params = new URLSearchParams(search);
     return params.get('v') === 'i' ? 'item' : 'bonus';
 }
 
-function currentMobileTitle(routeId, search = window.location.search) {
+function currentMobileTitle(routeId, search = effectiveRouteSearch()) {
     if (routeId === 'cards') return gameTerm('nav', 'cards');
     if (routeId === 'catalog') return t('nav.catalog');
     if (routeId === 'smith') return gameTerm('nav', 'smith');
@@ -129,7 +129,7 @@ function closeShellDrawer() {
     document.getElementById('shell-mobile-drawer')?.classList.remove('open');
 }
 
-function updateActiveNav(routeId, search = window.location.search) {
+function updateActiveNav(routeId, search = effectiveRouteSearch()) {
     const bonusesMode = currentBonusesMode(search);
     document.querySelectorAll('[data-shell-route]').forEach((node) => {
         const target = node.dataset.shellRoute;
@@ -142,7 +142,7 @@ function updateActiveNav(routeId, search = window.location.search) {
     setDisplay(document.getElementById('shell-desktop-global-search'), routeId !== 'about');
 }
 
-function configureShellMobileSecondaryAction(routeId, search = window.location.search) {
+function configureShellMobileSecondaryAction(routeId, search = effectiveRouteSearch()) {
     const button = document.getElementById('shell-mobile-secondary');
     const searchButton = document.getElementById('shell-mobile-search');
     if (!button) return;
@@ -385,8 +385,9 @@ async function activateRoute(routeId, {
             section.handle.syncRouteState?.(search);
         }
         attachMount(routeId, section);
-        updateActiveNav(routeId, window.location.search);
-        configureShellMobileSecondaryAction(routeId, window.location.search);
+        const activeSearch = effectiveRouteSearch();
+        updateActiveNav(routeId, activeSearch);
+        configureShellMobileSecondaryAction(routeId, activeSearch);
     }, { immediate: true });
 }
 

@@ -109,6 +109,9 @@ function description(page, data, locale) {
     if (page.id === 'about') return homeTitles[locale] + '. ' + t('home.intro');
     if (page.id === 'catalog') return ru ? 'Каталог предметов Evitania Online: источники получения, характеристики, рецепты и применение.'
         : 'Evitania Online item catalog: acquisition sources, stats, recipes and item usage.';
+    if (page.id === 'mechanics') return ru
+        ? 'Справочник игровых механик Evitania Online. Базовые характеристики, таланты, снаряжение, улучшения и их эффекты.'
+        : 'Evitania Online game mechanics reference. Base stats, talents, equipment, upgrades and their effects.';
     if (page.id === 'bonuses') return ru
         ? 'Справочник бонусов Evitania Online. Источники характеристик персонажа и игровых механик. Расчёт максимально достижимых значений с учётом класса и выбранных условий.'
         : 'Evitania Online bonus reference. Sources of character stats and game mechanics bonuses. Calculate maximum values for your class and selected conditions.';
@@ -132,7 +135,7 @@ export function pageMetadata(page, data, catalog, locale) {
     const summary = description(page, data, locale);
     const image = new URL(page.icon ?? siteIcon(catalog), siteOrigin).href;
     const home = catalog.byEntity.get('section:about');
-    const parent = catalog.byEntity.get('section:' + page.routeId);
+    const parent = catalog.byEntity.get('section:' + (page.path.startsWith('/mechanics/') ? 'mechanics' : page.routeId));
     const trail = [...new Set([home, parent, page])].map(entry => [pageTitle(entry, locale), localizedPath(entry, locale)]);
     return { title, description: summary, image, trail };
 }
@@ -280,8 +283,13 @@ function guideContent(page, data) {
 }
 function sectionContent(page, data, catalog, locale) {
     if (page.id === 'about') return renderAboutSectionMarkup(data.bonuses.bonus_types);
-    const entries = catalog.pages.filter(entry => entry.kind !== 'section' &&
-        (page.id === 'smith' ? entry.kind === 'item' && data.smith.recipesByItemId[entry.id] : entry.routeId === page.routeId));
+    const entries = catalog.pages.filter(entry => {
+        if (entry.kind === 'section') return false;
+        if (page.id === 'mechanics') return entry.kind === 'bonus-source';
+        if (page.id === 'bonuses') return entry.kind === 'stat';
+        if (page.id === 'smith') return entry.kind === 'item' && data.smith.recipesByItemId[entry.id];
+        return entry.routeId === page.routeId;
+    });
     return article(pageTitle(page, locale), block(pageTitle(page, locale), list(entries.map(entry => link(entry, pageTitle(entry, locale), locale)))));
 }
 function renderContent(page, data, catalog, locale) {

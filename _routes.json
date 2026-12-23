@@ -22,7 +22,13 @@
     "/en/bonuses",
     "/en/bonuses/*",
     "/ru/bonuses",
-    "/ru/bonuses/*"
+    "/ru/bonuses/*",
+    "/mechanics",
+    "/mechanics/",
+    "/en/mechanics",
+    "/en/mechanics/*",
+    "/ru/mechanics",
+    "/ru/mechanics/*"
   ],
   "exclude": []
 }

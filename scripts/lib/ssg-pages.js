@@ -65,7 +65,7 @@ function bonusSourcePages(data, pages) {
                     .map(source => itemIcons.get(source.item_id ?? source.id) ?? source.image).find(Boolean);
                 const icon = section === undefined ? guideIcon ?? image : image ?? guideIcon;
                 result.push({
-                    kind: 'bonus-source', id, routeId: 'bonuses', path: '/bonuses/source-' + publicSlug(id) + '/',
+                    kind: 'bonus-source', id, routeId: 'bonuses', path: '/mechanics/' + publicSlug(id) + '/',
                     href: '/bonuses?' + params, names, icon, sourceType: type, sourceFilter
                 });
             }
@@ -79,6 +79,8 @@ export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData
         kind: 'section', id: routeId, routeId, path: href === '/' ? '/' : href + '/', href,
         titleKey: sectionTitles[routeId]
     }));
+    pages.push({ kind: 'section', id: 'mechanics', routeId: 'bonuses', path: '/mechanics/',
+        href: '/bonuses?v=i', titleKey: 'nav.item' });
     for (const [kindIndex, id, en, ru, href, icon] of index.records) {
         const kind = index.kinds[kindIndex];
         const section = sections[kind];
