@@ -8,7 +8,11 @@ import { resourceBreakdownMethods } from '../../bonuses/app/resourceBreakdown.js
 import { buildCatalog } from '../../items/catalog.js';
 import { buildCardIndex } from '../../cards/app/cardDataModel.js';
 import { buildSmithData } from '../../smith/app/dataLoader.js';
-import { SITE_LOCALES } from '../../i18n/locale.js';
+import { SITE_LOCALES, setLocale, translateLabel } from '../../i18n/locale.js';
+import { localeState } from '../../i18n/localeState.js';
+import { viewStateComputed } from '../../bonuses/app/viewState.js';
+import { resolveDisplayLabel } from '../../bonuses/app/display.js';
+import { DEFAULT_ITEM_CATEGORY_KEY } from '../../bonuses/lib/utils.js';
 import { TOP_LEVEL_ROUTES } from '../../shell/routing/routeResolver.js';
 import { createPublishedRouteRegistry, legacyRouteKey } from '../../shell/routing/publishedRoutes.js';
 import { homepageSections, homepageGoals } from '../../shell/routes/homepageContent.js';
@@ -32,7 +36,45 @@ export function publicSlug(id) {
     return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(slug) ? slug + '-id' : slug;
 }
 
-export function buildPageCatalog(index = buildSearchIndex()) {
+function bonusSourcePages(data, pages) {
+    const result = [];
+    const itemIcons = new Map(pages.filter(page => page.kind === 'item').map(page => [page.id, page.icon]));
+    const original = localeState.current;
+    try {
+        for (const [type, definition] of Object.entries(data.bonuses.types)) {
+            const sources = data.sources.filter(source => source.type === type);
+            if (!sources.length) continue;
+            const mode = viewStateComputed.itemSubfilterMode.call({ data: { sources: data.sources }, activeItemType: type });
+            const sections = mode ? [...new Set(sources.map(source => source[mode] ?? null))] : [];
+            const guideIcon = pages.find(page => page.kind === 'guide' && page.id === publicSlug(type))?.icon;
+            for (const section of [undefined, ...sections]) {
+                const filter = section === undefined ? null : (mode === 'category' ? data.bonuses.categories : data.bonuses.slot_types).find(entry => entry.id === section);
+                if (section === null && mode !== 'category') continue;
+                const params = new URLSearchParams({ v: 'i', iy: definition.key });
+                if (section !== undefined) params.set('is', filter?.key ?? section ?? DEFAULT_ITEM_CATEGORY_KEY);
+                const id = section === undefined ? type : section?.startsWith(type + '_')
+                    ? section : type + '-' + (section ?? DEFAULT_ITEM_CATEGORY_KEY);
+                const names = Object.fromEntries(siteLocales.map(locale => {
+                    setLocale(locale);
+                    const name = translateLabel(definition.label);
+                    const label = section === undefined ? name : name + ': ' + (filter ? resolveDisplayLabel(filter, section, translateLabel) : (locale === 'ru' ? 'Прочее' : 'Other'));
+                    return [locale, label];
+                }));
+                const sourceFilter = section === undefined ? null : { mode, section };
+                const image = sources.filter(source => !sourceFilter || (source[mode] ?? null) === section)
+                    .map(source => itemIcons.get(source.item_id ?? source.id) ?? source.image).find(Boolean);
+                const icon = section === undefined ? guideIcon ?? image : image ?? guideIcon;
+                result.push({
+                    kind: 'bonus-source', id, routeId: 'bonuses', path: '/bonuses/source-' + publicSlug(id) + '/',
+                    href: '/bonuses?' + params, names, icon, sourceType: type, sourceFilter
+                });
+            }
+        }
+    } finally { setLocale(original); }
+    return result;
+}
+
+export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData()) {
     const pages = Object.entries(TOP_LEVEL_ROUTES).map(([routeId, href]) => ({
         kind: 'section', id: routeId, routeId, path: href === '/' ? '/' : href + '/', href,
         titleKey: sectionTitles[routeId]
@@ -43,6 +85,7 @@ export function buildPageCatalog(index = buildSearchIndex()) {
         const routeId = section === 'items' ? 'catalog' : section === 'guides' ? 'about' : section;
         pages.push({ kind, id, routeId, path: `/${section}/${publicSlug(id)}/`, href, icon, names: { en, ru: ru ?? en } });
     }
+    pages.push(...bonusSourcePages(data, pages));
     const byPath = new Map();
     const byLegacy = new Map();
     const byEntity = new Map();

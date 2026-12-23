@@ -115,8 +115,9 @@ export function buildSsg(output = join(repository, 'dist')) {
     const stage = mkdtempSync(join(dirname(target), '.' + basename(target) + '-'));
     const old = target + '.previous-' + randomUUID();
     try {
-        const catalog = buildPageCatalog();
-        buildFiles(stage, catalog, loadPageData());
+        const data = loadPageData();
+        const catalog = buildPageCatalog(undefined, data);
+        buildFiles(stage, catalog, data);
         const { files, bytes } = validateOutput(stage);
         if (existsSync(target)) {
             assert(existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html')), 'Output directory is not an SSG build');

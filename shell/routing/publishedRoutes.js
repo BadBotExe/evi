@@ -20,7 +20,13 @@ function entityKey(url) {
     if (path === '/' && /^#[a-z]+\d*$/.test(url.hash)) return '/#' + url.hash.slice(1).replace(/\d+$/, '');
     const keys = { '/items': 'i', '/cards': 'c', '/bonuses': 'b', '/tools': 'x' };
     const key = keys[path];
-    if (!key || path === '/bonuses' && params.get('v') === 'i') return null;
+    if (path === '/bonuses' && params.get('v') === 'i') {
+        const type = params.get('iy');
+        if (!type) return null;
+        const section = params.has('ih') ? null : params.get('is');
+        return '/bonuses?v=i&iy=' + type + (section && !section.includes('-') ? '&is=' + section : '');
+    }
+    if (!key) return null;
     const id = params.get(key);
     return id && !id.includes(',') ? path + '?' + key + '=' + id : null;
 }
@@ -73,10 +79,15 @@ export function publishedLinkHref(href, locale = globalThis.document?.documentEl
     const url = new URL(href, base);
     // Existing public links are also localized when the language changes.
     const current = localizedRoute(url.pathname, routeRegistry);
-    if (current) return '/' + locale + current.path + url.search + url.hash;
+    if (current) {
+        if (current.path === '/bonuses/' && url.searchParams.get('v') === 'i') {
+            url.pathname = '/bonuses';
+        } else return '/' + locale + current.path + url.search + url.hash;
+    }
     const sectionPath = normalizedPath(url.pathname);
     const section = routeRegistry.byPath.get(sectionPath === '/' ? '/' : sectionPath + '/');
-    const route = routeRegistry.byLegacy.get(legacyRouteKey(href)) ?? routeRegistry.byEntity.get(entityKey(url)) ?? section;
+    const route = routeRegistry.byLegacy.get(legacyRouteKey(url.href)) ?? routeRegistry.byEntity.get(entityKey(url)) ??
+        (url.pathname === '/bonuses' && url.searchParams.get('v') === 'i' ? routeRegistry.byEntity.get('/bonuses?v=i&iy=' + url.searchParams.get('iy')) : null) ?? section;
     if (!route) return href;
     const initial = new URL(route.href, base);
     for (const [key, value] of initial.searchParams) {

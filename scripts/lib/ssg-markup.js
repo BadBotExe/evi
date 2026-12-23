@@ -15,6 +15,7 @@ import { getShellRouteStyleHref } from '../../shell/loading/routeStyles.js';
 import { publishedLinkHref } from '../../shell/routing/publishedRoutes.js';
 import { siteOrigin, siteLocales, localizedPath, legacyKey } from './ssg-pages.js';
 import { structuredPageData } from '../../shell/routing/publishedRoutes.js';
+import { bonusPageDescription } from './ssg-descriptions.js';
 
 const panel = 'ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md';
 const text = value => escape(String(value ?? ''));
@@ -60,8 +61,8 @@ function article(title, body) {
 }
 const siteName = 'Evitania Online';
 const titleSuffix = {
-    en: { item: 'Item guide', stat: 'Bonus sources', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
-    ru: { item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
+    en: { item: 'Item guide', stat: 'Bonus sources', 'bonus-source': 'Bonus catalog', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
+    ru: { 'bonus-source': 'Каталог бонусов', item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
 };
 const homeTitles = {
     en: 'Evitania Online: game guides, item catalog and calculators',
@@ -86,10 +87,10 @@ function description(page, data, locale) {
         const acquisition = sources ? t('catalog.acquisition') + ': ' + sources + '.' : '';
         return [heading, acquisition, details].filter(Boolean).join(' ');
     }
-    if (page.kind === 'stat') {
-        const sources = [...new Set(data.sources.filter(source => source.bonuses.some(bonus => bonus.bonus === page.id))
-            .map(source => sourceName(source, data)))].slice(0, 4);
-        return [heading, t('about.bonus.copy'), sources.length ? (ru ? 'Источники: ' : 'Sources: ') + sources.join(', ') + '.' : ''].filter(Boolean).join(' ');
+    if (page.kind === 'stat' || page.kind === 'bonus-source') {
+        const summary = bonusPageDescription(page, locale);
+        assert(summary, 'Missing localized bonus page description: ' + page.path + ' (' + locale + ')');
+        return summary;
     }
     if (page.kind === 'guide') {
         const nodes = [...walk(parseFragment(guideContent(page, data)))];
@@ -108,6 +109,9 @@ function description(page, data, locale) {
     if (page.id === 'about') return homeTitles[locale] + '. ' + t('home.intro');
     if (page.id === 'catalog') return ru ? 'Каталог предметов Evitania Online: источники получения, характеристики, рецепты и применение.'
         : 'Evitania Online item catalog: acquisition sources, stats, recipes and item usage.';
+    if (page.id === 'bonuses') return ru
+        ? 'Справочник бонусов Evitania Online. Источники характеристик персонажа и игровых механик. Расчёт максимально достижимых значений с учётом класса и выбранных условий.'
+        : 'Evitania Online bonus reference. Sources of character stats and game mechanics bonuses. Calculate maximum values for your class and selected conditions.';
     return heading + ' ' + t(copy[page.id]);
 }
 
@@ -222,6 +226,19 @@ function itemContent(page, data, catalog, locale) {
         block(t('catalog.recipe'), ingredients.length ? list(ingredients) : '') +
         block(t('catalog.usedIn'), usageContent(item, data, catalog, locale));
 }
+function bonusSourceEntries(page, data) {
+    return data.sources.filter(source => source.type === page.sourceType && (!page.sourceFilter ||
+        (source[page.sourceFilter.mode] ?? null) === page.sourceFilter.section));
+}
+function bonusSourceContent(page, data, catalog, locale) {
+    const rows = bonusSourceEntries(page, data).map(source => {
+        const item = data.items.get(source.item_id ?? source.id);
+        const name = item ? itemLink(item.id, data, catalog, locale) : text(sourceName(source, data));
+        const bonuses = source.bonuses.map(bonus => describeBonus(bonus, data, catalog, locale));
+        return name + (bonuses.length ? list([...new Set(bonuses)]) : '');
+    });
+    return block(t('about.bonus.title'), list(rows));
+}
 function bonusContent(page, data, catalog, locale) {
     const rows = data.sources.flatMap(source => source.bonuses.filter(bonus => bonus.bonus === page.id).map(bonus => {
         const item = data.items.get(source.item_id ?? source.id);
@@ -269,7 +286,7 @@ function sectionContent(page, data, catalog, locale) {
 }
 function renderContent(page, data, catalog, locale) {
     if (page.kind === 'section') return sectionContent(page, data, catalog, locale);
-    const renderers = { item: itemContent, stat: bonusContent, guide: guideContent, tool: () => `<p>${text(toolDescription(page))}</p>` };
+    const renderers = { item: itemContent, stat: bonusContent, 'bonus-source': bonusSourceContent, guide: guideContent, tool: () => `<p>${text(toolDescription(page))}</p>` };
     return article(pageTitle(page, locale), (renderers[page.kind] ?? cardContent)(page, data, catalog, locale));
 }
 

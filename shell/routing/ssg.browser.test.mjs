@@ -165,6 +165,23 @@ test('published pages render without JavaScript and activate original routes wit
     await navigate(send, base + '/items?i=bl,id', `document.querySelector('#catalog-tab-blueprint') && document.querySelector('#catalog-tab-idea')`);
 });
 
+test('bonus source catalog destinations preserve the public URL and update metadata on navigation', { timeout: 60000 }, async t => {
+    const base = await startServer(t);
+    const send = await startBrowser(t);
+    await send('Runtime.enable');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navigate(send, base + '/ru/bonuses/source-hourglass/', `document.querySelector('[data-nav-id="type:hourglass"] [aria-current="true"]')`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/ru/bonuses/source-hourglass/');
+    assert.equal(await evaluate(send, `document.querySelector('meta[property="og:url"]').content`), 'https://evitania-online.com/ru/bonuses/source-hourglass/');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('[data-nav-id="type:gear"] .item-nav-btn').click()`);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/source-gear/' && document.querySelector('[data-nav-id="type:gear"] [aria-current="true"]')`), 'gear destination updates public URL');
+    assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    assert.equal(await evaluate(send, `document.querySelector('meta[property="og:url"]').content`), 'https://evitania-online.com/ru/bonuses/source-gear/');
+    await evaluate(send, `document.querySelector('[data-nav-id="type:gear/slot:pickaxe"] .item-nav-btn').click()`);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/source-gear-pickaxe/' && document.querySelector('[data-nav-id="type:gear/slot:pickaxe"] [aria-current="true"]')`), 'specific source filter updates URL');
+    assert.equal(await evaluate(send, 'location.search'), '');
+});
+
 test('mobile item links update history and restore details without replacing the document', { timeout: 60000 }, async t => {
     const base = await startServer(t);
     const send = await startBrowser(t);
@@ -195,7 +212,7 @@ test('all section navigation keeps the current language and language changes kee
     await evaluate(send, `document.querySelector('.class-btn').click()`);
     await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'b' && new URLSearchParams(location.search).has('c')`), 'bonus state preserves Russian URL');
     await evaluate(send, `document.querySelector('.app-nav [data-shell-route="item"]').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'i' && document.querySelector('.item-nav-panel') && ${ready}`), 'mechanics preserves Russian URL', 400);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/source-base-stats/' && !location.search && document.querySelector('.item-nav-panel [data-nav-id=\"type:base_stats\"] [aria-current=\"true\"]') && ${ready}`), 'mechanics preserves Russian URL', 400);
     for (const [route, path, selector] of [['cards', '/ru/cards/', '#game-card'], ['smith', '/ru/smith/', '.smith-root'], ['tools', '/ru/tools/', '.calc-nav-btn'], ['catalog', '/ru/items/', '[data-catalog-item="blueprint"]']]) {
         await evaluate(send, `document.querySelector('.app-nav [data-shell-route="${route}"]').click()`);
         await until(() => evaluate(send, `location.pathname.startsWith('${path}') && document.querySelector('${selector}') && document.documentElement.lang === 'ru' && ${ready}`), 'Russian section ' + route, 400);

@@ -4,8 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'parse5';
+import { t } from '../i18n/locale.js';
 import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin } from './lib/ssg-pages.js';
 import { renderPage, pageMetadata, siteIcon } from './lib/ssg-markup.js';
+import { sourceDescriptions, statDescriptions } from './lib/ssg-descriptions.js';
 import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
 import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
 import { onRequest } from '../functions/_middleware.js';
@@ -26,7 +28,8 @@ function documentFor(kind, id, locale) {
 }
 
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
-    assert.equal(catalog.pages.length, 764);
+    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 764);
+    assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 99);
     const paths = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
     assert.equal(paths.size, catalog.pages.length * 2);
     assert.equal(catalog.byEntity.get('stat:con').path, '/bonuses/con-id/');
@@ -49,9 +52,35 @@ test('live links use the same static routes while multiple item IDs retain the e
     assert.equal(publishedLinkHref('/items?i=bl&q=ore', 'en', registry), '/en/items/blueprint/?q=ore');
     assert.equal(publishedLinkHref('/cards?c=bo&t=d', 'en', registry), '/en/cards/boar/?t=d');
     assert.equal(publishedLinkHref('/#hh10', 'ru', registry), '/ru/guides/hourglass/#hh10');
-    assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/bonuses/?v=i&iy=g');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/bonuses/source-gear/');
     assert.equal(publishedLinkHref('/bonuses?v=b&c=w', 'ru', registry), '/ru/bonuses/?v=b&c=w');
     assert.equal(publishedLinkHref('/smith?a=sm', 'ru', registry), '/ru/smith/?a=sm');
+});
+
+test('bonus source pages have indexable metadata and legacy URLs redirect to their static page', async () => {
+    const manifest = serializePublishedRoutes(catalog, data);
+    const registry = createPublishedRouteRegistry(JSON.parse(manifest));
+    for (const page of catalog.pages.filter(page => page.kind === 'bonus-source')) {
+        for (const locale of siteLocales) {
+            assert.equal(publishedLinkHref(page.href, locale, registry), localizedPath(page, locale));
+        }
+    }
+    const path = '/ru/bonuses/source-hourglass/';
+    assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=hg', 'ru', registry), path);
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=hg&is=hr&iq=rift', 'ru', registry), '/ru/bonuses/source-hourglass-rift/?iq=rift');
+    const page = documentFor('bonus-source', 'hourglass', 'ru');
+    assert.match(content(page.find(node => node.tagName === 'title')), /Песочные часы/);
+    assert.match(content(page.find(node => node.tagName === 'main')), /Рифт песков времени/);
+    const response = await onRequest({
+        request: new Request(siteOrigin + '/ru/bonuses/?v=i&iy=hg'),
+        env: { ASSETS: { fetch: async request => {
+            assert.equal(new URL(request.url).pathname, '/generated/published-routes.json');
+            return new Response(manifest);
+        } } },
+        next: async () => { throw new Error('Legacy URL should redirect'); }
+    });
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('Location'), siteOrigin + path);
 });
 
 test('homepage and guides contain localized gameplay information and crawlable links without JavaScript', () => {
@@ -112,6 +141,28 @@ test('SEO metadata describes actual localized content and distinguishes seasonal
         const schema = JSON.parse(content(home.find(node => attr(node, 'id') === 'ssg-structured-data')));
         assert.equal(schema['@graph'].find(node => node['@type'] === 'WebSite').url, siteOrigin + '/');
     }
+});
+
+test('bonus and mechanic pages have individually written localized previews covering their public routes', () => {
+    const sources = catalog.pages.filter(page => page.kind === 'bonus-source');
+    const stats = catalog.pages.filter(page => page.kind === 'stat');
+    assert.deepEqual(new Set(Object.keys(sourceDescriptions)), new Set(sources.map(page => page.path.slice('/bonuses/source-'.length, -1))));
+    assert.deepEqual(new Set(Object.keys(statDescriptions)), new Set(stats.map(page => page.id)));
+    for (const locale of siteLocales) {
+        for (const page of [...sources, ...stats]) {
+            const { description } = pageMetadata(page, data, catalog, locale);
+            assert(!description.includes(t('about.bonus.copy')));
+            assert(!description.includes('\u2014'));
+        }
+        for (const page of stats) {
+            assert.match(pageMetadata(page, data, catalog, locale).description, locale === 'ru'
+                ? /Расчёт (?:максимальн|минимальн)/ : /Calculate the maximum|Calculate maximum|Calculate the minimum/);
+        }
+    }
+    const ru = page => pageMetadata(page, data, catalog, 'ru').description;
+    assert.equal(ru(catalog.byEntity.get('bonus-source:hourglass')), 'Бонусы линии времени к боевым характеристикам, профессиям, опыту, золоту, добыче и офлайн-доходу. Таблицы дохода и прокачки рифтов. Цены диковинок в магазине.');
+    assert.equal(ru(catalog.byEntity.get('bonus-source:base_stats')), 'Базовые характеристики Evitania Online. Начальные значения здоровья, атаки, маны, скорости добычи ресурсов, вместимости хранилищ и других игровых параметров.');
+    assert.equal(ru(catalog.byEntity.get('stat:attack_speed')), 'Источники бонусов к скорости атаки от оружия, талантов, улучшений охотника, питомцев и диковинок. Расчёт максимальной скорости атаки.');
 });
 
 test('publication preserves existing asset policies and makes all generated HTML revalidate', () => {
