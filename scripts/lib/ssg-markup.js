@@ -136,7 +136,8 @@ export function pageMetadata(page, data, catalog, locale) {
     const image = new URL(page.icon ?? siteIcon(catalog), siteOrigin).href;
     const home = catalog.byEntity.get('section:about');
     const parent = catalog.byEntity.get('section:' + (page.path.startsWith('/mechanics/') ? 'mechanics' : page.routeId));
-    const trail = [...new Set([home, parent, page])].map(entry => [pageTitle(entry, locale), localizedPath(entry, locale)]);
+    const category = page.sourceFilter ? catalog.byEntity.get('bonus-source:' + page.sourceType) : null;
+    const trail = [...new Set([home, parent, category, page].filter(Boolean))].map(entry => [pageTitle(entry, locale), localizedPath(entry, locale)]);
     return { title, description: summary, image, trail };
 }
 

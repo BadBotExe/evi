@@ -47,6 +47,8 @@ assert.equal(resolveTopLevelRoute('/ru/items/blueprint/'), 'catalog');
 assert.equal(resolveTopLevelRoute('/en/bonuses/attack-speed/'), 'bonuses');
 assert.equal(resolveTopLevelRoute('/ru/mechanics/'), 'bonuses');
 assert.equal(resolveTopLevelRoute('/en/mechanics/hourglass/'), 'bonuses');
+assert.equal(resolveTopLevelRoute('/ru/mechanics/base-stats/character/'), 'bonuses');
+assert.equal(resolveTopLevelRoute('/ru/bonuses/attack/invalid/'), 'about');
 assert.equal(resolveTopLevelRoute('/ru/cards/boar/'), 'cards');
 assert.equal(resolveTopLevelRoute('/en/guides/fishing/'), 'about');
 assert.equal(resolveTopLevelRoute('/ru/tools/camp/'), 'tools');

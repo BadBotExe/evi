@@ -47,6 +47,8 @@ function bonusSourcePages(data, pages) {
             const mode = viewStateComputed.itemSubfilterMode.call({ data: { sources: data.sources }, activeItemType: type });
             const sections = mode ? [...new Set(sources.map(source => source[mode] ?? null))] : [];
             const guideIcon = pages.find(page => page.kind === 'guide' && page.id === publicSlug(type))?.icon;
+            const categoryPrefix = ({ camp_production: 'camp', runes: 'rune', curios: 'curio' }[type] ?? type) + '_';
+            const categoryPath = '/mechanics/' + publicSlug(type) + '/';
             for (const section of [undefined, ...sections]) {
                 const filter = section === undefined ? null : (mode === 'category' ? data.bonuses.categories : data.bonuses.slot_types).find(entry => entry.id === section);
                 if (section === null && mode !== 'category') continue;
@@ -54,6 +56,8 @@ function bonusSourcePages(data, pages) {
                 if (section !== undefined) params.set('is', filter?.key ?? section ?? DEFAULT_ITEM_CATEGORY_KEY);
                 const id = section === undefined ? type : section?.startsWith(type + '_')
                     ? section : type + '-' + (section ?? DEFAULT_ITEM_CATEGORY_KEY);
+                const sectionId = section?.startsWith(categoryPrefix) ? section.slice(categoryPrefix.length) : section ?? DEFAULT_ITEM_CATEGORY_KEY;
+                const path = section === undefined ? categoryPath : categoryPath + publicSlug(sectionId) + '/';
                 const names = Object.fromEntries(siteLocales.map(locale => {
                     setLocale(locale);
                     const name = translateLabel(definition.label);
@@ -65,7 +69,7 @@ function bonusSourcePages(data, pages) {
                     .map(source => itemIcons.get(source.item_id ?? source.id) ?? source.image).find(Boolean);
                 const icon = section === undefined ? guideIcon ?? image : image ?? guideIcon;
                 result.push({
-                    kind: 'bonus-source', id, routeId: 'bonuses', path: '/mechanics/' + publicSlug(id) + '/',
+                    kind: 'bonus-source', id, routeId: 'bonuses', path,
                     href: '/bonuses?' + params, names, icon, sourceType: type, sourceFilter
                 });
             }

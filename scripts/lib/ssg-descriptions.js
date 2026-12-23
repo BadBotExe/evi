@@ -1,3 +1,5 @@
+import { publicSlug } from './ssg-pages.js';
+
 export const sourceDescriptions = {
     'base-stats': ['Базовые характеристики Evitania Online. Начальные значения здоровья, атаки, маны, скорости добычи ресурсов, вместимости хранилищ и других игровых параметров.', 'Base stats in Evitania Online. Starting health, attack, mana, gathering speeds, storage capacities and other game parameters.'],
     'base-stats-character': ['Начальные значения здоровья, маны, атаки, скорости передвижения и атаки. Восстановление здоровья и маны, шанс и урон критического удара.', 'Starting health, mana, attack, movement and attack speed, health and mana regeneration, critical hit chance and damage.'],
@@ -219,7 +221,7 @@ const statWithCalculation = new Set(['attack', 'attack_speed', 'fishing_power', 
 
 export function bonusPageDescription(page, locale) {
     const index = locale === 'ru' ? 0 : 1;
-    if (page.kind === 'bonus-source') return sourceDescriptions[page.path.slice('/mechanics/'.length, -1)]?.[index];
+    if (page.kind === 'bonus-source') return sourceDescriptions[publicSlug(page.id)]?.[index];
     const description = statDescriptions[page.id]?.[index];
     if (!description || statWithCalculation.has(page.id)) return description;
     return description + (locale === 'ru' ? ' Расчёт максимально достижимого значения.' : ' Calculate the maximum achievable value.');

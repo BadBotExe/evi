@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'parse5';
 import { t } from '../i18n/locale.js';
-import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin } from './lib/ssg-pages.js';
+import { buildPageCatalog, loadPageData, localizedPath, publicSlug, siteLocales, siteOrigin } from './lib/ssg-pages.js';
 import { renderPage, pageMetadata, siteIcon } from './lib/ssg-markup.js';
 import { sourceDescriptions, statDescriptions } from './lib/ssg-descriptions.js';
 import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
@@ -53,6 +53,8 @@ test('live links use the same static routes while multiple item IDs retain the e
     assert.equal(publishedLinkHref('/cards?c=bo&t=d', 'en', registry), '/en/cards/boar/?t=d');
     assert.equal(publishedLinkHref('/#hh10', 'ru', registry), '/ru/guides/hourglass/#hh10');
     assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/mechanics/gear/');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=i&is=bs_character', 'ru', registry), '/ru/mechanics/base-stats/character/');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=g&is=px', 'en', registry), '/en/mechanics/gear/pickaxe/');
     assert.equal(publishedLinkHref('/bonuses?v=i', 'ru', registry), '/ru/mechanics/');
     assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=g&ih=weapon', 'ru', registry), '/ru/mechanics/gear/?ih=weapon');
     assert.equal(publishedLinkHref('/bonuses?v=b&c=w', 'ru', registry), '/ru/bonuses/?v=b&c=w');
@@ -69,7 +71,7 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
     }
     const path = '/ru/mechanics/hourglass/';
     assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=hg', 'ru', registry), path);
-    assert.equal(publishedLinkHref('/bonuses?v=i&iy=hg&is=hr&iq=rift', 'ru', registry), '/ru/mechanics/hourglass-rift/?iq=rift');
+    assert.equal(publishedLinkHref('/bonuses?v=i&iy=hg&is=hr&iq=rift', 'ru', registry), '/ru/mechanics/hourglass/rift/?iq=rift');
     const page = documentFor('bonus-source', 'hourglass', 'ru');
     assert.match(content(page.find(node => node.tagName === 'title')), /Песочные часы/);
     assert.match(content(page.find(node => node.tagName === 'main')), /Рифт песков времени/);
@@ -90,11 +92,25 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
     });
     assert.equal(rootResponse.status, 301);
     assert.equal(rootResponse.headers.get('Location'), siteOrigin + '/ru/mechanics/');
+    const childResponse = await onRequest({
+        request: new Request(siteOrigin + '/ru/bonuses/?v=i&iy=i&is=bs_character'),
+        env: { ASSETS: { fetch: async () => new Response(manifest) } },
+        next: async () => { throw new Error('Legacy mechanics filter URL should redirect'); }
+    });
+    assert.equal(childResponse.status, 301);
+    assert.equal(childResponse.headers.get('Location'), siteOrigin + '/ru/mechanics/base-stats/character/');
     const mechanics = documentFor('section', 'mechanics', 'ru');
     const bonuses = documentFor('section', 'bonuses', 'ru');
     assert(mechanics.some(node => node.tagName === 'a' && attr(node, 'href') === path));
     assert(!bonuses.some(node => node.tagName === 'a' && attr(node, 'href') === path));
     assert.equal(catalog.byEntity.get('bonus-source:hourglass').routeId, 'bonuses');
+    for (const page of catalog.pages.filter(page => page.kind === 'bonus-source' && page.sourceFilter)) {
+        const parent = catalog.byEntity.get('bonus-source:' + page.sourceType);
+        assert(page.path.startsWith(parent.path));
+        assert.match(page.path.slice(parent.path.length), /^[^/]+\/$/);
+        const metadata = pageMetadata(page, data, catalog, 'ru');
+        assert.equal(metadata.trail.at(-2)[1], localizedPath(parent, 'ru'));
+    }
 });
 
 test('homepage and guides contain localized gameplay information and crawlable links without JavaScript', () => {
@@ -160,7 +176,7 @@ test('SEO metadata describes actual localized content and distinguishes seasonal
 test('bonus and mechanic pages have individually written localized previews covering their public routes', () => {
     const sources = catalog.pages.filter(page => page.kind === 'bonus-source');
     const stats = catalog.pages.filter(page => page.kind === 'stat');
-    assert.deepEqual(new Set(Object.keys(sourceDescriptions)), new Set(sources.map(page => page.path.slice('/mechanics/'.length, -1))));
+    assert.deepEqual(new Set(Object.keys(sourceDescriptions)), new Set(sources.map(page => publicSlug(page.id))));
     assert.deepEqual(new Set(Object.keys(statDescriptions)), new Set(stats.map(page => page.id)));
     for (const locale of siteLocales) {
         for (const page of [...sources, ...stats]) {

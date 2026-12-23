@@ -180,15 +180,18 @@ test('bonus source catalog destinations preserve the public URL and update metad
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
     assert.equal(await evaluate(send, `document.querySelector('meta[property="og:url"]').content`), 'https://evitania-online.com/ru/mechanics/gear/');
     await evaluate(send, `document.querySelector('[data-nav-id="type:gear/slot:pickaxe"] .item-nav-btn').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/mechanics/gear-pickaxe/' && document.querySelector('[data-nav-id="type:gear/slot:pickaxe"] [aria-current="true"]')`), 'specific source filter updates URL');
+    await until(() => evaluate(send, `location.pathname === '/ru/mechanics/gear/pickaxe/' && document.querySelector('[data-nav-id="type:gear/slot:pickaxe"] [aria-current="true"]')`), 'specific source filter updates URL');
     assert.equal(await evaluate(send, 'location.search'), '');
     await evaluate(send, `window.__originalBonusesApp = document.querySelector('#app'); document.querySelector('.app-nav [data-shell-route="bonus"]').click()`);
     await until(() => evaluate(send, `location.pathname.startsWith('/ru/bonuses/') && document.querySelector('.app-nav .active')?.dataset.shellRoute === 'bonus'`), 'bonus section is selected');
     assert.equal(await evaluate(send, `window.__originalBonusesApp === document.querySelector('#app')`), true);
     await evaluate(send, `document.querySelector('.app-nav [data-shell-route="item"]').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/mechanics/gear-pickaxe/' && document.querySelector('.app-nav .active')?.dataset.shellRoute === 'item'`), 'mechanics section is selected and prior filter is restored');
+    await until(() => evaluate(send, `location.pathname === '/ru/mechanics/gear/pickaxe/' && document.querySelector('.app-nav .active')?.dataset.shellRoute === 'item'`), 'mechanics section is selected and prior filter is restored');
     assert.equal(await evaluate(send, `window.__originalBonusesApp === document.querySelector('#app')`), true);
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
+    await navigate(send, base + '/ru/mechanics/base-stats/character/', `document.querySelector('[data-nav-id="type:base_stats/category:base_stats_character"] [aria-current="true"]')`);
+    assert.equal(await evaluate(send, 'location.pathname'), '/ru/mechanics/base-stats/character/');
+    assert.equal(await evaluate(send, `document.querySelector('.app-nav .active')?.dataset.shellRoute`), 'item');
 });
 
 test('mobile item links update history and restore details without replacing the document', { timeout: 60000 }, async t => {
