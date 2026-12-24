@@ -1,4 +1,4 @@
-import { bonusMethods } from './bonuses.js?v=79764d8829';
+import { bonusMethods } from './bonuses.js?v=f0d0bc26c9';
 import { BonusDataLoader } from './dataLoader.js?v=7ac30b6edc';
 import { resourceBreakdownMethods } from './resourceBreakdown.js?v=03c329a065';
 import { BonusSourceResolver } from './sourceResolver.js?v=78dadad4eb';

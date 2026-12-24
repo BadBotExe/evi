@@ -1,10 +1,10 @@
-import { MobileSectionOptions } from './MobileSectionPicker.js';
-import { searchIcon } from '../../shell/layout/shellLayout.js';
+import { MobileSectionOptions } from './MobileSectionPicker.js?v=4592cea32f';
+import { searchIcon } from '../../shell/layout/shellLayout.js?v=9f6bbeafc8';
 import { markRaw } from 'vue';
-import { openOverlay } from '../../shell/ui/overlays.js';
-import { ItemNavigation } from './ItemNavigation.js?v=0a8c8eb67b';
+import { openOverlay } from '../../shell/ui/overlays.js?v=dde5391c8e';
+import { ItemNavigation } from './ItemNavigation.js?v=cb5956612a';
 import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
-import { t } from '../../i18n/locale.js?v=4b38534be7';
+import { t } from '../../i18n/locale.js?v=e3a59bbaf9';
 
 const bonusCategories = [
     ['Combat Stats', ['attack', 'attack_speed', 'crit_chance', 'crit_damage', 'phys_defence', 'magic_defence', 'movement_speed']],

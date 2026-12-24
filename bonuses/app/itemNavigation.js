@@ -1,5 +1,5 @@
-import { t } from '../../i18n/locale.js?v=4b38534be7';
-import { resolveDisplayLabel } from './display.js?v=28868b1185';
+import { t } from '../../i18n/locale.js?v=e3a59bbaf9';
+import { resolveDisplayLabel } from './display.js?v=22eef641fd';
 
 const message = id => ({ messageKey: 'bonuses.itemNav.' + id });
 const metadata = (metadata, id) => ({ metadata, id });

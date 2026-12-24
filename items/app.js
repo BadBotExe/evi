@@ -1,21 +1,21 @@
 import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
 import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=c411872a46';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=4b38534be7';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=e3a59bbaf9';
 import { loadSmithData } from '../smith/app/dataLoader.js?v=6f50730a77';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=aed29f5068';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=8df1e039aa';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=b46aaf0022';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=9f6bbeafc8';
 import { effectiveRouteSearch, preservePublishedHref, resolveTopLevelRoute, resolvePublishedPath } from '../shell/routing/routeResolver.js?v=9aabc193ff';
 import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=3773ce5e78';
 import { openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
 import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
 import gameRu from '../i18n/game-ru.js?v=da4d80f411';
-import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch, sourceLocation } from './catalog.js?v=57b297a962';
+import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch, sourceLocation } from './catalog.js?v=6671ee5941';
 import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=fbb4b3cf04';
 
 import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
 import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
-import { renderItemUsage } from './itemUsageContent.js?v=35da600740';
+import { renderItemUsage } from './itemUsageContent.js?v=5bbac0a96d';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });

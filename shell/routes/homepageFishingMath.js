@@ -1,4 +1,4 @@
-import { fishingLandingChanceAtWeight, fishingWeightUnits, guaranteedFishingWeight } from '../../cards/app/fishingOdds.js?v=b9f6067067';
+import { fishingLandingChanceAtWeight, fishingWeightUnits, guaranteedFishingWeight } from '../../cards/app/fishingOdds.js?v=c29d456096';
 import { fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 export function trophyWeightBonus(ratio) {

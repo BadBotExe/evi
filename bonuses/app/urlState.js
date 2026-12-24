@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { defaultItemType } from './itemNavigation.js?v=5d24907a8b';
+import { defaultItemType } from './itemNavigation.js?v=6eff63cf00';
 import { DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=c411872a46';
 
 export function resolveSelectedClassId(classes, requestedClass = null) {

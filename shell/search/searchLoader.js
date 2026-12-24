@@ -1,4 +1,4 @@
-const manifestUrl = new URL('../../generated/search/manifest.json?v=ee93cbf423', import.meta.url);
+const manifestUrl = new URL('../../generated/search/manifest.json?v=9d7bd33c7a', import.meta.url);
 
 function importAttempt(path, attempt) {
     const url = new URL(path, import.meta.url);
@@ -10,7 +10,7 @@ function importAttempt(path, attempt) {
 
 function loadSearchModules(attempt) {
     return Promise.all([
-        importAttempt('./searchEngine.js?v=b91d750a92', attempt),
+        importAttempt('./searchEngine.js?v=424373a9a9', attempt),
         importAttempt('../vendor/fuse/7.1.0/fuse.min.mjs', attempt)
     ]);
 }

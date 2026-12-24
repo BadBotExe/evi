@@ -1,9 +1,9 @@
 const ROUTE_STYLE_LINK_ID = 'shell-route-style';
 
 const ROUTE_STYLE_HREFS = Object.freeze({
-    bonuses: '/bonuses/style.css?v=431218d3f1',
+    bonuses: '/bonuses/style.css?v=9da723640a',
     cards: '/cards/style.css?v=6b00027e46',
-    catalog: '/items/style.css?v=aab20de33c',
+    catalog: '/items/style.css?v=879411e94c',
     smith: '/smith/style.css?v=da7c2e5abf',
     tools: '/tools/style.css?v=9596bd3ef8'
 });
@@ -24,7 +24,7 @@ function ensureRouteStyleLink(doc) {
     link.id = ROUTE_STYLE_LINK_ID;
     link.rel = 'stylesheet';
     const shellStyle = doc.head?.querySelector?.(
-        'link[rel="stylesheet"][href="/shell/style.css?v=5e8aa6782d"], link[rel="stylesheet"][href^="/shell/style.css?v=5e8aa6782d"]'
+        'link[rel="stylesheet"][href="/shell/style.css?v=9a8234e5d3"], link[rel="stylesheet"][href^="/shell/style.css?v=9a8234e5d3"]'
     );
     if (shellStyle) shellStyle.after(link);
     else doc.head?.appendChild?.(link);

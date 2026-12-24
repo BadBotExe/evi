@@ -1,8 +1,8 @@
-import en from './ui-en.js?v=bfb39bf27e';
-import ru from './ui-ru.js?v=c90c3e0a80';
+import en from './ui-en.js?v=e8c3f6c8a2';
+import ru from './ui-ru.js?v=6797a2cfa0';
 import gameEn from './game-en.js?v=0bb32649aa';
 import gameRu from './game-ru.js?v=da4d80f411';
-import sectionRu, { petDisplayNames } from './section-ru.js?v=4989f39084';
+import sectionRu, { petDisplayNames } from './section-ru.js?v=d3cdaeba4f';
 import { localeState } from './localeState.js?v=4b16b5aec1';
 
 function classGuideTerms(messages) {

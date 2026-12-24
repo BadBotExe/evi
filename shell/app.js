@@ -1,16 +1,16 @@
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=4b38534be7';
-import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=e406d26ede';
-import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=d6ea831657';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=e3a59bbaf9';
+import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=210a81752d';
+import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=7ada749f4e';
 import {
     closeShellTextPopover, renderGlobalSearchField, renderShellLayoutMarkup
-} from './layout/shellLayout.js?v=8df1e039aa';
+} from './layout/shellLayout.js?v=9f6bbeafc8';
 import {
     createShellLoaderController,
     installGlobalShellLoader,
     runWithGlobalShellLoader
 } from './loading/shellLoader.js?v=55923b6437';
-import { syncShellRouteStyles } from './loading/routeStyles.js?v=49f4ae6c9f';
-import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './search/searchQuery.js?v=a54272b00b';
+import { syncShellRouteStyles } from './loading/routeStyles.js?v=0b14e752c7';
+import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './search/searchQuery.js?v=ba06b3a3e8';
 import {
     effectiveRouteSearch, maybeNormalizeLegacyTopLevelRoute,
     resolveShellRoute,
@@ -182,7 +182,7 @@ function ensureAboutSection() {
 async function ensureBonusesSection() {
     if (sectionCache.bonuses) return sectionCache.bonuses;
     bonusesMountPromise ??= (async () => {
-        const { mountBonusesSection } = await import('/bonuses/app.js?v=d50353ac2b');
+        const { mountBonusesSection } = await import('/bonuses/app.js?v=cc55ccc3fc');
         const mount = createSectionMount();
         const section = { mount, handle: null };
         ensureMountAttached(section);
@@ -201,7 +201,7 @@ async function ensureBonusesSection() {
 async function ensureCatalogSection() {
     if (sectionCache.catalog) return sectionCache.catalog;
     catalogMountPromise ??= (async () => {
-        const { mountCatalog } = await import('/items/app.js?v=6ea521ee04');
+        const { mountCatalog } = await import('/items/app.js?v=fd4631f335');
         const mount = createSectionMount('item-catalog');
         const handle = await mountCatalog(mount, async () => {
             const { handle } = await ensureBonusesSection();
@@ -220,7 +220,7 @@ async function ensureToolsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.tools = section;
     ensureMountAttached(section);
-    const { mountToolsSection } = await import('/tools/app.js?v=e1990cf516');
+    const { mountToolsSection } = await import('/tools/app.js?v=4c8f22af5c');
     section.handle = await mountToolsSection({
         container: mount,
         initialRouteState: search
@@ -234,7 +234,7 @@ async function ensureCardsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.cards = section;
     ensureMountAttached(section);
-    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=a8c06c5886');
+    const { mountCardsSection, resolveCardsRouteState } = await import('/cards/app.js?v=7547f764c6');
     section.handle = await mountCardsSection({
         container: mount,
         initialRouteState: resolveCardsRouteState(search)
@@ -249,7 +249,7 @@ async function ensureSmithSection(search = window.location.search) {
         const section = { mount, handle: null };
         ensureMountAttached(section);
         try {
-            const { mountSmithSection, resolveSmithRouteState } = await import('/smith/app.js?v=025a4bb229');
+            const { mountSmithSection, resolveSmithRouteState } = await import('/smith/app.js?v=acd589a164');
             section.handle = await mountSmithSection({
                 container: mount,
                 initialRouteState: resolveSmithRouteState(search)
@@ -327,7 +327,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveCardsRouteState } = await import('/cards/app.js?v=a8c06c5886');
+                const { resolveCardsRouteState } = await import('/cards/app.js?v=7547f764c6');
                 section.handle.updateRouteState?.(resolveCardsRouteState(search));
             }
             section.handle.refresh?.();
@@ -342,7 +342,7 @@ async function activateRoute(routeId, {
             if (restoreFromSectionState) {
                 section.handle.restoreRoute?.();
             } else {
-                const { resolveSmithRouteState } = await import('/smith/app.js?v=025a4bb229');
+                const { resolveSmithRouteState } = await import('/smith/app.js?v=acd589a164');
                 section.handle.updateRouteState?.(resolveSmithRouteState(search));
             }
             section.handle.refresh?.();
@@ -423,7 +423,7 @@ async function navigateToRoute(routeKey) {
 
 async function openGlobalSearch(trigger) {
     try {
-        const { openSearchPanel } = await import('./search/searchPanel.js?v=fa5285f1a8');
+        const { openSearchPanel } = await import('./search/searchPanel.js?v=1bf57feba7');
         if (!trigger.isConnected || trigger.closest('.shell-hidden') || globalSearchOverlay) return;
         closeShellDrawer();
         globalSearchOverlay = openSearchPanel(trigger, () => { globalSearchOverlay = undefined; });
@@ -464,7 +464,7 @@ function bindHomepageSearch(mount) {
 
     function loadResults() {
         if (binding || countSearchCharacters(input.value) < GLOBAL_SEARCH_MIN_LENGTH) return;
-        binding = import('./search/searchPanel.js?v=fa5285f1a8').then(({ bindHomepageSearchResults }) => {
+        binding = import('./search/searchPanel.js?v=1bf57feba7').then(({ bindHomepageSearchResults }) => {
             searchResults = bindHomepageSearchResults(form);
             if (dismissedWhileLoading) searchResults.dismiss();
         }).catch(error => {
