@@ -1,8 +1,8 @@
 import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
 import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=c411872a46';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=e3a59bbaf9';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=6f50730a77';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=b46aaf0022';
+import { loadSmithData } from '../smith/app/dataLoader.js?v=0260fb835f';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=43b785d130';
 import { searchIcon } from '../shell/layout/shellLayout.js?v=9f6bbeafc8';
 import { effectiveRouteSearch, preservePublishedHref, resolveTopLevelRoute, resolvePublishedPath } from '../shell/routing/routeResolver.js?v=9aabc193ff';
 import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=3773ce5e78';

@@ -10,7 +10,7 @@ import {
     resolveSelectedSmithItemId
 } from './app/browserModel.js?v=7be6be6998';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
-import { loadSmithData } from './app/dataLoader.js?v=6f50730a77';
+import { loadSmithData } from './app/dataLoader.js?v=0260fb835f';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=3523fe348b';
 import {
     buildSmelteryTimingRows,

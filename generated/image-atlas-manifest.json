@@ -281,6 +281,13 @@
       "height": 48,
       "count": 1
     },
+    "shell": {
+      "id": "shell",
+      "path": "../shell/images/__atlas.png?v=d300482f26",
+      "width": 112,
+      "height": 112,
+      "count": 1
+    },
     "shell:mechanics": {
       "id": "shell:mechanics",
       "path": "../shell/images/mechanics/__atlas.png?v=9ecf2ff0e1",
@@ -11442,6 +11449,19 @@
         "root": "cards",
         "dir": "images/items",
         "name": "exp",
+        "extension": "png"
+      }
+    },
+    "shell:favicon": {
+      "atlas": "shell",
+      "x": 8,
+      "y": 8,
+      "width": 96,
+      "height": 96,
+      "source": {
+        "root": "shell",
+        "dir": "images",
+        "name": "favicon",
         "extension": "png"
       }
     },

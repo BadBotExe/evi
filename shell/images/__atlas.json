@@ -1,0 +1,19 @@
+{
+  "id": "shell",
+  "width": 112,
+  "height": 112,
+  "entries": {
+    "shell:favicon": {
+      "x": 8,
+      "y": 8,
+      "width": 96,
+      "height": 96,
+      "source": {
+        "root": "shell",
+        "dir": "images",
+        "name": "favicon",
+        "extension": "png"
+      }
+    }
+  }
+}

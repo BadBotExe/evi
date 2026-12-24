@@ -4,7 +4,7 @@ import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { renderGlobalSearchField } from '../layout/shellLayout.js?v=9f6bbeafc8';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js?v=ba06b3a3e8';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
-import { createAssetNode } from '../../smith/module.js?v=b46aaf0022';
+import { createAssetNode } from '../../smith/module.js?v=43b785d130';
 import { loadSearchEngine } from './searchLoader.js?v=b208f991ab';
 import { publishedLinkHref } from '../routing/publishedRoutes.js?v=3773ce5e78';
 
@@ -12,7 +12,7 @@ const categoryLabels = {
     item: 'search.item', stat: 'search.stat', monster: 'cards.filterMonsters', resource: 'search.resource',
     pond: 'search.pond', card: 'catalog.type.card', guide: 'search.guide', tool: 'nav.tools'
 };
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=b9927d3da7', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=f03dda0b75', import.meta.url);
 let atlasRequest;
 
 function loadAtlas() {
