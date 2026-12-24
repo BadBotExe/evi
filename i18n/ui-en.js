@@ -1,5 +1,6 @@
 export default {
     'bonuses.itemNav.label': 'Mechanics navigation',
+    'bonuses.picker.title': 'Select a bonus',
     'bonuses.itemNav.character': 'Character',
     'bonuses.itemNav.equipment': 'Equipment and Collectibles',
     'bonuses.itemNav.mechanics': 'Game Mechanics',
@@ -8,6 +9,7 @@ export default {
     'bonuses.itemNav.classes': 'Classes',
     'bonuses.itemNav.professions': 'Professions',
     'bonuses.itemNav.ash': 'Ash',
+    'bonuses.itemNav.curioLimits': 'Curio Limits',
     'home.loneWolf.intro': 'In standard mode, five characters unlock over time. The game focuses on gathering resources and developing your account, and each character gathers independently.',
     'home.loneWolf.mode': 'Lone Wolf is a more challenging mode for players who prefer to play with just one character.',
     'home.loneWolf.compare': 'Mode Comparison',

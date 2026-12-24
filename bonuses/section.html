@@ -22,20 +22,6 @@
                     {{ viewMode === 'bonus' ? 'Bonuses' : viewMode === 'item' ? 'Mechanics' : 'Calculators' }}
                 </div>
                 <div class="mobile-header-actions">
-                    <button v-if="viewMode === 'bonus' || viewMode === 'item'"
-                            ref="mobileSearchButton"
-                            class="mobile-settings-btn mobile-header-search-btn"
-                            :class="{ active: hasActiveMobileSearchFilters, open: mobileSearchPopoverOpen }"
-                            type="button"
-                            @click="toggleMobileSearchPopover($event)"
-                            :aria-label="viewMode === 'item'
-                                ? (hasActiveMobileSearchFilters ? 'Open item search and filters. Filters are active.' : 'Open item search and filters')
-                                : (hasActiveMobileSearchFilters ? 'Open source search. Filters are active.' : 'Open source search')">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm5.85 10.44 3.6 3.6-1.41 1.41-3.6-3.6 1.41-1.41Z" fill="currentColor"/>
-                        </svg>
-                        <span v-if="hasActiveMobileSearchFilters" class="mobile-header-btn-badge">{{ mobileSearchFilterIndicator }}</span>
-                    </button>
                     <button v-if="viewMode === 'bonus'" class="mobile-settings-btn mobile-header-settings-btn" type="button" @click="toggleMobileSettings($event)" aria-label="Open page settings">&#9881;</button>
                 </div>
             </div>
@@ -53,60 +39,26 @@
     <!-- DESKTOP LAYOUT -->
     <div class="layout" :class="{ 'item-view': viewMode === 'item', 'bonus-view': viewMode === 'bonus', 'calc-view': viewMode === 'calc' }">
         <aside class="sidebar-left">
-            <!-- Bonus dropdown -->
-            <div class="bonus-select-wrap" v-if="viewMode === 'bonus'">
-                <div class="bonus-select-box" :class="{ open: dropdownOpen }" @click="dropdownOpen = !dropdownOpen">
-                    <span class="bonus-select-label" :class="{ placeholder: !selectedBonus }">
-                        {{ selectedBonus ? bonusLabel(selectedBonus) : 'Select a bonus&#8230;' }}
-                    </span>
-                    <span class="bonus-select-chevron">&#x25BC;</span>
-                </div>
-                <div class="bonus-dropdown" :class="{ open: dropdownOpen }" @click.stop>
-                    <div class="bonus-search-wrap">
-                        <input class="bonus-search" type="search" placeholder="Search bonuses&#8230;"
-                               autocomplete="off" spellcheck="false"
-                               v-model="bonusSearch"
-                               ref="bonusSearchInput">
-                    </div>
-                    <div class="bonus-options">
-                        <component :is="bonusPublicHref(bt) ? 'a' : 'div'" v-for="bt in filteredBonusTypes" :key="bt.id"
-                             :href="bonusPublicHref(bt) || undefined" class="bonus-option" :class="{ selected: selectedBonus === bt.id }"
-                             @click="selectBonusLink($event, bt)">
-                            {{ bt.label }}
-                        </component>
-                    </div>
-                </div>
-            </div>
-
             <div class="bonus-sidebar-scroll">
-                <template v-if="viewMode === 'bonus'">
+                <bonus-navigation v-if="viewMode === 'bonus' && !isMobileViewport" :app="appRef"></bonus-navigation>
+                <teleport v-if="viewMode === 'bonus' && characterSettingsTarget" :to="characterSettingsTarget">
                 <!-- Class + stats -->
                 <div class="class-level-wrap">
                     <div class="class-switcher" v-if="data?.classes?.length">
                         <button v-for="cls in (data.classes || [])" :key="cls.id"
                                 class="class-btn"
                                 :class="{ active: selectedClass === cls.id }"
-                                :style="selectedClass === cls.id ? { background: cls.color, color: '#1a1400' } : {}"
+                                :style="selectedClass === cls.id ? { background: cls.color, color: 'var(--text)' } : {}"
+                                :aria-pressed="selectedClass === cls.id"
                                 @click="selectedClass = cls.id; syncUrl()">
                             {{ cls.label }}
                         </button>
                     </div>
-                    <div class="stat-inputs-wrap" v-if="parameters?.length">
-                        <div v-for="parameter in parameters" class="level-input-wrap">
-                            <label class="level-label">{{ parameter.label }}</label>
-                            <input class="level-input" type="number" :min="parameter.min ?? 0" :max="parameter.max"
-                                   v-model.number="parameter.value" @change="syncUrl()" @focus="e => e.target.select()">
-                        </div>
-                    </div>
+                    <character-settings-fields v-if="parameters?.length" :app="appRef"></character-settings-fields>
                 </div>
 
-                <!-- Conditions panel -->
-                <div class="condition-panel" v-if="data?.conditions?.length">
-                    <div class="condition-header" @click="conditionPanelOpen = !conditionPanelOpen">
-                        Conditions
-                        <span class="section-chev" :class="{ collapsed: !conditionPanelOpen }">&#x25BC;</span>
-                    </div>
-                    <div class="condition-body" v-show="conditionPanelOpen">
+                <div class="bonus-settings-conditions" v-if="data?.conditions?.length">
+                    <div class="condition-body">
                         <label v-for="cond in relevantConditions" :key="cond.id" class="condition-row"
                                :class="{ 'condition-disabled': cond.disabled }">
                             <input type="checkbox"
@@ -116,13 +68,13 @@
                         </label>
                     </div>
                 </div>
-                </template>
-                <template v-else-if="viewMode === 'item'">
+                </teleport>
+                <template v-if="viewMode === 'item'">
                     <item-navigation v-if="!isMobileViewport && itemNavigation.groups.length"
                                      :navigation="itemNavigation" :active="activeItemNavigation"
                                      @select="selectItemNavigation"></item-navigation>
                 </template>
-                <template v-else>
+                <template v-else-if="viewMode === 'calc'">
                     <div class="item-nav-panel" v-if="calcEntries?.length">
                         <button v-for="entry in calcEntries" :key="entry.id"
                                 class="item-nav-btn calc-nav-btn"
@@ -132,12 +84,20 @@
                         </button>
                     </div>
                 </template>
-                <div class="condition-panel" v-if="saveToolsVisible" style="margin-top:12px">
-                    <div class="condition-header">Save Tools</div>
+                <teleport v-if="saveToolsVisible && (viewMode !== 'bonus' || characterSettingsTarget)"
+                          :to="characterSettingsTarget || 'body'" :disabled="viewMode !== 'bonus'">
+                <div :class="characterSettingsTarget ? 'bonus-settings-save' : 'condition-panel'" style="margin-top:12px">
+                    <div v-if="!characterSettingsTarget" class="condition-header">Save Tools</div>
                     <div class="condition-body save-tools-panel">
-                        <input id="save-file-input" type="file" accept=".json" style="display:none" @change="onSaveFileChange">
+                        <input id="save-file-input" ref="characterSaveInput" type="file" accept=".json" style="display:none" @change="onSaveFileChange">
                         <div class="item-section-panel-actions save-tools-actions">
-                            <label for="save-file-input" class="item-section-panel-btn save-tools-file-btn">Load Save</label>
+                            <button v-if="characterSettingsTarget" type="button" class="ui-button-text bonus-settings-load" @click="$refs.characterSaveInput.click()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"></path>
+                                </svg>
+                                <span>Load Save</span>
+                            </button>
+                            <label v-else for="save-file-input" class="item-section-panel-btn save-tools-file-btn">Load Save</label>
                             <button v-if="saveContext" class="item-section-panel-btn save-tools-copy-btn" type="button" @click="copyRawSaveToClipboard()">Copy Raw JSON</button>
                             <button v-if="saveContext" class="item-section-panel-btn save-tools-clear-btn" type="button" @click="clearSaveContext()">Clear Save</button>
                         </div>
@@ -154,22 +114,21 @@
                         <div v-if="saveError" class="drop-sub" style="margin-top:8px;color:#f88">{{ saveError }}</div>
                     </div>
                 </div>
+                </teleport>
             </div>
         </aside>
 
         <main v-if="!isMobileViewport" class="content-center">
             <keep-alive>
             <section-view v-if="viewMode === 'bonus'" key="bonus">
-            <empty-state :selected-bonus="selectedBonus"></empty-state>
-
-            <template v-if="selectedBonus">
                 <div class="bonus-desktop-layout">
-                    <div class="bonus-desktop-max" v-if="!isMobileViewport">
+                    <div class="bonus-desktop-max" v-if="selectedBonus">
                         <div class="max-panel">
                             <max-panel
                                     :max-items="saveContext ? maxItems : maxItemsAvail"
                                     :max-tab="saveContext ? maxTab : 'avail'"
                                     :app="appRef"
+                                    :grouped="true"
                                     :show-tab-switcher="!!saveContext"
                                     :show-actual-tab="!!saveContext"
                                     @update-tab="t => maxTab = t">
@@ -183,12 +142,14 @@
                                 <div class="item-browser-toolbar">
                                     <input class="item-search" type="search" placeholder="Search sources..."
                                            autocomplete="off" spellcheck="false"
-                                           v-model="bonusSourceSearch" @input="syncUrl()">
+                                           v-model="bonusSourceSearch" :disabled="!selectedBonus" @input="syncUrl()">
+                                    <character-settings-button :app="appRef" @target="characterSettingsTarget = $event"></character-settings-button>
                                 </div>
                             </div>
                         </div>
 
-                        <div v-if="!visibleTypes?.length" class="empty-state item-empty-state">
+                        <empty-state :selected-bonus="selectedBonus" :desktop-navigation="true"></empty-state>
+                        <div v-if="selectedBonus && !visibleTypes?.length" class="empty-state item-empty-state">
                             <div class="empty-title">No sources found</div>
                             <div class="empty-sub">Adjust the search to see matching source entries.</div>
                         </div>
@@ -231,7 +192,6 @@
                         </div>
                     </div>
                 </div>
-            </template>
             </section-view>
 
             <section-view v-else-if="viewMode === 'item'" key="item">
@@ -289,47 +249,17 @@
 
     <!-- MOBILE TOP BAR -->
     <div class="mobile-topbar">
-        <div class="mobile-bonus-wrap" v-if="viewMode === 'bonus'">
-            <div class="bonus-select-box" :class="{ open: dropdownOpen }" @click="dropdownOpen = !dropdownOpen">
-                <span class="bonus-select-label" :class="{ placeholder: !selectedBonus }">
-                    {{ selectedBonus ? bonusLabel(selectedBonus) : 'Select a bonus&#8230;' }}
-                </span>
-                <span class="bonus-select-chevron">&#9660;</span>
-            </div>
-            <div class="bonus-dropdown mobile-dropdown mobile-dropdown-with-tabbar" :class="{ open: dropdownOpen }" @click.stop>
-                <div class="bonus-search-wrap">
-                    <input class="bonus-search" type="search" placeholder="Search bonuses&hellip;"
-                           autocomplete="off" spellcheck="false"
-                           v-model="bonusSearch"
-                           ref="bonusSearchInputMobile">
-                </div>
-                <div class="bonus-options">
-                    <component :is="bonusPublicHref(bt) ? 'a' : 'div'" v-for="bt in filteredBonusTypes" :key="bt.id"
-                         :href="bonusPublicHref(bt) || undefined" class="bonus-option" :class="{ selected: selectedBonus === bt.id }"
-                         @click="selectBonusLink($event, bt)">
-                        {{ bt.label }}
-                    </component>
-                </div>
-            </div>
-        </div>
-        <div class="mobile-bonus-wrap" v-else-if="viewMode === 'item' && itemTypeEntries?.length">
-            <div class="bonus-select-box" :class="{ open: itemTypeDropdownOpen }" @click="itemTypeDropdownOpen = !itemTypeDropdownOpen">
-                <span class="bonus-select-label" :class="{ placeholder: !activeItemType }">
-                    {{ activeItemType ? itemTypeLabel(activeItemType) : 'Select a section&hellip;' }}
-                </span>
-                <span class="bonus-select-chevron">&#9660;</span>
-            </div>
-            <div class="bonus-dropdown mobile-dropdown" :class="{ open: itemTypeDropdownOpen }" @click.stop>
-                <div class="bonus-options">
-                    <div v-for="entry in itemTypeEntries" :key="entry.type"
-                         class="bonus-option item-type-option" :class="{ selected: activeItemType === entry.type }"
-                         @click="selectItemType(entry.type); itemTypeDropdownOpen = false">
-                        <span>{{ entry.def.label }}</span>
-                        <span class="item-type-option-count">{{ entry.count }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <mobile-section-picker v-if="viewMode === 'bonus' && isMobileViewport" v-model="dropdownOpen"
+                :label="selectedBonus ? bonusLabel(selectedBonus) : 'Select a bonus…'" :placeholder="!selectedBonus"
+                @update:model-value="bonusSearch = ''">
+            <bonus-navigation mobile :app="appRef"></bonus-navigation>
+        </mobile-section-picker>
+        <mobile-section-picker v-else-if="viewMode === 'item' && itemTypeEntries?.length" v-model="itemTypeDropdownOpen"
+                :label="activeItemType ? itemTypeLabel(activeItemType) : 'Select a section…'" :placeholder="!activeItemType">
+            <mobile-section-options :entries="mobileItemEntries" :selected-id="activeItemNavigation?.id"
+                    v-model:expanded="expandedMobileMechanics" @select="entry => selectItemNavigation(entry.target)">
+            </mobile-section-options>
+        </mobile-section-picker>
         <div class="mobile-bonus-wrap" v-else-if="viewMode === 'calc' && calcEntries?.length">
             <div class="bonus-select-box" :class="{ open: itemTypeDropdownOpen }" @click="itemTypeDropdownOpen = !itemTypeDropdownOpen">
                 <span class="bonus-select-label" :class="{ placeholder: !activeCalc }">
@@ -403,8 +333,15 @@
         <div class="mobile-max-panel mobile-panel" v-if="isMobileViewport">
             <empty-state :selected-bonus="selectedBonus"></empty-state>
             <div class="max-panel" v-if="selectedBonus">
-                <max-panel :max-items="maxItemsAvail" :max-tab="'avail'" :app="appRef"
-                           :show-tab-switcher="false" @update-tab="t => maxTab = t"></max-panel>
+                <max-panel
+                        :max-items="saveContext ? maxItems : maxItemsAvail"
+                        :max-tab="saveContext ? maxTab : 'avail'"
+                        :app="appRef"
+                        :grouped="true"
+                        :show-tab-switcher="!!saveContext"
+                        :show-actual-tab="!!saveContext"
+                        @update-tab="t => maxTab = t">
+                </max-panel>
             </div>
         </div>
 
@@ -445,7 +382,7 @@
     </keep-alive>
 
     <!-- MOBILE TAB BAR -->
-    <div class="mobile-tabbar" v-if="data && viewMode === 'bonus'">
+    <div class="mobile-tabbar" v-if="data && viewMode === 'bonus'" v-show="!dropdownOpen">
         <button class="mobile-tab" :class="{ active: mobileTab === 'sources' }" @click="setMobileTab('sources')">
             <span class="mobile-tab-icon">&#x25C8;</span>
             <span>Sources</span>
@@ -480,7 +417,9 @@
         <item-popover-content :entry="source" :app="appRef" :hide-header="true" :hide-sources="true" display-mode="item"></item-popover-content>
     </teleport>
 
-    <teleport to="body">
+    <character-settings-button v-if="viewMode === 'bonus' && isMobileViewport" ref="mobileCharacterSettings"
+        :app="appRef" mobile @target="characterSettingsTarget = $event"></character-settings-button>
+    <teleport v-else to="body">
         <div class="mobile-drawer-overlay" :class="{ open: mobileSettingsOpen }" @click="closeMobileSettings()"></div>
         <div class="mobile-drawer item-sheet" :class="{ open: mobileSettingsOpen }" @click.stop>
             <div class="mobile-drawer-header">
@@ -488,52 +427,7 @@
                 <button class="mobile-drawer-close" @click="closeMobileSettings()">&times;</button>
             </div>
             <div class="mobile-drawer-body">
-                <template v-if="viewMode === 'bonus'">
-                    <div class="class-switcher" v-if="data?.classes?.length">
-                        <button v-for="cls in data.classes" :key="cls.id"
-                                class="class-btn"
-                                :class="{ active: selectedClass === cls.id }"
-                                :style="selectedClass === cls.id ? { background: cls.color, color: '#1a1400' } : {}"
-                                @click="selectedClass = cls.id; syncUrl()">
-                            {{ cls.label }}
-                        </button>
-                    </div>
-                    <div class="stat-inputs-wrap" v-if="parameters?.length">
-                        <div v-for="parameter in parameters" class="level-input-wrap">
-                            <label class="level-label">{{ parameter.label }}</label>
-                            <input class="level-input" type="number" :min="parameter.min ?? 0" :max="parameter.max"
-                                   v-model.number="parameter.value" @change="syncUrl()" @focus="e => e.target.select()">
-                        </div>
-                    </div>
-                    <div class="condition-panel" v-if="data?.conditions?.length">
-                        <div class="condition-header" @click="conditionPanelOpen = !conditionPanelOpen">
-                            Conditions
-                            <span class="section-chev" :class="{ collapsed: !conditionPanelOpen }">&#x25BC;</span>
-                        </div>
-                        <div class="condition-body" v-show="conditionPanelOpen">
-                            <label v-for="cond in relevantConditions" :key="cond.id" class="condition-row"
-                                   :class="{ 'condition-disabled': cond.disabled }">
-                                <input type="checkbox"
-                                       :checked="activeConditions.has(cond.id)"
-                                       @change="toggleCondition(cond.id); syncUrl()">
-                                <span>{{ cond.label }}</span>
-                            </label>
-                        </div>
-                    </div>
-                </template>
-                <template v-else-if="viewMode === 'item'">
-                    <div class="item-section-controls" v-if="itemSubfilterEntries?.length">
-                        <button class="item-chip" :class="{ active: allItemSectionsVisible }" @click="showAllItemSections()">All</button>
-                        <button v-for="entry in itemSubfilterEntries" :key="entry.id"
-                                class="item-chip item-section-chip"
-                                :class="{ active: isItemSectionSelected(entry.id) }"
-                                :style="{ '--item-chip-color': entry.color, '--item-chip-color-soft': entry.color + '22' }"
-                                @click="toggleItemSection(entry.id)">
-                            <span>{{ entry.label }}</span>
-                        </button>
-                    </div>
-                </template>
-                <template v-else>
+                <template v-if="viewMode === 'calc'">
                     <div class="item-nav-panel" v-if="calcEntries?.length">
                         <button v-for="entry in calcEntries" :key="entry.id"
                                 class="item-nav-btn calc-nav-btn"
@@ -781,52 +675,6 @@
                     </div>
                 </div>
             </template>
-        </div>
-    </teleport>
-
-    <teleport to="body">
-        <div class="mobile-drawer-overlay" :class="{ open: mobileSearchPopoverOpen }" @click="closeMobileSearchPopover()"></div>
-        <div class="mobile-drawer item-sheet" :class="{ open: mobileSearchPopoverOpen }" @click.stop>
-            <div class="mobile-drawer-header">
-                <div class="mobile-drawer-handle"></div>
-                <button class="mobile-drawer-close" @click="closeMobileSearchPopover()">&times;</button>
-            </div>
-            <div class="mobile-drawer-body">
-                <div v-if="viewMode === 'bonus'" class="item-browser-panel">
-                    <div class="item-browser-toolbar">
-                        <input ref="mobileSearchPopoverInput"
-                               class="item-search"
-                               type="search"
-                               placeholder="Search sources..."
-                               autocomplete="off"
-                               spellcheck="false"
-                               v-model="bonusSourceSearch"
-                               @input="syncUrl()">
-                    </div>
-                </div>
-                <div v-else-if="viewMode === 'item'" class="item-browser-panel">
-                    <div class="item-browser-toolbar">
-                        <input ref="mobileSearchPopoverInput"
-                               class="item-search"
-                               type="search"
-                               placeholder="Search items..."
-                               autocomplete="off"
-                               spellcheck="false"
-                               v-model="itemSearch"
-                               @input="syncUrl()">
-                    </div>
-                    <div class="item-section-controls" v-if="itemSubfilterEntries?.length">
-                        <button class="item-chip" :class="{ active: allItemSectionsVisible }" @click="showAllItemSections()">All</button>
-                        <button v-for="entry in itemSubfilterEntries" :key="entry.id"
-                                class="item-chip item-section-chip"
-                                :class="{ active: isItemSectionSelected(entry.id) }"
-                                :style="{ '--item-chip-color': entry.color, '--item-chip-color-soft': entry.color + '22' }"
-                                @click="toggleItemSection(entry.id)">
-                            <span>{{ entry.label }}</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
     </teleport>
 

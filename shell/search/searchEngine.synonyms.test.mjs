@@ -43,3 +43,22 @@ test('attack and curio synonyms match their records in either locale', async () 
         }
     }
 });
+
+test('stat abbreviations and their full forms share the same search destinations', async () => {
+    const engine = await load();
+    for (const locale of ['en', 'ru']) {
+        for (const [id, queries] of [
+            ['hp', ['ОЗ', 'очки здоровья', 'health points']],
+            ['mining_power', ['сила горн. дела', 'сила горн дела', 'сила горного дела']],
+            ['hp_regeneration', ['регенерация очков здоровья', 'реген оз']],
+            ['movement_speed', ['скорость движения']],
+            ['crit_chance', ['критический шанс', 'critical chance']],
+            ['phys_defence', ['физическая защита', 'physical defence']]
+        ]) {
+            for (const query of queries) {
+                const results = engine.search(query, { locale }).flatMap(group => group.results);
+                assert(results.some(result => result.id === id), locale + ': ' + query);
+            }
+        }
+    }
+});

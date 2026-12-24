@@ -52,6 +52,8 @@ function flatten(nodes) {
 test('configuration covers each resolved type and has valid unique destinations and labels', () => {
     const app = makeApp();
     const nodes = flatten(itemNavigation.groups);
+    assert.deepEqual(itemNavigation.groups.filter(group => group.children.some(node => node.id === 'type:curios'))
+        .map(group => group.id), ['group:mechanics']);
     assert.equal(new Set(nodes.map(node => node.id)).size, nodes.length);
     const targets = nodes.filter(node => node.target);
     const typeTargets = targets.filter(node => !node.target.section).map(node => node.target.typeId);
@@ -103,6 +105,11 @@ test('sidebar group labels and existing game terminology localize without changi
     const label = (nodes, id) => nodes.find(node => node.id === id).label;
     assert.equal(label(en, 'group:mechanics'), 'Game Mechanics');
     assert.equal(label(ru, 'group:mechanics'), 'Игровые механики');
+    for (const [nodes, title, limits] of [[en, 'Curios', 'Curio Limits'], [ru, 'Диковинки', 'Лимиты диковинок']]) {
+        assert.equal(label(nodes, 'type:curios'), title);
+        assert.equal(label(nodes, 'type:base_stats/category:base_stats_curios'), limits);
+        assert.equal(nodes.filter(node => node.label === title).length, 1);
+    }
     assert.equal(label(en, 'type:hunter_upgrades'), 'Hunter');
     assert.equal(label(ru, 'type:hunter_upgrades'), 'Охотник');
     assert.equal(label(en, 'type:camp_production'), 'Camp');

@@ -1,5 +1,6 @@
 export default {
     'bonuses.itemNav.label': 'Навигация по механикам',
+    'bonuses.picker.title': 'Выбор бонуса',
     'bonuses.itemNav.character': 'Персонаж',
     'bonuses.itemNav.equipment': 'Снаряжение и коллекции',
     'bonuses.itemNav.mechanics': 'Игровые механики',
@@ -8,6 +9,7 @@ export default {
     'bonuses.itemNav.classes': 'Классы',
     'bonuses.itemNav.professions': 'Профессии',
     'bonuses.itemNav.ash': 'Пепел',
+    'bonuses.itemNav.curioLimits': 'Лимиты диковинок',
     'home.loneWolf.intro': 'В стандартном режиме игры постепенно открываются пять персонажей. Игра ориентирована на добычу ресурсов и развитие аккаунта, а каждый персонаж является самостоятельной единицей добычи.',
     'home.loneWolf.mode': 'Одиночка представляет собой усложнённый режим для игроков, предпочитающих играть только одним персонажем.',
     'home.loneWolf.compare': 'Сравнение режимов',

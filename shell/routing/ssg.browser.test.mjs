@@ -85,7 +85,7 @@ test('published bonus pages show the loader before the application can start', {
     } finally {
         releasePublishedRoutes();
     }
-    await until(() => evaluate(send, `document.querySelector('.bonus-select-box') && !document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`), 'interactive bonuses');
+    await until(() => evaluate(send, `document.querySelector('.bonus-navigation') && !document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`), 'interactive bonuses');
     assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
 });
 
@@ -136,11 +136,11 @@ test('published pages render without JavaScript and activate original routes wit
     assert.equal(await evaluate(send, `JSON.parse(document.getElementById('ssg-structured-data').textContent)['@graph'].find(node => node['@type'] === 'WebPage').url`), 'https://evitania-online.com/en/cards/bat/');
 
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
-    await navigate(send, base + '/en/bonuses/attack-speed/', `Array.from(document.querySelectorAll('.bonus-select-label')).some(node => node.textContent.includes('Attack Speed'))`);
+    await navigate(send, base + '/en/bonuses/attack-speed/', `document.querySelector('.bonus-navigation [aria-current="true"]')?.textContent.includes('Attack Speed')`);
     assert.equal(await evaluate(send, 'location.pathname'), '/en/bonuses/attack-speed/');
-    assert.equal(await evaluate(send, `document.querySelector('.bonus-option[href="/en/bonuses/attack/"]')?.getAttribute('href')`), '/en/bonuses/attack/');
-    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('.bonus-option[href="/en/bonuses/attack/"]').click()`);
-    await until(() => evaluate(send, `location.pathname === '/en/bonuses/attack' + '/' && Array.from(document.querySelectorAll('.bonus-select-label')).some(node => node.textContent.trim() === 'ATK')`), 'bonus selection updates its public address').catch(async error => { const state = await evaluate(send, '[location.href, Array.from(document.querySelectorAll(".bonus-select-label"), node => node.textContent), document.title]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
+    assert.equal(await evaluate(send, `document.querySelector('.bonus-navigation a[href="/en/bonuses/attack/"]')?.getAttribute('href')`), '/en/bonuses/attack/');
+    await evaluate(send, `window.__ssgNavigationMarker = 'same-document'; document.querySelector('.bonus-navigation a[href="/en/bonuses/attack/"]').click()`);
+    await until(() => evaluate(send, `location.pathname === '/en/bonuses/attack' + '/' && document.querySelector('.bonus-navigation [aria-current="true"]')?.textContent.trim() === 'ATK'`), 'bonus selection updates its public address').catch(async error => { const state = await evaluate(send, '[location.href, document.querySelector(".bonus-navigation [aria-current=true]")?.textContent, document.title]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
     await navigate(send, base + '/en/tools/camp/', `document.querySelector('.calc-nav-btn.active')?.textContent.includes('Camp')`);
     assert.equal(await evaluate(send, 'location.pathname'), '/en/tools/camp/');
@@ -220,8 +220,10 @@ test('all section navigation keeps the current language and language changes kee
     const ready = `!document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`;
     await navigate(send, base + '/ru/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/ru/items/blueprint/' && ${ready}`);
     await evaluate(send, `window.__ssgLanguageMarker = 'same-document'; document.querySelector('.app-nav [data-shell-route="bonus"]').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && document.querySelector('.bonus-select-box') && ${ready}`), 'Russian bonus section', 400);
-    await evaluate(send, `document.querySelector('.class-btn').click()`);
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && document.querySelector('.bonus-character-button') && ${ready}`), 'Russian bonus section', 400);
+    await evaluate(send, `document.querySelector('.bonus-character-button').click()`);
+    await until(() => evaluate(send, `document.querySelector('.bonus-character-popover .class-btn')`), 'Russian character settings');
+    await evaluate(send, `document.querySelector('.bonus-character-popover .class-btn').click()`);
     await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'b' && new URLSearchParams(location.search).has('c')`), 'bonus state preserves Russian URL');
     await evaluate(send, `document.querySelector('.app-nav [data-shell-route="item"]').click()`);
     await until(() => evaluate(send, `location.pathname === '/ru/mechanics/base-stats/' && !location.search && document.querySelector('.item-nav-panel [data-nav-id=\"type:base_stats\"] [aria-current=\"true\"]') && ${ready}`), 'mechanics preserves Russian URL', 400);
@@ -230,7 +232,7 @@ test('all section navigation keeps the current language and language changes kee
         await until(() => evaluate(send, `location.pathname.startsWith('${path}') && document.querySelector('${selector}') && document.documentElement.lang === 'ru' && ${ready}`), 'Russian section ' + route, 400);
         assert.equal(await evaluate(send, 'window.__ssgLanguageMarker'), 'same-document');
     }
-    await navigate(send, base + '/ru/bonuses/?v=b&c=w', `document.querySelector('.class-btn.active, .class-btn') && document.documentElement.lang === 'ru'`);
+    await navigate(send, base + '/ru/bonuses/?v=b&c=w', `document.querySelector('.bonus-character-button')?.textContent.includes('Воин') && document.documentElement.lang === 'ru'`);
     const before = await evaluate(send, `(() => {
         const select = document.querySelector('.site-language-desktop');
         const before = document.documentElement.lang;
@@ -239,8 +241,8 @@ test('all section navigation keeps the current language and language changes kee
         return [before, document.documentElement.lang];
     })()`);
     assert.deepEqual(before, ['ru', 'ru']);
-    await until(() => evaluate(send, `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.documentElement?.lang === 'en' && document.querySelector('.class-btn')`), 'English bonus page keeps settings');
-    await navigate(send, base + '/bonuses?v=b&c=w', `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.querySelector('.class-btn')`);
+    await until(() => evaluate(send, `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.documentElement?.lang === 'en' && document.querySelector('.bonus-character-button')?.textContent.includes('Warrior')`), 'English bonus page keeps settings');
+    await navigate(send, base + '/bonuses?v=b&c=w', `location.pathname === '/en/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.querySelector('.bonus-character-button')?.textContent.includes('Warrior')`);
 });
 
 

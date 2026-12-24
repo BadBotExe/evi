@@ -316,7 +316,11 @@ body:has(> .ui-overlay-centered) {
     padding: 0;
 }
 
-:is(.ui-action-sheet, .catalog-mobile-filter-sheet) .mobile-drawer-close { position: static; }
+:is(.ui-action-sheet, .catalog-mobile-filter-sheet) .mobile-drawer-close {
+    position: static;
+    grid-column: -2;
+    grid-row: 2;
+}
 
 :is(.ui-action-sheet, .catalog-mobile-filter-sheet) > :is(.ui-action-sheet-body, .catalog-mobile-filter-body) {
     overflow: hidden;

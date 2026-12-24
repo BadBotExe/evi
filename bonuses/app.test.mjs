@@ -24,9 +24,10 @@ assert.equal(
 );
 
 assert.equal(
-    markup.includes(`<max-panel :max-items="maxItemsAvail" :max-tab="'avail'" :app="appRef"`),
+    markup.slice(markup.indexOf('class="mobile-max-panel')).includes(':max-items="saveContext ? maxItems : maxItemsAvail"') &&
+    markup.slice(markup.indexOf('class="mobile-max-panel')).includes(`:max-tab="saveContext ? maxTab : 'avail'"`),
     true,
-    'mobile max panel must bind available items'
+    'mobile MAX defaults to available items and follows the selected save tab'
 );
 
 assert.equal(
@@ -53,17 +54,9 @@ assert.equal(
     'bonus source search input must be present in the section markup'
 );
 
-assert.equal(
-    markup.includes(`mobile-header-search-btn`),
-    true,
-    'mobile header renders the shared search action button'
-);
-
-assert.equal(
-    markup.includes(`mobile-header-btn-badge`) && markup.includes(`hasActiveMobileSearchFilters`),
-    true,
-    'mobile header search button renders an active filters badge'
-);
+assert.equal(markup.includes('mobile-header-search-btn'), false, 'no local search action in the mobile header');
+assert.equal(markup.includes('mobile-header-btn-badge'), false, 'no mobile filter badge');
+assert.equal(markup.includes('mobileSearchPopoverInput'), false, 'no mobile filter input');
 
 assert.equal(
     markup.includes(`@click="toggleMobileSettings($event)"`) && markup.includes(`@click="closeMobileSettings()"`),
@@ -72,15 +65,18 @@ assert.equal(
 );
 
 assert.equal(
-    markup.includes(`mobile-drawer item-sheet`) && markup.includes(`:class="{ open: mobileSettingsOpen }"`),
+    markup.includes('ref="mobileCharacterSettings"') && markup.match(/<character-settings-fields/g)?.length === 1 &&
+    !markup.includes('stat-inputs-wrap'),
     true,
-    'mobile settings drawer should use the same teleported sheet structure as the mobile search drawer'
+    'mobile and desktop character settings share one grouped form'
 );
 
 assert.equal(
-    markup.includes(`mobileSearchPopoverOpen`) && markup.includes(`mobile-drawer item-sheet`),
+    markup.includes(`mobile-drawer item-sheet`) && markup.includes(`:class="{ open: mobileSettingsOpen }"`),
     true,
-    'mobile search sheet markup must be present'
+    'mobile settings retain the teleported sheet structure'
 );
+
+assert.equal(markup.includes('mobileSearchPopoverOpen'), false, 'mobile filter drawer removed');
 
 console.log('bonuses/app.test.mjs passed');

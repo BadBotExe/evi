@@ -72,9 +72,6 @@ export class BonusAppLifecycle {
 
     handleResize = () => {
         this.app.isMobileViewport = window.matchMedia('(max-width: 900px)').matches;
-        if (!this.app.isMobileViewport) {
-            this.app.mobileSearchPopoverOpen = false;
-        }
         this.clampAllPopovers();
         this.app.syncShellMobileActions?.();
     };
@@ -103,9 +100,8 @@ export class BonusAppLifecycle {
     };
 
     handleDocumentClick = (event) => {
-        const desktop = document.querySelector('.sidebar-left .bonus-select-wrap');
         const mobile = document.querySelector('.mobile-bonus-wrap');
-        if (!desktop?.contains(event.target) && !mobile?.contains(event.target)) {
+        if (!mobile?.contains(event.target)) {
             this.app.dropdownOpen = false;
             this.app.itemTypeDropdownOpen = false;
         }
@@ -149,7 +145,6 @@ export class BonusAppLifecycle {
         if (this.app.itemPopoverEntry) { this.app.closeItemPopover(); return; }
         if (this.app.popoverEntry) { this.app.closePopover(); return; }
         if (this.dismissTopFloatingPopover()) { event.preventDefault(); return; }
-        if (this.app.mobileSearchPopoverOpen) { this.app.mobileSearchPopoverOpen = false; return; }
         if (this.app.mobileSettingsOpen) { this.app.mobileSettingsOpen = false; return; }
         if (this.app.mobileNavOpen) { this.app.mobileNavOpen = false; return; }
     };

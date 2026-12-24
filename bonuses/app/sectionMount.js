@@ -80,9 +80,6 @@ export async function mountBonusesSection({
         toggleMobileSettings(event) {
             vm.toggleMobileSettings?.(event);
         },
-        toggleMobileSearchPopover(event) {
-            vm.toggleMobileSearchPopover?.(event);
-        },
         syncShellMobileActions() {
             vm.syncShellMobileActions?.();
         }

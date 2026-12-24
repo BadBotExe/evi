@@ -7,7 +7,7 @@ const ITEMS_CATALOG_BASE_PATH = '../items/items.json';
 
 export const MaxPanel = {
     components: { MixedBreakdown, SpriteImage },
-    props: ['maxItems', 'maxTab', 'app', 'showTabSwitcher', 'showActualTab'],
+    props: ['maxItems', 'maxTab', 'app', 'showTabSwitcher', 'showActualTab', 'grouped'],
     emits: ['update-tab'],
     data() {
         return {};
@@ -62,6 +62,16 @@ export const MaxPanel = {
             }
 
             return [...grouped.values()];
+        },
+        displayGroups() {
+            if (!this.grouped) return [{ type: null, items: this.displayItems }];
+            const groups = new Map(Object.keys(this.app?.data?.types ?? {}).map(type => [type, []]));
+            for (const item of this.displayItems) {
+                const type = item.src.type;
+                if (!groups.has(type)) groups.set(type, []);
+                groups.get(type).push(item);
+            }
+            return [...groups].filter(([, items]) => items.length).map(([type, items]) => ({ type, items }));
         },
         filteredResult() {
             const items = [];
@@ -206,8 +216,11 @@ export const MaxPanel = {
                         <template v-else>{{ totalDisplayRows[0]?.text }}</template>
                     </div>
                 </div>
-                <div class="breakdown">
-                    <div v-for="item in displayItems"
+                <div class="breakdown" :class="{ 'ui-scroll-region': grouped }">
+                    <component v-for="group in displayGroups" :key="group.type" :is="grouped ? 'details' : 'div'"
+                               :class="grouped ? 'ui-disclosure max-source-group' : 'max-ungrouped'" :open="grouped || undefined">
+                    <summary v-if="grouped">{{ app.itemTypeLabel(group.type) }}</summary>
+                    <div v-for="item in group.items"
                          :key="itemKey(item)"
                          class="bd-row"
                          :class="{ 'bd-row-disabled': isDisabled(item), 'bd-row-clickable': isRowClickable(item) }"
@@ -248,6 +261,7 @@ export const MaxPanel = {
                                              :rows-data="itemBreakdownRows(item)" />
                         </div>
                     </div>
+                    </component>
                     <div class="bd-total-wrap">
                         <div class="bd-total">
                             <span>Total</span>

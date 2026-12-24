@@ -1,6 +1,24 @@
 import assert from 'node:assert/strict';
 import { MaxPanel } from './MaxPanel.js';
 
+const displayItems = [
+    { src: { type: 'gear' }, flat: 12 },
+    { src: { type: 'card' }, flat: 3 },
+    { src: { type: 'gear' }, flat: 15 }
+];
+const desktopGroups = MaxPanel.computed.displayGroups.call({ grouped: true, displayItems });
+assert.deepEqual(desktopGroups, [
+    { type: 'gear', items: [displayItems[0], displayItems[2]] },
+    { type: 'card', items: [displayItems[1]] }
+]);
+assert.deepEqual(MaxPanel.computed.displayGroups.call({
+    grouped: true, displayItems, app: { data: { types: { card: {}, gear: {}, progression: {} } } }
+}).map(group => group.type), ['card', 'gear'], 'group labels follow the existing source category order');
+assert.deepEqual(MaxPanel.computed.displayGroups.call({ grouped: false, displayItems }), [{ type: null, items: displayItems }]);
+assert.deepEqual(MaxPanel.computed.filteredResult.call({
+    displayItems, isDisabled: () => false, app: { _compoundTotal: items => items.map(item => item.value) }
+}), [12, 3, 15], 'presentation grouping preserves calculation order');
+
 assert.match(
     MaxPanel.template,
     /<sprite-image :image="deleteIcon" alt="" img-class="max-delete-icon"><\/sprite-image>/,

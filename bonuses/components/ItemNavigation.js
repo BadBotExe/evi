@@ -1,13 +1,13 @@
 const ItemNavigationNode = {
     name: 'ItemNavigationNode',
-    props: ['node', 'active', 'expandedIds'],
+    props: ['node', 'active', 'expandedIds', 'allowCollapseActive'],
     emits: ['select', 'toggle'],
     computed: {
         selected() {
             return this.node.id === this.active?.id;
         },
         requiredOpen() {
-            return !this.node.target && (this.active?.ancestors.includes(this.node.id) ?? false);
+            return !this.allowCollapseActive && !this.node.target && (this.active?.ancestors.includes(this.node.id) ?? false);
         },
         expanded() {
             return this.requiredOpen || this.expandedIds.has(this.node.id);
@@ -22,16 +22,17 @@ const ItemNavigationNode = {
                 <div v-if="node.label" class="ui-section-heading item-sidebar-heading">{{ node.label }}</div>
                 <ul :aria-label="node.label">
                     <item-navigation-node v-for="child in node.children" :key="child.id"
-                        :node="child" :active="active" :expanded-ids="expandedIds"
-                        @select="$emit('select', $event)" @toggle="$emit('toggle', $event)" />
+                        :node="child" :active="active" :expanded-ids="expandedIds" :allow-collapse-active="allowCollapseActive"
+                        @select="(target, event) => $emit('select', target, event)" @toggle="$emit('toggle', $event)" />
                 </ul>
             </template>
             <template v-else>
                 <div class="item-sidebar-row" :class="{ 'is-selected': selected }" :data-nav-id="node.id">
-                    <button v-if="node.target" type="button" class="item-nav-btn ui-button-compact"
-                        :aria-current="selected ? 'true' : null" @click="$emit('select', node.target)">
+                    <component v-if="node.target" :is="node.href ? 'a' : 'button'"
+                        :href="node.href || undefined" :type="node.href ? undefined : 'button'" class="item-nav-btn ui-button-compact"
+                        :aria-current="selected ? 'true' : null" @click="$emit('select', node.target, $event)">
                         <span class="item-nav-label">{{ node.label }}</span>
-                    </button>
+                    </component>
                     <button v-if="node.children?.length" type="button" class="ui-button-compact"
                         :class="node.target ? 'item-sidebar-toggle' : 'item-nav-btn item-sidebar-disclosure'"
                         :aria-label="node.label" :aria-expanded="expanded" :aria-controls="submenuId"
@@ -44,8 +45,8 @@ const ItemNavigationNode = {
                 <ul v-if="node.children?.length" v-show="expanded" :id="submenuId"
                     class="item-sidebar-submenu" :aria-label="node.label">
                     <item-navigation-node v-for="child in node.children" :key="child.id"
-                        :node="child" :active="active" :expanded-ids="expandedIds"
-                        @select="$emit('select', $event)" @toggle="$emit('toggle', $event)" />
+                        :node="child" :active="active" :expanded-ids="expandedIds" :allow-collapse-active="allowCollapseActive"
+                        @select="(target, event) => $emit('select', target, event)" @toggle="$emit('toggle', $event)" />
                 </ul>
             </template>
         </li>
@@ -54,15 +55,34 @@ const ItemNavigationNode = {
 
 export const ItemNavigation = {
     components: { ItemNavigationNode },
-    props: ['navigation', 'active'],
+    props: ['navigation', 'active', 'allowCollapseActive', 'openActiveAncestors', 'initialExpandedIds', 'expandAll', 'scrollGroups'],
     emits: ['select'],
-    data: () => ({ expandedIds: new Set() }),
+    data() { return { expandedIds: new Set(this.initialExpandedIds) }; },
+    computed: {
+        searchExpandedIds() {
+            if (!this.expandAll) return [];
+            const expanded = [];
+            function visit(node) {
+                if (!node.children?.length) return;
+                if (node.kind !== 'group') expanded.push(node.id);
+                node.children.forEach(visit);
+            }
+            this.navigation.groups.forEach(visit);
+            return expanded;
+        }
+    },
     watch: {
         'active.id': {
             immediate: true,
             handler() {
-                if (!this.active?.target.section) return;
+                if (!this.active || (!this.openActiveAncestors && !this.active.target.section)) return;
                 for (const id of this.active.ancestors) this.expandedIds.add(id);
+            }
+        },
+        searchExpandedIds: {
+            immediate: true,
+            handler(ids) {
+                for (const id of ids) this.expandedIds.add(id);
             }
         }
     },
@@ -74,10 +94,11 @@ export const ItemNavigation = {
     },
     template: `
         <nav class="item-nav-panel item-sidebar-nav" :aria-label="navigation.label">
-            <ul>
+            <slot></slot>
+            <ul :class="{ 'ui-scroll-panel': scrollGroups }">
                 <item-navigation-node v-for="group in navigation.groups" :key="group.id"
-                    :node="group" :active="active" :expanded-ids="expandedIds"
-                    @select="$emit('select', $event)" @toggle="toggle" />
+                    :node="group" :active="active" :expanded-ids="expandedIds" :allow-collapse-active="allowCollapseActive"
+                    @select="(target, event) => $emit('select', target, event)" @toggle="toggle" />
             </ul>
         </nav>
     `

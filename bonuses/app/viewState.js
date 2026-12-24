@@ -1,9 +1,34 @@
+import gameRu from '../../i18n/game-ru.js';
 import { campCatReferencePanel } from './campCatReference.js?v=d718bd8942';
 import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=5d24907a8b';
+import { attackSynonyms, expandSearchAbbreviations, normalizeSearchText } from '../../shell/search/searchQuery.js';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
     formatFixedNumber,
 } from '../lib/utils.js?v=c411872a46';
+
+function createSearchMatcher(value) {
+    const query = value.trim().toLowerCase();
+    const variants = new Set([query]);
+    const prefix = query.length >= 3 && attackSynonyms.terms.some(term => term.toLowerCase().startsWith(query));
+    for (const term of attackSynonyms.terms) {
+        const alias = term.toLowerCase();
+        variants.add(prefix ? alias : query.replace(attackSynonyms.pattern, alias));
+    }
+    const normalized = normalizeSearchText(query);
+    const terms = [normalized, ...expandSearchAbbreviations(query)];
+    return text => {
+        if (!text) return false;
+        const lower = text.toLowerCase();
+        for (const variant of variants) {
+            if (lower.includes(variant)) return true;
+        }
+        if (!normalized) return false;
+        const name = normalizeSearchText(lower);
+        if (terms.some(term => name.includes(term))) return true;
+        return expandSearchAbbreviations(name).some(alias => terms.some(term => alias.includes(term)));
+    };
+}
 
 function itemSubfilters(app, sources) {
     if (app.itemSubfilterMode === 'category') {
@@ -57,10 +82,10 @@ export const viewStateComputed = {
 
     filteredBonusTypes() {
         if (!this.data) return [];
-        const q = this.bonusSearch.toLowerCase();
+        const matches = createSearchMatcher(this.bonusSearch);
         return [...this.data.bonus_types]
             .sort((a, b) => (this.$label?.(a.label) ?? a.label).localeCompare(this.$label?.(b.label) ?? b.label))
-            .filter(bt => !q || bt.label.toLowerCase().includes(q) || this.$label?.(bt.label).toLowerCase().includes(q));
+            .filter(bt => matches(bt.label) || matches(gameRu.stat[bt.id] ?? this.$label?.(bt.label)));
     },
 
     groupedSources() {
@@ -77,11 +102,11 @@ export const viewStateComputed = {
     },
 
     filteredGroupedSources() {
-        const q = this.bonusSourceSearch.trim().toLowerCase();
-        if (!q) return this.groupedSources;
+        if (!this.bonusSourceSearch.trim()) return this.groupedSources;
+        const matches = createSearchMatcher(this.bonusSourceSearch);
         const groups = {};
         for (const [type, entries] of Object.entries(this.groupedSources)) {
-            const filteredEntries = entries.filter(({ src }) => this.sourceSearchText(src).includes(q));
+            const filteredEntries = entries.filter(({ src }) => matches(this.sourceSearchText(src)));
             if (filteredEntries.length) groups[type] = filteredEntries;
         }
         return groups;
@@ -109,27 +134,6 @@ export const viewStateComputed = {
         return this.selectedCalc ?? this.calcEntries[0]?.id ?? null;
     },
 
-    mobileSearchFilterCount() {
-        if (this.viewMode === 'item') {
-            let count = 0;
-            if (this.itemSearch.trim()) count += 1;
-            if (!this.itemSectionAllMode) count += 1;
-            return count;
-        }
-        if (this.viewMode === 'bonus') {
-            return this.bonusSourceSearch.trim() ? 1 : 0;
-        }
-        return 0;
-    },
-
-    hasActiveMobileSearchFilters() {
-        return this.mobileSearchFilterCount > 0;
-    },
-
-    mobileSearchFilterIndicator() {
-        return this.mobileSearchFilterCount > 0 ? String(this.mobileSearchFilterCount) : '';
-    },
-
     activeItemType() {
         return this.itemType ?? defaultItemType(this.itemTypeEntries);
     },
@@ -137,6 +141,30 @@ export const viewStateComputed = {
     itemNavigation() {
         if (!this.data) return { groups: [], destinations: [] };
         return buildItemNavigation(this.data, this.itemTypeEntries, label => this.$label(label));
+    },
+
+    mobileItemEntries() {
+        const counts = new Map(this.itemTypeEntries.map(entry => [entry.type, entry.count]));
+        const withCount = node => {
+            if (node.kind === 'group') return { ...node, children: node.children.map(withCount) };
+            const { typeId, section } = node.target;
+            const count = section ? this.data.sources.filter(source =>
+                source.type === typeId && source[section.mode] === section.id).length : counts.get(typeId);
+            return { ...node, count };
+        };
+        return this.itemNavigation.groups.flatMap(group => group.children.map(entry => {
+            if (!entry.children?.length) return withCount(entry);
+            if (!entry.target) {
+                const count = entry.children.reduce((total, child) => total + counts.get(child.target.typeId), 0);
+                return { ...entry, children: entry.children.map(withCount), count };
+            }
+            const count = counts.get(entry.target.typeId);
+            const children = [
+                { id: entry.id, label: this.$label('All'), target: entry.target, count },
+                ...entry.children.map(withCount)
+            ];
+            return { ...entry, children, count };
+        }));
     },
 
     activeItemNavigation() {
@@ -167,10 +195,10 @@ export const viewStateComputed = {
 
     filteredItemSources() {
         if (!this.data?.sources?.length || !this.activeItemType) return [];
-        const q = this.itemSearch.trim().toLowerCase();
+        const matches = createSearchMatcher(this.itemSearch);
         return this.data.sources
             .filter(src => src.type === this.activeItemType)
-            .filter(src => !q || this.sourceSearchText(src).includes(q));
+            .filter(src => matches(this.sourceSearchText(src)));
     },
 
     itemSections() {

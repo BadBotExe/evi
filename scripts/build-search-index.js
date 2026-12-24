@@ -1,4 +1,5 @@
 import { encodeCompact } from '../shell/routing/publishedRoutes.js';
+import { attackSynonyms, expandSearchAbbreviations } from '../shell/search/searchQuery.js';
 export { encodeCompact } from '../shell/routing/publishedRoutes.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -70,10 +71,7 @@ const searchSynonyms = [
         terms: ['AFK', 'Offline', 'АФК', 'офлайн'],
         pattern: /(?<![\p{L}\p{M}\p{N}])(?:afk|offline|афк|офлайн)(?![\p{L}\p{M}\p{N}])/giu
     },
-    {
-        terms: ['ATK', 'Attack', 'АТК', 'атака'],
-        pattern: /(?<![\p{L}\p{M}\p{N}])(?:atk|attack|атк|атака)(?![\p{L}\p{M}\p{N}])/giu
-    },
+    attackSynonyms,
     {
         terms: ['Curio', 'Curios', 'курио', 'диковинка', 'диковинки', 'диковинок'],
         pattern: /(?<![\p{L}\p{M}\p{N}])(?:curios?|курио|диковинк[аи]|диковинок)(?![\p{L}\p{M}\p{N}])/giu
@@ -88,7 +86,8 @@ function record(kind, id, names, href, icon = null, aliases = [], metadata = nul
     }
     const synonyms = names.flatMap(name => searchSynonyms.flatMap(({ terms, pattern }) =>
         terms.map(term => name.replace(pattern, term))));
-    const uniqueAliases = [...new Set([...aliases, ...synonyms].filter(alias => alias && !names.includes(alias)))];
+    const expansions = names.flatMap(expandSearchAbbreviations);
+    const uniqueAliases = [...new Set([...aliases, ...synonyms, ...expansions].filter(alias => alias && !names.includes(alias)))];
     return [kinds.indexOf(kind), id, en, ru === en ? null : ru, href, icon,
         uniqueAliases.length ? uniqueAliases : null, metadata];
 }

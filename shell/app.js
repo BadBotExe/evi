@@ -144,7 +144,6 @@ function updateActiveNav(routeId, search = effectiveRouteSearch()) {
 
 function configureShellMobileSecondaryAction(routeId, search = effectiveRouteSearch()) {
     const button = document.getElementById('shell-mobile-secondary');
-    const searchButton = document.getElementById('shell-mobile-search');
     if (!button) return;
 
     resetShellMobileInlineActions();
@@ -152,20 +151,9 @@ function configureShellMobileSecondaryAction(routeId, search = effectiveRouteSea
 
     const bonusesMode = currentBonusesMode(search);
     const shouldShow = routeId === 'bonuses' && bonusesMode === 'bonus';
-    const shouldShowSearch = routeId === 'bonuses' && (bonusesMode === 'bonus' || bonusesMode === 'item');
+
     setDisplay(button, shouldShow);
     button.onclick = null;
-    if (searchButton) {
-        setDisplay(searchButton, shouldShowSearch);
-        searchButton.onclick = null;
-    }
-
-    if (shouldShowSearch && searchButton) {
-        searchButton.onclick = (event) => {
-            currentSectionHandle(routeId)?.toggleMobileSearchPopover?.(event);
-        };
-    }
-
     if (!shouldShow) return;
 
     button.onclick = (event) => {

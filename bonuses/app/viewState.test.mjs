@@ -1,5 +1,51 @@
 import assert from 'node:assert/strict';
 import { viewStateComputed } from './viewState.js';
+import { setLocale, translateLabel } from '../../i18n/locale.js';
+
+for (const locale of ['en', 'ru']) {
+    setLocale(locale);
+    const context = {
+        data: { bonus_types: [
+            { id: 'attack', label: 'ATK' },
+            { id: 'attack_speed', label: 'Attack Speed' },
+            { id: 'hp', label: 'HP' }
+        ] },
+        $label: translateLabel
+    };
+    for (const query of ['АТК', 'атака', 'ATK', 'Attack', 'атак', 'attac', '  АтаКа  ']) {
+        context.bonusSearch = query;
+        assert.deepEqual(viewStateComputed.filteredBonusTypes.call(context).map(entry => entry.id).sort(),
+            ['attack', 'attack_speed'], locale + ' bonus search: ' + query);
+        const names = ['ATK', 'Attack', 'АТК', 'Атака', 'HP'];
+        const result = viewStateComputed.filteredGroupedSources.call({
+            groupedSources: { gear: names.map(name => ({ src: { name } })) },
+            bonusSourceSearch: query,
+            sourceSearchText: src => src.name.toLowerCase()
+        });
+        assert.deepEqual(result.gear.map(entry => entry.src.name), names.slice(0, 4),
+            locale + ' source search: ' + query);
+    }
+}
+for (const locale of ['ru', 'en']) {
+    setLocale(locale);
+    for (const [id, label, queries] of [
+        ['hp', 'HP', ['ОЗ', 'очки здоровья', 'health points', 'hit points']],
+        ['mining_power', 'Mining Power', ['сила горн. дела', 'сила горн дела', 'сила горного дела']],
+        ['hp_regeneration', 'HP Regeneration', ['реген. оз', 'регенерация очков здоровья']],
+        ['movement_speed', 'Movement Speed', ['скорость движения', 'скор движ']],
+        ['crit_damage', 'Crit Damage', ['критический урон', 'critical damage']],
+        ['phys_defence', 'Phys. Defence', ['физическая защита', 'physical defence']]
+    ]) {
+        for (const bonusSearch of queries) {
+            const results = viewStateComputed.filteredBonusTypes.call({
+                data: { bonus_types: [{ id, label }, { id: 'mana', label: 'Mana' }] },
+                bonusSearch, $label: translateLabel
+            });
+            assert.deepEqual(results.map(entry => entry.id), [id], locale + ': ' + bonusSearch);
+        }
+    }
+}
+setLocale('en');
 
 function attachComputed(context, names) {
     for (const name of names) {
@@ -110,37 +156,6 @@ function attachComputed(context, names) {
         ['pet', 'gear'],
         'visible bonus source types are derived from filtered bonus source groups'
     );
-}
-
-{
-    const itemContext = attachComputed({
-        viewMode: 'item',
-        itemSearch: 'wolf',
-        itemSectionAllMode: false,
-        bonusSourceSearch: ''
-    }, [
-        'mobileSearchFilterCount',
-        'hasActiveMobileSearchFilters',
-        'mobileSearchFilterIndicator'
-    ]);
-
-    assert.equal(itemContext.mobileSearchFilterCount, 2, 'item mobile filter indicator counts search and section filters');
-    assert.equal(itemContext.hasActiveMobileSearchFilters, true);
-    assert.equal(itemContext.mobileSearchFilterIndicator, '2');
-
-    const bonusContext = attachComputed({
-        viewMode: 'bonus',
-        itemSearch: '',
-        itemSectionAllMode: true,
-        bonusSourceSearch: 'pet'
-    }, [
-        'mobileSearchFilterCount',
-        'hasActiveMobileSearchFilters',
-        'mobileSearchFilterIndicator'
-    ]);
-
-    assert.equal(bonusContext.mobileSearchFilterCount, 1, 'bonus mobile filter indicator counts active source search');
-    assert.equal(bonusContext.mobileSearchFilterIndicator, '1');
 }
 
 {

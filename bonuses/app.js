@@ -17,6 +17,8 @@ import { ItemPopoverContent } from './components/ItemPopoverContent.js?v=25498f7
 import { PriceBreakdownPopover } from './components/PriceBreakdownPopover.js?v=4e65f158e0';
 import { ItemSectionPanel } from './components/ItemSectionPanel.js?v=643a29502b';
 import { ItemNavigation } from './components/ItemNavigation.js?v=0a8c8eb67b';
+import { BonusNavigation, CharacterSettingsButton, CharacterSettingsFields } from './components/BonusDesktopControls.js';
+import { MobileSectionPicker, MobileSectionOptions } from './components/MobileSectionPicker.js';
 import { DataTablePopover } from './components/DataTablePopover.js?v=34fa05cf9d';
 import { QuantityPopover } from './components/QuantityPopover.js?v=6b2ea974ac';
 import { FormulaSections } from './components/FormulaSections.js?v=c12ef4c725';
@@ -42,7 +44,7 @@ function createBonusesApp({ sectionKind = 'bonuses', hostContainer = document.bo
 const app = createApp({
     mixins: [TooltipMixin],
     components: {
-        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage }),
+        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage, BonusNavigation, CharacterSettingsButton, CharacterSettingsFields, MobileSectionPicker, MobileSectionOptions }),
         ItemNavigation,
         SectionView: { template: '<slot></slot>' }
     },
@@ -79,6 +81,8 @@ const app = createApp({
             selectedClass: null,
             dropdownOpen: false,
             itemTypeDropdownOpen: false,
+            expandedMobileBonuses: new Set(),
+            expandedMobileMechanics: new Set(),
             bonusSearch: '',
             bonusSourceSearch: '',
             itemSearch: '',
@@ -87,6 +91,7 @@ const app = createApp({
             itemSectionAllMode: true,
             bonusTypeSubfilters: {},
             conditionPanelOpen: true,
+            characterSettingsTarget: null,
             activeConditions: new Set(),
             collapsedSections: new Set(),
             openDetails: new Set(),
@@ -97,7 +102,6 @@ const app = createApp({
             mobileTab: 'sources',
             mobileNavOpen: false,
             mobileSettingsOpen: false,
-            mobileSearchPopoverOpen: false,
             itemPopoverEntry: null,
             itemSheetOpen: false,
             tierPopoverEntry: null,
@@ -135,29 +139,8 @@ const app = createApp({
             this.catalogItemSheet = null;
             sheet.onClose();
         },
-        dropdownOpen(val) {
-            if (val) nextTick(() => this.$refs.bonusSearchInput?.focus());
-        },
         itemTypeDropdownOpen(val) {
             if (val) this.dropdownOpen = false;
-        },
-        bonusSourceSearch() {
-            this.syncShellMobileActions?.();
-        },
-        itemSearch() {
-            this.syncShellMobileActions?.();
-        },
-        itemSectionAllMode() {
-            this.syncShellMobileActions?.();
-        },
-        hiddenItemSections() {
-            this.syncShellMobileActions?.();
-        },
-        viewMode() {
-            this.syncShellMobileActions?.();
-        },
-        mobileSearchPopoverOpen() {
-            this.syncShellMobileActions?.();
         },
         isMobileViewport() {
             nextTick(() => {

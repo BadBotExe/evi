@@ -12,9 +12,9 @@ const view = (typeId, label = metadata('type', typeId), children) => ({
 const disclosure = (id, label, children) => ({
     kind: 'entry', id: 'disclosure:' + id, label, children
 });
-const section = (typeId, mode, id) => ({
+const section = (typeId, mode, id, label = metadata(mode, id)) => ({
     kind: 'entry', id: 'type:' + typeId + '/' + mode + ':' + id,
-    label: metadata(mode, id), target: { typeId, section: { mode, id } }
+    label, target: { typeId, section: { mode, id } }
 });
 const progressSections = ids => ids.map(id => section('progression', 'category', 'progression_' + id));
 
@@ -25,7 +25,8 @@ export const itemNavigation = {
             view('base_stats', undefined, [
                 'character', 'gathering', 'world', 'camp', 'bonfire', 'smithing',
                 'runes', 'curios', 'vendors', 'hunter', 'pets', 'hourglass'
-            ].map(id => section('base_stats', 'category', 'base_stats_' + id))),
+            ].map(id => section('base_stats', 'category', 'base_stats_' + id,
+                id === 'curios' ? message('curioLimits') : undefined))),
             view('progression', message('progress'), [
                 group('classes', progressSections(['novice', 'warrior', 'rogue', 'mage'])),
                 group('professions', progressSections(['mining', 'woodcutting', 'fishing']))
@@ -37,7 +38,7 @@ export const itemNavigation = {
                 'weapon', 'helmet', 'chest', 'gloves', 'boots', 'ring',
                 'belt', 'necklace', 'pickaxe', 'axe', 'fishing_rod', 'trinket'
             ].map(id => section('gear', 'slot', id))),
-            view('card'), view('runes'), view('pet'), view('curios')
+            view('card'), view('runes'), view('pet')
         ]),
         group('mechanics', [
             view('hunter_upgrades', { messageKey: 'home.hunter' }),
@@ -51,6 +52,7 @@ export const itemNavigation = {
                 view('bonfire_sacrifice', { messageKey: 'home.bonfire.sacrifice' })
             ]),
             view('camp_production', { messageKey: 'home.camp' }),
+            view('curios', { messageKey: 'catalog.usage.curios' }),
             view('hourglass')
         ]),
         group('shop', [view('gem_shop')])

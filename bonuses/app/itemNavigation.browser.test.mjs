@@ -75,6 +75,11 @@ async function browserScenario() {
     check(view.getComputedStyle(active()).color !== normal, 'selected child has distinct text color');
     check(view.getComputedStyle(selection(mining)).color === normal, 'expanded, unselected entries have normal text color');
     const buttonStyle = view.getComputedStyle(active());
+    const navigationRowStyle = ['fontSize', 'fontWeight', 'paddingLeft', 'minHeight', 'color'].map(property => buttonStyle[property]);
+    const submenuStyle = view.getComputedStyle(active().closest('.item-sidebar-submenu'));
+    const navigationSubmenuStyle = ['marginInlineStart', 'paddingInlineStart', 'borderInlineStart'].map(property => submenuStyle[property]);
+    const headingStyle = view.getComputedStyle(find(nav + ' .item-sidebar-heading'));
+    const navigationHeadingStyle = ['fontSize', 'fontWeight', 'paddingBlockStart', 'color', 'borderBlockEnd'].map(property => headingStyle[property]);
     const highlight = view.getComputedStyle(active().parentElement, '::before');
     check(highlight.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
         parseFloat(highlight.left) === parseFloat(buttonStyle.paddingLeft) - 5 &&
@@ -219,6 +224,37 @@ async function browserScenario() {
     check(findAll('.mobile-item-browser .item-grid').length === 1 &&
         findAll('.mobile-item-browser .item-section-header').length === 0,
         'Mobile Base Stats uses a single grid without category headings');
+    check(!find('#shell-mobile-search')?.getClientRects().length &&
+        !find('.mobile-header-search-btn')?.getClientRects().length && !find('.mobile-drawer .item-search'),
+        'Mechanics omits the local search action and drawer field');
+    const itemTrigger = '.mobile-bonus-wrap .bonus-select-box';
+    const itemMenu = '.mobile-dropdown.open';
+    find(itemTrigger).click();
+    await until(() => find(itemMenu + ' .item-sidebar-submenu .selected')?.firstElementChild.textContent.trim() === 'All',
+        'mobile Mechanics exposes the active full section');
+    const mobileSection = label => findAll(itemMenu + ' .item-sidebar-submenu .bonus-option')
+        .find(option => option.firstElementChild.textContent.trim() === label);
+    check(mobileSection('Camp').lastElementChild.textContent.trim() === '1' &&
+        mobileSection('All').lastElementChild.textContent.trim() === '13', 'Mechanics rows count their own sources');
+    mobileSection('Camp').click();
+    await until(() => !find(itemMenu) && findAll('.mobile-item-browser .item-card').length === 1,
+        'mobile Mechanics selects the Camp subsection');
+    find(itemTrigger).click();
+    await until(() => mobileSection('Camp')?.getAttribute('aria-current') === 'true',
+        'mobile Mechanics reopens at the selected subsection');
+    mobileSection('All').click();
+    await until(() => !find(itemMenu) && findAll('.mobile-item-browser .item-card').length === 13,
+        'All restores the full mobile section');
+    find(itemTrigger).click();
+    await until(() => find(itemMenu + ' .item-type-option'), 'Mechanics menu reopens after All');
+    findAll(itemMenu + ' .item-type-option').find(row => row.firstElementChild.textContent.trim() === 'Progress').click();
+    await until(() => findAll(itemMenu + ' .item-sidebar-group').length === 2, 'Progress retains grouped subsections');
+    const progressGroups = findAll(itemMenu + ' .item-sidebar-group');
+    const allProgress = progressGroups[0].previousElementSibling;
+    check(allProgress.firstElementChild.textContent.trim() === 'All' &&
+        progressGroups.map(group => group.querySelector('.item-sidebar-heading').textContent.trim()).join('|') === 'Classes|Professions' &&
+        progressGroups.every(group => group.querySelector('.bonus-option').getBoundingClientRect().left >
+            allProgress.getBoundingClientRect().left), 'All belongs to Progress above both indented groups');
     frame.src = '/bonuses?v=i&iy=ep';
     await until(() => findAll('.mobile-item-browser .item-section-panel [data-resource]')
         .filter(row => row.getClientRects().length).length === 4, 'production limits visible on mobile');
@@ -234,13 +270,213 @@ async function browserScenario() {
     check(findAll('.mobile-item-browser .item-popover-header').every(header =>
         !header.textContent.includes('Max Level') && !header.textContent.includes('Storage Capacity')),
         'mobile upgrades use the standard item card header');
+
+    frame.width = 1400;
+    localStorage.setItem('evitania_bonuses_save_tools', '1');
+    frame.src = '/bonuses?b=a';
+    const bonusNav = '.bonus-navigation';
+    const settingsButton = '.bonus-character-button';
+    const settingsPanel = '.bonus-character-popover';
+    const maxGroup = '.bonus-desktop-max .max-source-group';
+    const total = () => find('.bonus-desktop-max .max-panel-val')?.textContent.trim();
+    await until(() => find(bonusNav + ' [aria-current="true"]')?.textContent.includes('ATK') &&
+        findAll(maxGroup).length > 1, 'desktop bonus navigation and grouped MAX');
+    const navigationBounds = find(bonusNav).getBoundingClientRect();
+    const sourcesBounds = find('.bonus-desktop-sources').getBoundingClientRect();
+    const maxBounds = find('.bonus-desktop-max').getBoundingClientRect();
+    check(navigationBounds.right < sourcesBounds.left && sourcesBounds.right < maxBounds.left,
+        'bonus navigation, sources and calculation form three desktop columns');
+    const selectedBonusRow = find(bonusNav + ' [aria-current="true"]');
+    const bonusRowStyle = view.getComputedStyle(selectedBonusRow);
+    const bonusSubmenuStyle = view.getComputedStyle(selectedBonusRow.closest('.item-sidebar-submenu'));
+    const bonusHeadingStyle = view.getComputedStyle(find(bonusNav + ' .item-sidebar-heading'));
+    check(['fontSize', 'fontWeight', 'paddingLeft', 'minHeight', 'color'].every((property, index) =>
+        bonusRowStyle[property] === navigationRowStyle[index]), 'selected Bonus and Mechanics rows use identical styling');
+    check(['marginInlineStart', 'paddingInlineStart', 'borderInlineStart'].every((property, index) =>
+        bonusSubmenuStyle[property] === navigationSubmenuStyle[index]), 'Bonus and Mechanics submenu indentation and borders match');
+    check(['fontSize', 'fontWeight', 'paddingBlockStart', 'color', 'borderBlockEnd'].every((property, index) =>
+        bonusHeadingStyle[property] === navigationHeadingStyle[index]), 'Bonus and Mechanics group headings use identical styling');
+    const combatDisclosure = find(bonusNav + ' [data-nav-id="bonus-category:combat-stats"] .item-sidebar-disclosure');
+    const bonusNavigationUrl = view.location.search;
+    combatDisclosure.click();
+    await until(() => combatDisclosure.getAttribute('aria-expanded') === 'false', 'active combat category can collapse');
+    check(view.location.search === bonusNavigationUrl && selectedBonusRow.getAttribute('aria-current') === 'true', 'collapsing leaves active bonus selected');
+    for (const disclosure of findAll(bonusNav + ' .item-sidebar-disclosure[aria-expanded="false"]')) disclosure.click();
+    const navScroll = find(bonusNav + ' > .ui-scroll-panel');
+    const calculationScroll = find('.bonus-desktop-max .breakdown');
+    await until(() => navScroll.scrollHeight > navScroll.clientHeight, 'expanded bonus navigation scrolls');
+    check(view.getComputedStyle(navScroll).overflowY === 'auto' &&
+        view.getComputedStyle(calculationScroll).overflowY === 'auto', 'navigation and MAX scroll independently');
+    const initialTotal = total();
+    const initialBonusUrl = view.location.search;
+    const source = find('.bonus-desktop-sources .source-section');
+    const sourceTop = source.getBoundingClientRect().top;
+    find(maxGroup + ' summary').click();
+    await until(() => !find(maxGroup).open, 'MAX source category collapses');
+    check(total() === initialTotal && view.location.search === initialBonusUrl,
+        'collapsing a MAX group preserves totals and URL');
+    find(maxGroup + ' summary').click();
+    await until(() => find(maxGroup).open, 'MAX source category expands');
+    find(settingsButton).click();
+    await until(() => find(settingsPanel + ' .bonus-settings-field input') && find(settingsPanel + ' .save-tools-panel'),
+        'anchored character settings includes parameters and save tools');
+    check(find(settingsPanel).classList.contains('ui-overlay-anchored') &&
+        !find('.sidebar-left .stat-inputs-wrap, .sidebar-left .bonus-settings-field') && source.getBoundingClientRect().top === sourceTop,
+        'character settings overlay does not move source cards or remain in the sidebar');
+    const groups = findAll(settingsPanel + ' .bonus-settings-group');
+    check(groups.map(group => group.querySelector('h2').textContent.trim()).join('|') === 'Levels|Stats|Additional',
+        'character fields use the reference section order');
+    check(groups.map(group => group.querySelectorAll('input').length).join() === '4,3,2' &&
+        groups.map(group => view.getComputedStyle(group.querySelector('.ui-calculation-fields-grid'))
+            .gridTemplateColumns.split(' ').length).join() === '2,3,2',
+        'all nine parameters use the reference grids');
+    const fieldIcons = findAll(settingsPanel + ' .bonus-settings-field .ui-guide-sprite');
+    check(fieldIcons.length === 6,
+        'levels and additional fields use game sprites');
+    for (const icon of fieldIcons) {
+        const bounds = icon.getBoundingClientRect();
+        const caption = icon.nextElementSibling.querySelector('.ui-field-label');
+        check(bounds.width === 30 && bounds.height === 30 && caption.getBoundingClientRect().left - bounds.right === 12,
+            'character field sprites use a 30px box and a 12px gap before the caption');
+    }
+    check(findAll(settingsPanel + ' .condition-row input[type=checkbox]').length === 2 &&
+        find(settingsPanel + ' .bonus-settings-load') && !find(settingsPanel + ' .condition-header'),
+        'conditions and the save action are directly accessible');
+    check(Math.abs(find(settingsPanel).getBoundingClientRect().width - 420) < 1,
+        'character settings uses the reference width');
+    const heroClasses = findAll(settingsPanel + ' .class-switcher .class-btn');
+    heroClasses[1].click();
+    await until(() => heroClasses[1].getAttribute('aria-pressed') === 'true' &&
+        find(settingsButton).textContent.includes(heroClasses[1].textContent.trim()), 'class selection updates immediately');
+    heroClasses[0].click();
+    await until(() => heroClasses[0].getAttribute('aria-pressed') === 'true', 'restore original class');
+    const fileInput = find(settingsPanel + ' input[type=file]');
+    let fileRequested = false;
+    fileInput.addEventListener('click', event => { event.preventDefault(); fileRequested = true; }, { once: true });
+    find(settingsPanel + ' .bonus-settings-load').click();
+    check(fileRequested && fileInput.accept === '.json', 'save action opens the existing JSON file input');
+    const level = find(settingsPanel + ' .bonus-settings-field input');
+    check(level.min === '1' && level.max === '150', 'character level preserves configured bounds');
+    level.value = '90';
+    level.dispatchEvent(new view.Event('input', { bubbles: true }));
+    level.dispatchEvent(new view.Event('change', { bubbles: true }));
+    await until(() => find(settingsButton).textContent.includes('90') && searchParam('l') === '90', 'parameter updates immediately');
+    find(settingsPanel + ' .ui-overlay-close').click();
+    await until(() => !find(settingsPanel), 'settings closes with shared close button');
+    const categoryOrder = () => findAll(bonusNav + ' .item-sidebar-disclosure').map(button => button.textContent.trim());
+    const desktopCategories = categoryOrder();
+    const bonusSearch = find(bonusNav + ' input');
+    bonusSearch.value = 'Mining Power';
+    bonusSearch.dispatchEvent(new view.Event('input', { bubbles: true }));
+    await until(() => findAll(bonusNav + ' .item-nav-btn:not(.item-sidebar-disclosure)').length === 1 &&
+        find(bonusNav + ' .item-sidebar-disclosure')?.getAttribute('aria-expanded') === 'true', 'bonus search opens matching category');
+    find(bonusNav + ' .item-nav-btn:not(.item-sidebar-disclosure)').click();
+    await until(() => find(bonusNav + ' [aria-current="true"]')?.textContent.includes('Mining Power'), 'bonus link selects existing bonus');
+    frame.width = 400;
+    await until(() => !find(bonusNav) && !find(settingsButton) && find('.mobile-bonus-wrap')?.getClientRects().length,
+        'mobile bonus selector is available');
+    find('.mobile-header-settings-btn').click();
+    const sheet = '.ui-action-sheet > .ui-action-sheet-body';
+    await until(() => find(sheet + ' .bonus-settings-field'), 'mobile character settings use the shared action sheet');
+    const settingsClose = find('.ui-action-sheet .ui-overlay-close');
+    const settingsHeader = settingsClose.parentElement;
+    const titleRect = settingsHeader.querySelector('.mobile-drawer-title').getBoundingClientRect();
+    const closeRect = settingsClose.getBoundingClientRect();
+    const rightEdge = settingsHeader.getBoundingClientRect().right - parseFloat(view.getComputedStyle(settingsHeader).paddingRight);
+    check(Math.abs(closeRect.right - rightEdge) < 1 &&
+        Math.abs(closeRect.top + closeRect.height / 2 - titleRect.top - titleRect.height / 2) < 1,
+        'settings close button aligns with the title at the right edge');
+    settingsClose.click();
+    await until(() => !find(sheet), 'shared close button dismisses character settings');
+    check(!find('#shell-mobile-search')?.getClientRects().length &&
+        !findAll('.mobile-header-search-btn').some(button => button.getClientRects().length) && !find('.mobile-drawer .item-search'),
+        'mobile Bonuses omits the local source filter and its trigger');
+    const trigger = '.mobile-bonus-wrap button.bonus-select-box';
+    const picker = '.mobile-bonus-wrap .mobile-dropdown.open';
+    const tabs = findAll('.mobile-tabbar .mobile-tab');
+    check(tabs.length === 2 && tabs[0].textContent.includes('Sources') && tabs[1].textContent.includes('Max'),
+        'Sources and MAX remain on the mobile page');
+    tabs[1].click();
+    const mobileMax = '.mobile-max-panel';
+    await until(() => find(mobileMax + ' .max-source-group[open]'), 'mobile MAX groups sources');
+    const mobileTotal = () => find(mobileMax + ' .max-panel-val').textContent.trim();
+    const mobileList = find(mobileMax + ' .breakdown');
+    check(mobileList.scrollWidth === mobileList.clientWidth, 'mobile MAX fits without a horizontal scrollbar');
+    const beforeCollapse = mobileTotal();
+    const firstGroup = find(mobileMax + ' .max-source-group');
+    firstGroup.querySelector('summary').click();
+    check(!firstGroup.open && mobileTotal() === beforeCollapse, 'collapsing a mobile MAX group preserves the total');
+    tabs[0].click();
+    const selectedUrl = view.location.href;
+    const mobilePageWidth = view.document.documentElement.clientWidth;
+    check(mobilePageWidth === view.innerWidth, 'mobile bonuses reserve no empty scrollbar gutter');
+    find(trigger).click();
+    const mobileCategories = () => findAll(picker + ' .bonus-options > .item-type-option > span:first-child').map(node => node.textContent.trim());
+    await until(() => mobileCategories().length, 'section menu opens with category rows');
+    const panel = find(picker);
+    check(view.document.documentElement.clientWidth === mobilePageWidth, 'opening the bonus picker preserves page width');
+    check(panel.getBoundingClientRect().top >= find(trigger).getBoundingClientRect().bottom - 1 &&
+        tabs.every(tab => !tab.getClientRects().length) && find(picker + ' .global-search-field svg'),
+        'bonus menu opens below its trigger with the shared search icon');
+    check(mobileCategories().join('|') === desktopCategories.join('|') &&
+        find(picker + ' .item-type-option[aria-expanded="true"]')?.firstElementChild.textContent.trim() === 'Mining' &&
+        find(picker + ' .bonus-option.selected')?.firstElementChild.textContent.trim() === 'Mining Power' &&
+        findAll(picker + ' .bonus-options > .item-type-option > .item-type-option-count').every(count => Number(count.textContent) > 0) &&
+        !find(picker + ' .item-sidebar-submenu .item-type-option-count'),
+        'only bonus categories have counts and follow desktop order');
+    const pickerSearch = find(picker + ' input[type=search]');
+    const list = find(picker + ' .bonus-options');
+    const fixedTop = [find(trigger), pickerSearch].map(element => element.getBoundingClientRect().top);
+    for (const button of findAll(picker + ' .item-type-option[aria-expanded="false"]')) button.click();
+    await until(() => list.scrollHeight > list.clientHeight, 'bonus list has its own scroll region');
+    const parentLabel = find(picker + ' .item-type-option > span');
+    const nestedBonus = find(picker + ' .item-sidebar-submenu a.bonus-option');
+    check(nestedBonus.getBoundingClientRect().left + parseFloat(view.getComputedStyle(nestedBonus).paddingLeft) >
+        parentLabel.getBoundingClientRect().left &&
+        Number(view.getComputedStyle(nestedBonus).fontWeight) < Number(view.getComputedStyle(parentLabel).fontWeight),
+        'nested bonuses are indented and lighter than category labels');
+    list.scrollTop = list.scrollHeight;
+    check(list.scrollTop > 0 && [find(trigger), pickerSearch].every((element, index) =>
+        element.getBoundingClientRect().top === fixedTop[index]), 'only the list scrolls');
+    find(trigger).click();
+    await until(() => !find(picker) && tabs.every(tab => tab.getClientRects().length), 'trigger closes the menu');
+    check(view.location.href === selectedUrl && find(trigger).textContent.includes('Mining Power'),
+        'dismissal preserves the bonus and public URL');
+    find(trigger).click();
+    await until(() => find(picker + ' input[type=search]'), 'picker reopens');
+    const searchFor = value => {
+        const field = find(picker + ' input[type=search]');
+        field.value = value;
+        field.dispatchEvent(new view.Event('input', { bubbles: true }));
+    };
+    searchFor('no-matching-bonus-000');
+    await until(() => find(picker + ' [role=status]') && !mobileCategories().length, 'empty bonus search');
+    searchFor('Fishing Power');
+    await until(() => mobileCategories().join() === 'Fishing' &&
+        find(picker + ' .item-type-option')?.getAttribute('aria-expanded') === 'true', 'matching category expands');
+    find(picker + ' a.bonus-option').click();
+    await until(() => !find(picker) && find(trigger).textContent.includes('Fishing Power') &&
+        view.location.href !== selectedUrl, 'selection closes picker and uses existing bonus routing');
+    check(tabs.every(tab => tab.isConnected && tab.getClientRects().length), 'original mobile tabs remain available');
+    find(trigger).click();
+    await until(() => find(picker + ' input[type=search]')?.value === '', 'reopening clears the search');
+    const selectedChild = find(picker + ' a[aria-current="true"]');
+    const selectedBounds = selectedChild.getBoundingClientRect();
+    const listBounds = find(picker + ' .bonus-options').getBoundingClientRect();
+    check(selectedChild.firstElementChild.textContent.trim() === 'Fishing Power' &&
+        selectedChild.closest('.item-sidebar-submenu').previousElementSibling.getAttribute('aria-expanded') === 'true' &&
+        findAll(picker + ' .bonus-option.selected').length === 1 && selectedChild.classList.contains('selected') &&
+        selectedBounds.top >= listBounds.top && selectedBounds.bottom <= listBounds.bottom,
+        'reopening reveals the selected child in its expanded category and highlights only that child');
+    frame.width = 1200;
+    await until(() => !find(picker) && find('.bonus-sidebar-scroll .bonus-navigation'), 'desktop resize removes the mobile menu');
 }
 
 const harness = '<!doctype html><meta charset="utf-8"><body data-result="pending"><script type="module">' +
     'try { await (' + browserScenario + ')(); document.body.dataset.result = "passed"; }' +
     'catch (error) { document.body.dataset.result = error.message; }</script>';
 
-test('Mechanics desktop sidebar syncs selection, disclosure, locale and browser history', { timeout: 50000 }, async t => {
+test('Mechanics and Bonuses desktop navigation, disclosures, settings and mobile behavior', { timeout: 65000 }, async t => {
     const server = createServer(async (request, response) => {
         try {
             const { pathname } = new URL(request.url, 'http://localhost');
