@@ -6,7 +6,7 @@ import test from 'node:test';
 import { parse } from 'parse5';
 import { t } from '../i18n/locale.js';
 import { buildPageCatalog, loadPageData, localizedPath, publicSlug, siteLocales, siteOrigin } from './lib/ssg-pages.js';
-import { renderPage, pageMetadata, siteIcon } from './lib/ssg-markup.js';
+import { renderPage, pageMetadata } from './lib/ssg-markup.js';
 import { sourceDescriptions, statDescriptions } from './lib/ssg-descriptions.js';
 import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
 import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
@@ -167,7 +167,9 @@ test('SEO metadata describes actual localized content and distinguishes seasonal
         assert.match(description, locale === 'ru' ? /Инженер.*Город акта 1/ : /Engineer.*Act 1 town/);
         assert(blueprint.some(node => node.tagName === 'a' && attr(node, 'href') === '/' + locale + '/guides/engineer/'));
         const home = documentFor('section', 'about', locale);
-        assert.equal(attr(home.find(node => attr(node, 'rel') === 'icon'), 'href'), siteIcon(catalog));
+        const icon = home.find(node => attr(node, 'rel') === 'icon');
+        assert.equal(attr(icon, 'href'), '/shell/images/favicon.png');
+        assert.equal(attr(icon, 'sizes'), '96x96');
         const schema = JSON.parse(content(home.find(node => attr(node, 'id') === 'ssg-structured-data')));
         assert.equal(schema['@graph'].find(node => node['@type'] === 'WebSite').url, siteOrigin + '/');
     }
@@ -285,6 +287,13 @@ test('complete output contains every sitemap page and deployable public assets',
         for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'generated/search/index.json', 'generated/published-routes.json']) {
             assert(existsSync(join(dest, file)), file);
         }
+        const png = Buffer.from(readFileSync(join(dest, 'shell/images/favicon.png'), 'base64'), 'base64');
+        assert.equal(png.readUInt32BE(16), 96);
+        assert.equal(png.readUInt32BE(20), 96);
+        const ico = Buffer.from(readFileSync(join(dest, 'favicon.ico'), 'base64'), 'base64');
+        assert.equal(ico.readUInt16LE(2), 1);
+        assert.equal(ico.readUInt16LE(4), 3);
+        assert.deepEqual(ico.subarray(ico.readUInt32LE(50)), png);
         const verificationFile = 'yandex_5bc06d7e70b17065.html';
         const verification = readFileSync(join(dest, verificationFile), 'utf8');
         assert.equal(verification, readFileSync(new URL('../' + verificationFile, import.meta.url), 'utf8'));

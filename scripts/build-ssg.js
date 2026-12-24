@@ -83,6 +83,7 @@ export function serializePublishedRoutes(catalog, data) {
 }
 function buildFiles(directory, catalog, data) {
     for (const name of publicDirectories) copyPublicDirectory(join(repository, name), join(directory, name));
+    copyFileSync(join(repository, 'favicon.ico'), join(directory, 'favicon.ico'));
     copyFileSync(join(repository, '_routes.json'), join(directory, '_routes.json'));
     for (const file of verificationFiles) copyFileSync(join(repository, file), join(directory, file));
     write(directory, '_redirects', verificationFiles.map(file => '/' + file + ' /' + basename(file, '.html') + ' 200').join('\n') + '\n');

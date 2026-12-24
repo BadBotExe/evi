@@ -362,7 +362,7 @@ export function renderPage(template, page, data, catalog, locale, { legacy = fal
     const alternates = [...siteLocales.map(language => `<link rel="alternate" hreflang="${language}" href="${siteOrigin + localizedPath(page, language)}">`),
         `<link rel="alternate" hreflang="x-default" href="${siteOrigin + localizedPath(page, 'en')}">`].join('\n');
     const metadata = `<meta name="description" content="${text(summary)}">
-<link rel="icon" type="image/png" href="${siteIcon(catalog)}">
+<link rel="icon" type="image/png" sizes="96x96" href="/shell/images/favicon.png">
 <link rel="canonical" href="${canonical}">${alternates}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${siteName}">
