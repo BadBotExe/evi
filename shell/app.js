@@ -9,7 +9,7 @@ import {
     installGlobalShellLoader,
     runWithGlobalShellLoader
 } from './loading/shellLoader.js?v=55923b6437';
-import { syncShellRouteStyles } from './loading/routeStyles.js?v=0b14e752c7';
+import { syncShellRouteStyles } from './loading/routeStyles.js?v=85fe716415';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './search/searchQuery.js?v=ba06b3a3e8';
 import {
     effectiveRouteSearch, maybeNormalizeLegacyTopLevelRoute,
@@ -182,7 +182,7 @@ function ensureAboutSection() {
 async function ensureBonusesSection() {
     if (sectionCache.bonuses) return sectionCache.bonuses;
     bonusesMountPromise ??= (async () => {
-        const { mountBonusesSection } = await import('/bonuses/app.js?v=eda1137a49');
+        const { mountBonusesSection } = await import('/bonuses/app.js?v=018d7f44c1');
         const mount = createSectionMount();
         const section = { mount, handle: null };
         ensureMountAttached(section);

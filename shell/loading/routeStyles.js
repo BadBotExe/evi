@@ -1,9 +1,9 @@
 const ROUTE_STYLE_LINK_ID = 'shell-route-style';
 
 const ROUTE_STYLE_HREFS = Object.freeze({
-    bonuses: '/bonuses/style.css?v=9da723640a',
+    bonuses: '/bonuses/style.css?v=ec0f24a202',
     cards: '/cards/style.css?v=6b00027e46',
-    catalog: '/items/style.css?v=879411e94c',
+    catalog: '/items/style.css?v=b5358d732d',
     smith: '/smith/style.css?v=da7c2e5abf',
     tools: '/tools/style.css?v=9596bd3ef8'
 });
