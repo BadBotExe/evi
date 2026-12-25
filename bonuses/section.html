@@ -256,9 +256,9 @@
         </mobile-section-picker>
         <mobile-section-picker v-else-if="viewMode === 'item' && itemTypeEntries?.length" v-model="itemTypeDropdownOpen"
                 :label="activeItemType ? itemTypeLabel(activeItemType) : 'Select a section…'" :placeholder="!activeItemType">
-            <mobile-section-options :entries="mobileItemEntries" :selected-id="activeItemNavigation?.id"
-                    v-model:expanded="expandedMobileMechanics" @select="entry => selectItemNavigation(entry.target)">
-            </mobile-section-options>
+            <item-navigation :navigation="itemNavigation" :active="activeItemNavigation"
+                    :allow-collapse-active="true" :open-active-ancestors="true" :scroll-groups="true"
+                    @select="selectItemNavigation"></item-navigation>
         </mobile-section-picker>
         <div class="mobile-bonus-wrap" v-else-if="viewMode === 'calc' && calcEntries?.length">
             <div class="bonus-select-box" :class="{ open: itemTypeDropdownOpen }" @click="itemTypeDropdownOpen = !itemTypeDropdownOpen">

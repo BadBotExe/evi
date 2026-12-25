@@ -1,4 +1,3 @@
-import { MobileSectionOptions } from './MobileSectionPicker.js?v=4592cea32f';
 import { searchIcon } from '../../shell/layout/shellLayout.js?v=9f6bbeafc8';
 import { markRaw } from 'vue';
 import { openOverlay } from '../../shell/ui/overlays.js?v=dde5391c8e';
@@ -64,15 +63,9 @@ const BonusSearch = {
 };
 
 export const BonusNavigation = {
-    components: { ItemNavigation, BonusSearch, MobileSectionOptions },
+    components: { ItemNavigation, BonusSearch },
     props: { app: Object, mobile: Boolean },
     computed: {
-        mobileEntries() {
-            return this.navigation.groups.flatMap(section => section.children.map(category => ({
-                ...category,
-                count: category.children.length
-            })));
-        },
         emptyLabel() { return t('search.empty'); },
         navigation() {
             const categories = new Map(groupBonusNavigation(this.app.filteredBonusTypes).map(group => [group.label, {
@@ -100,19 +93,16 @@ export const BonusNavigation = {
         }
     },
     template: `
-        <template v-if="mobile">
-            <bonus-search :app="app"></bonus-search>
-            <mobile-section-options v-if="mobileEntries.length" :entries="mobileEntries"
-                :selected-id="active?.id" v-model:expanded="app.expandedMobileBonuses" :expand-all="!!app.bonusSearch"
-                @select="(node, event) => app.selectBonusLink(event, node.target)"></mobile-section-options>
-            <p v-else role="status">{{ emptyLabel }}</p>
-        </template>
-        <item-navigation v-else class="bonus-navigation" :navigation="navigation" :active="active"
+        <item-navigation v-if="navigation.groups.length" class="bonus-navigation" :navigation="navigation" :active="active"
             :allow-collapse-active="true" :open-active-ancestors="true" :scroll-groups="true"
             :initial-expanded-ids="['bonus-category:combat-stats']" :expand-all="!!app.bonusSearch"
             @select="(bonus, event) => app.selectBonusLink(event, bonus)">
             <bonus-search :app="app"></bonus-search>
         </item-navigation>
+        <template v-else-if="mobile">
+            <bonus-search :app="app"></bonus-search>
+            <p role="status">{{ emptyLabel }}</p>
+        </template>
     `
 };
 

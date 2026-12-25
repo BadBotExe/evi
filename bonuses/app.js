@@ -18,7 +18,7 @@ import { PriceBreakdownPopover } from './components/PriceBreakdownPopover.js?v=4
 import { ItemSectionPanel } from './components/ItemSectionPanel.js?v=643a29502b';
 import { ItemNavigation } from './components/ItemNavigation.js?v=cb5956612a';
 import { BonusNavigation, CharacterSettingsButton, CharacterSettingsFields } from './components/BonusDesktopControls.js?v=197238f5cf';
-import { MobileSectionPicker, MobileSectionOptions } from './components/MobileSectionPicker.js?v=4592cea32f';
+import { MobileSectionPicker } from './components/MobileSectionPicker.js?v=4592cea32f';
 import { DataTablePopover } from './components/DataTablePopover.js?v=34fa05cf9d';
 import { QuantityPopover } from './components/QuantityPopover.js?v=6b2ea974ac';
 import { FormulaSections } from './components/FormulaSections.js?v=c12ef4c725';
@@ -44,7 +44,7 @@ function createBonusesApp({ sectionKind = 'bonuses', hostContainer = document.bo
 const app = createApp({
     mixins: [TooltipMixin],
     components: {
-        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage, BonusNavigation, CharacterSettingsButton, CharacterSettingsFields, MobileSectionPicker, MobileSectionOptions }),
+        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage, BonusNavigation, CharacterSettingsButton, CharacterSettingsFields, MobileSectionPicker }),
         ItemNavigation,
         SectionView: { template: '<slot></slot>' }
     },
@@ -81,8 +81,6 @@ const app = createApp({
             selectedClass: null,
             dropdownOpen: false,
             itemTypeDropdownOpen: false,
-            expandedMobileBonuses: new Set(),
-            expandedMobileMechanics: new Set(),
             bonusSearch: '',
             bonusSourceSearch: '',
             itemSearch: '',

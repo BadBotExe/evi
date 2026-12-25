@@ -143,30 +143,6 @@ export const viewStateComputed = {
         return buildItemNavigation(this.data, this.itemTypeEntries, label => this.$label(label));
     },
 
-    mobileItemEntries() {
-        const counts = new Map(this.itemTypeEntries.map(entry => [entry.type, entry.count]));
-        const withCount = node => {
-            if (node.kind === 'group') return { ...node, children: node.children.map(withCount) };
-            const { typeId, section } = node.target;
-            const count = section ? this.data.sources.filter(source =>
-                source.type === typeId && source[section.mode] === section.id).length : counts.get(typeId);
-            return { ...node, count };
-        };
-        return this.itemNavigation.groups.flatMap(group => group.children.map(entry => {
-            if (!entry.children?.length) return withCount(entry);
-            if (!entry.target) {
-                const count = entry.children.reduce((total, child) => total + counts.get(child.target.typeId), 0);
-                return { ...entry, children: entry.children.map(withCount), count };
-            }
-            const count = counts.get(entry.target.typeId);
-            const children = [
-                { id: entry.id, label: this.$label('All'), target: entry.target, count },
-                ...entry.children.map(withCount)
-            ];
-            return { ...entry, children, count };
-        }));
-    },
-
     activeItemNavigation() {
         return activeItemNavigation(this.itemNavigation.destinations, this.activeItemType,
             this.itemSubfilterMode, this.selectedItemSectionIds);

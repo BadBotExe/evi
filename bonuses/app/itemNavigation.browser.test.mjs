@@ -230,31 +230,33 @@ async function browserScenario() {
     const itemTrigger = '.mobile-bonus-wrap .bonus-select-box';
     const itemMenu = '.mobile-dropdown.open';
     find(itemTrigger).click();
-    await until(() => find(itemMenu + ' .item-sidebar-submenu .selected')?.firstElementChild.textContent.trim() === 'All',
-        'mobile Mechanics exposes the active full section');
-    const mobileSection = label => findAll(itemMenu + ' .item-sidebar-submenu .bonus-option')
-        .find(option => option.firstElementChild.textContent.trim() === label);
-    check(mobileSection('Camp').lastElementChild.textContent.trim() === '1' &&
-        mobileSection('All').lastElementChild.textContent.trim() === '13', 'Mechanics rows count their own sources');
-    mobileSection('Camp').click();
+    const baseStats = 'type:base_stats';
+    const camp = baseStats + '/category:base_stats_camp';
+    await until(() => activeId() === baseStats, 'mobile Mechanics exposes Base Stats');
+    disclosure(baseStats).click();
+    await until(() => expanded(baseStats), 'Base Stats expands independently of selection');
+    check(selection(camp).getClientRects().length && !find(itemMenu + ' .item-type-option-count'),
+        'mobile Mechanics shows nested destinations with desktop labels');
+    selection(camp).click();
     await until(() => !find(itemMenu) && findAll('.mobile-item-browser .item-card').length === 1,
         'mobile Mechanics selects the Camp subsection');
     find(itemTrigger).click();
-    await until(() => mobileSection('Camp')?.getAttribute('aria-current') === 'true',
-        'mobile Mechanics reopens at the selected subsection');
-    mobileSection('All').click();
+    await until(() => activeId() === camp && expanded(baseStats), 'mobile Mechanics reopens at Camp');
+    selection(baseStats).click();
     await until(() => !find(itemMenu) && findAll('.mobile-item-browser .item-card').length === 13,
-        'All restores the full mobile section');
+        'Base Stats restores the full mobile section');
     find(itemTrigger).click();
-    await until(() => find(itemMenu + ' .item-type-option'), 'Mechanics menu reopens after All');
-    findAll(itemMenu + ' .item-type-option').find(row => row.firstElementChild.textContent.trim() === 'Progress').click();
-    await until(() => findAll(itemMenu + ' .item-sidebar-group').length === 2, 'Progress retains grouped subsections');
-    const progressGroups = findAll(itemMenu + ' .item-sidebar-group');
-    const allProgress = progressGroups[0].previousElementSibling;
-    check(allProgress.firstElementChild.textContent.trim() === 'All' &&
-        progressGroups.map(group => group.querySelector('.item-sidebar-heading').textContent.trim()).join('|') === 'Classes|Professions' &&
-        progressGroups.every(group => group.querySelector('.bonus-option').getBoundingClientRect().left >
-            allProgress.getBoundingClientRect().left), 'All belongs to Progress above both indented groups');
+    await until(() => disclosure(progress), 'Mechanics menu reopens');
+    const arrow = disclosure(progress).querySelector('.item-sidebar-chevron');
+    const closedTransform = view.getComputedStyle(arrow).transform;
+    disclosure(progress).click();
+    await until(() => expanded(progress) && view.getComputedStyle(arrow).transform !== closedTransform,
+        'Progress arrow rotates on expansion');
+    const progressGroups = findAll(row(progress) + ' + .item-sidebar-submenu > .item-sidebar-group');
+    check(progressGroups.map(group => group.querySelector('.item-sidebar-heading').textContent.trim()).join('|') === 'Classes|Professions' &&
+        progressGroups.every(group => group.querySelector('.item-nav-btn').getBoundingClientRect().left >
+            selection(progress).getBoundingClientRect().left), 'Progress retains both indented desktop groups');
+
     frame.src = '/bonuses?v=i&iy=ep';
     await until(() => findAll('.mobile-item-browser .item-section-panel [data-resource]')
         .filter(row => row.getClientRects().length).length === 4, 'production limits visible on mobile');
@@ -365,6 +367,7 @@ async function browserScenario() {
     await until(() => !find(settingsPanel), 'settings closes with shared close button');
     const categoryOrder = () => findAll(bonusNav + ' .item-sidebar-disclosure').map(button => button.textContent.trim());
     const desktopCategories = categoryOrder();
+    const desktopHeadings = findAll(bonusNav + ' .item-sidebar-heading').map(node => node.textContent.trim());
     const bonusSearch = find(bonusNav + ' input');
     bonusSearch.value = 'Mining Power';
     bonusSearch.dispatchEvent(new view.Event('input', { bubbles: true }));
@@ -411,7 +414,7 @@ async function browserScenario() {
     const mobilePageWidth = view.document.documentElement.clientWidth;
     check(mobilePageWidth === view.innerWidth, 'mobile bonuses reserve no empty scrollbar gutter');
     find(trigger).click();
-    const mobileCategories = () => findAll(picker + ' .bonus-options > .item-type-option > span:first-child').map(node => node.textContent.trim());
+    const mobileCategories = () => findAll(picker + ' .item-sidebar-disclosure > .item-nav-label').map(node => node.textContent.trim());
     await until(() => mobileCategories().length, 'section menu opens with category rows');
     const panel = find(picker);
     check(view.document.documentElement.clientWidth === mobilePageWidth, 'opening the bonus picker preserves page width');
@@ -419,22 +422,24 @@ async function browserScenario() {
         tabs.every(tab => !tab.getClientRects().length) && find(picker + ' .global-search-field svg'),
         'bonus menu opens below its trigger with the shared search icon');
     check(mobileCategories().join('|') === desktopCategories.join('|') &&
-        find(picker + ' .item-type-option[aria-expanded="true"]')?.firstElementChild.textContent.trim() === 'Mining' &&
-        find(picker + ' .bonus-option.selected')?.firstElementChild.textContent.trim() === 'Mining Power' &&
-        findAll(picker + ' .bonus-options > .item-type-option > .item-type-option-count').every(count => Number(count.textContent) > 0) &&
-        !find(picker + ' .item-sidebar-submenu .item-type-option-count'),
-        'only bonus categories have counts and follow desktop order');
+        findAll(picker + ' .item-sidebar-disclosure[aria-expanded="true"]').some(button => button.textContent.trim() === 'Mining') &&
+        find(picker + ' [aria-current="true"]')?.textContent.trim() === 'Mining Power' &&
+        findAll(picker + ' .item-sidebar-heading').map(node => node.textContent.trim()).join('|') === desktopHeadings.join('|') &&
+        !find(picker + ' .item-type-option-count'), 'bonus sections and categories match desktop order and labels');
     const pickerSearch = find(picker + ' input[type=search]');
-    const list = find(picker + ' .bonus-options');
+    const list = find(picker + ' .ui-scroll-panel');
     const fixedTop = [find(trigger), pickerSearch].map(element => element.getBoundingClientRect().top);
-    for (const button of findAll(picker + ' .item-type-option[aria-expanded="false"]')) button.click();
+    for (const button of findAll(picker + ' .item-sidebar-disclosure[aria-expanded="false"]')) button.click();
+    await until(() => find(picker + ' .item-sidebar-submenu .item-nav-btn')?.getClientRects().length, 'nested links visible');
     await until(() => list.scrollHeight > list.clientHeight, 'bonus list has its own scroll region');
-    const parentLabel = find(picker + ' .item-type-option > span');
-    const nestedBonus = find(picker + ' .item-sidebar-submenu a.bonus-option');
+    const parentLabel = find(picker + ' .item-sidebar-disclosure > span');
+    const nestedBonus = find(picker + ' .item-sidebar-submenu .item-nav-btn');
     check(nestedBonus.getBoundingClientRect().left + parseFloat(view.getComputedStyle(nestedBonus).paddingLeft) >
         parentLabel.getBoundingClientRect().left &&
-        Number(view.getComputedStyle(nestedBonus).fontWeight) < Number(view.getComputedStyle(parentLabel).fontWeight),
-        'nested bonuses are indented and lighter than category labels');
+        parseFloat(view.getComputedStyle(nestedBonus.closest('.item-sidebar-submenu')).borderInlineStartWidth) > 0 &&
+        findAll(picker + ' .item-sidebar-heading, ' + picker + ' .item-nav-btn').every(element =>
+            view.getComputedStyle(element).borderBottomWidth === '0px'),
+        'nested bonuses have indentation, a vertical line and no horizontal separators');
     list.scrollTop = list.scrollHeight;
     check(list.scrollTop > 0 && [find(trigger), pickerSearch].every((element, index) =>
         element.getBoundingClientRect().top === fixedTop[index]), 'only the list scrolls');
@@ -453,19 +458,19 @@ async function browserScenario() {
     await until(() => find(picker + ' [role=status]') && !mobileCategories().length, 'empty bonus search');
     searchFor('Fishing Power');
     await until(() => mobileCategories().join() === 'Fishing' &&
-        find(picker + ' .item-type-option')?.getAttribute('aria-expanded') === 'true', 'matching category expands');
-    find(picker + ' a.bonus-option').click();
+        find(picker + ' .item-sidebar-disclosure')?.getAttribute('aria-expanded') === 'true', 'matching category expands');
+    find(picker + ' .item-sidebar-submenu .item-nav-btn').click();
     await until(() => !find(picker) && find(trigger).textContent.includes('Fishing Power') &&
         view.location.href !== selectedUrl, 'selection closes picker and uses existing bonus routing');
     check(tabs.every(tab => tab.isConnected && tab.getClientRects().length), 'original mobile tabs remain available');
     find(trigger).click();
     await until(() => find(picker + ' input[type=search]')?.value === '', 'reopening clears the search');
-    const selectedChild = find(picker + ' a[aria-current="true"]');
+    const selectedChild = find(picker + ' [aria-current="true"]');
     const selectedBounds = selectedChild.getBoundingClientRect();
-    const listBounds = find(picker + ' .bonus-options').getBoundingClientRect();
+    const listBounds = find(picker + ' .ui-scroll-panel').getBoundingClientRect();
     check(selectedChild.firstElementChild.textContent.trim() === 'Fishing Power' &&
-        selectedChild.closest('.item-sidebar-submenu').previousElementSibling.getAttribute('aria-expanded') === 'true' &&
-        findAll(picker + ' .bonus-option.selected').length === 1 && selectedChild.classList.contains('selected') &&
+        selectedChild.closest('.item-sidebar-submenu').previousElementSibling.querySelector('[aria-expanded]').getAttribute('aria-expanded') === 'true' &&
+        findAll(picker + ' .is-selected').length === 1 && selectedChild.closest('.is-selected') &&
         selectedBounds.top >= listBounds.top && selectedBounds.bottom <= listBounds.bottom,
         'reopening reveals the selected child in its expanded category and highlights only that child');
     frame.width = 1200;

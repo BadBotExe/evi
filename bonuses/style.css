@@ -1253,13 +1253,19 @@
         text-align: start;
     }
 
-    .mobile-dropdown .item-sidebar-submenu { border-inline-start: none; }
-
-    .mobile-dropdown .item-sidebar-submenu .bonus-option {
-        font-weight: 400;
-        font-size: var(--ui-text-size);
-        padding-block: 10px;
+    .mobile-dropdown > .item-sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
     }
+
+    .mobile-dropdown .item-sidebar-heading { border-block-end: 0; }
+
+    .mobile-dropdown .item-sidebar-row .item-nav-btn { min-height: 44px; }
+
+    .mobile-dropdown .item-sidebar-nav .global-search-field { width: auto; }
 
     .mobile-dropdown .global-search-field {
         flex: none;
