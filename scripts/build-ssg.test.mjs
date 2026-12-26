@@ -41,8 +41,9 @@ test('quest targets and rewards use localized card and item links', () => {
             assert.ok(target, href);
             assert.ok(['monster', 'item'].includes(target.kind), href);
         }
-        for (const [label, entity] of [['Кабанов', 'monster:boar'], ['Кость животного', 'item:animal_bone'],
-            ['Мясо кабана', 'item:boar_meat'], ['Летучая мышь', 'item:pet_basic_bat']]) {
+        for (const [ru, en, entity] of [['Кабанов', 'Boars', 'monster:boar'], ['Кость животного', 'Animal Bone', 'item:animal_bone'],
+            ['Мясо кабана', 'Boar Meat', 'item:boar_meat'], ['Летучая мышь', 'Bat', 'item:pet_basic_bat']]) {
+            const label = locale === 'ru' ? ru : en;
             const target = catalog.byEntity.get(entity);
             assert.ok(target, entity);
             const link = links.find(node => content(node) === label);

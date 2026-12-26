@@ -470,8 +470,10 @@ test('mechanic time skip sections use shared markup and link to the consumables'
     }
 });
 
-test('story quests preserve act totals, rewards and filters', async () => {
-    const { acts, filterQuests } = await import('./homepageQuests.js');
+test('story quests preserve act totals, rewards and filters', async context => {
+    context.after(() => setLocale('en'));
+    setLocale('ru');
+    const { acts, filterQuests, renderQuests } = await import('./homepageQuests.js');
     assert.deepEqual(acts.map(act => [act.rows.length, act.total, act.rewards]),
         [[29, 416100, 20], [16, 1200000, 8], [25, 23700000, 3]]);
     for (const act of acts) {
@@ -514,4 +516,13 @@ test('story quests preserve act totals, rewards and filters', async () => {
     assert.equal(markup.match(/<small class="ui-guide-caption">/g)?.length, acts[0].rows.length);
     const choices = [...markup.matchAll(/<button type="button" class="ui-button-choice ui-guide-overlay-section-button(?: active)?" aria-current="(true|false)"/g)];
     assert.deepEqual(choices.map(match => match[1]), ['true', 'false']);
+    setLocale('en');
+    for (const index of sections.keys()) {
+        const html = renderQuests(index, label => label);
+        assert.doesNotMatch(html, /\p{Script=Cyrillic}/u);
+        assert.match(html, /Search quests or rewards/);
+    }
+    assert.match(renderQuests(0, label => label), /Kill Boars .*3/);
+    assert.match(renderQuests(1, label => label), /Light the Bonfire in Act 2 Town/);
+    assert.match(renderQuests(2, label => label), /Kill Kepria, the Mindbreaker/);
 });

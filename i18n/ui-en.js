@@ -555,6 +555,81 @@ export default {
     'home.mining.processing': 'Processing ore',
     'home.mining.processingCopy': 'Ore is smelted into bars used to craft equipment and other items.',
     'home.mining.smeltery': '{smeltery}',
+    'home.quests.summary': 'Total gold: {gold} · Quests with other rewards: {count}',
+    'home.quests.all': 'All quests',
+    'home.quests.items': 'Item rewards',
+    'home.quests.search': 'Search quests or rewards',
+    'home.quests.empty': 'No results found',
+    'home.quests.rows1': `Combat|Kill [Boars](/cards?c=bo) ×3|Auto fight|0
+Combat|Kill more [Boars](/cards?c=bo) ×7|[Animal Bone](/items?i=anbo), [Boar Meat](/items?i=bome) ×5|0
+Town|Enter Town||100
+Craft|Craft Weapon||1000
+Combat|Loot from [Wasps](/cards?c=wa) ×4|[Straw hat](/items?i=stha)|5000
+Mining|Mine [Copper Ore](/items?i=coor) ×4|Mining XP ×300, [Solid Fuel](/items?i=sofu) ×2, [Town Teleport](/items?i=tpt)|0
+Smeltery|Smelt [Copper Bars](/items?i=cbr) ×2|[Town Teleport](/items?i=tpt) ×5|10000
+Craft|Craft [Copper Boots](/items?i=cbt)|Map|10000
+Combat|Kill [Pebbles](/cards?c=pe) ×30|[Town Teleport](/items?i=tpt) ×5|10000
+Hunter|Level up any stat with Hunter ×3|[1 hour Hourglass](/items?i=1hh)|20000
+Hourglass|Use Hourglass to skip time|[Hunting Key](/items?i=hk) ×3, [Town Teleport](/items?i=tpt) ×5|20000
+Boss|Kill [Bringer Of Death](/cards?c=bd) boss|[Ring of STR](/items?i=ros)|20000
+Town|Go to Town|[Bringer Of Death Card](/items?i=bd)|20000
+Craft|Craft any Copper Weapon|[Enhance Stone 1](/items?i=es1) ×5|20000
+Equipment|Equip any level III+ weapon||20000
+Character|Reach Character Level · 20||20000
+Tower|Reach Tower's Floor · 3||20000
+Combat|Loot [Fruits](/items?i=fr) from [Gnolls](/cards?c=gn) ×60||20000
+Character|Reach Character Level · 34|[Yellow Feather](/items?i=yefe) ×2|20000
+Tower|Reach Tower's Floor · 6||20000
+Craft|Craft [Bronze Pickaxe](/items?i=bpx)|[Solid Fuel](/items?i=sofu) ×10|20000
+Combat|Collect [Bat Dust](/items?i=badu) ×10|[Bat](/items?i=baba)|20000
+Tower|Reach Tower's Floor · 10|[Enhance Stone 1](/items?i=es1) ×5|20000
+Character|Reach Character Level · 35|[Enhance Stone 1](/items?i=es1) ×20, [Enhance Stone 1I](/items?i=es2) ×20|20000
+Equipment|Equip any level V weapon||20000
+Hunter|Level up any stat with Hunter ×60||20000
+Combat|Loot [Fire Essence](/items?i=fies) from [Fire Elementals](/cards?c=fe) ×100|[Hunting Key](/items?i=hk) ×3|20000
+Boss|Kill [Yrsainir, Champion of the Red](/cards?c=yr)|[Belt of Love](/items?i=bol)|20000
+Town|Go to Act 2 Town|[Stash space](/items?i=sts)|0`,
+    'home.quests.rows2': `Bonfire|Light the Bonfire in Act 2 Town|[Ash](/items?i=as) ×10|50000
+Woodcutting|Chop [Ironwood](/items?i=irlo) ×2||50000
+Bonfire|Level up any [Ash](/items?i=as) upgrades ×5|[1 hour Hourglass](/items?i=1hh)|100000
+Combat|Loot Items from [Helmets](/cards?c=he) ×100||100000
+Town|Go to Act 2 Town|[GOR](/items?i=rugo), [MU](/items?i=rumu), [HAS](/items?i=ruha)|0
+Runes|Socket a Runeword|[RYS](/items?i=rury)|0
+Character|Reach Character Level · 60|[Hunting Key](/items?i=hk) ×3|100000
+Boss|Kill [Mammoth](/cards?c=im) Boss||100000
+Bonfire|Sacrifice [Mammoth Soul](/items?i=maso) to the Bonfire||100000
+Bonfire|Make any Bonfire Sacrifices ×5||100000
+Character|Reach Character Level · 70|[Hunting Key](/items?i=hk) ×3|100000
+Boss|Kill [Jötunn](/cards?c=jo) Boss||100000
+Camp|Go to the Camp|[Ash Fishing Rod](/items?i=ashfr)|100000
+Camp|Build the Mine in the Camp||100000
+Camp|Catch a Fish in the Camp Pond||100000
+Boss|Kill [Maevath, Champion of the Blue](/cards?c=mv)|Fate Spiral|0`,
+    'home.quests.rows3': `Town|Go to Act 3 Town||750000
+Curios|Open Curio Chest at Act 3 Town|Fate Spiral ×5|0
+Combat|Kill [Sun Boys](/cards?c=sb) ×300||250000
+Combat|Reach [Dung Beetles](/cards?c=db)||400000
+Hourglass|Level up the Hourglass · 2||400000
+Combat|Reach [Cactus Mommies](/cards?c=cm)||500000
+Curios|Level up any Curio · 5||500000
+Equipment|Equip a [Thorium Axe](/items?i=tax)||500000
+Smeltery|Smelt [Palm Faces](/items?i=plf) ×56||500000
+Combat|Reach [Kangaroos](/cards?c=ka)||650000
+Hourglass|Start a New Timeline in the Hourglass||650000
+Combat|Destroy [Zhai Halud's Gate](/cards?c=zh)|[Hunting Key](/items?i=hk) ×3|900000
+Equipment|Equip a [Thorium Pickaxe](/items?i=tpx)||900000
+Mining|Mine [Sunstone Ore](/items?i=suor) ×480||900000
+Smeltery|Smelt a [Sunstone Bar](/items?i=sub)||1000000
+Combat|Reach [Bandiffs](/cards?c=bf)||1100000
+Combat|Reach [Beetlemen](/cards?c=bm)||1200000
+Hourglass|Level up the Hourglass · 5||1200000
+Boss|Kill [Choissiadyr, Champion Of Time](/cards?c=ch)|[Hunting Key](/items?i=hk) ×3|1400000
+Craft|Craft a [Sunstone Pickaxe](/items?i=upx)||1500000
+Craft|Craft [Sunstone Boots](/items?i=ubt)||1500000
+Combat|Reach [the Djinn](/cards?c=dj)||1600000
+Hourglass|Level up the Hourglass · 6||1600000
+Craft|Craft a Sunstone Weapon||1800000
+Boss|Kill [Kepria, the Mindbreaker](/cards?c=kep)||2000000`,
     'home.quests.title': 'Story Quests',
     'home.quests.act1': 'Act 1',
     'home.quests.act2': 'Act 2',
