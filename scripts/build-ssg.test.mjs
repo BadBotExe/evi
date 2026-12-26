@@ -15,6 +15,10 @@ import { onRequest } from '../functions/_middleware.js';
 const catalog = buildPageCatalog();
 const data = loadPageData();
 const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('the source shell leaves homepage content to the renderer', () => {
+    assert.doesNotMatch(template, /home-hero|site-version/);
+});
 function* walk(node) {
     yield node;
     for (const child of node.childNodes ?? []) yield* walk(child);
@@ -265,7 +269,18 @@ test('complete output contains every sitemap page and deployable public assets',
     const work = mkdtempSync(join(tmpdir(), 'evi-ssg-test-'));
     try {
         const dest = join(work, 'site');
+        const today = new Date().toISOString().slice(0, 10);
         const result = buildSsg(dest);
+        for (const locale of siteLocales) {
+            const home = readFileSync(join(dest, locale, 'index.html'), 'utf8');
+            assert.equal(home.match(/<p class="site-version"><span>/g)?.length, 1);
+            assert.match(home, /<p class="site-version"><span>\s*<span><svg[^]*?<\/strong><\/span>\s*<span><svg/);
+            assert(home.includes('<time datetime="' + today + '">'));
+            assert(home.includes('data-build-date="' + today + '"'));
+            assert.match(home, /data-i18n="home.gameVersion"[^]*?<strong>\d+\.\d+\.\d+<\/strong>/);
+            assert(home.includes(locale === 'ru' ? 'Последнее обновление сайта:' : 'Site last updated:'));
+            assert(home.indexOf('home.intro') < home.indexOf('class="site-version"'));
+        }
         assert.equal(result.pages, catalog.pages.length * 2);
         assert(result.files < 20000);
         const registry = createPublishedRouteRegistry(JSON.parse(readFileSync(join(dest, 'generated/published-routes.json'), 'utf8')));

@@ -283,7 +283,7 @@ function guideContent(page, data) {
         : renderHomepageDetailMarkup(guide, definitions, false, bonusRows);
 }
 function sectionContent(page, data, catalog, locale) {
-    if (page.id === 'about') return renderAboutSectionMarkup(data.bonuses.bonus_types);
+    if (page.id === 'about') return renderAboutSectionMarkup(data.bonuses.bonus_types, data.buildDate);
     const entries = catalog.pages.filter(entry => {
         if (entry.kind === 'section') return false;
         if (page.id === 'mechanics') return entry.kind === 'bonus-source';
@@ -347,6 +347,7 @@ export function renderPage(template, page, data, catalog, locale, { legacy = fal
     const root = nodes.find(node => attr(node, 'id') === 'shell-root');
     assert(html && head && titleNode && root, 'Invalid application HTML template');
     setAttr(html, 'lang', locale);
+    if (data.buildDate) setAttr(html, 'data-build-date', data.buildDate);
     replaceChildren(titleNode, text(title));
     root.attrs = root.attrs.filter(entry => entry.name !== 'data-shell-cloak');
     setAttr(root, 'data-ssg-rendered', '');

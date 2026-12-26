@@ -4,6 +4,7 @@ import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3
 import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js?v=9aabc193ff';
 import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js?v=3773ce5e78';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
+import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=e3a59bbaf9';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
@@ -189,13 +190,29 @@ function renderLinkSection({ id, links, shellNavigation }) {
     </section>`;
 }
 
-export function renderAboutSectionMarkup(definitions = []) {
+const gameVersion = '0.401.2';
+
+function renderSiteVersion(buildDate) {
+    return `<p class="site-version"><span>
+            <span><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 2 24 24" aria-hidden="true"><path d="M6 7h12c2 0 3 2 4 7l.3 2c.4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.4 1-4-2l.3-2C3 9 4 7 6 7Z"/><path d="M7 10v4m-2-2h4m7-1h.01m3 2h.01"/></svg> ${labelMarkup({ label: 'home.gameVersion', localized: true })} <strong>${gameVersion}</strong></span>
+            <span><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 2 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg> ${labelMarkup({ label: 'home.siteUpdated', localized: true })} <strong><time datetime="${buildDate}">${formatBuildDate(buildDate)}</time></strong></span>
+        </span></p>`;
+}
+
+function formatBuildDate(date) {
+    return new Intl.DateTimeFormat(localeState.current, {
+        year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'
+    }).format(new Date(date));
+}
+
+export function renderAboutSectionMarkup(definitions = [], buildDate = globalThis.document?.documentElement?.dataset?.buildDate) {
     return `
         <div class="layout about-view about-mobile-browser">
             <div class="content-center about-shell">
                 <div class="home-hero" id="home-search-slot">
                     <h1>${labelMarkup({ label: 'home.title' })}</h1>
                     <p>${labelMarkup({ label: 'home.intro' })}</p>
+                    ${renderSiteVersion(buildDate || new Date().toISOString().slice(0, 10))}
                 </div>
                 ${homepageSections.map(({ id, cards }, sectionIndex) => `
                     <section class="home-section home-section-${id}">
@@ -1041,6 +1058,8 @@ function translatePilotCopy(root) {
 }
 
 function localizeHomepageMarkup(root) {
+    const date = root.querySelector('.site-version time');
+    if (date) date.textContent = formatBuildDate(date.dateTime);
     for (const node of root.querySelectorAll('[data-home-display]')) {
         node.textContent = translateLabel(node.dataset.homeDisplay);
     }

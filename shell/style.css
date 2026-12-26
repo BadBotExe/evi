@@ -757,6 +757,19 @@
     }
 }
 
+.home-hero > p.site-version > span {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+}
+
+.site-version > span > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
 .home-hero h1 {
     color: var(--bg-stat);
     font-size: clamp(1.65rem, 3vw, 2rem);

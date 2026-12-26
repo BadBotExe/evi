@@ -117,6 +117,7 @@ export function buildSsg(output = join(repository, 'dist')) {
     const old = target + '.previous-' + randomUUID();
     try {
         const data = loadPageData();
+        data.buildDate = new Date().toISOString().slice(0, 10);
         const catalog = buildPageCatalog(undefined, data);
         buildFiles(stage, catalog, data);
         const { files, bytes } = validateOutput(stage);

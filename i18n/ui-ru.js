@@ -483,6 +483,8 @@ export default {
     'shell.language': 'Язык сайта',
     'shell.browserLanguage': 'Язык браузера',
     'home.title': 'Исследуйте Evitania',
+    'home.gameVersion': 'Версия игры:',
+    'home.siteUpdated': 'Последнее обновление сайта:',
     'home.intro': 'Находите предметы, изучайте игровые механики и развивайте персонажа.',
     'home.goals': 'Развивайте персонажа',
     'home.mechanics': 'Игровые механики',
