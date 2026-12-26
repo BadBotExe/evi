@@ -131,7 +131,7 @@
       "name": "Strength Training",
       "image": "images/hunter_upgrades/strength_training.png?v=1d54b26fd8",
       "bonuses": [
-        { "bonus": "strength", "unit_type": "flat", "tiers_formula": { "coeff": 1 }, "classes": ["warrior"] }
+        { "bonus": "strength", "unit_type": "flat", "tiers_formula": { "coeff": 1 } }
       ],
       "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "wolf_fang" } }
     },
@@ -140,7 +140,7 @@
       "name": "Dexterity Training",
       "image": "images/hunter_upgrades/dexterity_training.png?v=9d0f2a1e78",
       "bonuses": [
-        { "bonus": "dexterity", "unit_type": "flat", "tiers_formula": { "coeff": 1 }, "classes": ["rogue"] }
+        { "bonus": "dexterity", "unit_type": "flat", "tiers_formula": { "coeff": 1 } }
       ],
       "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "fruit" } }
     },
@@ -149,7 +149,7 @@
       "name": "Intelligence Training",
       "image": "images/hunter_upgrades/intelligence_training.png?v=4b9ba2b977",
       "bonuses": [
-        { "bonus": "intelligence", "unit_type": "flat", "tiers_formula": { "coeff": 1 }, "classes": ["mage"] }
+        { "bonus": "intelligence", "unit_type": "flat", "tiers_formula": { "coeff": 1 } }
       ],
       "enhancement": { "$ref": "#/enhancements/default", "$vars": { "item": "ectoplasm" } }
     },

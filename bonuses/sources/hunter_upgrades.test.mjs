@@ -84,3 +84,18 @@ for (const source of [
 }
 
 console.log('bonuses/sources/hunter_upgrades.test.mjs passed');
+
+const { derived_bonus_maps } = JSON.parse(
+    readFileSync(new URL('../bonuses.json', import.meta.url), 'utf8')
+);
+for (const [stat, attackClass] of Object.entries({
+    strength: 'warrior',
+    dexterity: 'rogue',
+    intelligence: 'mage'
+})) {
+    const training = hunterUpgrades.bonuses.find(entry => entry.id === 'hunter_upgrades_' + stat + '_training');
+    const bonus = training.bonuses.find(entry => entry.bonus === stat);
+    assert.equal(bonus.classes, undefined, stat + ' training applies to every class');
+    const attack = derived_bonus_maps[stat].find(entry => entry.bonus === 'attack');
+    assert.deepEqual(attack.classes, [attackClass]);
+}
