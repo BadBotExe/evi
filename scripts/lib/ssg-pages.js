@@ -9,6 +9,8 @@ import { buildCatalog } from '../../items/catalog.js';
 import { buildCardIndex } from '../../cards/app/cardDataModel.js';
 import { buildSmithData } from '../../smith/app/dataLoader.js';
 import { SITE_LOCALES, setLocale, translateLabel } from '../../i18n/locale.js';
+import englishUi from '../../i18n/ui-en.js';
+import englishGame from '../../i18n/game-en.js';
 import { localeState } from '../../i18n/localeState.js';
 import { viewStateComputed } from '../../bonuses/app/viewState.js';
 import { resolveDisplayLabel } from '../../bonuses/app/display.js';
@@ -34,6 +36,12 @@ export function publicSlug(id) {
     const slug = id.toLowerCase().replaceAll('_', '-');
     assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid public page ID: ' + id);
     return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(slug) ? slug + '-id' : slug;
+}
+
+function guideSectionSlug(title) {
+    const [group, key] = title.split(':');
+    const label = key ? englishGame[group][key] : englishUi[title];
+    return publicSlug(label.replace(/[^a-zA-Z0-9]+/g, '-'));
 }
 
 function bonusSourcePages(data, pages) {
@@ -93,10 +101,14 @@ export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData
     }
     for (const [guideId, sections] of Object.entries(homepageGuideSections)) {
         const guide = pages.find(page => page.kind === 'guide' && page.id === guideId);
+        const basePath = guide.path;
+        const acts = guideId === 'quests';
+        if (acts) guide.path = basePath + 'act-1/';
         for (let index = 1; index < sections.length; index++) {
-            const slug = guideId === 'quests' ? 'act-' + (index + 1) : 'section-' + (index + 1);
+            const slug = acts ? 'act-' + (index + 1) : guideSectionSlug(sections[index].title);
+            const directory = guideId === 'fishing' ? 'for-nerds/' : '';
             pages.push({ ...guide, guideId, sectionIndex: index, id: guideId + '/' + slug,
-                path: guide.path + slug + '/', href: homepageDetailHref(guideId, index) });
+                path: basePath + directory + slug + '/', href: homepageDetailHref(guideId, index) });
         }
     }
     pages.push(...bonusSourcePages(data, pages));

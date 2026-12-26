@@ -51,4 +51,5 @@ assert.equal(resolveTopLevelRoute('/ru/mechanics/base-stats/character/'), 'bonus
 assert.equal(resolveTopLevelRoute('/ru/bonuses/attack/invalid/'), 'about');
 assert.equal(resolveTopLevelRoute('/ru/cards/boar/'), 'cards');
 assert.equal(resolveTopLevelRoute('/en/guides/fishing/'), 'about');
+assert.equal(resolveTopLevelRoute('/ru/guides/fishing/for-nerds/fishing-focus/'), 'about');
 assert.equal(resolveTopLevelRoute('/ru/tools/camp/'), 'tools');

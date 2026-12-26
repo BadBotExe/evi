@@ -81,8 +81,26 @@ test('live links use the same static routes while multiple item IDs retain the e
     assert.equal(publishedLinkHref('/items?i=bl,id', 'ru', registry), '/ru/items/?i=bl,id');
     assert.equal(publishedLinkHref('/items?i=bl&q=ore', 'en', registry), '/en/items/blueprint/?q=ore');
     assert.equal(publishedLinkHref('/cards?c=bo&t=d', 'en', registry), '/en/cards/boar/?t=d');
-    assert.equal(publishedLinkHref('/#hh10', 'ru', registry), '/ru/guides/hourglass/section-10/');
-    assert.equal(publishedLinkHref('/#fi2', 'en', registry), '/en/guides/fishing/section-2/');
+    const guides = {
+        hh: ['hourglass', 'sand-generators', 'upgrades', 'timeline-engine', 'awakening', 'rifts',
+            'hourglass-shop', 'restoration-of-eternity', 'dragons', 'secret-knowledge', 'rebirth'],
+        fi: ['fishing', 'for-nerds/magic-find-choosing-an-outcome', 'for-nerds/trophy-record-weight-bonus',
+            'for-nerds/fish-weight-calculation', 'for-nerds/trophy-probability', 'for-nerds/fishing-power-landing-probability',
+            'for-nerds/fishing-multiloot', 'for-nerds/fishing-focus', 'for-nerds/manual-fishing-catch-limit',
+            'for-nerds/fishing-xp-calculation']
+    };
+    for (const locale of siteLocales) {
+        for (const [key, [guide, ...sections]] of Object.entries(guides)) {
+            const base = '/' + locale + '/guides/' + guide + '/';
+            assert.equal(publishedLinkHref('/#' + key, locale, registry), base);
+            sections.forEach((slug, index) => {
+                const path = base + slug + '/';
+                assert.equal(publishedLinkHref('/#' + key + (index + 2), locale, registry), path);
+                assert.equal(catalog.byPath.get(path.slice(3)).sectionIndex, index + 1);
+            });
+        }
+    }
+    assert.equal(publishedLinkHref('/#q', 'en', registry), '/en/guides/quests/act-1/');
     assert.equal(publishedLinkHref('/#q2', 'ru', registry), '/ru/guides/quests/act-2/');
     assert.equal(publishedLinkHref('/#q3', 'en', registry), '/en/guides/quests/act-3/');
     assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/mechanics/gear/');

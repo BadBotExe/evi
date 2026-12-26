@@ -259,7 +259,7 @@ for (const mobile of [false, true]) {
         assert.equal(await evaluate(send, `document.querySelectorAll('${panel} [data-guide-step], ${panel} .ui-guide-overlay-section-title').length`), 0);
         const tabs = `document.querySelectorAll('${panel} [data-guide-section]')`;
         assert.equal(await evaluate(send, `${tabs}.length`), 3);
-        for (const [index, path, count] of [[0, '', 29], [2, 'act-3/', 25], [1, 'act-2/', 16]]) {
+        for (const [index, path, count] of [[0, 'act-1/', 29], [2, 'act-3/', 25], [1, 'act-2/', 16]]) {
             await evaluate(send, `${tabs}[${index}].click()`);
             assert.equal(await evaluate(send, 'location.href'), url + path);
             await until(() => evaluate(send, `${rows} === ${count} &&

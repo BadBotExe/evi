@@ -30,6 +30,9 @@ export function resolveTopLevelRoute(pathname = '/') {
 // Published pages carry the existing application destination in their HTML. The
 // explicit language and entity pathname remain the public address.
 export function resolvePublishedPath(pathname) {
+    if (/^\/(en|ru)\/guides\/fishing\/for-nerds\/[a-z0-9-]+\/?$/.test(pathname)) {
+        return { locale: pathname.split('/')[1], routeId: 'about' };
+    }
     const match = /^\/(en|ru)(?:\/(items|bonuses|mechanics|cards|guides|smith|tools)(?:\/[^/]+)?(\/[^/]+)?)?\/?$/.exec(pathname);
     if (!match || (match[3] && match[2] !== 'mechanics' && match[2] !== 'guides')) return null;
     const [, locale, section] = match;
