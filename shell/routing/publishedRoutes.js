@@ -45,7 +45,7 @@ export function createPublishedRouteRegistry(entries) {
         byPath.set(path, route);
         byLegacy.set(key, route);
         const entity = entityKey(new URL(href, base));
-        if (entity) byEntity.set(entity, route);
+        if (entity && !byEntity.has(entity)) byEntity.set(entity, route);
     }
     return { byPath, byLegacy, byEntity };
 }

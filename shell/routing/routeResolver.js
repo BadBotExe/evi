@@ -31,7 +31,7 @@ export function resolveTopLevelRoute(pathname = '/') {
 // explicit language and entity pathname remain the public address.
 export function resolvePublishedPath(pathname) {
     const match = /^\/(en|ru)(?:\/(items|bonuses|mechanics|cards|guides|smith|tools)(?:\/[^/]+)?(\/[^/]+)?)?\/?$/.exec(pathname);
-    if (!match || (match[3] && match[2] !== 'mechanics')) return null;
+    if (!match || (match[3] && match[2] !== 'mechanics' && match[2] !== 'guides')) return null;
     const [, locale, section] = match;
     const routeId = section === 'items' ? 'catalog' : section === 'mechanics' ? 'bonuses' : section === 'guides' || !section ? 'about' : section;
     return { locale, routeId };

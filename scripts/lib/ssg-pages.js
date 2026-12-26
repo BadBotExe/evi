@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSearchIndex } from '../build-search-index.js';
 import { BonusSourceResolver } from '../../bonuses/app/sourceResolver.js';
@@ -15,7 +15,7 @@ import { resolveDisplayLabel } from '../../bonuses/app/display.js';
 import { DEFAULT_ITEM_CATEGORY_KEY } from '../../bonuses/lib/utils.js';
 import { TOP_LEVEL_ROUTES } from '../../shell/routing/routeResolver.js';
 import { createPublishedRouteRegistry, legacyRouteKey } from '../../shell/routing/publishedRoutes.js';
-import { homepageSections, homepageGoals } from '../../shell/routes/homepageContent.js';
+import { homepageSections, homepageGoals, homepageGuideSections, homepageDetailHref } from '../../shell/routes/homepageContent.js';
 
 export const siteOrigin = 'https://evitania-online.com';
 export const siteLocales = Object.keys(SITE_LOCALES);
@@ -90,6 +90,14 @@ export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData
         const section = sections[kind];
         const routeId = section === 'items' ? 'catalog' : section === 'guides' ? 'about' : section;
         pages.push({ kind, id, routeId, path: `/${section}/${publicSlug(id)}/`, href, icon, names: { en, ru: ru ?? en } });
+    }
+    for (const [guideId, sections] of Object.entries(homepageGuideSections)) {
+        const guide = pages.find(page => page.kind === 'guide' && page.id === guideId);
+        for (let index = 1; index < sections.length; index++) {
+            const slug = guideId === 'quests' ? 'act-' + (index + 1) : 'section-' + (index + 1);
+            pages.push({ ...guide, guideId, sectionIndex: index, id: guideId + '/' + slug,
+                path: guide.path + slug + '/', href: homepageDetailHref(guideId, index) });
+        }
     }
     pages.push(...bonusSourcePages(data, pages));
     const byPath = new Map();

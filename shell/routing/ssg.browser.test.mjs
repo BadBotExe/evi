@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { extname, relative, resolve } from 'node:path';
@@ -255,13 +255,14 @@ for (const mobile of [false, true]) {
         const panel = '.ui-guide-overlay-sectioned';
         const rows = `document.querySelectorAll('${panel} .home-quest-row').length`;
         const url = base + '/ru/guides/quests/';
-        await navigate(send, url + '#q2', `${rows} === 16`);
+        await navigate(send, url + 'act-2/', `${rows} === 16`);
         assert.equal(await evaluate(send, `document.querySelectorAll('${panel} [data-guide-step], ${panel} .ui-guide-overlay-section-title').length`), 0);
         const tabs = `document.querySelectorAll('${panel} [data-guide-section]')`;
         assert.equal(await evaluate(send, `${tabs}.length`), 3);
-        for (const [index, hash, count] of [[0, '', 29], [2, '#q3', 25], [1, '#q2', 16]]) {
+        for (const [index, path, count] of [[0, '', 29], [2, 'act-3/', 25], [1, 'act-2/', 16]]) {
             await evaluate(send, `${tabs}[${index}].click()`);
-            await until(() => evaluate(send, `location.hash === '${hash}' && ${rows} === ${count} &&
+            assert.equal(await evaluate(send, 'location.href'), url + path);
+            await until(() => evaluate(send, `${rows} === ${count} &&
                 ${tabs}[${index}].getAttribute('aria-current') === 'true'`), 'quest act ' + (index + 1));
             const scroll = await evaluate(send, `(() => {
                 const article = document.querySelector('.ui-guide-overlay-section-scroll');
@@ -278,7 +279,7 @@ for (const mobile of [false, true]) {
         await evaluate(send, `document.querySelector('.home-quests [data-filters] button:last-child').click()`);
         assert.equal(await evaluate(send, rows), 8);
         await evaluate(send, `${tabs}[2].click()`);
-        await until(() => evaluate(send, `${rows} === 3 && location.hash === '#q3'`), 'reward filter on act 3');
+        await until(() => evaluate(send, `${rows} === 3 && location.href === '${url}act-3/'`), 'reward filter on act 3');
     });
 
 

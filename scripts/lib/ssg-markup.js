@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { parse, parseFragment, serialize } from 'parse5';
 import { gameTerm, setLocale, t, translateLabel } from '../../i18n/locale.js';
 import { escapeMarkup as escape } from '../../shell/ui/guideIcons.js';
@@ -43,6 +43,7 @@ function contents(node) {
 }
 
 export function pageTitle(page, locale) {
+    if (page.guideId) return page.names[locale] + ': ' + term(homepageGuideSections[page.guideId][page.sectionIndex].title);
     return page.names ? page.names[locale] : term(page.titleKey);
 }
 
@@ -274,11 +275,12 @@ function cardContent(page, data, catalog, locale) {
 }
 function guideContent(page, data) {
     const definitions = data.bonuses.bonus_types;
-    const guide = homepageDetails[page.id];
-    const trigger = data.guides.get(page.id);
+    const guideId = page.guideId ?? page.id;
+    const guide = homepageDetails[guideId];
+    const trigger = data.guides.get(guideId);
     const bonusRows = trigger?.bonusSource ? data.files.find(file => file.type === trigger.bonusSource)?.bonuses
         .flatMap(group => group.bonuses) : undefined;
-    const sections = homepageGuideSections[page.id];
+    const sections = homepageGuideSections[guideId]?.slice(page.sectionIndex ?? 0, (page.sectionIndex ?? 0) + 1);
     return sections ? sections.map(section => `<section class="ui-guide-stack">${term(section.title) === term(guide.title) ? '' : `<h2>${text(term(section.title))}</h2>`}${renderHomepageDetailMarkup(section, definitions, false, bonusRows)}</section>`).join('')
         : renderHomepageDetailMarkup(guide, definitions, false, bonusRows);
 }
