@@ -1199,11 +1199,6 @@
     margin-top: 8px;
 }
 
-.home-detail-article.home-classes-detail {
-    max-width: 720px;
-    margin-inline: auto;
-}
-
 .home-classes-detail h2 {
     margin: 0 0 10px;
 }
@@ -1297,21 +1292,11 @@
     margin: 5px 0;
 }
 
-@media (max-width: 900px) {
-    .home-detail-article.home-classes-detail {
-        max-width: min(720px, calc(100% - 24px));
-    }
-}
-
 @media (max-width: 420px) {
     .home-classes-detail .home-class-tile {
         padding: 7px;
     }
 
-}
-
-.home-detail-article.home-curio-detail {
-    max-width: 718px;
 }
 
 .home-curio-detail h2,
@@ -1440,24 +1425,6 @@
     display: block;
 }
 
-@media (max-width: 900px) {
-    .home-detail-article {
-        max-width: min(718px, calc(100% - 42px));
-        margin-inline: auto;
-    }
-}
-
-@media (max-width: 480px) {
-    .home-detail-article {
-        max-width: calc(100% - 18px);
-    }
-}
-
-
-.home-detail-article.home-runes-detail {
-    max-width: 100%;
-}
-
 .home-runes-detail h2 {
     margin: 0 0 8px;
 }
@@ -1502,7 +1469,6 @@
 
 .home-detail-article.home-pets-detail {
     --guide-heading-icon-color: var(--pet-accent);
-    max-width: 720px;
     --pet-accent: var(--tool-link-accent);
     --pet-cell: var(--bg-guide);
 }
@@ -2625,4 +2591,57 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
 .home-fishing-cell {
     flex: 1;
     text-align: center;
+}
+
+.home-quests {
+    block-size: 100%;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.home-quests [data-list] {
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+}
+
+.home-quests small {
+    display: block;
+}
+
+.home-quests [data-summary] {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.home-quest-row {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+}
+
+.home-quest-row > span {
+    color: var(--hint);
+}
+
+.home-quest-gold {
+    color: var(--gold);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.home-quest-reward {
+    margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+    .home-quest-row {
+        grid-template-columns: 24px 1fr auto;
+        gap: 6px;
+    }
+
+    .home-quest-gold {
+        font-size: 0.95rem;
+    }
 }

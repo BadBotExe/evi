@@ -2,13 +2,14 @@ import { resolveShellRoute } from '../routing/routeResolver.js?v=9aabc193ff';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=2dec42a3e8';
 import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
 import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=b11c75b709';
+import { questNavigation, questSections } from './homepageQuests.js';
 import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=259f3cc1f7';
 import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=3f332f3a25';
 import { trophyWeightBonus } from './homepageFishingMath.js?v=77357b4631';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
-const link = (label, href) => ({ label, href });
+export const link = (label, href) => ({ label, href });
 const tool = (label, key) => ({
     ...link(label, `/tools?x=${key}`), displayLabel: true, toolDescription: `home.tool.${key}`
 });
@@ -16,7 +17,7 @@ const tool = (label, key) => ({
 export const homepageDetailKeys = {
     'about-game': 'ag', 'fishing': 'fi', 'hourglass': 'hh', 'optimize-camp': 'oc', 'camp': 'cp',
     'runes': 'rn', 'pets': 'pt', 'guild': 'gu', 'curio': 'cu',
-    'engineer': 'en', 'improve-engineering': 'ie', 'bonfire': 'b', 'hunter': 'h',
+    'engineer': 'en', 'improve-engineering': 'ie', 'quests': 'q', 'bonfire': 'b', 'hunter': 'h',
     'smithing': 'sf', 'craft': 'cr', 'mining': 'mi', 'mine-more-ore': 'mo',
     'woodcutting': 'wc', 'gather-more-wood': 'mw', 'catch-more-fish': 'mf', 'classes-talents': 'ct',
     'lone-wolf': 'lw', 'difficulties': 'df', 'combat': 'co', 'kill-faster': 'kf', 'monster-loot': 'ml'
@@ -148,6 +149,7 @@ export const homepageSections = [
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
             { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png?v=f86f6857cf'], detail: 'hunter' },
+            { label: 'home.quests.title', localized: true, icon: ['!', null, '/shell/images/mechanics/quests.png'], detail: 'quests' },
             { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png?v=a5f843a585'], detail: 'bonfire' },
             { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
             { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png?v=f515672ddb'], detail: 'runes' },
@@ -427,8 +429,8 @@ const fishGoalBonus = (amount, label, emphasis = 'ui-guide-positive') => [
     box('home-fish-goal-amount ui-guide-value ' + emphasis, [amount], 'strong'), fishGoalText(label, 'span')
 ];
 
-export const homepageGuideSections = { hourglass: hourglassSections, fishing: fishingSections };
-export const homepageGuideNavigation = { fishing: fishingNavigation };
+export const homepageGuideSections = { hourglass: hourglassSections, fishing: fishingSections, quests: questSections };
+export const homepageGuideNavigation = { fishing: fishingNavigation, quests: questNavigation };
 
 const aboutGameText = prefix('home.aboutGame.', { localized: true });
 const aboutGameHeading = guideHeading('home.aboutGame.', 'h2', { localized: true });
@@ -738,6 +740,11 @@ export const homepageDetails = {
             ] },
             { heading: 'home.engineering.related', divided: true, resources: [productionUpgrades, engineerUpgrades] }
         ]
+    },
+    quests: {
+        title: 'home.quests.title',
+        showStatsUnavailable: false,
+        blocks: [...questSections[0].blocks]
     },
     bonfire: {
         title: 'mechanic:bonfire',

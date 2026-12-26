@@ -13,7 +13,7 @@ import { buildDesktopBrowserSections, buildMobileBrowserSections } from '../../c
 import { decodeCardsRouteState, resolveCardsRouteState } from '../../cards/app/urlState.js';
 import { resolveToolsRouteState } from '../../tools/app/urlState.js';
 import { hasHomepageOverlay, renderAboutSectionMarkup, renderMechanicsOverlayMarkup, renderHomepageDetailMarkup, resolveHomepageDetail } from './aboutSection.js';
-import { bonusDestination, homepageDetailHref, homepageDetails, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
+import { bonusDestination, homepageDetailHref, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
 const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const definitions = readJson('../../bonuses/bonuses.json').bonus_types;
@@ -37,6 +37,7 @@ test('homepage mechanics and related goals use the game menu icons', () => {
         'difficulties.png',
         'smithing.png',
         'hunter.png',
+        'quests.png',
         'bonfire.png',
         'engineer.png',
         'runes.png',
@@ -95,9 +96,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 18);
+    assert.equal(mechanicsCards.length, 19);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 26);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 27);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
     assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 0);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];
@@ -232,6 +233,9 @@ test('pilot articles keep the reference structure, localized copy, and exact des
     assert.equal(new Set(anchors).size, anchors.length);
     assert.equal(resolveHomepageDetail('#hh11'), 'hourglass');
     assert.equal(resolveHomepageDetail('#fi2'), 'fishing');
+    assert.equal(resolveHomepageDetail('#q2'), 'quests');
+    assert.equal(resolveHomepageDetail('#q3'), 'quests');
+    assert.equal(resolveHomepageDetail('#q4'), null);
     assert.equal(resolveHomepageDetail('#hh12'), null);
     assert.equal(resolveHomepageDetail('#mi2'), null);
     assert.equal(resolveHomepageDetail('?detail=constructor'), null);
@@ -464,4 +468,50 @@ test('mechanic time skip sections use shared markup and link to the consumables'
         assert.ok(en[`home.timeSkip.${mechanic}`]);
         assert.ok(ru[`home.timeSkip.${mechanic}`]);
     }
+});
+
+test('story quests preserve act totals, rewards and filters', async () => {
+    const { acts, filterQuests } = await import('./homepageQuests.js');
+    assert.deepEqual(acts.map(act => [act.rows.length, act.total, act.rewards]),
+        [[29, 416100, 20], [16, 1200000, 8], [25, 23700000, 3]]);
+    for (const act of acts) {
+        assert.equal(filterQuests(act, true, '').length, act.rewards);
+    }
+    assert.equal(filterQuests(acts[0], true, 'АВТОБОЙ')[0].number, 1);
+    assert.equal(filterQuests(acts[2], false, 'Кеприю')[0].number, 25);
+    const sections = homepageGuideSections.quests;
+    assert.deepEqual(homepageGuideNavigation.quests.labels, { navigation: 'home.quests.navigation' });
+    assert.deepEqual(sections.map((_, index) => homepageDetailHref('quests', index)), ['/#q', '/#q2', '/#q3']);
+    assert.deepEqual(homepageDetails.quests.blocks, sections[0].blocks);
+    for (const [index, section] of sections.entries()) {
+        const page = renderHomepageDetailMarkup(section, definitions);
+        assert.equal(page.match(/class="home-quest-row"/g)?.length, acts[index].rows.length);
+        assert.doesNotMatch(page, /data-acts/);
+    }
+    const markup = renderHomepageDetailMarkup(homepageDetails.quests, definitions);
+    assert.match(markup, /href="\/cards\?c=bo"[^>]*>Кабанов<\/a> ×3/);
+    assert.match(markup, /href="\/items\?i=anbo"[^>]*>Кость животного<\/a>, /);
+    assert.match(markup, /href="\/items\?i=bome"[^>]*>Мясо кабана<\/a> ×5/);
+    assert.match(markup, /Создай оружие<small/);
+    assert.match(markup, /<div class="home-quest-reward">Карта<\/div>/);
+    assert.match(markup, /href="\/items\?i=bd"[^>]*>Карта Вестника Смерти<\/a>/);
+    assert.doesNotMatch(markup, /data-home-overlay-detail|<small class="ui-guide-caption"><a/);
+    assert.match(markup, /Всего золота: 416,100/);
+    assert.doesNotMatch(markup, /href="\/items\?i=go1"|<div class="home-quest-gold"><a/);
+    assert.doesNotMatch(markup, /ui-contextual-link|data-contextual-link/);
+    assert.equal(markup.match(/<a class="ui-stat-link"/g)?.length, markup.match(/<a /g)?.length);
+    assert.equal(filterQuests(acts[0], true, 'Кость животного, Мясо кабана')[0].number, 2);
+    for (const act of acts) {
+        for (const row of act.rows) {
+            assert.doesNotMatch(row.reward, /×1\b/);
+            assert.doesNotMatch(row.reward, /\]\((?!\/items\?i=[a-z0-9]+\))/);
+            assert.doesNotMatch(row.title, /\]\((?!\/(?:items\?i|cards\?c)=[a-z0-9]+\))/);
+        }
+    }
+    assert.match(markup, /Предметные награды/);
+    assert.match(markup, /<div class="global-search-field">\s*<svg[^>]*>.*?<\/svg>\s*<input type="search" class="global-search-input ui-input"/s);
+    assert.doesNotMatch(markup, /data-road|data-number=/);
+    assert.equal(markup.match(/<small class="ui-guide-caption">/g)?.length, acts[0].rows.length);
+    const choices = [...markup.matchAll(/<button type="button" class="ui-button-choice ui-guide-overlay-section-button(?: active)?" aria-current="(true|false)"/g)];
+    assert.deepEqual(choices.map(match => match[1]), ['true', 'false']);
 });

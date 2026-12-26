@@ -1,3 +1,4 @@
+import { renderQuests } from './homepageQuests.js';
 import cardData from '../../cards/cards.json?v=f52b443083' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
 import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js?v=9aabc193ff';
@@ -8,7 +9,7 @@ import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
 import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=1f9ae0730e';
-import { bonusDestination, classGuideSprites, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=d3442f2cd1';
+import { bonusDestination, classGuideSprites, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=d3442f2cd1';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=f03dda0b75', import.meta.url);
 
@@ -117,6 +118,10 @@ function isCalculatorLink({ href }) {
 
 function renderCalculatorLink(link, options) {
     return renderLink(link, 'ui-calculator-link', { ...options, icon: renderCalculatorIcon() });
+}
+
+function renderQuestLink(label, href) {
+    return renderLink(homepageLink(label, href), 'ui-stat-link', { content: escapeMarkup(label) });
 }
 
 function renderResourceLink(link, options) {
@@ -629,6 +634,7 @@ function renderGuideTable({ headings, rows, bonusSource }, definitions, bonusRow
 }
 
 function renderDetailLeaf(block, definitions, context) {
+    if (block.questAct !== undefined) return renderQuests(block.questAct, renderQuestLink);
     if (block.table) return renderGuideTable(block.table, definitions, context.bonusRows);
     if (block.vector) return renderGuideIcon(block.vector, block.classes);
     if (typeof block === 'string') return block;
@@ -1063,20 +1069,26 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
     const overviewLabel = overlay.mobile || settings.homeIcon ? renderGuideIcon('home') : '';
     const labels = settings.labels ?? { navigation: 'home.hourglassGuide.navigation',
         previous: 'home.hourglassGuide.previous', next: 'home.hourglassGuide.next' };
+    function sectionLabel({ title, caption }, section) {
+        if (caption !== undefined) {
+            return `<span data-i18n="${escapeMarkup(title)}"></span><small>${escapeMarkup(t(caption.key, caption.params))}</small>`;
+        }
+        return section || overviewLabel || `<span data-i18n="${escapeMarkup(title)}"></span>`;
+    }
     const controls = `
         <div class="ui-guide-overlay-section-controls">
-            <nav class="ui-guide-overlay-section-nav" data-i18n-aria-label="${labels.navigation}">
-                ${sections.map(({ title }, section) => `<button type="button"
+            <nav class="ui-guide-overlay-section-nav${sections.some(page => page.caption) ? ' ui-guide-overlay-section-nav-captioned' : ''}" data-i18n-aria-label="${labels.navigation}">
+                ${sections.map((page, section) => `<button type="button"
                     class="ui-button-choice ui-guide-overlay-section-button" data-guide-section="${section}"
-                    data-i18n-aria-label="${escapeMarkup(section === 0 && settings.overviewLabel ? settings.overviewLabel : title)}">${section || overviewLabel || `<span data-i18n="${escapeMarkup(title)}"></span>`}</button>`).join('')}
+                    data-i18n-aria-label="${escapeMarkup(section === 0 && settings.overviewLabel ? settings.overviewLabel : page.title)}">${sectionLabel(page, section)}</button>`).join('')}
             </nav>
-            <div class="ui-guide-overlay-section-switch">
+            ${labels.previous && labels.next ? `<div class="ui-guide-overlay-section-switch">
                 <button type="button" class="ui-button-surface ui-guide-overlay-section-button" data-guide-step="-1"
                     data-i18n-aria-label="${labels.previous}"><span aria-hidden="true">‹</span></button>
                 <h2 class="ui-guide-overlay-section-title" aria-live="polite"></h2>
                 <button type="button" class="ui-button-surface ui-guide-overlay-section-button" data-guide-step="1"
                     data-i18n-aria-label="${labels.next}"><span aria-hidden="true">›</span></button>
-            </div>
+            </div>` : ''}
         </div>
         <div class="ui-guide-overlay-section-scroll" tabindex="0"></div>`;
     renderOverlayBody(overlay, {}, [], false, { controls, position: false });
@@ -1085,17 +1097,10 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
     const heading = body.querySelector('.ui-guide-overlay-section-title');
     const buttons = Array.from(body.querySelectorAll('[data-guide-section]'));
     const [previous, next] = body.querySelectorAll('[data-guide-step]');
+    const navigation = body.querySelector('.ui-guide-overlay-section-controls');
     if (overlay.mobile) {
-        const header = panel.querySelector('.mobile-drawer-header');
-        const close = header.querySelector('.ui-overlay-close');
-        const restoreCloseFocus = body.ownerDocument.activeElement === close;
-        const sectionBar = body.querySelector('.ui-guide-overlay-section-switch');
-        const navigation = body.querySelector('.ui-guide-overlay-section-controls');
-        sectionBar.remove();
-        header.append(sectionBar);
-        close.remove();
-        sectionBar.append(close);
-        navigation.remove();
+        const sectionBar = navigation.querySelector('.ui-guide-overlay-section-switch');
+        if (sectionBar) panel.querySelector('.mobile-drawer-header').append(sectionBar);
         body.append(navigation);
         const row = navigation.querySelector('.ui-guide-overlay-section-nav');
         row.addEventListener('wheel', event => {
@@ -1107,7 +1112,6 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
                 : deltaMode === WheelEvent.DOM_DELTA_PAGE ? row.clientWidth : 1;
             row.scrollLeft += deltaY * unit;
         }, { passive: false });
-        if (restoreCloseFocus) close.focus({ preventScroll: true });
     }
 
     function render(definitions, failed, target = index) {
@@ -1115,21 +1119,23 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
         const focusedLink = Array.from(content.querySelectorAll('a[href]')).indexOf(body.ownerDocument.activeElement);
         const changed = index !== target;
         const returningHome = changed && target === 0;
-        if (changed && index === 0) sectionState?.saveOverviewScroll(scrollTop);
+        if (changed && index === 0) sectionState?.saveOverviewScroll?.(scrollTop);
         index = target;
         if (settings.technicalOnly) {
             panel.dataset.guideSections = index ? 'technical' : 'overview';
             setOverlayTitle(overlay, guideTitle(index ? settings.technicalTitle : sections[0].title), icon);
         }
         const section = sections[index];
-        heading.textContent = (index ? index + '. ' : '') + guideTitle(section.title);
-        if (section.icon) heading.insertAdjacentHTML('afterbegin', stageHomepageImages(renderGuideSprite(section.icon, 'heading')));
+        if (heading) {
+            heading.textContent = (index ? index + '. ' : '') + guideTitle(section.title);
+            if (section.icon) heading.insertAdjacentHTML('afterbegin', stageHomepageImages(renderGuideSprite(section.icon, 'heading')));
+            previous.disabled = index <= (settings.technicalOnly ? 1 : 0);
+            next.disabled = index === sections.length - 1;
+        }
         buttons.forEach((button, sectionIndex) => {
             button.classList.toggle('active', sectionIndex === index);
             button.setAttribute('aria-current', String(sectionIndex === index));
         });
-        previous.disabled = index <= (settings.technicalOnly ? 1 : 0);
-        next.disabled = index === sections.length - 1;
         renderOverlayBody(overlay, { detail: section }, definitions, failed, { target: content, position: false });
         sectionState?.mount(content, index);
         content.scrollTop = changed ? (returningHome ? sectionState?.overviewScroll ?? 0 : 0) : scrollTop;
@@ -1275,7 +1281,6 @@ export function bindAboutSection(mount) {
             panelClass: 'ui-guide-overlay',
             bodyClass: 'home-overlay-content',
             desktopVerticalBounds: navigation ? { topBoundary: navigation, inset: 16 } : undefined,
-            mobileViewport: homepageGuideNavigation[entry.id]?.mobileViewport,
             mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
             onClose(outsideTarget) {
                 atlasObserver.disconnect();
@@ -1318,11 +1323,11 @@ export function bindAboutSection(mount) {
             sections.buttons.forEach((button, index) => {
                 button.addEventListener('click', () => selectGuideSection(index));
             });
-            sections.previous.addEventListener('click', () => {
+            sections.previous?.addEventListener('click', () => {
                 selectGuideSection(sections.index - 1);
                 if (sections.previous.disabled) sections.next.focus({ preventScroll: true });
             });
-            sections.next.addEventListener('click', () => {
+            sections.next?.addEventListener('click', () => {
                 selectGuideSection(sections.index + 1);
                 if (sections.next.disabled) sections.previous.focus({ preventScroll: true });
             });

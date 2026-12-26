@@ -92,7 +92,9 @@ function inspectGuide(selectors) {
         contentBox: box(scroller),
         navBox: box(nav),
         overview: { box: box(overview), icon: Boolean(overview.querySelector('[data-guide-icon="home"]')), label: overview.getAttribute('aria-label') },
-        sharedTopBar: [find('prev'), title, find('next'), find('close')].every(element => element.parentElement === topBar),
+        sharedTopBar: [find('prev'), title, find('next')].every(element => element.parentElement === topBar),
+        sharedHeader: header.parentElement === find('close').parentElement && header.parentElement === topBar.parentElement,
+        titleAboveSteps: header.getBoundingClientRect().bottom <= topBar.getBoundingClientRect().top,
         navOverflow: getComputedStyle(nav).overflowX,
         navScroll: nav.scrollLeft,
         navScrollWidth: nav.scrollWidth,
@@ -223,7 +225,7 @@ for (const mobile of [false, true]) {
         assert.equal(overview.title, 'Overview');
         await verifyOverviewDiagram(send, mobile);
         assert.equal(overview.header.trim(), 'Hourglass of Eternity');
-        assert.equal(stable.separateHeaderVisible, !mobile);
+        assert.equal(stable.separateHeaderVisible, true);
         assert.equal(stable.dialogRole, 'dialog');
         assert.equal(stable.mobile, mobile);
         assert.equal(stable.scrollerOverflow, 'auto');
@@ -236,6 +238,8 @@ for (const mobile of [false, true]) {
         assert.equal(stable.overview.label, 'Overview');
         if (mobile) {
             assert.equal(stable.sharedTopBar, true);
+            assert.equal(stable.sharedHeader, true);
+            assert.equal(stable.titleAboveSteps, true);
             assert.equal(stable.navOverflow, 'auto');
             assert.ok(stable.navScrollWidth > stable.navWidth);
             assert.deepEqual(stable.overview.box.slice(2), [40, 36]);
@@ -321,7 +325,7 @@ for (const mobile of [false, true]) {
         const translated = await waitForSection(send, 9);
         assert.equal(translated.title, '9. Тайные знания');
         assert.equal(translated.header.trim(), 'Песочные часы вечности');
-        assert.equal(translated.separateHeaderVisible, !mobile);
+        assert.equal(translated.separateHeaderVisible, true);
         assert.equal(translated.overview.label, 'Обзор');
         assert.equal(translated.navLabel, 'Разделы гайда по песочным часам');
         await send('Page.reload');

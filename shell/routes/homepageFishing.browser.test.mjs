@@ -651,6 +651,44 @@ function fishingScenario(title, run) {
     });
 }
 
+fishingScenario('Fishing overview and formulas use the shared fullscreen guide at tablet width', async (send, url) => {
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: 768, height: 900, deviceScaleFactor: 1, mobile: true
+    });
+    await send('Page.navigate', { url });
+    const trigger = '[data-home-detail="fishing"]';
+    await until(() => evaluate(send, `Boolean(${element(trigger)})`), 'Fishing trigger');
+    await evaluate(send, element(trigger) + '.click()');
+    await until(() => evaluate(send, `Boolean(${element(open)})`), 'Fishing overview');
+    const panel = '.ui-guide-overlay-sectioned.ui-overlay-fullscreen';
+    await until(() => evaluate(send, `${element(panel)}?.getBoundingClientRect().y === 0`), 'fullscreen drawer');
+    const bounds = await evaluate(send, panelBounds);
+    assert.deepEqual(bounds.map(Math.round), [0, 0, 768, 900]);
+    const header = '.ui-guide-overlay.ui-overlay-fullscreen > .mobile-drawer-header';
+    const title = element(header + ' > .mobile-drawer-title');
+    const close = element(header + ' > .mobile-drawer-close');
+    const steps = element(header + ' > .ui-guide-overlay-section-switch');
+    const checkHeader = async formulas => {
+        assert.equal(await evaluate(send, `${title}.getBoundingClientRect().height > 0 &&
+            ${close}.getBoundingClientRect().width > 0 && ${title}.querySelector('.ui-guide-overlay-icon') !== null`), true);
+        assert.equal(await evaluate(send, `${steps}.getClientRects().length`), Number(formulas));
+        if (formulas) {
+            assert.equal(await evaluate(send, `${title}.getBoundingClientRect().bottom <= ${steps}.getBoundingClientRect().top`), true);
+        }
+    };
+    await checkHeader(false);
+    const overviewTitle = await evaluate(send, title + '.textContent');
+    await evaluate(send, element(open) + '.click()');
+    await waitForPage(send, 1);
+    assert.deepEqual((await evaluate(send, panelBounds)).map(Math.round), bounds.map(Math.round));
+    await checkHeader(true);
+    assert.match(await evaluate(send, title + '.textContent'), /Формулы|Formulas/);
+    await evaluate(send, element(home) + '.click()');
+    await until(() => evaluate(send, `Boolean(${element(open)})`), 'return to Fishing overview');
+    await checkHeader(false);
+    assert.equal(await evaluate(send, title + '.textContent'), overviewTitle);
+});
+
 for (const mobile of [false, true]) {
     const layout = mobile ? 'mobile' : 'desktop';
     for (const lang of ['en', 'ru']) {

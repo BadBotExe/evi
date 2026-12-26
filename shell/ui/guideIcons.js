@@ -63,6 +63,7 @@ const spriteBounds = new Map([
     ['/items/images/smeltery/charcoal.png?v=80e376486f', [32, 32, 4, 3, 28, 29]],
     ['/items/images/smeltery/copper_bar.png?v=ed80dc7d62', [32, 32, 1, 6, 31, 28]],
     ['/items/images/usables/1_hour_hourglass.png?v=d6840536f9', [32, 32, 2, 0, 29, 32]],
+    ['/shell/images/mechanics/quests.png', [128, 128, 11, 14, 122, 119]],
     ['/shell/images/mechanics/bonfire.png?v=a5f843a585', [32, 32, 0, 0, 32, 32]],
     ['/shell/images/mechanics/camp-cat-goldy.png?v=498ae6bf17', [37, 35, 1, 1, 36, 34]],
     ['/shell/images/mechanics/camp-cat-greya.png?v=9c996a08e2', [38, 34, 1, 1, 37, 33]],

@@ -27,8 +27,33 @@ function documentFor(kind, id, locale) {
     return [...walk(parse(renderPage(template, page, data, catalog, locale)))];
 }
 
+test('quest targets and rewards use localized card and item links', () => {
+    for (const locale of siteLocales) {
+        const nodes = documentFor('guide', 'quests', locale);
+        const acts = nodes.filter(node => attr(node, 'class')?.split(' ').includes('home-quests'));
+        assert.deepEqual(acts.map(act => [...walk(act)].filter(node => attr(node, 'class') === 'home-quest-row').length),
+            [29, 16, 25], locale);
+        const links = acts.flatMap(act => [...walk(act)].filter(node => node.tagName === 'a'));
+        for (const link of links) {
+            const href = attr(link, 'href');
+            assert.ok(href.startsWith('/' + locale + '/'), href);
+            const target = catalog.byPath.get(href.slice(3));
+            assert.ok(target, href);
+            assert.ok(['monster', 'item'].includes(target.kind), href);
+        }
+        for (const [label, entity] of [['Кабанов', 'monster:boar'], ['Кость животного', 'item:animal_bone'],
+            ['Мясо кабана', 'item:boar_meat'], ['Летучая мышь', 'item:pet_basic_bat']]) {
+            const target = catalog.byEntity.get(entity);
+            assert.ok(target, entity);
+            const link = links.find(node => content(node) === label);
+            assert.ok(link, label);
+            assert.equal(attr(link, 'href'), localizedPath(target, locale));
+        }
+    }
+});
+
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
-    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 765);
+    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 766);
     assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 99);
     const paths = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
     assert.equal(paths.size, catalog.pages.length * 2);
@@ -52,6 +77,8 @@ test('live links use the same static routes while multiple item IDs retain the e
     assert.equal(publishedLinkHref('/items?i=bl&q=ore', 'en', registry), '/en/items/blueprint/?q=ore');
     assert.equal(publishedLinkHref('/cards?c=bo&t=d', 'en', registry), '/en/cards/boar/?t=d');
     assert.equal(publishedLinkHref('/#hh10', 'ru', registry), '/ru/guides/hourglass/#hh10');
+    assert.equal(publishedLinkHref('/#q2', 'ru', registry), '/ru/guides/quests/#q2');
+    assert.equal(publishedLinkHref('/#q3', 'en', registry), '/en/guides/quests/#q3');
     assert.equal(publishedLinkHref('/bonuses?v=i&iy=g', 'en', registry), '/en/mechanics/gear/');
     assert.equal(publishedLinkHref('/bonuses?v=i&iy=i&is=bs_character', 'ru', registry), '/ru/mechanics/base-stats/character/');
     assert.equal(publishedLinkHref('/bonuses?v=i&iy=g&is=px', 'en', registry), '/en/mechanics/gear/pickaxe/');

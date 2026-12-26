@@ -10,6 +10,7 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { translateLabel, setLocale } from '../../i18n/locale.js';
 import { bonusDestination } from './homepageContent.js';
+import { searchIcon } from '../layout/shellLayout.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const types = new Map([
@@ -165,6 +166,7 @@ for (const mobile of [false, true]) {
                 expression: 'import(' + encodeProtocol(localeUrl) + ').then(module => module.setLocale(' + encodeProtocol(language) + '))',
                 awaitPromise: true
             });
+            const insets = new Map();
             for (const id of details) {
                 const trigger = '[data-home-detail="' + id + '"]';
                 await evaluate(send, 'document.querySelector(' + encodeProtocol(trigger) + ').click()');
@@ -174,9 +176,28 @@ for (const mobile of [false, true]) {
                     const body = panel.querySelector('.home-overlay-content');
                     if (!body?.querySelector('article')) return null;
                     const columns = body.querySelector('.ui-guide-prose .ui-guide-pair');
+                    const fieldIcon = body.querySelector('.home-quests .global-search-field > svg');
+                    const sharedIcon = new DOMParser().parseFromString(${encodeProtocol(searchIcon)}, 'text/html').body.firstElementChild;
+                    const viewport = body.querySelector('.ui-guide-overlay-section-scroll') ?? body;
+                    const article = viewport.querySelector(':scope > article');
+                    const area = viewport.getBoundingClientRect();
+                    const rect = article.getBoundingClientRect();
+                    const outer = getComputedStyle(viewport);
+                    const inner = getComputedStyle(article);
+                    const first = getComputedStyle(article.firstElementChild);
+                    const last = getComputedStyle(article.lastElementChild);
+                    const left = rect.left - area.left - viewport.clientLeft;
+                    const gutters = [
+                        left, viewport.clientWidth - left - rect.width,
+                        parseFloat(outer.paddingTop) + parseFloat(inner.paddingTop) + parseFloat(first.marginTop),
+                        parseFloat(outer.paddingBottom) + parseFloat(inner.paddingBottom) + parseFloat(last.marginBottom)
+                    ].map(Math.round);
                     return {
                         title: panel.getAttribute('aria-label'),
-                        inlineSvg: [...body.querySelectorAll('svg')].filter(icon => !icon.closest('mjx-container')).length,
+                        gutters,
+                        sharedSearch: fieldIcon?.isEqualNode(sharedIcon) ?? false,
+                        inlineSvg: [...body.querySelectorAll('svg')].filter(icon =>
+                            icon !== fieldIcon && !icon.closest('mjx-container')).length,
                         plotted: [...body.querySelectorAll('[data-guide-plot]')].map(canvas =>
                             canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) =>
                                 index % 4 === 3 && value > 0)),
@@ -188,13 +209,19 @@ for (const mobile of [false, true]) {
                         })
                     };
                 })()`), 'guide ' + id);
+                assert.equal(panel.sharedSearch, id === 'quests', panel.title);
                 assert.equal(panel.inlineSvg, 0, panel.title);
                 assert.equal(panel.atlas, true, panel.title);
+                insets.set(id, panel.gutters);
                 if (id === 'about-game') assert.equal(panel.columns, mobile ? 1 : 2, panel.title);
                 assert.ok(panel.plotted.every(Boolean), panel.title);
                 if (id === 'fishing' || id === 'hourglass') assert.ok(panel.plotted.length, panel.title);
                 await evaluate(send, "document.querySelector('.ui-guide-overlay .ui-overlay-close').click()");
                 await until(() => evaluate(send, "document.querySelector('.ui-guide-overlay') === null"), 'closed guide ' + id);
+            }
+            assert.ok(insets.has('about-game'));
+            for (const [id, gutters] of insets) {
+                assert.deepEqual(gutters, insets.get('about-game'), id + ' margins in ' + language);
             }
         }
     });

@@ -132,7 +132,6 @@ function overviewBlocks(fragments, { modes, resources }) {
 export const fishingNavigation = {
     homeIcon: true,
     technicalOnly: true,
-    mobileViewport: '(max-width: 600px)',
     labels: { navigation: key('navigation'), previous: key('previous'), next: key('next') },
     overviewLabel: key('home'),
     technicalTitle: key('formulas'),

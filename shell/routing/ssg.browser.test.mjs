@@ -247,6 +247,41 @@ test('all section navigation keeps the current language and language changes kee
 
 
 for (const mobile of [false, true]) {
+    test('published story quests scroll only the list and navigate acts on ' + (mobile ? 'mobile' : 'desktop'), { timeout: 60000 }, async t => {
+        const base = await startServer(t);
+        const send = await startBrowser(t);
+        await send('Runtime.enable');
+        await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1300, height: 840, deviceScaleFactor: 1, mobile });
+        const panel = '.ui-guide-overlay-sectioned';
+        const rows = `document.querySelectorAll('${panel} .home-quest-row').length`;
+        const url = base + '/ru/guides/quests/';
+        await navigate(send, url + '#q2', `${rows} === 16`);
+        assert.equal(await evaluate(send, `document.querySelectorAll('${panel} [data-guide-step], ${panel} .ui-guide-overlay-section-title').length`), 0);
+        const tabs = `document.querySelectorAll('${panel} [data-guide-section]')`;
+        assert.equal(await evaluate(send, `${tabs}.length`), 3);
+        for (const [index, hash, count] of [[0, '', 29], [2, '#q3', 25], [1, '#q2', 16]]) {
+            await evaluate(send, `${tabs}[${index}].click()`);
+            await until(() => evaluate(send, `location.hash === '${hash}' && ${rows} === ${count} &&
+                ${tabs}[${index}].getAttribute('aria-current') === 'true'`), 'quest act ' + (index + 1));
+            const scroll = await evaluate(send, `(() => {
+                const article = document.querySelector('.ui-guide-overlay-section-scroll');
+                const list = article.querySelector('[data-list]');
+                const controls = [...document.querySelectorAll('[data-guide-section], [data-summary], [data-filters], .home-quests input')];
+                const top = node => node.getBoundingClientRect().top;
+                const before = controls.map(top);
+                list.scrollTop = list.scrollHeight;
+                article.scrollTop = article.scrollHeight;
+                return [list.clientHeight > 0, list.scrollTop > 0, article.scrollTop, controls.every((node, i) => top(node) === before[i])];
+            })()`);
+            assert.deepEqual(scroll, [true, true, 0, true]);
+        }
+        await evaluate(send, `document.querySelector('.home-quests [data-filters] button:last-child').click()`);
+        assert.equal(await evaluate(send, rows), 8);
+        await evaluate(send, `${tabs}[2].click()`);
+        await until(() => evaluate(send, `${rows} === 3 && location.hash === '#q3'`), 'reward filter on act 3');
+    });
+
+
     test(`warm bonus, mechanics and catalog navigation preserves rendered views (${mobile ? 'mobile' : 'desktop'})`, { timeout: 90000 }, async t => {
         const base = await startServer(t);
         const send = await startBrowser(t);

@@ -13,7 +13,7 @@ test('guide popovers preserve panel and comparison counts with canonical contain
     const counts = {
         'about-game': [2, 1],
         'optimize-camp': [8, 2], camp: [16, 3], runes: [4, 1], pets: [7, 1], curio: [5, 1], guild: [8, 2],
-        engineer: [2, 0], 'improve-engineering': [1, 0], bonfire: [4, 1], hunter: [2, 0], hourglass: [3, 1],
+        engineer: [2, 0], 'improve-engineering': [1, 0], quests: [0, 0], bonfire: [4, 1], hunter: [2, 0], hourglass: [3, 1],
         fishing: [12, 2], smithing: [0, 0], craft: [0, 0], mining: [2, 1], 'mine-more-ore': [3, 0],
         woodcutting: [2, 1], 'gather-more-wood': [3, 0], 'catch-more-fish': [6, 3], 'classes-talents': [8, 0],
         'lone-wolf': [4, 1], difficulties: [2, 0], combat: [4, 2], 'kill-faster': [0, 0], 'monster-loot': [3, 0]

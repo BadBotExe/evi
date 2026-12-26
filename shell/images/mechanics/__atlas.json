@@ -1,11 +1,11 @@
 {
   "id": "shell:mechanics",
-  "width": 382,
-  "height": 590,
+  "width": 378,
+  "height": 714,
   "entries": {
     "shell:mechanics:bonfire": {
-      "x": 53,
-      "y": 548,
+      "x": 338,
+      "y": 599,
       "width": 32,
       "height": 32,
       "source": {
@@ -16,8 +16,8 @@
       }
     },
     "shell:mechanics:camp": {
-      "x": 93,
-      "y": 548,
+      "x": 8,
+      "y": 674,
       "width": 32,
       "height": 32,
       "source": {
@@ -28,8 +28,8 @@
       }
     },
     "shell:mechanics:camp-cat-goldy": {
-      "x": 287,
-      "y": 463,
+      "x": 202,
+      "y": 599,
       "width": 37,
       "height": 35,
       "source": {
@@ -40,8 +40,8 @@
       }
     },
     "shell:mechanics:camp-cat-greya": {
-      "x": 332,
-      "y": 463,
+      "x": 247,
+      "y": 599,
       "width": 38,
       "height": 34,
       "source": {
@@ -52,8 +52,8 @@
       }
     },
     "shell:mechanics:camp-cat-tabi": {
-      "x": 8,
-      "y": 548,
+      "x": 293,
+      "y": 599,
       "width": 37,
       "height": 34,
       "source": {
@@ -64,8 +64,8 @@
       }
     },
     "shell:mechanics:class-beginner": {
-      "x": 176,
-      "y": 463,
+      "x": 91,
+      "y": 599,
       "width": 57,
       "height": 64,
       "source": {
@@ -100,7 +100,7 @@
       }
     },
     "shell:mechanics:class-warrior": {
-      "x": 8,
+      "x": 246,
       "y": 463,
       "width": 77,
       "height": 77,
@@ -112,8 +112,8 @@
       }
     },
     "shell:mechanics:curios": {
-      "x": 93,
-      "y": 463,
+      "x": 8,
+      "y": 599,
       "width": 75,
       "height": 67,
       "source": {
@@ -124,8 +124,8 @@
       }
     },
     "shell:mechanics:difficulties": {
-      "x": 280,
-      "y": 327,
+      "x": 144,
+      "y": 463,
       "width": 94,
       "height": 107,
       "source": {
@@ -136,8 +136,8 @@
       }
     },
     "shell:mechanics:engineer": {
-      "x": 133,
-      "y": 548,
+      "x": 48,
+      "y": 674,
       "width": 32,
       "height": 32,
       "source": {
@@ -148,8 +148,8 @@
       }
     },
     "shell:mechanics:evitania-online": {
-      "x": 173,
-      "y": 548,
+      "x": 88,
+      "y": 674,
       "width": 32,
       "height": 32,
       "source": {
@@ -184,8 +184,8 @@
       }
     },
     "shell:mechanics:lone-wolf": {
-      "x": 213,
-      "y": 548,
+      "x": 128,
+      "y": 674,
       "width": 32,
       "height": 32,
       "source": {
@@ -196,8 +196,8 @@
       }
     },
     "shell:mechanics:pet-egg": {
-      "x": 241,
-      "y": 463,
+      "x": 156,
+      "y": 599,
       "width": 38,
       "height": 42,
       "source": {
@@ -219,9 +219,21 @@
         "extension": "png"
       }
     },
+    "shell:mechanics:quests": {
+      "x": 144,
+      "y": 327,
+      "width": 128,
+      "height": 128,
+      "source": {
+        "root": "shell",
+        "dir": "images/mechanics",
+        "name": "quests",
+        "extension": "png"
+      }
+    },
     "shell:mechanics:runes": {
-      "x": 253,
-      "y": 548,
+      "x": 168,
+      "y": 674,
       "width": 32,
       "height": 32,
       "source": {
@@ -232,8 +244,8 @@
       }
     },
     "shell:mechanics:smithing": {
-      "x": 144,
-      "y": 327,
+      "x": 8,
+      "y": 463,
       "width": 128,
       "height": 128,
       "source": {
