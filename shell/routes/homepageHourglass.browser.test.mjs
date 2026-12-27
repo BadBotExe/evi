@@ -328,6 +328,10 @@ for (const mobile of [false, true]) {
         assert.equal(translated.separateHeaderVisible, true);
         assert.equal(translated.overview.label, 'Обзор');
         assert.equal(translated.navLabel, 'Разделы гайда по песочным часам');
+        await send('Page.enable');
+        await send('Page.addScriptToEvaluateOnNewDocument', {
+            source: 'Object.defineProperty(navigator, "languages", { value: ["ru"] });'
+        });
         await send('Page.reload');
         await waitForSection(send, 9);
         assert.equal(await evaluate(send, 'location.hash'), '#hh10');

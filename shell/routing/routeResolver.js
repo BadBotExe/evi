@@ -27,15 +27,14 @@ export function resolveTopLevelRoute(pathname = '/') {
     return 'about';
 }
 
-// Published pages carry the existing application destination in their HTML. The
-// explicit language and entity pathname remain the public address.
 export function resolvePublishedPath(pathname) {
-    if (/^\/(en|ru)\/guides\/fishing\/for-nerds\/[a-z0-9-]+\/?$/.test(pathname)) {
-        return { locale: pathname.split('/')[1], routeId: 'about' };
+    const guide = /^(?:\/(en|ru))?\/guides\/fishing\/for-nerds\/[a-z0-9-]+\/?$/.exec(pathname);
+    if (guide) {
+        return { locale: guide[1] ?? '', routeId: 'about' };
     }
-    const match = /^\/(en|ru)(?:\/(items|bonuses|mechanics|cards|guides|smith|tools)(?:\/[^/]+)?(\/[^/]+)?)?\/?$/.exec(pathname);
-    if (!match || (match[3] && match[2] !== 'mechanics' && match[2] !== 'guides')) return null;
-    const [, locale, section] = match;
+    const match = /^(?:\/(en|ru))?(?:\/(items|bonuses|mechanics|cards|guides|smith|tools)(?:\/[^/]+)?(\/[^/]+)?)?\/?$/.exec(pathname);
+    if (!match || (!match[1] && !match[2]) || (match[3] && match[2] !== 'mechanics' && match[2] !== 'guides')) return null;
+    const [, locale = '', section] = match;
     const routeId = section === 'items' ? 'catalog' : section === 'mechanics' ? 'bonuses' : section === 'guides' || !section ? 'about' : section;
     return { locale, routeId };
 }
@@ -115,7 +114,7 @@ export function resolveShellRoute(routeKey) {
 export function maybeNormalizeLegacyTopLevelRoute(urlLike) {
     const url = new URL(urlLike.toString(), 'https://evitania.local');
     const route = resolveTopLevelRoute(url.pathname);
-    const locale = resolvePublishedPath(url.pathname)?.locale;
+    const locale = resolvePublishedPath(url.pathname)?.locale || '';
     if (route === 'bonuses' && url.searchParams.get('v') === 'cards') {
         url.pathname = TOP_LEVEL_ROUTES.cards;
         url.searchParams.delete('v');

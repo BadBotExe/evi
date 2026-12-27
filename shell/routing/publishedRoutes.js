@@ -2,7 +2,25 @@ import { isHiddenCalculatorRequest } from '../../tools/app/calculatorEntries.js?
 
 ﻿const base = 'https://evitania.local';
 const locales = ['en', 'ru'];
+let browserLocale;
 let registry = { byPath: new Map(), byLegacy: new Map(), byEntity: new Map() };
+
+export function setBrowserLocale(locale) {
+    browserLocale = locale;
+}
+
+function linkLocale() {
+    const locale = globalThis.document?.documentElement?.lang;
+    return locale === browserLocale ? '' : locale;
+}
+
+export function publicPath(path, locale) {
+    return locale ? '/' + locale + path : path;
+}
+
+export function unprefixedPath(pathname) {
+    return pathname.replace(/^\/(en|ru)(?=\/|$)/, '') || '/';
+}
 
 function normalizedPath(path) {
     return path.replace(/\/$/, '') || '/';
@@ -62,11 +80,10 @@ export async function loadPublishedRoutes(doc = globalThis.document, fetchImpl =
 }
 
 function localizedRoute(pathname, routeRegistry = registry) {
-    const match = /^\/(en|ru)(\/.*)?$/.exec(pathname);
-    if (!match) return null;
-    const path = (match[2] || '/').replace(/\/?$/, '/');
+    const match = /^\/(en|ru)(?=\/|$)/.exec(pathname);
+    const path = unprefixedPath(pathname).replace(/\/?$/, '/');
     const entry = routeRegistry.byPath.get(path);
-    return entry ? { ...entry, locale: match[1] } : null;
+    return entry ? { ...entry, locale: match?.[1] ?? '' } : null;
 }
 
 export function publishedDestination(location = globalThis.location) {
@@ -74,15 +91,15 @@ export function publishedDestination(location = globalThis.location) {
     return route ? new URL(route.href, location.origin) : null;
 }
 
-export function publishedLinkHref(href, locale = globalThis.document?.documentElement?.lang, routeRegistry = registry) {
-    if (!locales.includes(locale) || !routeRegistry.byPath.size || typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')) return href;
+export function publishedLinkHref(href, locale = linkLocale(), routeRegistry = registry) {
+    if ((locale !== '' && !locales.includes(locale)) || !routeRegistry.byPath.size || typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')) return href;
     const url = new URL(href, base);
     // Existing public links are also localized when the language changes.
     const current = localizedRoute(url.pathname, routeRegistry);
-    if (current) {
+    if (current && (current.locale || (!url.search && !url.hash))) {
         if (current.path === '/bonuses/' && url.searchParams.get('v') === 'i') {
             url.pathname = '/bonuses';
-        } else return '/' + locale + current.path + url.search + url.hash;
+        } else return publicPath(current.path, locale) + url.search + url.hash;
     }
     const sectionPath = normalizedPath(url.pathname);
     const isMechanics = sectionPath === '/bonuses' && url.searchParams.get('v') === 'i';
@@ -94,7 +111,7 @@ export function publishedLinkHref(href, locale = globalThis.document?.documentEl
     for (const [key, value] of initial.searchParams) {
         if (url.searchParams.get(key) === value) url.searchParams.delete(key);
     }
-    return '/' + locale + route.path + url.search + (url.hash === initial.hash ? '' : url.hash);
+    return publicPath(route.path, locale) + url.search + (url.hash === initial.hash ? '' : url.hash);
 }
 
 export function publishedEntityLink(section, key, value) {
@@ -113,7 +130,7 @@ export function activatePublishedLink(event) {
 
 export function publishedRouteTitle(pathname) {
     const route = localizedRoute(pathname);
-    return route?.names?.[route.locale];
+    return route?.names?.[route.locale || globalThis.document?.documentElement?.lang];
 }
 
 export function syncPublishedMetadata(doc = globalThis.document) {
@@ -135,14 +152,15 @@ export function syncPublishedMetadata(doc = globalThis.document) {
     }
 
     const locale = doc.documentElement.lang;
-    const href = publishedLinkHref(location.pathname + location.search + location.hash, locale);
-    const section = publishedLinkHref(location.pathname, locale);
+    const href = publishedLinkHref(location.pathname + location.search + location.hash);
+    const section = publishedLinkHref(location.pathname);
     const route = localizedRoute(new URL(href, base).pathname) ?? localizedRoute(new URL(section, base).pathname);
     if (!route) return;
     const origin = new URL(canonical.href).origin;
-    canonical.href = origin + '/' + locale + route.path;
+    const path = publicPath(route.path, route.locale);
+    canonical.href = origin + path;
     for (const alternate of doc.querySelectorAll('link[rel="alternate"][hreflang]')) {
-        alternate.href = origin + '/' + (alternate.hreflang === 'x-default' ? 'en' : alternate.hreflang) + route.path;
+        alternate.href = origin + publicPath(route.path, alternate.hreflang === 'x-default' ? '' : alternate.hreflang);
     }
     if (route.names?.[locale]) doc.title = route.names[locale];
     const metadata = route.metadata?.[locale];
@@ -161,10 +179,13 @@ export function syncPublishedMetadata(doc = globalThis.document) {
         if (node) node.setAttribute('content', value);
     }
     const schema = doc.getElementById('ssg-structured-data');
-    if (schema) schema.textContent = structuredPageData(origin, locale, '/' + locale + route.path, route.names[locale], metadata.description, metadata.trail);
+    if (schema) {
+        const trail = metadata.trail.map(([name, href]) => [name, publicPath(unprefixedPath(href), route.locale)]);
+        schema.textContent = structuredPageData(origin, locale, path, route.names[locale], metadata.description, trail);
+    }
 }
 
-export function refreshPublishedLinks(container, locale = globalThis.document?.documentElement?.lang) {
+export function refreshPublishedLinks(container, locale = linkLocale()) {
     if (!registry.byPath.size) return;
     for (const link of container.querySelectorAll('a[href]')) {
         const href = link.getAttribute('href');

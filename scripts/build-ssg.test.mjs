@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'parse5';
 import { t } from '../i18n/locale.js';
-import { buildPageCatalog, loadPageData, localizedPath, publicSlug, siteLocales, siteOrigin } from './lib/ssg-pages.js';
+import { buildPageCatalog, loadPageData, localizedPath, publicSlug, addressLocales, siteLocales, siteOrigin } from './lib/ssg-pages.js';
 import { renderPage, pageMetadata } from './lib/ssg-markup.js';
 import { sourceDescriptions, statDescriptions } from './lib/ssg-descriptions.js';
 import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
@@ -60,13 +60,15 @@ test('quest targets and rewards use localized card and item links', () => {
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
     assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 787);
     assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 99);
-    const paths = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
-    assert.equal(paths.size, catalog.pages.length * 2);
+    const paths = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
+    assert.equal(paths.size, catalog.pages.length * addressLocales.length);
     assert.equal(catalog.byEntity.get('stat:con').path, '/bonuses/con-id/');
     assert([...paths].every(path => !path.split('/').some(segment => /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(segment))));
     const xml = sitemap(catalog);
+    assert.equal(xml.match(/hreflang="x-default"/g).length, paths.size);
     for (const page of catalog.pages) {
-        for (const locale of siteLocales) {
+        assert(xml.includes('hreflang="x-default" href="' + siteOrigin + page.path + '"'));
+        for (const locale of addressLocales) {
             assert(xml.includes('<loc>' + siteOrigin + localizedPath(page, locale) + '</loc>'));
         }
     }
@@ -100,6 +102,9 @@ test('live links use the same static routes while multiple item IDs retain the e
             });
         }
     }
+    assert.equal(publishedLinkHref('/#q', '', registry), '/guides/quests/act-1/');
+    assert.equal(publishedLinkHref('/items/?i=bl', '', registry), '/items/blueprint/');
+    assert.equal(publishedLinkHref('/ru/smith/?i=bdg#recipe', '', registry), '/smith/?i=bdg#recipe');
     assert.equal(publishedLinkHref('/#q', 'en', registry), '/en/guides/quests/act-1/');
     assert.equal(publishedLinkHref('/#q2', 'ru', registry), '/ru/guides/quests/act-2/');
     assert.equal(publishedLinkHref('/#q3', 'en', registry), '/en/guides/quests/act-3/');
@@ -136,6 +141,12 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
     });
     assert.equal(response.status, 301);
     assert.equal(response.headers.get('Location'), siteOrigin + path);
+    const neutral = await onRequest({
+        request: new Request(siteOrigin + '/bonuses/?v=i&iy=hg&iq=rift'),
+        env: { ASSETS: { fetch: async () => new Response(manifest) } },
+        next: async () => { throw new Error('Legacy neutral URL should redirect'); }
+    });
+    assert.equal(neutral.headers.get('Location'), siteOrigin + '/mechanics/hourglass/?iq=rift');
     const rootResponse = await onRequest({
         request: new Request(siteOrigin + '/ru/bonuses/?v=i'),
         env: { ASSETS: { fetch: async () => new Response(manifest) } },
@@ -262,15 +273,15 @@ test('publication preserves existing asset policies and makes all generated HTML
 test('private calculator requests and implementation files prohibit indexing without altering public pages', async () => {
     const routes = JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8'));
     const matchesRoute = path => routes.include.some(rule => rule.endsWith('*') ? path.startsWith(rule.slice(0, -1)) : path === rule);
-    const hidden = ['/tools?x=g', '/tools/?x=curio-gacha', '/tools/index.html?x=g',
+    const hidden = ['/tools/camp/?x=g', '/tools?x=g', '/tools/?x=curio-gacha', '/tools/index.html?x=g',
         '/en/tools/?x=g', '/ru/tools?x=g', '/ru/tools/camp/?x=c&x=g',
         '/bonuses?v=c&x=g', '/en/bonuses/?x=g&v=c', '/ru/bonuses/attack-speed/?v=c&x=g'];
-    const publicPaths = ['/tools/?x=e', '/en/tools/', '/en/tools/camp/', '/ru/bonuses/attack-speed/', '/ru/mechanics/', '/en/mechanics/hourglass/', '/bonuses?v=b&x=g'];
+    const publicPaths = ['/mechanics/', '/tools/camp/', '/tools/?x=e', '/en/tools/', '/en/tools/camp/', '/ru/bonuses/attack-speed/', '/ru/mechanics/', '/en/mechanics/hourglass/', '/bonuses?v=b&x=g'];
     for (const [paths, expected] of [[hidden, 'noindex'], [publicPaths, null]]) {
         for (const path of paths) {
             const url = new URL(path, siteOrigin);
             assert(matchesRoute(url.pathname), 'Missing middleware route: ' + path);
-            const response = await onRequest({ request: new Request(url), next: async () => new Response('page') });
+            const response = await onRequest({ request: new Request(url), next: async () => new Response('page', { headers: { 'Content-Type': 'text/html' } }) });
             assert.equal(response.status, 200);
             assert.equal(response.headers.get('X-Robots-Tag'), expected, path);
             assert.equal(response.headers.get('Cache-Control'), 'no-cache, no-store, must-revalidate');
@@ -300,10 +311,10 @@ test('complete output contains every sitemap page and deployable public assets',
             assert(home.includes(locale === 'ru' ? 'Последнее обновление сайта:' : 'Site last updated:'));
             assert(home.indexOf('home.intro') < home.indexOf('class="site-version"'));
         }
-        assert.equal(result.pages, catalog.pages.length * 2);
+        assert.equal(result.pages, catalog.pages.length * addressLocales.length);
         assert(result.files < 20000);
         const registry = createPublishedRouteRegistry(JSON.parse(readFileSync(join(dest, 'generated/published-routes.json'), 'utf8')));
-        const byUrl = new Set(catalog.pages.flatMap(page => siteLocales.map(locale => localizedPath(page, locale))));
+        const byUrl = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
         for (const pagePath of byUrl) {
             const file = join(dest, pagePath, 'index.html');
             assert(existsSync(file), pagePath);
@@ -311,8 +322,14 @@ test('complete output contains every sitemap page and deployable public assets',
             const main = nodes.find(node => node.tagName === 'main');
             assert(main && content(main).trim(), 'Missing visible HTML text: ' + pagePath);
             assert.equal(attr(nodes.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + pagePath);
-            const locale = pagePath.split('/')[1];
-            const entry = registry.byPath.get(pagePath.slice(3));
+            const prefix = pagePath.match(/^\/(en|ru)\//)?.[1];
+            const locale = prefix || 'en';
+            const neutral = prefix ? pagePath.slice(3) : pagePath;
+            const entry = registry.byPath.get(neutral);
+            for (const language of addressLocales) {
+                const alternate = nodes.find(node => attr(node, 'hreflang') === (language || 'x-default'));
+                assert.equal(attr(alternate, 'href'), siteOrigin + localizedPath(entry, language));
+            }
             const meta = selector => attr(nodes.find(node => attr(node, 'property') === selector), 'content');
             const title = content(nodes.find(node => node.tagName === 'title'));
             const description = attr(nodes.find(node => attr(node, 'name') === 'description'), 'content');
@@ -337,13 +354,13 @@ test('complete output contains every sitemap page and deployable public assets',
                 assert(byUrl.has(new URL(entry.item).pathname), entry.item);
             }
 
-            assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), pagePath.split('/')[1]);
+            assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), locale);
             for (const node of nodes) {
                 const href = attr(node, 'href');
                 if (node.tagName !== 'a' || !/^\/(en|ru)\//.test(href ?? '')) continue;
                 const url = new URL(href, siteOrigin);
                 assert(byUrl.has(url.pathname), 'Broken published link: ' + pagePath + ' -> ' + href);
-                assert.equal(url.pathname.split('/')[1], pagePath.split('/')[1], 'Link changes language: ' + pagePath + ' -> ' + href);
+                assert.equal(url.pathname.split('/')[1], prefix, 'Link changes language: ' + pagePath + ' -> ' + href);
             }
         }
         for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'generated/search/index.json', 'generated/published-routes.json']) {

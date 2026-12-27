@@ -16,11 +16,12 @@ import { viewStateComputed } from '../../bonuses/app/viewState.js';
 import { resolveDisplayLabel } from '../../bonuses/app/display.js';
 import { DEFAULT_ITEM_CATEGORY_KEY } from '../../bonuses/lib/utils.js';
 import { TOP_LEVEL_ROUTES } from '../../shell/routing/routeResolver.js';
-import { createPublishedRouteRegistry, legacyRouteKey } from '../../shell/routing/publishedRoutes.js';
+import { createPublishedRouteRegistry, legacyRouteKey, publicPath } from '../../shell/routing/publishedRoutes.js';
 import { homepageSections, homepageGoals, homepageGuideSections, homepageDetailHref } from '../../shell/routes/homepageContent.js';
 
 export const siteOrigin = 'https://evitania-online.com';
 export const siteLocales = Object.keys(SITE_LOCALES);
+export const addressLocales = ['', ...siteLocales];
 const root = new URL('../../', import.meta.url);
 const sections = { item: 'items', stat: 'bonuses', monster: 'cards', resource: 'cards', pond: 'cards', card: 'cards', guide: 'guides', tool: 'tools' };
 const sectionTitles = {
@@ -128,8 +129,8 @@ export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData
 }
 
 export function localizedPath(page, locale) {
-    assert(siteLocales.includes(locale), 'Unsupported page locale: ' + locale);
-    return '/' + locale + page.path;
+    assert(addressLocales.includes(locale), 'Unsupported page locale: ' + locale);
+    return publicPath(page.path, locale);
 }
 
 export function legacyKey(href) {

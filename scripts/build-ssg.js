@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
-import { buildPageCatalog, loadPageData, localizedPath, siteLocales, siteOrigin } from './lib/ssg-pages.js';
+import { buildPageCatalog, loadPageData, localizedPath, addressLocales, siteLocales, siteOrigin } from './lib/ssg-pages.js';
 import { renderPage, pageMetadata } from './lib/ssg-markup.js';
 import { setLocale } from '../i18n/locale.js';
 import { encodeCompact, serializeSearchIndex, publishSearchIndex } from './build-search-index.js';
@@ -31,10 +31,10 @@ function copyPublicDirectory(source, target) {
     }
 }
 export function sitemap(catalog) {
-    const entries = catalog.pages.flatMap(page => siteLocales.map(locale => {
+    const entries = catalog.pages.flatMap(page => addressLocales.map(locale => {
         const url = siteOrigin + localizedPath(page, locale);
         const alternates = [...siteLocales.map(language => `<xhtml:link rel="alternate" hreflang="${language}" href="${siteOrigin + localizedPath(page, language)}"/>`),
-            `<xhtml:link rel="alternate" hreflang="x-default" href="${siteOrigin + localizedPath(page, 'en')}"/>`].join('');
+            `<xhtml:link rel="alternate" hreflang="x-default" href="${siteOrigin + page.path}"/>`].join('');
         return `<url><loc>${url}</loc>${alternates}</url>`;
     }));
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + entries.join('\n') + '\n</urlset>\n';
@@ -43,7 +43,7 @@ export function publicationHeaders(current) {
     const htmlHeaders = '\n  Cache-Control: no-cache, no-store, must-revalidate\n  CDN-Cache-Control: no-store\n  Cloudflare-CDN-Cache-Control: no-store\n';
     const paths = ['/', '/index.html', ...Object.values(templateByRoute).filter(path => path !== 'index.html')
         .flatMap(path => ['/' + dirname(path), '/' + dirname(path) + '/', '/' + path]),
-        '/en', '/en/*', '/ru', '/ru/*', '/404.html', '/robots.txt', '/sitemap.xml'];
+        '/guides/*', '/mechanics/*', '/items/*/', '/bonuses/*/', '/cards/*/', '/tools/*/', '/en', '/en/*', '/ru', '/ru/*', '/404.html', '/robots.txt', '/sitemap.xml'];
     const verificationPaths = verificationFiles.flatMap(file => ['/' + file, '/' + basename(file, '.html')]);
     return current.trimEnd() + '\n\n' + [...paths, ...verificationPaths].map(path => path + htmlHeaders).join('\n') +
         '\n/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate\n' +
@@ -91,12 +91,9 @@ function buildFiles(directory, catalog, data) {
         .map(([routeId, path]) => [routeId, readFileSync(join(repository, path), 'utf8')]));
     for (const page of catalog.pages) {
         const template = templates[page.routeId];
-        for (const locale of siteLocales) {
+        for (const locale of addressLocales) {
             const path = localizedPath(page, locale).slice(1) + 'index.html';
             write(directory, path, renderPage(template, page, data, catalog, locale));
-        }
-        if (page.kind === 'section' && page.id === page.routeId) {
-            write(directory, templateByRoute[page.routeId], renderPage(template, page, data, catalog, 'en', { legacy: true }));
         }
     }
     write(directory, 'generated/published-routes.json', serializePublishedRoutes(catalog, data));
@@ -131,7 +128,7 @@ export function buildSsg(output = join(repository, 'dist')) {
             throw error;
         }
         if (existsSync(old)) rmSync(old, { recursive: true, force: true });
-        return { pages: catalog.pages.length * siteLocales.length, files, bytes };
+        return { pages: catalog.pages.length * addressLocales.length, files, bytes };
     } finally {
         if (existsSync(stage)) rmSync(stage, { recursive: true, force: true });
     }

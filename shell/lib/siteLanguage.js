@@ -1,11 +1,10 @@
 import { setLocale, SITE_LOCALES } from '../../i18n/locale.js?v=e3a59bbaf9';
 import { resolvePublishedPath } from '../routing/routeResolver.js?v=9aabc193ff';
-import { publishedLinkHref } from '../routing/publishedRoutes.js?v=3773ce5e78';
+import { publicPath, setBrowserLocale, unprefixedPath } from '../routing/publishedRoutes.js?v=3773ce5e78';
 
 export { SITE_LOCALES };
 
 const DEFAULT_LOCALE = 'en';
-const STORAGE_KEY = 'evitania_site_locale';
 
 export function resolveSiteLocale(preference, browserLanguages = [], available = SITE_LOCALES) {
     if (Object.hasOwn(available, preference)) return preference;
@@ -48,25 +47,16 @@ export function renderLanguageSelect(className, { compact = false } = {}) {
 export function installSiteLanguage(
     doc = document,
     browser = navigator,
-    getStorage = () => localStorage,
-    available = { en: SITE_LOCALES.en }
+    available = SITE_LOCALES
 ) {
     const controls = [...doc.querySelectorAll('[data-site-language]')];
-    let preference = '';
-    try {
-        preference = getStorage()?.getItem(STORAGE_KEY) ?? '';
-    } catch {
-        // The browser can block storage.
-    }
-
-    function preferredLocale(value) {
-        const browserLanguages = browser.languages?.length ? browser.languages : [browser.language].filter(Boolean);
-        return resolveSiteLocale(value, browserLanguages, available);
-    }
+    const languages = browser.languages?.length ? browser.languages : [browser.language].filter(Boolean);
+    const automatic = resolveSiteLocale('', languages, available);
+    setBrowserLocale(automatic);
 
     function applyPreference(value) {
-        preference = Object.hasOwn(available, value) ? value : '';
-        const locale = preferredLocale(preference);
+        const preference = Object.hasOwn(available, value) && value !== automatic ? value : '';
+        const locale = preference || automatic;
         doc.documentElement.lang = locale;
         setLocale(locale);
         controls.forEach(control => {
@@ -76,24 +66,16 @@ export function installSiteLanguage(
 
     const location = doc.defaultView?.location;
     const published = location && resolvePublishedPath(location.pathname);
-    applyPreference(published?.locale ?? preference);
+    const publishedPage = doc.getElementById?.('shell-root')?.dataset?.ssgPath || published?.locale;
+    applyPreference(published?.locale);
     controls.forEach(control => {
         control.addEventListener('change', () => {
             const nextPreference = Object.hasOwn(available, control.value) ? control.value : '';
-            const nextLocale = preferredLocale(nextPreference);
-            try {
-                if (nextPreference) getStorage()?.setItem(STORAGE_KEY, nextPreference);
-                else getStorage()?.removeItem(STORAGE_KEY);
-            } catch {
-                // The preference is still applied for this page.
-            }
-            if (location) {
+            const prefix = nextPreference === automatic ? '' : nextPreference;
+            if (location && publishedPage) {
                 const current = location.pathname + location.search + location.hash;
-                const published = resolvePublishedPath(location.pathname);
-                let destination = publishedLinkHref(current, nextLocale);
-                if (destination === current && published && published.locale !== nextLocale) {
-                    destination = current.replace(/^\/(en|ru)(?=\/|$)/, '/' + nextLocale);
-                }
+                const path = unprefixedPath(location.pathname);
+                const destination = publicPath(path, prefix) + location.search + location.hash;
                 if (destination !== current) {
                     location.assign(destination);
                     return;

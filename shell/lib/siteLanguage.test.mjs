@@ -6,7 +6,7 @@ import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 
 const available = { en: 'English', ru: 'Russian', 'pt-BR': 'Portuguese', zh: 'Chinese', 'zh-Hant': 'Traditional Chinese' };
 
-test('stored locale takes priority over browser preferences', () => {
+test('explicit URL locale takes priority over browser preferences', () => {
     assert.equal(resolveSiteLocale('ru', ['en-US'], available), 'ru');
     assert.equal(resolveSiteLocale('fr', ['fr-FR', 'RU-RU'], available), 'ru');
 });
@@ -15,9 +15,10 @@ test('matches browser language variants and falls back to English', () => {
     assert.equal(resolveSiteLocale('', ['pt-PT'], available), 'pt-BR');
     assert.equal(resolveSiteLocale('', ['zh-Hant-TW'], available), 'zh-Hant');
     assert.equal(resolveSiteLocale('', ['ar', 'he'], available), 'en');
+    assert.equal(resolveSiteLocale('', [], available), 'en');
 });
 
-test('desktop and mobile share one persisted preference with a browser setting', () => {
+test('desktop and mobile share one URL preference with a browser setting', () => {
     const controls = Array.from({ length: 2 }, () => ({
         addEventListener(event, listener) {
             assert.equal(event, 'change');
@@ -26,25 +27,19 @@ test('desktop and mobile share one persisted preference with a browser setting',
     }));
     const doc = { querySelectorAll: () => controls, documentElement: {} };
     const browser = { languages: ['ru-RU'] };
-    const values = new Map();
-    const storage = () => ({
-        getItem: key => values.get(key),
-        setItem: (key, value) => values.set(key, value),
-        removeItem: key => values.delete(key)
-    });
 
-    installSiteLanguage(doc, browser, storage);
-    assert.equal(doc.documentElement.lang, 'en');
+    installSiteLanguage(doc, browser);
+    assert.equal(doc.documentElement.lang, 'ru');
     assert.deepEqual(controls.map(control => control.value), ['', '']);
     controls[0].value = 'en';
     controls[0].change();
     assert.deepEqual(controls.map(control => control.value), ['en', 'en']);
-    assert.deepEqual([...values.values()], ['en']);
+    assert.equal(doc.documentElement.lang, 'en');
 
     controls[1].value = '';
     controls[1].change();
     assert.deepEqual(controls.map(control => control.value), ['', '']);
-    assert.equal(values.size, 0);
+    assert.equal(doc.documentElement.lang, 'ru');
 });
 
 
@@ -56,24 +51,22 @@ test('changing the language of a public page navigates before changing the old i
         hasAttribute: name => compact && name === 'data-site-language-resolved',
         addEventListener(event, listener) { this[event] = listener; }
     }));
-    const values = new Map();
-    const storage = () => ({ getItem: key => values.get(key), setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) });
     const location = new URL('https://evitania.local/ru/bonuses/?v=b&c=w');
     const navigations = [];
     const doc = { querySelectorAll: () => controls, documentElement: {}, defaultView: { location } };
-    location.assign = href => navigations.push({ href, language: doc.documentElement.lang, locale: localeState.current, preference: values.get('evitania_site_locale') });
+    location.assign = href => navigations.push({ href, language: doc.documentElement.lang, locale: localeState.current });
     try {
-        installSiteLanguage(doc, { languages: ['en-US'] }, storage, { en: 'English', ru: 'Russian' });
+        installSiteLanguage(doc, { languages: ['en-US'] }, { en: 'English', ru: 'Russian' });
         assert.equal(doc.documentElement.lang, 'ru');
         changes.length = 0;
         controls[0].value = 'en';
         controls[0].change();
-        assert.deepEqual(navigations, [{ href: '/en/bonuses/?v=b&c=w', language: 'ru', locale: 'ru', preference: 'en' }]);
+        assert.deepEqual(navigations, [{ href: '/bonuses/?v=b&c=w', language: 'ru', locale: 'ru' }]);
         assert.deepEqual(changes, []);
         assert.equal(controls[1].value, 'ru');
         controls[0].value = '';
         controls[0].change();
-        assert.deepEqual(navigations[1], { href: '/en/bonuses/?v=b&c=w', language: 'ru', locale: 'ru', preference: undefined });
+        assert.deepEqual(navigations[1], { href: '/bonuses/?v=b&c=w', language: 'ru', locale: 'ru' });
         assert.deepEqual(changes, []);
     } finally { stop(); setLocale(original); }
 });

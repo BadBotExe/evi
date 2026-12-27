@@ -12,7 +12,7 @@ import { resolveCardField, resolveCardFooter } from '../../cards/app/cardDataMod
 import { formatDropRate } from '../../cards/app/dropRates.js';
 import { fishingDropRows } from '../../cards/app/fishingOdds.js';
 import { getShellRouteStyleHref } from '../../shell/loading/routeStyles.js';
-import { publishedLinkHref } from '../../shell/routing/publishedRoutes.js';
+import { publishedLinkHref, unprefixedPath } from '../../shell/routing/publishedRoutes.js';
 import { siteOrigin, siteLocales, localizedPath, legacyKey } from './ssg-pages.js';
 import { structuredPageData } from '../../shell/routing/publishedRoutes.js';
 import { bonusPageDescription } from './ssg-descriptions.js';
@@ -301,7 +301,7 @@ function renderContent(page, data, catalog, locale) {
     return article(pageTitle(page, locale), (renderers[page.kind] ?? cardContent)(page, data, catalog, locale));
 }
 
-function localizeAndLink(doc, catalog, locale) {
+function localizeAndLink(doc, catalog, locale, prefix) {
     for (const node of walk(doc)) {
         if (!node.attrs) continue;
         // The shared renderer already fills parametric labels. Complete only the
@@ -330,17 +330,18 @@ function localizeAndLink(doc, catalog, locale) {
         }
         const href = attr(node, 'href');
         if (node.tagName !== 'a' || !href?.startsWith('/')) continue;
-        const published = publishedLinkHref(href, locale, catalog.registry);
+        const published = publishedLinkHref(href, prefix, catalog.registry);
         if (published !== href) setAttr(node, 'href', published);
     }
 }
 
-export function renderPage(template, page, data, catalog, locale, { legacy = false } = {}) {
+export function renderPage(template, page, data, catalog, prefix) {
+    const locale = prefix || 'en';
     setLocale(locale);
     const { title, description: summary, image, trail } = pageMetadata(page, data, catalog, locale);
-    const schema = structuredPageData(siteOrigin, locale, localizedPath(page, locale), title, summary, trail);
-    const path = legacy ? page.href : localizedPath(page, locale);
-    const canonical = siteOrigin + localizedPath(page, locale);
+    const path = localizedPath(page, prefix);
+    const canonical = siteOrigin + path;
+    const schema = structuredPageData(siteOrigin, locale, path, title, summary, trail.map(([name, href]) => [name, prefix ? href : unprefixedPath(href)]));
     const doc = parse(template);
     const nodes = [...walk(doc)];
     const html = nodes.find(node => node.tagName === 'html');
@@ -353,17 +354,15 @@ export function renderPage(template, page, data, catalog, locale, { legacy = fal
     replaceChildren(titleNode, text(title));
     root.attrs = root.attrs.filter(entry => entry.name !== 'data-shell-cloak');
     setAttr(root, 'data-ssg-rendered', '');
-    if (!legacy) {
-        setAttr(root, 'data-ssg-path', path);
-        setAttr(root, 'data-ssg-href', page.href);
-        setAttr(root, 'data-ssg-title', title);
-    }
+    setAttr(root, 'data-ssg-path', path);
+    setAttr(root, 'data-ssg-href', page.href);
+    setAttr(root, 'data-ssg-title', title);
     replaceChildren(root, renderShellLayoutMarkup(pageTitle(page, locale)));
     const host = [...walk(root)].find(node => attr(node, 'id') === 'shell-route-host');
     replaceChildren(host, renderContent(page, data, catalog, locale));
-    localizeAndLink(root, catalog, locale);
+    localizeAndLink(root, catalog, locale, prefix);
     const alternates = [...siteLocales.map(language => `<link rel="alternate" hreflang="${language}" href="${siteOrigin + localizedPath(page, language)}">`),
-        `<link rel="alternate" hreflang="x-default" href="${siteOrigin + localizedPath(page, 'en')}">`].join('\n');
+        `<link rel="alternate" hreflang="x-default" href="${siteOrigin + page.path}">`].join('\n');
     const metadata = `<meta name="description" content="${text(summary)}">
 <link rel="icon" type="image/png" sizes="96x96" href="/shell/images/favicon.png">
 <link rel="canonical" href="${canonical}">${alternates}

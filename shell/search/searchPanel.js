@@ -47,7 +47,7 @@ function renderArtwork(slot, { icon, metadata }) {
 
 function resultRow(doc, result) {
     const row = node(doc, 'a', 'global-search-result ui-contextual-link');
-    row.href = publishedLinkHref(result.href, doc.documentElement.lang);
+    row.href = publishedLinkHref(result.href);
     row.dataset.shellLink = '';
     const sprite = node(doc, 'span', 'global-search-sprite');
     sprite.setAttribute('aria-hidden', 'true');

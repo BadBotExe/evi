@@ -42,7 +42,7 @@ function ensureShellLayout() {
     root.removeAttribute('data-ssg-rendered');
     const initialMobileTitle = root.dataset.shellMobileTitle || 'Menu';
     root.innerHTML = renderShellLayoutMarkup(initialMobileTitle);
-    installSiteLanguage(document, navigator, () => localStorage, SITE_LOCALES);
+    installSiteLanguage(document, navigator, SITE_LOCALES);
     refreshShellLanguage();
     onLocaleChange(refreshShellLanguage);
 }

@@ -298,7 +298,7 @@ async function testFishingGuide(send, url, mobile, lang) {
     });
     await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
     const script = await send('Page.addScriptToEvaluateOnNewDocument', {
-        source: 'localStorage.setItem("evitania_site_locale", ' + encodeProtocol(lang) + ');'
+        source: 'Object.defineProperty(navigator, "languages", { value: [' + encodeProtocol(lang) + '] });'
     });
     try {
         assert.equal((await send('Page.navigate', { url })).errorText, undefined);
@@ -620,6 +620,9 @@ async function testFishingGoal(send, url, mobile) {
         assert.deepEqual(guide.columns, [mobile ? 1 : 2, 2, 2]);
     }
 
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: 'Object.defineProperty(navigator, "languages", { value: ["ru"] });'
+    });
     await send('Page.reload');
     await until(() => evaluate(send, `location.href === ${encodeProtocol(direct)} &&
         ${element(goalGuide)}?.querySelectorAll('a[href]').length === ${goalLinks.length}`), 'direct goal URL after reload');
@@ -702,7 +705,7 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
         width: 1280, height: 850, deviceScaleFactor: 1, mobile: false
     });
     await send('Page.addScriptToEvaluateOnNewDocument', {
-        source: 'localStorage.setItem("evitania_site_locale", "ru");'
+        source: 'Object.defineProperty(navigator, "languages", { value: ["ru"] });'
     });
     await send('Page.navigate', { url: url + '/tools?x=f' });
     const panel = '.content-center [data-offline-fishing]';
@@ -1055,6 +1058,9 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
         width: 360, height: 780, deviceScaleFactor: 1, mobile: true
     });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: 'Object.defineProperty(navigator, "languages", { value: ["ru"] });'
+    });
     await load('?f=or-mp&t=b', '#m-thumb-copper_vein.selected');
     await until(() => evaluate(send, `${visible('.mobile-root')} && !(${visible('.cards-desktop')})`),
         'existing mobile layout is retained');

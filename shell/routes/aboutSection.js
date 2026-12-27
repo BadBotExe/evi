@@ -1272,7 +1272,7 @@ export function bindAboutSection(mount) {
         const url = new URL(view.location.href);
         const published = publishedRouteDestination(view.location, view.document);
         const legacy = id ? homepageDetailHref(id, section) : '/';
-        const destination = publishedLinkHref(legacy, mount.ownerDocument.documentElement?.lang);
+        const destination = publishedLinkHref(legacy);
         if (destination !== legacy || published?.hash) {
             const next = new URL(destination, view.location.origin);
             url.pathname = next.pathname;

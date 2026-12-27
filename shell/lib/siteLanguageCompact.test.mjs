@@ -13,32 +13,25 @@ test('shell renders the compact locale codes alongside the existing language con
     assert.match(markup, /site-language-mobile" data-site-language/);
 });
 
-test('compact language control shows the resolved locale and shares the persisted preference', () => {
+test('compact language control shows the resolved locale and shares the active page preference', () => {
     const controls = [false, true].map(compact => ({
         hasAttribute: name => compact && name === 'data-site-language-resolved',
         addEventListener(event, listener) { this[event] = listener; }
     }));
     const [menu, header] = controls;
     const doc = { querySelectorAll: () => controls, documentElement: {} };
-    let stored;
-    const storage = () => ({
-        getItem: () => stored,
-        setItem: (key, value) => { stored = value; },
-        removeItem: () => { stored = undefined; }
-    });
-
-    installSiteLanguage(doc, { languages: ['ru-RU'] }, storage, { en: 'English', ru: 'Russian' });
+    installSiteLanguage(doc, { languages: ['ru-RU'] }, { en: 'English', ru: 'Russian' });
     assert.equal(header.value, 'ru');
     assert.equal(menu.value, '');
 
     header.value = 'en';
     header.change();
     assert.equal(menu.value, 'en');
-    assert.equal(stored, 'en');
+    assert.equal(doc.documentElement.lang, 'en');
 
     menu.value = '';
     menu.change();
     assert.equal(header.value, 'ru');
     assert.equal(doc.documentElement.lang, 'ru');
-    assert.equal(stored, undefined);
+    assert.equal(menu.value, '');
 });
