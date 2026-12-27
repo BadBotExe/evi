@@ -1,16 +1,16 @@
 import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=0379c7f74f';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=f79fd96a2d';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 import { normalizeSearchText } from '../shell/search/searchQuery.js?v=ba06b3a3e8';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=0b32622e94';
-import { bindStaticLabels } from '../i18n/staticLocale.js?v=6a898a012e';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=7f9755c0be';
+import { bindStaticLabels } from '../i18n/staticLocale.js?v=59e16e05cc';
 import {
     buildSmithBrowseSections,
     buildSmithTabSummaries,
     resolveSelectedSmithItemId
-} from './app/browserModel.js?v=2cbac90af8';
+} from './app/browserModel.js?v=4bca6a571b';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
-import { loadSmithData } from './app/dataLoader.js?v=fe46970ae6';
+import { loadSmithData } from './app/dataLoader.js?v=8a18482d98';
 import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=3523fe348b';
 import {

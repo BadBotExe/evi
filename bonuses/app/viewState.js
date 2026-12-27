@@ -1,6 +1,6 @@
-import gameRu from '../../i18n/game-ru.js?v=da4d80f411';
+import gameRu from '../../i18n/game-ru.js?v=76e8a2b500';
 import { campCatReferencePanel } from './campCatReference.js?v=d718bd8942';
-import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=9664d55cde';
+import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=95caaa511f';
 import { attackSynonyms, expandSearchAbbreviations, normalizeSearchText } from '../../shell/search/searchQuery.js?v=ba06b3a3e8';
 import {
     DEFAULT_ITEM_CATEGORY_ID,

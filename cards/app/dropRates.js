@@ -1,4 +1,4 @@
-import { t } from '../../i18n/locale.js?v=0b32622e94';
+import { t } from '../../i18n/locale.js?v=7f9755c0be';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 export function dropRateMultiplier(dr) {

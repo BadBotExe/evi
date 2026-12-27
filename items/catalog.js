@@ -1,4 +1,4 @@
-import { t, translateLabel } from '../i18n/locale.js?v=0b32622e94';
+import { t, translateLabel } from '../i18n/locale.js?v=7f9755c0be';
 
 export function sourceLocation(source, drop) {
     const act = source?.act ?? drop?.act;

@@ -1,11 +1,11 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=93682ee61f';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=2dec42a3e8';
 import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=0b4769d3de';
-import { questNavigation, questSections } from './homepageQuests.js?v=51c1f5b3a3';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=a45228cf9f';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=af9e6af6d1';
-import { trophyWeightBonus } from './homepageFishingMath.js?v=39708f61bb';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=328e43877a';
+import { questNavigation, questSections } from './homepageQuests.js?v=1be5802a5f';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=3a9730a623';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=dbb5dabadf';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=a048da11b3';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });

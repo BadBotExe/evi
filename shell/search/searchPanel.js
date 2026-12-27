@@ -1,10 +1,10 @@
-import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=0b32622e94';
+import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=7f9755c0be';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { renderGlobalSearchField } from '../layout/shellLayout.js?v=0379c7f74f';
+import { renderGlobalSearchField } from '../layout/shellLayout.js?v=f79fd96a2d';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js?v=ba06b3a3e8';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
-import { createAssetNode } from '../../smith/module.js?v=5ab7cf93ce';
+import { createAssetNode } from '../../smith/module.js?v=b5c010fb22';
 import { loadSearchEngine } from './searchLoader.js?v=7c0331f648';
 import { publishedLinkHref } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
 
