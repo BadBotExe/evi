@@ -1,4 +1,4 @@
-import { translateLabel } from '../../i18n/locale.js?v=7f9755c0be';
+import { translateLabel } from '../../i18n/locale.js?v=2505fcfca3';
 
 export const formulaMethods = {
     _escapeHtml(value) {

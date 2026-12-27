@@ -1,8 +1,8 @@
-import { createRouteSyncBuffer } from './urlState.js?v=29715b5a92';
-import { installVueLocale } from '../../i18n/vueLocale.js?v=df5e554d66';
+import { createRouteSyncBuffer } from './urlState.js?v=7f3bbd3600';
+import { installVueLocale } from '../../i18n/vueLocale.js?v=4d25d03140';
 import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=93682ee61f';
 
-const SECTION_TEMPLATE_URL = new URL('../section.html?v=78f7723eec', import.meta.url);
+const SECTION_TEMPLATE_URL = new URL('../section.html?v=e3256fa622', import.meta.url);
 let sectionTemplateMarkupPromise = null;
 
 export function resolveInitialViewMode(sectionKind, viewParam) {

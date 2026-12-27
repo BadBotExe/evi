@@ -1,4 +1,4 @@
-import { dropRateMultiplier } from './dropRates.js?v=ac503b6608';
+import { dropRateMultiplier } from './dropRates.js?v=8a29cf44fa';
 import { FISH_UNITS_PER_KG, fishingUnitsToKg } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 export function fishingWeightUnits(kg) {
