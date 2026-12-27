@@ -51,8 +51,9 @@ function flatten(nodes) {
 
 test('configuration covers each resolved type and has valid unique destinations and labels', () => {
     const app = makeApp();
-    const nodes = flatten(itemNavigation.groups);
-    assert.deepEqual(itemNavigation.groups.filter(group => group.children.some(node => node.id === 'type:curios'))
+    const groups = itemNavigation.groups(data);
+    const nodes = flatten(groups);
+    assert.deepEqual(groups.filter(group => group.children.some(node => node.id === 'type:curios'))
         .map(group => group.id), ['group:mechanics']);
     assert.equal(new Set(nodes.map(node => node.id)).size, nodes.length);
     const targets = nodes.filter(node => node.target);
@@ -91,6 +92,17 @@ test('configuration covers each resolved type and has valid unique destinations 
     assert.deepEqual(nodes.filter(node => node.id.startsWith('disclosure:')).map(node =>
         node.children.map(child => data.types[child.target.typeId].key)
     ), [['ep', 'e'], ['b', 'ba', 'bs']]);
+});
+
+test('menu and page follow the same catalog order for every section', () => {
+    const app = makeApp();
+    const nodes = flatten(app.itemNavigation.groups);
+    for (const type of ['base_stats', 'progression', 'gear', 'hourglass']) {
+        app.itemType = type;
+        const menu = nodes.filter(node => node.target?.typeId === type && node.target.section)
+            .map(node => node.target.section.id);
+        assert.deepEqual(app.itemSections.map(section => section.id), menu, type);
+    }
 });
 
 test('sidebar group labels and existing game terminology localize without changing ids', t => {

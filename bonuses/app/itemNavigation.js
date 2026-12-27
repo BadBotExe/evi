@@ -16,52 +16,58 @@ const section = (typeId, mode, id, label = metadata(mode, id)) => ({
     kind: 'entry', id: 'type:' + typeId + '/' + mode + ':' + id,
     label, target: { typeId, section: { mode, id } }
 });
-const progressSections = ids => ids.map(id => section('progression', 'category', 'progression_' + id));
+export function itemSectionDefinitions(data, sources, mode) {
+    const ids = new Set(sources.map(source => source[mode]).filter(Boolean));
+    const definitions = mode === 'slot' ? data.slot_types : data.categories;
+    const entries = (definitions ?? []).filter(entry => ids.delete(entry.id));
+    if (mode === 'slot') {
+        for (const id of ids) entries.push({ id });
+    }
+    return entries;
+}
+
+function navigationSections(data, typeId, mode) {
+    const sources = data.sources.filter(source => source.type === typeId);
+    const entries = itemSectionDefinitions(data, sources, mode);
+    const children = entries.map(({ id }) => section(typeId, mode, id,
+        id === 'base_stats_curios' ? message('curioLimits') : undefined));
+    if (typeId !== 'progression') return children;
+    return ['classes', 'professions'].map(id =>
+        group(id, children.filter((child, index) => entries[index].group === id)));
+}
 
 export const itemNavigation = {
     defaultEntryId: 'type:base_stats',
-    groups: [
-        group('character', [
-            view('base_stats', undefined, [
-                'character', 'gathering', 'world', 'camp', 'bonfire', 'smithing',
-                'runes', 'curios', 'vendors', 'hunter', 'pets', 'hourglass'
-            ].map(id => section('base_stats', 'category', 'base_stats_' + id,
-                id === 'curios' ? message('curioLimits') : undefined))),
-            view('progression', message('progress'), [
-                group('classes', progressSections(['novice', 'warrior', 'rogue', 'mage'])),
-                group('professions', progressSections(['mining', 'woodcutting', 'fishing']))
+    groups(data) {
+        const sectionView = (typeId, mode, label) => view(typeId, label, navigationSections(data, typeId, mode));
+        return [
+            group('character', [
+                sectionView('base_stats', 'category'),
+                sectionView('progression', 'category', message('progress')),
+                view('lone_wolf')
             ]),
-            view('lone_wolf')
-        ]),
-        group('equipment', [
-            view('gear', undefined, [
-                'weapon', 'helmet', 'chest', 'gloves', 'boots', 'ring',
-                'belt', 'necklace', 'pickaxe', 'axe', 'fishing_rod', 'trinket'
-            ].map(id => section('gear', 'slot', id))),
-            view('card'), view('runes'), view('pet')
-        ]),
-        group('mechanics', [
-            view('hunter_upgrades', { messageKey: 'home.hunter' }),
-            disclosure('engineer', { messageKey: 'home.engineer' }, [
-                view('engineering_production', { messageKey: 'catalog.sourceGroup.production' }),
-                view('engineer_upgrades', { messageKey: 'home.hourglassGuide.0.upgrades' })
+            group('equipment', [
+                sectionView('gear', 'slot'),
+                view('card'), view('runes'), view('pet')
             ]),
-            disclosure('bonfire', { messageKey: 'home.bonfire' }, [
-                view('bonfire_bonuses', { messageKey: 'nav.bonus' }),
-                view('bonfire_ash', message('ash')),
-                view('bonfire_sacrifice', { messageKey: 'home.bonfire.sacrifice' })
+            group('mechanics', [
+                view('hunter_upgrades', { messageKey: 'home.hunter' }),
+                disclosure('engineer', { messageKey: 'home.engineer' }, [
+                    view('engineering_production', { messageKey: 'catalog.sourceGroup.production' }),
+                    view('engineer_upgrades', { messageKey: 'home.hourglassGuide.0.upgrades' })
+                ]),
+                disclosure('bonfire', { messageKey: 'home.bonfire' }, [
+                    view('bonfire_bonuses', { messageKey: 'nav.bonus' }),
+                    view('bonfire_ash', message('ash')),
+                    view('bonfire_sacrifice', { messageKey: 'home.bonfire.sacrifice' })
+                ]),
+                view('camp_production', { messageKey: 'home.camp' }),
+                view('curios', { messageKey: 'catalog.usage.curios' }),
+                sectionView('hourglass', 'category')
             ]),
-            view('camp_production', { messageKey: 'home.camp' }),
-            view('curios', { messageKey: 'catalog.usage.curios' }),
-            view('hourglass', undefined, [
-                section('hourglass', 'category', 'hourglass_timeline'),
-                section('hourglass', 'category', 'hourglass_awakening'),
-                section('hourglass', 'category', 'hourglass_rift'),
-                section('hourglass', 'category', 'hourglass_shop')
-            ])
-        ]),
-        group('shop', [view('gem_shop')])
-    ]
+            group('shop', [view('gem_shop')])
+        ];
+    }
 };
 
 function navigationMetadata(data, source, id) {
@@ -103,7 +109,7 @@ export function buildItemNavigation(data, typeEntries, translateLabel) {
 
     return {
         label: t('bonuses.itemNav.label'),
-        groups: itemNavigation.groups.map(group => resolve(group)).filter(Boolean),
+        groups: itemNavigation.groups(data).map(group => resolve(group)).filter(Boolean),
         destinations
     };
 }

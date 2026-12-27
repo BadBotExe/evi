@@ -1,7 +1,7 @@
 import gameRu from '../../i18n/game-ru.js?v=76e8a2b500';
 import { campCatReferencePanel } from './campCatReference.js?v=d718bd8942';
 import { resolveDisplayLabel } from './display.js?v=bc96b94c09';
-import { activeItemNavigation, buildItemNavigation, defaultItemType } from './itemNavigation.js?v=8704b2cfc3';
+import { activeItemNavigation, buildItemNavigation, defaultItemType, itemSectionDefinitions } from './itemNavigation.js?v=8704b2cfc3';
 import { attackSynonyms, expandSearchAbbreviations, normalizeSearchText } from '../../shell/search/searchQuery.js?v=ba06b3a3e8';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
@@ -33,14 +33,13 @@ function createSearchMatcher(value) {
 
 function itemSubfilters(app, sources) {
     if (app.itemSubfilterMode === 'category') {
-        const entries = (app.data.categories ?? [])
+        const entries = itemSectionDefinitions(app.data, sources, 'category')
             .map(category => ({
                 id: category.id,
                 label: resolveDisplayLabel(category, category.id, category.label_key ? app.$label : undefined),
                 color: category.color,
                 count: sources.filter(src => src.category === category.id).length
-            }))
-            .filter(entry => entry.count);
+            }));
         const defaultCount = sources.filter(src => !src.category).length;
         if (defaultCount) {
             entries.push({
@@ -53,8 +52,8 @@ function itemSubfilters(app, sources) {
         return entries;
     }
     if (app.itemSubfilterMode === 'slot') {
-        return [...new Set(sources.map(src => src.slot).filter(Boolean))]
-            .map(slot => ({
+        return itemSectionDefinitions(app.data, sources, 'slot')
+            .map(({ id: slot }) => ({
                 id: slot,
                 label: app.slotLabel(slot),
                 color: app.slotColor(slot),
