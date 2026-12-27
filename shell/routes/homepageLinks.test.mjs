@@ -21,6 +21,19 @@ function renderHomepageLinks() {
     return [['homepage', renderAboutSectionMarkup(definitions)], ...overlays, ...details];
 }
 
+test('homepage ends with a localized catalog license link', () => {
+    for (const [locale, label] of [['ru', 'Лицензия на данные'], ['en', 'Data license']]) {
+        setLocale(locale);
+        const markup = renderAboutSectionMarkup(definitions);
+        const footer = markup.slice(markup.lastIndexOf('</section>') + '</section>'.length).replace(/>\s+</g, '><').trim();
+        assert.ok(footer.startsWith('<footer class="home-hero"><p><span><a class="ui-contextual-link ui-link-with-icon"'));
+        assert.ok(footer.includes('data-contextual-link="plain"'));
+        assert.ok(footer.includes('data-guide-icon="document" aria-hidden="true"'));
+        assert.ok(footer.includes('href="https://github.com/badbotexe/evi/blob/main/LICENSE.md"'));
+        assert.ok(footer.includes('>' + label + '</span></a></span></p></footer>'));
+    }
+});
+
 test('every homepage anchor and text popover trigger uses a canonical link class', () => {
     for (const locale of ['en', 'ru']) {
         setLocale(locale);

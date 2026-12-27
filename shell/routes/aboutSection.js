@@ -225,6 +225,17 @@ export function renderAboutSectionMarkup(definitions = [], buildDate = globalThi
                     <div class="home-goal-grid">${homepageGoals.map((card, index) => renderGoal(card, index, definitions)).join('')}</div>
                 </section>
                 ${homepageGuides.length ? renderLinkSection({ id: 'guides', links: homepageGuides, shellNavigation: false }) : ''}
+                <footer class="home-hero">
+                    <p><span>${renderLink({
+                        href: 'https://github.com/badbotexe/evi/blob/main/LICENSE.md',
+                        label: 'home.dataLicense',
+                        localized: true
+                    }, 'ui-contextual-link ui-link-with-icon', {
+                        shellNavigation: false,
+                        icon: renderGuideIcon('document'),
+                        attributes: ' data-contextual-link="plain"'
+                    })}</span></p>
+                </footer>
             </div>
         </div>
     `;

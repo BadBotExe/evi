@@ -289,6 +289,13 @@ select.tools-input-filled option {
     border-radius: 2px;
 }
 
+.ui-contextual-link.ui-link-with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+}
+
 .ui-contextual-link::after {
     content: "\00a0\2192" / "";
 }

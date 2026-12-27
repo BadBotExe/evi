@@ -485,6 +485,7 @@ export default {
     'home.title': 'Исследуйте Evitania',
     'home.gameVersion': 'Версия игры:',
     'home.siteUpdated': 'Последнее обновление сайта:',
+    'home.dataLicense': 'Лицензия на данные',
     'home.intro': 'Находите предметы, изучайте игровые механики и развивайте персонажа.',
     'home.goals': 'Развивайте персонажа',
     'home.mechanics': 'Игровые механики',

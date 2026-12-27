@@ -485,6 +485,7 @@ export default {
     'home.title': 'Explore Evitania',
     'home.gameVersion': 'Game version:',
     'home.siteUpdated': 'Site last updated:',
+    'home.dataLicense': 'Data license',
     'home.intro': 'Find items, understand game mechanics, and improve your character.',
     'home.goals': 'Improve your gameplay',
     'home.mechanics': 'Explore game mechanics',
