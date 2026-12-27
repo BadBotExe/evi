@@ -11,6 +11,7 @@ import {
 } from './app/browserModel.js?v=7be6be6998';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
 import { loadSmithData } from './app/dataLoader.js?v=0260fb835f';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=3773ce5e78';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=3523fe348b';
 import {
     buildSmelteryTimingRows,
@@ -307,7 +308,8 @@ function updateHostRouteState() {
     }
 
     const query = params.toString();
-    history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+    history.replaceState(null, '', publishedLinkHref(query ? `/smith?${query}` : '/smith'));
+    syncPublishedMetadata();
 }
 
 let atlasSpriteClipPathSequence = 0;

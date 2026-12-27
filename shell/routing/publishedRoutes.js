@@ -1,6 +1,6 @@
 import { isHiddenCalculatorRequest } from '../../tools/app/calculatorEntries.js?v=f2321b8070';
 
-﻿const base = 'https://evitania.local';
+const base = 'https://evitania.local';
 const locales = ['en', 'ru'];
 let browserLocale;
 let registry = { byPath: new Map(), byLegacy: new Map(), byEntity: new Map() };
@@ -36,7 +36,7 @@ function entityKey(url) {
     const path = normalizedPath(url.pathname);
     const params = url.searchParams;
     if (path === '/' && /^#[a-z]+\d*$/.test(url.hash)) return '/#' + url.hash.slice(1).replace(/\d+$/, '');
-    const keys = { '/items': 'i', '/cards': 'c', '/bonuses': 'b', '/tools': 'x' };
+    const keys = { '/items': 'i', '/smith': 'i', '/cards': 'c', '/bonuses': 'b', '/tools': 'x' };
     const key = keys[path];
     if (path === '/bonuses' && params.get('v') === 'i') {
         const type = params.get('iy');
@@ -97,7 +97,9 @@ export function publishedLinkHref(href, locale = linkLocale(), routeRegistry = r
     // Existing public links are also localized when the language changes.
     const current = localizedRoute(url.pathname, routeRegistry);
     if (current && (current.locale || (!url.search && !url.hash))) {
-        if (current.path === '/bonuses/' && url.searchParams.get('v') === 'i') {
+        if (current.path === '/smith/' && routeRegistry.byEntity.has(entityKey(new URL(current.path + url.search, base)))) {
+            url.pathname = '/smith';
+        } else if (current.path === '/bonuses/' && url.searchParams.get('v') === 'i') {
             url.pathname = '/bonuses';
         } else return publicPath(current.path, locale) + url.search + url.hash;
     }

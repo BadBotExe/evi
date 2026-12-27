@@ -98,7 +98,12 @@ export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData
         const kind = index.kinds[kindIndex];
         const section = sections[kind];
         const routeId = section === 'items' ? 'catalog' : section === 'guides' ? 'about' : section;
-        pages.push({ kind, id, routeId, path: `/${section}/${publicSlug(id)}/`, href, icon, names: { en, ru: ru ?? en } });
+        const page = { kind, id, routeId, path: `/${section}/${publicSlug(id)}/`, href, icon, names: { en, ru: ru ?? en } };
+        pages.push(page);
+        if (kind === 'item' && data.smith.recipesByItemId[id]) {
+            pages.push({ ...page, kind: 'smith', routeId: 'smith', path: `/smith/${publicSlug(id)}/`,
+                href: '/smith?i=' + data.smith.itemsById[id].key });
+        }
     }
     for (const [guideId, sections] of Object.entries(homepageGuideSections)) {
         const guide = pages.find(page => page.kind === 'guide' && page.id === guideId);

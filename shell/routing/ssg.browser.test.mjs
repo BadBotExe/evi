@@ -77,7 +77,7 @@ async function navigate(send, url, expected) {
 
 test('smith URLs follow the recipient browser and preserve the recipe on language changes', { timeout: 60000 }, async t => {
     const base = await startServer(t);
-    const shared = '/smith/?i=bdg';
+    const shared = '/smith/bone-dagger/';
     const ready = "document.querySelector('#smith-item-name')?.textContent.trim() && !document.querySelector('#shell-root').classList.contains('shell-loading-active')";
     for (const language of ['ru', 'en']) {
         const send = await startBrowser(t);
@@ -85,22 +85,33 @@ test('smith URLs follow the recipient browser and preserve the recipe on languag
         await setLanguages(send, [language === 'ru' ? 'ru-RU' : 'en-US']);
         await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
         await send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.setItem("evitania_site_locale", "' + (language === 'ru' ? 'en' : 'ru') + '");' });
-        await navigate(send, base + '/' + language + shared, ready);
+        await navigate(send, base + '/' + language + '/smith/?i=bdg', ready);
         assert.equal(await evaluate(send, 'location.pathname + location.search'), shared);
         await send('Page.navigate', { url: 'about:blank' });
         await navigate(send, base + shared, ready + ' && document.documentElement.lang === "' + language + '"');
         assert.equal(await evaluate(send, 'location.pathname + location.search'), shared);
         const recipe = await evaluate(send, 'document.querySelector("#smith-item-name").textContent');
         if (language === 'en') assert.match(recipe, /Bone Dagger/);
-        assert.equal(await evaluate(send, 'new URL(document.querySelector("link[rel=canonical]").href).pathname'), '/smith/');
+        assert.equal(await evaluate(send, 'new URL(document.querySelector("link[rel=canonical]").href).pathname'), shared);
         const other = language === 'ru' ? 'en' : 'ru';
         for (const choice of [other, language]) {
             await evaluate(send, '(() => { const select = document.querySelector(".site-language-desktop"); select.value = "' + choice + '"; select.dispatchEvent(new Event("change")); })()');
             const path = (choice === language ? '' : '/' + choice) + shared;
             await until(() => evaluate(send, 'location.pathname + location.search === "' + path + '" && document.documentElement?.lang === "' + choice + '" && ' + ready), 'smith ' + path);
-            assert.equal(await evaluate(send, 'new URL(document.querySelector("link[hreflang=x-default]").href).pathname'), '/smith/');
+            assert.equal(await evaluate(send, 'new URL(document.querySelector("link[hreflang=x-default]").href).pathname'), shared);
         }
         assert.equal(await evaluate(send, 'document.querySelector("#smith-item-name").textContent'), recipe);
+        await navigate(send, base + '/smith/copper-boots/?mc=0', ready);
+        for (const [slug, name] of [['copper-gloves', language === 'ru' ? 'Медные Перчатки' : 'Copper Gloves'],
+            ['copper-boots', language === 'ru' ? 'Медные Сапоги' : 'Copper Boots']]) {
+            const path = '/smith/' + slug + '/?mc=0';
+            const selected = 'document.querySelector("#smith-item-name")?.textContent.trim() === ' + encodeProtocol(name);
+            await evaluate(send, '[...document.querySelectorAll(".smith-cell")].find(cell => cell.textContent.trim() === ' + encodeProtocol(name) + ').click()');
+            await until(() => evaluate(send, selected), name);
+            assert.equal(await evaluate(send, 'location.pathname + location.search'), path);
+            await send('Page.navigate', { url: 'about:blank' });
+            await navigate(send, base + path, ready + ' && ' + selected);
+        }
         await navigate(send, base + '/items/blueprint/', "document.querySelector('#catalog-tab-blueprint') && location.pathname === '/items/blueprint/'");
         assert.equal(await evaluate(send, 'document.documentElement.lang'), language);
         assert.equal(await evaluate(send, 'document.querySelector("[data-catalog-item=blueprint]").getAttribute("href")'), '/items/blueprint/');

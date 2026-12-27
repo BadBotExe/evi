@@ -62,8 +62,8 @@ function article(title, body) {
 }
 const siteName = 'Evitania Online';
 const titleSuffix = {
-    en: { item: 'Item guide', stat: 'Bonus sources', 'bonus-source': 'Bonus catalog', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
-    ru: { 'bonus-source': 'Каталог бонусов', item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
+    en: { smith: 'Smithing recipe', item: 'Item guide', stat: 'Bonus sources', 'bonus-source': 'Bonus catalog', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
+    ru: { smith: 'Рецепт кузницы', 'bonus-source': 'Каталог бонусов', item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
 };
 const homeTitles = {
     en: 'Evitania Online: game guides, item catalog and calculators',
@@ -81,6 +81,13 @@ function description(page, data, locale) {
     const name = pageTitle(page, locale);
     const heading = /[.!?]$/.test(name) ? name : name + '.';
     const ru = locale === 'ru';
+    if (page.kind === 'smith') {
+        const ingredients = data.smith.recipesByItemId[page.id].ingredients.map(entry => {
+            const id = entry.item ?? entry.item_id;
+            return gameTerm('item', id, data.items.get(id)?.name ?? id);
+        });
+        return titleSuffix[locale].smith + ': ' + heading + ' ' + ingredients.join(', ') + '.';
+    }
     if (page.kind === 'item') {
         const item = data.items.get(page.id);
         const sources = itemSources(item);
@@ -218,7 +225,7 @@ function itemContent(page, data, catalog, locale) {
         return label + (details.length ? ' ' + text(details.join(', ')) : '') + (recipes.length ? list(recipes) : '');
     });
     const recipe = data.smith.recipesByItemId[item.id];
-    const ingredients = (data.production.get(item.id) ?? recipe?.ingredients ?? []).map(entry => {
+    const ingredients = ((page.kind === 'smith' ? recipe.ingredients : data.production.get(item.id)) ?? recipe?.ingredients ?? []).map(entry => {
         const id = entry.item ?? entry.item_id;
         return itemLink(id, data, catalog, locale) + ' × ' + text(quantityLabel(entry.quantity, data.items.get(id), locale));
     });
@@ -290,14 +297,13 @@ function sectionContent(page, data, catalog, locale) {
         if (entry.kind === 'section') return false;
         if (page.id === 'mechanics') return entry.kind === 'bonus-source';
         if (page.id === 'bonuses') return entry.kind === 'stat';
-        if (page.id === 'smith') return entry.kind === 'item' && data.smith.recipesByItemId[entry.id];
         return entry.routeId === page.routeId;
     });
     return article(pageTitle(page, locale), block(pageTitle(page, locale), list(entries.map(entry => link(entry, pageTitle(entry, locale), locale)))));
 }
 function renderContent(page, data, catalog, locale) {
     if (page.kind === 'section') return sectionContent(page, data, catalog, locale);
-    const renderers = { item: itemContent, stat: bonusContent, 'bonus-source': bonusSourceContent, guide: guideContent, tool: () => `<p>${text(toolDescription(page))}</p>` };
+    const renderers = { smith: itemContent, item: itemContent, stat: bonusContent, 'bonus-source': bonusSourceContent, guide: guideContent, tool: () => `<p>${text(toolDescription(page))}</p>` };
     return article(pageTitle(page, locale), (renderers[page.kind] ?? cardContent)(page, data, catalog, locale));
 }
 

@@ -1,8 +1,7 @@
 ﻿import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, lstatSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
 import { buildPageCatalog, loadPageData, localizedPath, addressLocales, siteLocales, siteOrigin } from './lib/ssg-pages.js';
 import { renderPage, pageMetadata } from './lib/ssg-markup.js';
 import { setLocale } from '../i18n/locale.js';
@@ -109,29 +108,22 @@ export function buildSsg(output = join(repository, 'dist')) {
     const inRepository = relative(repository, target);
     assert(target !== resolve(repository) && (!inRepository.startsWith('..' + sep) ? inRepository === 'dist' : true),
         'The only permitted build output inside the repository is dist');
-    mkdirSync(dirname(target), { recursive: true });
-    const stage = mkdtempSync(join(dirname(target), '.' + basename(target) + '-'));
-    const old = target + '.previous-' + randomUUID();
-    try {
-        const data = loadPageData();
-        data.buildDate = new Date().toISOString().slice(0, 10);
-        const catalog = buildPageCatalog(undefined, data);
-        buildFiles(stage, catalog, data);
-        const { files, bytes } = validateOutput(stage);
-        if (existsSync(target)) {
-            assert(existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html')), 'Output directory is not an SSG build');
-            renameSync(target, old);
-        }
-        try { renameSync(stage, target); }
-        catch (error) {
-            if (existsSync(old)) renameSync(old, target);
-            throw error;
-        }
-        if (existsSync(old)) rmSync(old, { recursive: true, force: true });
-        return { pages: catalog.pages.length * addressLocales.length, files, bytes };
-    } finally {
-        if (existsSync(stage)) rmSync(stage, { recursive: true, force: true });
+    const existing = lstatSync(target, { throwIfNoEntry: false });
+    if (existing) {
+        assert(existing.isDirectory(), 'Output must be a directory');
+        const entries = readdirSync(target);
+        assert(!entries.length || (existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html'))),
+            'Output directory is not an SSG build');
+        for (const entry of entries) rmSync(join(target, entry), { recursive: true });
+    } else {
+        mkdirSync(target, { recursive: true });
     }
+    const data = loadPageData();
+    data.buildDate = new Date().toISOString().slice(0, 10);
+    const catalog = buildPageCatalog(undefined, data);
+    buildFiles(target, catalog, data);
+    const { files, bytes } = validateOutput(target);
+    return { pages: catalog.pages.length * addressLocales.length, files, bytes };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

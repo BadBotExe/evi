@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -58,7 +58,7 @@ test('quest targets and rewards use localized card and item links', () => {
 });
 
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
-    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 787);
+    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 905);
     assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 99);
     const paths = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
     assert.equal(paths.size, catalog.pages.length * addressLocales.length);
@@ -104,7 +104,7 @@ test('live links use the same static routes while multiple item IDs retain the e
     }
     assert.equal(publishedLinkHref('/#q', '', registry), '/guides/quests/act-1/');
     assert.equal(publishedLinkHref('/items/?i=bl', '', registry), '/items/blueprint/');
-    assert.equal(publishedLinkHref('/ru/smith/?i=bdg#recipe', '', registry), '/smith/?i=bdg#recipe');
+    assert.equal(publishedLinkHref('/ru/smith/?i=bdg#recipe', '', registry), '/smith/bone-dagger/#recipe');
     assert.equal(publishedLinkHref('/#q', 'en', registry), '/en/guides/quests/act-1/');
     assert.equal(publishedLinkHref('/#q2', 'ru', registry), '/ru/guides/quests/act-2/');
     assert.equal(publishedLinkHref('/#q3', 'en', registry), '/en/guides/quests/act-3/');
@@ -114,6 +114,12 @@ test('live links use the same static routes while multiple item IDs retain the e
     assert.equal(publishedLinkHref('/bonuses?v=i', 'ru', registry), '/ru/mechanics/');
     assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=g&ih=weapon', 'ru', registry), '/ru/mechanics/gear/?ih=weapon');
     assert.equal(publishedLinkHref('/bonuses?v=b&c=w', 'ru', registry), '/ru/bonuses/?v=b&c=w');
+    assert.equal(publishedLinkHref('/ru/smith/?i=cbt&mc=0', 'ru', registry), '/ru/smith/copper-boots/?mc=0');
+    for (const id of Object.keys(data.smith.recipesByItemId)) {
+        const page = catalog.byEntity.get('smith:' + id);
+        assert.ok(page, id);
+        assert.equal(publishedLinkHref('/smith?i=' + data.smith.itemsById[id].key, 'ru', registry), '/ru' + page.path);
+    }
     assert.equal(publishedLinkHref('/smith?a=sm', 'ru', registry), '/ru/smith/?a=sm');
 });
 
@@ -293,6 +299,20 @@ test('private calculator requests and implementation files prohibit indexing wit
     const headers = publicationHeaders(readFileSync(new URL('../_headers', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
     for (const asset of assets) assert(headers.includes(asset + '\n  X-Robots-Tag: noindex'), asset);
     assert(!headers.includes('/en/tools/*\n  X-Robots-Tag: noindex'));
+});
+
+test('SSG clears a previous build before loading page data', t => {
+    const dest = mkdtempSync(join(tmpdir(), 'evi-clean-'));
+    t.after(() => rmSync(dest, { recursive: true, force: true }));
+    mkdirSync(join(dest, 'en'));
+    for (const file of ['sitemap.xml', 'en/index.html', 'obsolete.html']) {
+        writeFileSync(join(dest, file), 'old', 'utf8');
+    }
+    const stop = new Error('stop before rendering');
+    t.mock.method(Date.prototype, 'toISOString', () => { throw stop; });
+    assert.throws(() => buildSsg(dest), error => error === stop);
+    assert.ok(existsSync(dest));
+    assert.ok(!existsSync(join(dest, 'obsolete.html')));
 });
 
 test('complete output contains every sitemap page and deployable public assets', { timeout: 90000 }, () => {
