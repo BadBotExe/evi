@@ -1,4 +1,4 @@
-import { createRouteSyncBuffer } from './urlState.js?v=7f3bbd3600';
+import { createRouteSyncBuffer } from './urlState.js?v=ea807295f4';
 import { installVueLocale } from '../../i18n/vueLocale.js?v=4d25d03140';
 import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=93682ee61f';
 

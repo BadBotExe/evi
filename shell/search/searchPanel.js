@@ -4,7 +4,7 @@ import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { renderGlobalSearchField } from '../layout/shellLayout.js?v=5a05627a1c';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js?v=ba06b3a3e8';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
-import { createAssetNode } from '../../smith/module.js?v=1455f220de';
+import { createAssetNode } from '../../smith/module.js?v=a51c960853';
 import { loadSearchEngine } from './searchLoader.js?v=7c0331f648';
 import { publishedLinkHref } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
 

@@ -25,13 +25,13 @@ import { FormulaSections } from './components/FormulaSections.js?v=c12ef4c725';
 import { TotalsCalculator } from './components/TotalsCalculator.js?v=60ff44093d';
 import { SpriteImage } from './components/SpriteImage.js?v=a6508ec846';
 import { BonusSourceResolver } from './app/sourceResolver.js?v=7d79612b4d';
-import { BonusDataLoader } from './app/dataLoader.js?v=5b8376b582';
-import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=7f3bbd3600';
+import { BonusDataLoader } from './app/dataLoader.js?v=9285115a7a';
+import { BonusUrlState, resolveSelectedClassId } from './app/urlState.js?v=ea807295f4';
 import { BonusAppLifecycle, clampPopoverOnResize } from './app/lifecycle.js?v=141fece8aa';
 import { BonusSaveIntegration } from './app/saveIntegration.js?v=784a98fa96';
 import { saveActionMethods } from './app/saveActions.js?v=26f957f1f6';
-import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=8fcb36d9d6';
-import { viewStateComputed } from './app/viewState.js?v=74d6f9c7b1';
+import { resolveInitialViewMode, mountBonusesSection as mountBonusesSectionImpl } from './app/sectionMount.js?v=61737745a2';
+import { viewStateComputed } from './app/viewState.js?v=985f00e1a8';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
 import { effectiveRouteSearch } from '../shell/routing/routeResolver.js?v=93682ee61f';
 

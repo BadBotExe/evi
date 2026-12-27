@@ -18,7 +18,7 @@ import {
 } from './app/cardDataModel.js?v=3c6beeba3f';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=74da204e93';
+} from './app/cardsDataLoader.js?v=22126ff179';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,

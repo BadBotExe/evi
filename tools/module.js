@@ -14,7 +14,7 @@ import { TooltipMixin } from '../bonuses/components/TooltipMixin.js?v=0adc6b8624
 import { normalizeValue, formatCompactNumber, formatFixedNumber, makeDraggable } from '../bonuses/lib/utils.js?v=c411872a46';
 import { SAVE_TOOL_TOGGLE_CODE } from '../bonuses/app/saveMappings.js?v=0a04b533a8';
 import { engineeringPlannerMethods } from './app/engineeringPlanner.js?v=08182a6ca9';
-import { ToolsDataLoader } from './app/dataLoader.js?v=cad991489d';
+import { ToolsDataLoader } from './app/dataLoader.js?v=ed065943cd';
 import { resolveToolsRouteState, buildToolsRouteQuery } from './app/urlState.js?v=2a8f21972d';
 import { publicCalculatorEntries, saveCalculatorEntry } from './app/calculatorEntries.js?v=f2321b8070';
 import { EngineeringPlannerPanel } from './components/EngineeringPlannerPanel.js?v=880b0fbfc5';
@@ -57,7 +57,7 @@ import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=5592
 
 const SMITH_CALCULATOR_STORAGE_KEY = 'evitania_tools_smith_calculator';
 const CURIO_GACHA_STORAGE_KEY = 'evitania_tools_curio_gacha';
-import { loadAfkCombatBonusCatalog } from '../bonuses/app/afkCombatBonuses.js?v=b43aa2ba22';
+import { loadAfkCombatBonusCatalog } from '../bonuses/app/afkCombatBonuses.js?v=409fb33886';
 
 const AFK_COMBAT_STORAGE_KEY = 'evitania_tools_afk_combat';
 

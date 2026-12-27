@@ -1,11 +1,11 @@
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
 import { gameTerm } from '../../i18n/locale.js?v=2505fcfca3';
-import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=5b8376b582';
+import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=9285115a7a';
 import { fishingTalentModel } from './homepageFishingMath.js?v=65b401f32e';
-import { loadCardsData } from '../../cards/app/cardsDataLoader.js?v=74da204e93';
+import { loadCardsData } from '../../cards/app/cardsDataLoader.js?v=22126ff179';
 import { calculate, copy, fishingSpecies, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js?v=0d12898211';
 
-const cardsModule = new URL('../../cards/module.js?v=b25c588c27', import.meta.url);
+const cardsModule = new URL('../../cards/module.js?v=a52e4c1937', import.meta.url);
 const mathSource = new URL('../vendor/mathjax/tex-svg.js?v=cfb8e18acf', import.meta.url).href;
 let cardsData;
 let fishingTalents;
