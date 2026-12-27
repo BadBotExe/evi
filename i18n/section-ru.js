@@ -832,7 +832,7 @@ export default {
     "Egg": "Яйцо",
     "Inf Smith": "Бесконечная кузница",
     "All Zones": "Все зоны",
-    "All Zones (with bosses)": "Все зоны с боссами",
+    "All Zones (with bosses)": "Все зоны (включая боссов)",
     "All Bosses": "Все боссы",
     "All Trees": "Все деревья",
     "All Veins": "Все жилы",
