@@ -1,7 +1,7 @@
 import { clampPopover, observePopoverResize } from '../lib/utils.js?v=c411872a46';
 import { installTabRestoreRecovery } from '../lib/restore.js?v=eb86b87c5d';
 import { SAVE_TOOL_TOGGLE_CODE } from './saveMappings.js?v=0a04b533a8';
-import { effectiveRouteSearch, resolveTopLevelRoute } from '../../shell/routing/routeResolver.js?v=9aabc193ff';
+import { effectiveRouteSearch, resolveTopLevelRoute } from '../../shell/routing/routeResolver.js?v=93682ee61f';
 
 const popoverResizeObservers = new WeakMap();
 

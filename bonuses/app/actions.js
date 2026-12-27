@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
-import { preservePublishedHref, resolvePublishedPath } from '../../shell/routing/routeResolver.js?v=9aabc193ff';
-import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../../shell/routing/publishedRoutes.js?v=3773ce5e78';
+import { preservePublishedHref, resolvePublishedPath } from '../../shell/routing/routeResolver.js?v=93682ee61f';
+import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
 import { bonusRouteValue, DEFAULT_ITEM_CATEGORY_ID, DEFAULT_ITEM_CATEGORY_KEY } from '../lib/utils.js?v=c411872a46';
 import {
     BONUS_TYPE_ALL_SUBFILTER,

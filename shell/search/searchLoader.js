@@ -1,4 +1,4 @@
-const manifestUrl = new URL('../../generated/search/manifest.json?v=9d7bd33c7a', import.meta.url);
+const manifestUrl = new URL('../../generated/search/manifest.json?v=042ba8048f', import.meta.url);
 
 function importAttempt(path, attempt) {
     const url = new URL(path, import.meta.url);

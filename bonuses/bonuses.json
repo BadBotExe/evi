@@ -342,7 +342,7 @@
   ],
   "source_files": [
     "sources/base_stats.json?v=870d2d01b9",
-    "sources/hunter_upgrades.json?v=97215f2c1a",
+    "sources/hunter_upgrades.json?v=f7d8544e20",
     "sources/cards.json?v=56b787b7a1",
     "sources/progression.json?v=8461ee2099",
     "sources/gear.json?v=c3bac5111f",

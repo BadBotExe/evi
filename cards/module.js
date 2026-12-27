@@ -1,11 +1,11 @@
 import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=9f6bbeafc8';
-import { preservePublishedHref } from '../shell/routing/routeResolver.js?v=9aabc193ff';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=3773ce5e78';
-import { createLocalizedCardsData } from './app/localizedCardsData.js?v=963d56a382';
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=e3a59bbaf9';
-import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=33bbde6feb';
-import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=effb23771e';
+import { searchIcon } from '../shell/layout/shellLayout.js?v=0379c7f74f';
+import { preservePublishedHref } from '../shell/routing/routeResolver.js?v=93682ee61f';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
+import { createLocalizedCardsData } from './app/localizedCardsData.js?v=f2776a7f52';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=0b32622e94';
+import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=f8337490eb';
+import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=b11529ac00';
 import {
     buildCardIndex,
     buildFooterItems,
@@ -18,7 +18,7 @@ import {
 } from './app/cardDataModel.js?v=3c6beeba3f';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=21fd90b0d6';
+} from './app/cardsDataLoader.js?v=3ed1f99827';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,
@@ -222,7 +222,7 @@ function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
 }
 
 function resolveCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return new URL('../generated/image-atlas-manifest.json?v=f03dda0b75', moduleUrl).toString();
+    return new URL('../generated/image-atlas-manifest.json?v=bfcbba28b3', moduleUrl).toString();
 }
 
 function resolveLegacyCardsAtlasManifestUrl(moduleUrl = import.meta.url) {

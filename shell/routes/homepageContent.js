@@ -1,11 +1,11 @@
-import { resolveShellRoute } from '../routing/routeResolver.js?v=9aabc193ff';
+import { resolveShellRoute } from '../routing/routeResolver.js?v=93682ee61f';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=2dec42a3e8';
 import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=b11c75b709';
-import { questNavigation, questSections } from './homepageQuests.js';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=259f3cc1f7';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=3f332f3a25';
-import { trophyWeightBonus } from './homepageFishingMath.js?v=77357b4631';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=0b4769d3de';
+import { questNavigation, questSections } from './homepageQuests.js?v=51c1f5b3a3';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=a45228cf9f';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=af9e6af6d1';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=39708f61bb';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
@@ -149,7 +149,7 @@ export const homepageSections = [
             gatheringMechanic('catalog.mechanic.fishing', gathering.fishing),
             { label: 'nav:smith', icon: smithIcon, detail: 'smithing' },
             { label: 'mechanic:hunter', icon: ['◎', null, '/shell/images/mechanics/hunter.png?v=f86f6857cf'], detail: 'hunter' },
-            { label: 'home.quests.title', localized: true, icon: ['!', null, '/shell/images/mechanics/quests.png'], detail: 'quests' },
+            { label: 'home.quests.title', localized: true, icon: ['!', null, '/shell/images/mechanics/quests.png?v=0385d7c892'], detail: 'quests' },
             { label: 'mechanic:bonfire', icon: ['♨', null, '/shell/images/mechanics/bonfire.png?v=a5f843a585'], detail: 'bonfire' },
             { label: 'display:Engineer', icon: engineeringIcon, detail: 'engineer' },
             { label: 'display:Runes', icon: ['◇', null, '/shell/images/mechanics/runes.png?v=f515672ddb'], detail: 'runes' },

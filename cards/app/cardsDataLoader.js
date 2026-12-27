@@ -1,5 +1,5 @@
-import { sourceMechanics } from '../../items/catalog.js?v=6671ee5941';
-import { t, translateLabel } from '../../i18n/locale.js?v=e3a59bbaf9';
+import { sourceMechanics } from '../../items/catalog.js?v=2874ec42f7';
+import { t, translateLabel } from '../../i18n/locale.js?v=0b32622e94';
 function mapItemAssetPath(assetPath) {
     if (typeof assetPath !== 'string') return null;
     const trimmed = assetPath.trim();
@@ -242,7 +242,7 @@ export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, ra
 }
 
 export function resolveCardsDataUrl(moduleUrl = import.meta.url) {
-    return new URL('./cards.json?v=f52b443083', moduleUrl).toString();
+    return new URL('./cards.json?v=4f25bf6132', moduleUrl).toString();
 }
 
 export function resolveCardsBonusDataUrl(moduleUrl = import.meta.url) {
@@ -250,7 +250,7 @@ export function resolveCardsBonusDataUrl(moduleUrl = import.meta.url) {
 }
 
 export function resolveBonusesCatalogUrl(moduleUrl = import.meta.url) {
-    return new URL('../bonuses/bonuses.json?v=8985c08558', moduleUrl).toString();
+    return new URL('../bonuses/bonuses.json?v=56764ef034', moduleUrl).toString();
 }
 
 export function resolveItemsDataUrl(moduleUrl = import.meta.url) {

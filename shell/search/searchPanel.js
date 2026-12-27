@@ -1,18 +1,18 @@
-import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=e3a59bbaf9';
+import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=0b32622e94';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { renderGlobalSearchField } from '../layout/shellLayout.js?v=9f6bbeafc8';
+import { renderGlobalSearchField } from '../layout/shellLayout.js?v=0379c7f74f';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js?v=ba06b3a3e8';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
-import { createAssetNode } from '../../smith/module.js?v=43b785d130';
-import { loadSearchEngine } from './searchLoader.js?v=b208f991ab';
-import { publishedLinkHref } from '../routing/publishedRoutes.js?v=3773ce5e78';
+import { createAssetNode } from '../../smith/module.js?v=5ab7cf93ce';
+import { loadSearchEngine } from './searchLoader.js?v=7c0331f648';
+import { publishedLinkHref } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
 
 const categoryLabels = {
     item: 'search.item', stat: 'search.stat', monster: 'cards.filterMonsters', resource: 'search.resource',
     pond: 'search.pond', card: 'catalog.type.card', guide: 'search.guide', tool: 'nav.tools'
 };
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=f03dda0b75', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=bfcbba28b3', import.meta.url);
 let atlasRequest;
 
 function loadAtlas() {

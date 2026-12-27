@@ -1,5 +1,5 @@
 import { formatVal, formatValFixed, normalizeValue, unitFor } from '../lib/utils.js?v=c411872a46';
-import { t } from '../../i18n/locale.js?v=e3a59bbaf9';
+import { t } from '../../i18n/locale.js?v=0b32622e94';
 
 export function resolveDisplayLabel(definition, fallback, translate = label => label) {
     const label = definition?.label ?? fallback;
