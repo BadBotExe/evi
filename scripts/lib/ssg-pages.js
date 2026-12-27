@@ -163,6 +163,11 @@ export function loadPageData() {
         ...source, type: source.type ?? file.type,
         bonuses: resolver.expandDerivedBonuses([...(source.bonuses ?? []), ...(source.ascension_bonuses ?? [])])
     })));
+    const sourcesByItem = Map.groupBy(sources, source => source.item_id ?? source.id);
+    const entriesByBonus = Map.groupBy(
+        sources.flatMap(source => source.bonuses.map(bonus => ({ source, bonus }))),
+        entry => entry.bonus.bonus
+    );
     const catalog = buildCatalog(items, sourceData, cards, sources);
     const smith = buildSmithData(readSiteData('smith/smith.json'), items, null, bonuses);
     const production = new BonusDataLoader(context).buildProductionRecipes(files.map(data => ({ data })));
@@ -170,7 +175,7 @@ export function loadPageData() {
     const guides = new Map([...homepageSections.flatMap(section => section.cards), ...homepageGoals]
         .filter(card => card.detail).map(card => [card.detail, card]));
     return {
-        bonuses, files, sources, resolver, items: new Map(catalog.map(item => [item.id, item])),
+        bonuses, files, sources, sourcesByItem, entriesByBonus, resolver, items: new Map(catalog.map(item => [item.id, item])),
         cardIndex: buildCardIndex(cards), cards, guides,
         smith, production, usage,
         stats: new Map(bonuses.bonus_types.map(stat => [stat.id, stat]))

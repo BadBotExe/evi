@@ -229,7 +229,7 @@ function itemContent(page, data, catalog, locale) {
         const id = entry.item ?? entry.item_id;
         return itemLink(id, data, catalog, locale) + ' × ' + text(quantityLabel(entry.quantity, data.items.get(id), locale));
     });
-    const stats = data.sources.filter(source => (source.item_id ?? source.id) === item.id)
+    const stats = (data.sourcesByItem.get(item.id) ?? [])
         .flatMap(source => source.bonuses.map(bonus => describeBonus(bonus, data, catalog, locale)));
     return (page.icon ? `<img class="ui-guide-sprite" src="${text(page.icon)}" alt="">` : '') +
         (item.description ? `<p>${text(translateLabel(item.description))}</p>` : '') +
@@ -252,14 +252,14 @@ function bonusSourceContent(page, data, catalog, locale) {
     return block(t('about.bonus.title'), list(rows));
 }
 function bonusContent(page, data, catalog, locale) {
-    const rows = data.sources.flatMap(source => source.bonuses.filter(bonus => bonus.bonus === page.id).map(bonus => {
+    const rows = (data.entriesByBonus.get(page.id) ?? []).map(({ source, bonus }) => {
         const item = data.items.get(source.item_id ?? source.id);
         const name = sourceName(source, data);
         const label = item ? itemLink(item.id, data, catalog, locale) : text(name);
         const value = typeof bonus.value === 'number' && Number.isFinite(bonus.value)
             ? formatVal(bonus.value, unitFor(data.bonuses.bonus_types, bonus.bonus, bonus.unit_type), bonus.unit_type, locale) : '';
         return label + (value ? ' ' + text(value) : '');
-    }));
+    });
     return block(t('about.bonus.title'), list([...new Set(rows)]));
 }
 function cardContent(page, data, catalog, locale) {
@@ -341,10 +341,10 @@ function localizeAndLink(doc, catalog, locale, prefix) {
     }
 }
 
-export function renderPage(template, page, data, catalog, prefix) {
+export function renderPage(template, page, data, catalog, prefix, preparedMetadata) {
     const locale = prefix || 'en';
     setLocale(locale);
-    const { title, description: summary, image, trail } = pageMetadata(page, data, catalog, locale);
+    const { title, description: summary, image, trail } = preparedMetadata ?? pageMetadata(page, data, catalog, locale);
     const path = localizedPath(page, prefix);
     const canonical = siteOrigin + path;
     const schema = structuredPageData(siteOrigin, locale, path, title, summary, trail.map(([name, href]) => [name, prefix ? href : unprefixedPath(href)]));

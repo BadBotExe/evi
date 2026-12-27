@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, lstatSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,9 +14,23 @@ const verificationFiles = ['yandex_5bc06d7e70b17065.html'];
 const fileLimit = 20000;
 const sizeLimit = 25 * 1024 * 1024;
 
-function write(directory, path, value) {
+function collectLocalizedPages(directory, previous) {
+    for (const entry of readdirSync(directory, { withFileTypes: true, encoding: 'utf8' })) {
+        const path = join(directory, entry.name);
+        if (entry.isDirectory()) collectLocalizedPages(path, previous);
+        else if (entry.isFile() && entry.name === 'index.html') previous.add(path);
+        else rmSync(path, { recursive: true });
+    }
+}
+
+function write(directory, path, value, previous) {
     const file = join(directory, path);
-    mkdirSync(dirname(file), { recursive: true });
+    if (previous?.delete(file)) {
+        if (readFileSync(file, 'utf8') === value) return;
+        rmSync(file);
+    } else {
+        mkdirSync(dirname(file), { recursive: true });
+    }
     writeFileSync(file, value, 'utf8');
 }
 function copyPublicDirectory(source, target) {
@@ -67,9 +81,9 @@ function validateOutput(directory) {
     assert(files <= fileLimit, 'Cloudflare file count limit exceeded: ' + files);
     return { files, bytes };
 }
-export function serializePublishedRoutes(catalog, data) {
+export function serializePublishedRoutes(catalog, data, renderedMetadata) {
     const entries = catalog.pages.map(page => {
-        const metadata = Object.fromEntries(siteLocales.map(locale => [locale, pageMetadata(page, data, catalog, locale)]));
+        const metadata = renderedMetadata?.get(page) ?? Object.fromEntries(siteLocales.map(locale => [locale, pageMetadata(page, data, catalog, locale)]));
         const names = Object.fromEntries(siteLocales.map(locale => [locale, metadata[locale].title]));
         const details = Object.fromEntries(siteLocales.map(locale => {
             const { description, image, trail } = metadata[locale];
@@ -80,7 +94,7 @@ export function serializePublishedRoutes(catalog, data) {
     setLocale('en');
     return encodeCompact(entries) + '\n';
 }
-function buildFiles(directory, catalog, data) {
+function buildFiles(directory, catalog, data, previous) {
     for (const name of publicDirectories) copyPublicDirectory(join(repository, name), join(directory, name));
     copyFileSync(join(repository, 'favicon.ico'), join(directory, 'favicon.ico'));
     copyFileSync(join(repository, '_routes.json'), join(directory, '_routes.json'));
@@ -88,14 +102,20 @@ function buildFiles(directory, catalog, data) {
     write(directory, '_redirects', verificationFiles.map(file => '/' + file + ' /' + basename(file, '.html') + ' 200').join('\n') + '\n');
     const templates = Object.fromEntries(Object.entries(templateByRoute)
         .map(([routeId, path]) => [routeId, readFileSync(join(repository, path), 'utf8')]));
+    const renderedMetadata = new Map();
     for (const page of catalog.pages) {
+        const metadata = {};
+        renderedMetadata.set(page, metadata);
         const template = templates[page.routeId];
         for (const locale of addressLocales) {
             const path = localizedPath(page, locale).slice(1) + 'index.html';
-            write(directory, path, renderPage(template, page, data, catalog, locale));
+            const language = locale || 'en';
+            metadata[language] ??= pageMetadata(page, data, catalog, language);
+            write(directory, path, renderPage(template, page, data, catalog, locale, metadata[language]), previous);
         }
     }
-    write(directory, 'generated/published-routes.json', serializePublishedRoutes(catalog, data));
+    for (const file of previous) rmSync(file);
+    write(directory, 'generated/published-routes.json', serializePublishedRoutes(catalog, data, renderedMetadata));
     write(directory, 'robots.txt', `User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`);
     write(directory, 'sitemap.xml', sitemap(catalog));
     write(directory, '_headers', publicationHeaders(readFileSync(join(repository, '_headers'), 'utf8')));
@@ -108,20 +128,25 @@ export function buildSsg(output = join(repository, 'dist')) {
     const inRepository = relative(repository, target);
     assert(target !== resolve(repository) && (!inRepository.startsWith('..' + sep) ? inRepository === 'dist' : true),
         'The only permitted build output inside the repository is dist');
+    const previous = new Set();
     const existing = lstatSync(target, { throwIfNoEntry: false });
     if (existing) {
         assert(existing.isDirectory(), 'Output must be a directory');
         const entries = readdirSync(target);
         assert(!entries.length || (existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html'))),
             'Output directory is not an SSG build');
-        for (const entry of entries) rmSync(join(target, entry), { recursive: true });
+        for (const entry of entries) {
+            const path = join(target, entry);
+            if (siteLocales.includes(entry) && lstatSync(path).isDirectory()) collectLocalizedPages(path, previous);
+            else rmSync(path, { recursive: true });
+        }
     } else {
         mkdirSync(target, { recursive: true });
     }
     const data = loadPageData();
     data.buildDate = new Date().toISOString().slice(0, 10);
     const catalog = buildPageCatalog(undefined, data);
-    buildFiles(target, catalog, data);
+    buildFiles(target, catalog, data, previous);
     const { files, bytes } = validateOutput(target);
     return { pages: catalog.pages.length * addressLocales.length, files, bytes };
 }

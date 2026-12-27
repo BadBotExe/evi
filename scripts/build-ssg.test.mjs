@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { statSync, utimesSync, mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -15,6 +15,16 @@ import { onRequest } from '../functions/_middleware.js';
 const catalog = buildPageCatalog();
 const data = loadPageData();
 const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+test('SSG indexes preserve source order and all matching bonuses', () => {
+    for (const [id, sources] of data.sourcesByItem) {
+        assert.deepEqual(sources, data.sources.filter(source => (source.item_id ?? source.id) === id));
+    }
+    for (const [id, entries] of data.entriesByBonus) {
+        assert.deepEqual(entries, data.sources.flatMap(source =>
+            source.bonuses.filter(bonus => bonus.bonus === id).map(bonus => ({ source, bonus }))));
+    }
+});
 
 test('the source shell leaves homepage content to the renderer', () => {
     assert.doesNotMatch(template, /home-hero|site-version/);
@@ -320,7 +330,16 @@ test('complete output contains every sitemap page and deployable public assets',
     try {
         const dest = join(work, 'site');
         const today = new Date().toISOString().slice(0, 10);
+        mkdirSync(join(dest, 'en', 'obsolete'), { recursive: true });
+        const stale = join(dest, 'en', 'obsolete', 'index.html');
+        const homePath = join(dest, 'en', 'index.html');
+        writeFileSync(stale, 'obsolete', 'utf8');
+        writeFileSync(join(dest, 'sitemap.xml'), 'old', 'utf8');
+        writeFileSync(homePath, renderPage(template, catalog.byPath.get('/'), { ...data, buildDate: today }, catalog, 'en'), 'utf8');
+        utimesSync(homePath, 1000000000, 1000000000);
         const result = buildSsg(dest);
+        assert.equal(existsSync(stale), false);
+        assert.equal(statSync(homePath).mtimeMs, 1000000000000);
         for (const locale of siteLocales) {
             const home = readFileSync(join(dest, locale, 'index.html'), 'utf8');
             assert.equal(home.match(/<p class="site-version"><span>/g)?.length, 1);
@@ -333,7 +352,9 @@ test('complete output contains every sitemap page and deployable public assets',
         }
         assert.equal(result.pages, catalog.pages.length * addressLocales.length);
         assert(result.files < 20000);
-        const registry = createPublishedRouteRegistry(JSON.parse(readFileSync(join(dest, 'generated/published-routes.json'), 'utf8')));
+        const published = readFileSync(join(dest, 'generated/published-routes.json'), 'utf8');
+        assert.equal(published === serializePublishedRoutes(buildPageCatalog(undefined, data), data), true);
+        const registry = createPublishedRouteRegistry(JSON.parse(published));
         const byUrl = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
         for (const pagePath of byUrl) {
             const file = join(dest, pagePath, 'index.html');
