@@ -51,6 +51,10 @@ export function groupBonusNavigation(bonuses) {
     return groups;
 }
 
+export const BrowserSearchField = {
+    template: `<div class="global-search-field">${searchIcon}<slot></slot></div>`
+};
+
 const BonusSearch = {
     props: ['app'],
     template: `

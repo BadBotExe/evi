@@ -17,7 +17,7 @@ import { ItemPopoverContent } from './components/ItemPopoverContent.js?v=25498f7
 import { PriceBreakdownPopover } from './components/PriceBreakdownPopover.js?v=4e65f158e0';
 import { ItemSectionPanel } from './components/ItemSectionPanel.js?v=643a29502b';
 import { ItemNavigation } from './components/ItemNavigation.js?v=cb5956612a';
-import { BonusNavigation, CharacterSettingsButton, CharacterSettingsFields } from './components/BonusDesktopControls.js?v=225b4193d2';
+import { BonusNavigation, BrowserSearchField, CharacterSettingsButton, CharacterSettingsFields } from './components/BonusDesktopControls.js?v=225b4193d2';
 import { MobileSectionPicker } from './components/MobileSectionPicker.js?v=3e42885f49';
 import { DataTablePopover } from './components/DataTablePopover.js?v=34fa05cf9d';
 import { QuantityPopover } from './components/QuantityPopover.js?v=6b2ea974ac';
@@ -44,7 +44,7 @@ function createBonusesApp({ sectionKind = 'bonuses', hostContainer = document.bo
 const app = createApp({
     mixins: [TooltipMixin],
     components: {
-        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage, BonusNavigation, CharacterSettingsButton, CharacterSettingsFields, MobileSectionPicker }),
+        ...localizeComponents({ SourceRow, MaxPanel, EmptyState, ItemPopoverContent, MixedBreakdown, PriceBreakdownPopover, ItemSectionPanel, DataTablePopover, QuantityPopover, FormulaSections, TotalsCalculator, SpriteImage, BonusNavigation, BrowserSearchField, CharacterSettingsButton, CharacterSettingsFields, MobileSectionPicker }),
         ItemNavigation,
         SectionView: { template: '<slot></slot>' }
     },

@@ -111,7 +111,8 @@ async function browserScenario() {
     check(activeId() === rogue && searchParam('is') === 'pr', 'language leaves stable selection and URL');
     language.value = 'en';
     language.dispatchEvent(new view.Event('change', { bubbles: true }));
-    const search = find('.item-browser .item-search');
+    const search = find('.item-browser .global-search-field > .global-search-input.ui-input');
+    check(search?.previousElementSibling?.matches('svg'), 'mechanics search uses the shared search icon');
     search.value = '';
     search.dispatchEvent(new view.Event('input', { bubbles: true }));
     await until(() => chip('Rogue')?.classList.contains('active'), 'search clear restores selected filter results');
@@ -284,6 +285,8 @@ async function browserScenario() {
     await until(() => find(bonusNav + ' [aria-current="true"]')?.textContent.includes('ATK') &&
         findAll(maxGroup).length > 1, 'desktop bonus navigation and grouped MAX');
     const navigationBounds = find(bonusNav).getBoundingClientRect();
+    check(find('.bonus-desktop-sources .global-search-field > svg + .global-search-input.ui-input'),
+        'bonus source search uses the shared search icon');
     const sourcesBounds = find('.bonus-desktop-sources').getBoundingClientRect();
     const maxBounds = find('.bonus-desktop-max').getBoundingClientRect();
     check(navigationBounds.right < sourcesBounds.left && sourcesBounds.right < maxBounds.left,

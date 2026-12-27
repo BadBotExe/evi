@@ -4,6 +4,10 @@ import { extractSectionRootMarkup } from './app/sectionMount.js';
 
 const html = readFileSync(new URL('./section.html', import.meta.url), 'utf8');
 const markup = extractSectionRootMarkup(html);
+const controls = readFileSync(new URL('./components/BonusDesktopControls.js', import.meta.url), 'utf8');
+assert.match(controls, /BrowserSearchField = [^]*?global-search-field">\$\{searchIcon\}<slot>/);
+assert.match(markup, /<browser-search-field>\s*<input class="global-search-input ui-input"[^>]*bonusSourceSearch/);
+assert.match(markup, /<browser-search-field>\s*<input class="global-search-input ui-input"[^>]*itemSearch/);
 
 assert.equal(
     markup.includes('v-cloak'),

@@ -140,9 +140,11 @@
                         <div class="item-browser-sticky bonus-browser-sticky">
                             <div class="item-browser-panel">
                                 <div class="item-browser-toolbar">
-                                    <input class="item-search" type="search" placeholder="Search sources..."
-                                           autocomplete="off" spellcheck="false"
-                                           v-model="bonusSourceSearch" :disabled="!selectedBonus" @input="syncUrl()">
+                                    <browser-search-field>
+                                        <input class="global-search-input ui-input" type="search" aria-label="Search sources..." placeholder="Search sources..."
+                                               autocomplete="off" spellcheck="false"
+                                               v-model="bonusSourceSearch" :disabled="!selectedBonus" @input="syncUrl()">
+                                    </browser-search-field>
                                     <character-settings-button :app="appRef" @target="characterSettingsTarget = $event"></character-settings-button>
                                 </div>
                             </div>
@@ -199,9 +201,11 @@
                     <div class="item-browser-sticky">
                         <div class="item-browser-panel">
                             <div class="item-browser-toolbar">
-                                <input class="item-search" type="search" placeholder="Search items..."
-                                       autocomplete="off" spellcheck="false"
-                                       v-model="itemSearch" @input="syncUrl()">
+                                <browser-search-field>
+                                    <input class="global-search-input ui-input" type="search" aria-label="Search items..." placeholder="Search items..."
+                                           autocomplete="off" spellcheck="false"
+                                           v-model="itemSearch" @input="syncUrl()">
+                                </browser-search-field>
                             </div>
 
                             <div class="item-section-controls" v-if="itemSubfilterEntries?.length">
