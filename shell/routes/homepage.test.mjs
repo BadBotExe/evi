@@ -131,7 +131,7 @@ test('Kill faster keeps the compact reference order and separate detail and calc
     const markup = renderAboutSectionMarkup(definitions);
     const card = markup.match(/<article class="home-goal home-goal-pilot[^"]*">([\s\S]*?)<\/article>/)?.[1].trim();
     assert.ok(card);
-    assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy"><\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="ui-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
+    assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy">[^<]+<\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="ui-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
     assert.doesNotMatch(card, /<ul|<li|home-goal-links/);
     assert.equal(en['home.pilot.details'], 'How to improve efficiency');
     assert.equal(ru['home.pilot.details'], 'Как повысить эффективность');
@@ -263,9 +263,9 @@ test('pilot articles keep the reference structure, localized copy, and exact des
     assert.deepEqual(headingsWithIcons(kill), [
         'home.pilot.moreDamage', 'home.pilot.lessDowntime', 'home.pilot.improveSurvival', 'home.pilot.moreAfk'
     ]);
-    assert.match(combat, /<h3 class="ui-guide-heading"><span data-i18n="home.pilot.afkRole"><\/span><\/h3>/);
+    assert.match(combat, /<h3 class="ui-guide-heading"><span data-i18n="home.pilot.afkRole">[^<]+<\/span><\/h3>/);
     assert.equal((kill.match(/href="\/tools\?x=a"/g) ?? []).length, 2);
-    assert.match(kill, /<p><span data-i18n="home.pilot.damageCheck"><\/span><a class="ui-calculator-link" href="\/tools\?x=a"[^>]*>[\s\S]*?<\/a>\.<\/p>/);
+    assert.match(kill, /<p><span data-i18n="home.pilot.damageCheck">[^<]+<\/span><a class="ui-calculator-link" href="\/tools\?x=a"[^>]*>[\s\S]*?<\/a>\.<\/p>/);
 });
 
 test('homepage stat references resolve to exact bonus definitions, including duplicate compact keys', () => {

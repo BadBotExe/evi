@@ -143,18 +143,18 @@ export function gameTerm(group, id, fallback = id) {
     return catalog[localeState.current].game[group]?.[id] || gameEn[group]?.[id] || fallback;
 }
 
-function domMessage(key) {
+export function domMessage(key, fallback) {
     const [group, id] = key.split(':');
-    return id === undefined ? t(key) : gameTerm(group, id);
+    return id === undefined ? t(key, {}, fallback) : gameTerm(group, id, fallback);
 }
 
 export function translateMarkup(root) {
     for (const node of root.querySelectorAll('[data-i18n]')) {
-        node.textContent = domMessage(node.dataset.i18n);
+        node.textContent = domMessage(node.dataset.i18n, node.textContent || undefined);
     }
     for (const attr of ['title', 'placeholder', 'aria-label']) {
         for (const node of root.querySelectorAll(`[data-i18n-${attr}]`)) {
-            node.setAttribute(attr, domMessage(node.getAttribute(`data-i18n-${attr}`)));
+            node.setAttribute(attr, domMessage(node.getAttribute(`data-i18n-${attr}`), node.getAttribute(attr) || undefined));
         }
     }
 }

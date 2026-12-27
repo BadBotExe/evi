@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { setLocale } from '../../i18n/locale.js';
+import { setLocale, t } from '../../i18n/locale.js';
 import { renderHomepageDetailMarkup, renderMechanicsOverlayMarkup } from './aboutSection.js';
 import { homepageDetails, homepageSections } from './homepageContent.js';
 
@@ -58,8 +58,8 @@ test('homepage popovers share heading and divider markup in both locales', () =>
         const compact = renderMechanicsOverlayMarkup(hourglass, definitions);
         assert.deepEqual([...compact.matchAll(headingPattern)].map(([, level, attributes, content]) =>
             [level, attributes.trim(), content]), [
-            ['4', 'class="ui-guide-heading"', '<span data-i18n="home.stats"></span>'],
-            ['4', 'class="ui-guide-heading"', '<span data-i18n="home.related"></span>']
+            ['4', 'class="ui-guide-heading"', `<span data-i18n="home.stats">${t('home.stats')}</span>`],
+            ['4', 'class="ui-guide-heading"', `<span data-i18n="home.related">${t('home.related')}</span>`]
         ]);
         assert.match(compact, /<section class="ui-guide-divider ui-guide-divider-before">/);
     }

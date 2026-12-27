@@ -8,7 +8,7 @@ test('the fishing goal presents four localized trophy paragraphs before its char
     const markup = renderHomepageDetailMarkup(homepageDetails['catch-more-fish'], []);
     const section = markup.split('data-i18n="home.fishGoal.trophies"')[1]
         .split('data-i18n="home.fishGoal.location"')[0];
-    const keys = [...section.matchAll(/<p data-i18n="(home\.fishGoal\.[^"]+)"><\/p>/g)]
+    const keys = [...section.matchAll(/<p data-i18n="(home\.fishGoal\.[^"]+)">[^<]+<\/p>/g)]
         .map(([, key]) => key);
     assert.deepEqual(keys, [
         'home.fishGoal.trophyCopy',

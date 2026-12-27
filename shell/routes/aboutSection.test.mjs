@@ -3,6 +3,12 @@ import { getHomepageGoalPositions, renderAboutSectionMarkup } from './aboutSecti
 
 const markup = renderAboutSectionMarkup();
 
+assert.match(markup, /data-i18n="home.dataLicense">Data license<\/span>/);
+for (const [, key, text] of markup.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)) {
+    assert.ok(text.trim(), key);
+    assert.notEqual(text, key);
+}
+
 assert.equal(
     markup.includes('layout about-view about-mobile-browser'),
     true,

@@ -640,7 +640,7 @@ function createArtPlaceholder() {
 
 function showCardLoadError() {
     if (hostContainer) {
-        hostContainer.innerHTML = '<p class="cards-load-error" data-i18n="cards.loadError"></p>';
+        hostContainer.innerHTML = '<p class="cards-load-error" data-i18n="cards.loadError">Could not load cards.json</p>';
         translateMarkup(hostContainer);
     }
 }

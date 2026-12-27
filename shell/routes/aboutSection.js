@@ -5,7 +5,7 @@ import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } f
 import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=7f9755c0be';
+import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=7f9755c0be';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
@@ -45,14 +45,9 @@ function engineeringMessage(key) {
     });
 }
 
-function labelMarkup({ label, displayLabel, localized = false }, tag = 'span') {
+function labelMarkup({ label, displayLabel, fallback }, tag = 'span') {
     const escaped = escapeMarkup(label);
-    const engineering = label.startsWith('home.engineering.') || label === 'home.engineeringGoalCopy';
-    const copy = localized ? t(label) : engineering ? engineeringMessage(label)
-        : label.startsWith('home.loneWolf.') || label.startsWith('home.difficulties.') || label.startsWith('home.curio.') || label.startsWith('home.pets.') || label.startsWith('home.runes.') || label === 'catalog.type.pet' ? t(label)
-        : label.startsWith('home.bonfire.') ? bonfireMessage(label)
-            : label.startsWith('item:') || ['display:Engineer', 'display:Runes'].includes(label) ? gameTerm(...label.split(':'))
-                : '';
+    const copy = homepageMessage(label) ?? domMessage(label, fallback);
     return displayLabel
         ? `<${tag} data-home-display="${escaped}">${escapeMarkup(translateLabel(label))}</${tag}>`
         : `<${tag} data-i18n="${escaped}">${escapeMarkup(copy)}</${tag}>`;
@@ -147,7 +142,7 @@ function renderGoalDetailTrigger(card) {
     const attributes = tag === 'button' ? 'type="button"' : `href="${escapeMarkup(href)}"`;
     return `<${tag} ${attributes} class="home-detail-trigger ui-contextual-link ui-button-text" data-home-detail="${card.detail}"
         aria-haspopup="dialog" aria-expanded="false" data-i18n="${card.trigger}"
-        ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}></${tag}>`;
+        ${card.triggerLabel ? `data-i18n-aria-label="${card.triggerLabel}"` : ''}>${escapeMarkup(domMessage(card.trigger))}</${tag}>`;
 }
 
 function renderDetailedGoal(card) {
@@ -185,7 +180,7 @@ const compactLink = 'home-compact-link ui-button-surface ui-button-action';
 
 function renderLinkSection({ id, links, shellNavigation }) {
     return `<section class="ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md">
-        <h2 data-i18n="home.${id}"></h2>
+        <h2 data-i18n="home.${id}">${escapeMarkup(t(`home.${id}`))}</h2>
         <div class="home-link-grid">${links.map(link => renderLink(link, `${compactLink} ui-contextual-link`, { shellNavigation })).join('')}</div>
     </section>`;
 }
@@ -229,7 +224,7 @@ export function renderAboutSectionMarkup(definitions = [], buildDate = globalThi
                     <p><span>${renderLink({
                         href: 'https://github.com/badbotexe/evi/blob/main/LICENSE.md',
                         label: 'home.dataLicense',
-                        localized: true
+                        fallback: 'Data license'
                     }, 'ui-contextual-link ui-link-with-icon', {
                         shellNavigation: false,
                         icon: renderGuideIcon('document'),
@@ -1100,10 +1095,11 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
     const labels = settings.labels ?? { navigation: 'home.hourglassGuide.navigation',
         previous: 'home.hourglassGuide.previous', next: 'home.hourglassGuide.next' };
     function sectionLabel({ title, caption }, section) {
+        const heading = labelMarkup({ label: title });
         if (caption !== undefined) {
-            return `<span data-i18n="${escapeMarkup(title)}"></span><small>${escapeMarkup(t(caption.key, caption.params))}</small>`;
+            return `${heading}<small>${escapeMarkup(t(caption.key, caption.params))}</small>`;
         }
-        return section || overviewLabel || `<span data-i18n="${escapeMarkup(title)}"></span>`;
+        return section || overviewLabel || heading;
     }
     const controls = `
         <div class="ui-guide-overlay-section-controls">

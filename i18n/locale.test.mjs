@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gameTerm, hasDisplayLabel, onLocaleChange, setLocale, translateLabel } from './locale.js';
+import { gameTerm, hasDisplayLabel, onLocaleChange, setLocale, translateLabel, translateMarkup } from './locale.js';
+
+test('markup retains readable English text when a new key is absent from both dictionaries', () => {
+    const node = { dataset: { i18n: 'home.futureLicense' }, textContent: 'Data license' };
+    const root = { querySelectorAll: selector => selector === '[data-i18n]' ? [node] : [] };
+    try {
+        for (const locale of ['ru', 'en']) {
+            setLocale(locale);
+            translateMarkup(root);
+            assert.equal(node.textContent, 'Data license');
+        }
+    } finally {
+        setLocale('en');
+    }
+});
 
 test('versioned imports use the same active locale', async () => {
     const otherEntry = await import('./locale.js?state-test');

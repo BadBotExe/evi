@@ -1,4 +1,5 @@
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=7f9755c0be';
+import { domMessage, gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=7f9755c0be';
+import { escapeMarkup } from './ui/guideIcons.js';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=6c2afcc100';
 import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=2d3d2db071';
 import {
@@ -442,9 +443,9 @@ function renderHomepageSearch() {
               role="search" data-home-global-search data-i18n-aria-label="search.label">
             ${renderGlobalSearchField('search.home.placeholder')}
             <div class="home-global-search-examples">
-                <span data-i18n="search.home.try"></span>
+                <span data-i18n="search.home.try">Try:</span>
                 ${homepageSearchExamples.map(label => `
-                    <button type="button" class="ui-button-text" data-home-search-example data-i18n="${label}"></button>
+                    <button type="button" class="ui-button-text" data-home-search-example data-i18n="${label}">${escapeMarkup(domMessage(label))}</button>
                 `).join('')}
             </div>
         </form>`;
@@ -617,7 +618,7 @@ runWithGlobalShellLoader(() => syncFromLocation(), { immediate: true })
             return;
         }
         if (routeHost) {
-            routeHost.innerHTML = '<p style="color:#f88;padding:2rem;font-size:16px" data-i18n="shell.loadError"></p>';
+            routeHost.innerHTML = '<p style="color:#f88;padding:2rem;font-size:16px" data-i18n="shell.loadError">Could not load the requested section.</p>';
             translateMarkup(routeHost);
         }
     });
