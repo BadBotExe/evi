@@ -103,12 +103,7 @@ export class BonusDataLoader {
         return Promise.all(paths.map(async filePath => ({
             filePath,
             assetBasePath: assetBasePath(filePath),
-            data: await fetch(
-                new URL(filePath, BONUSES_BASE_URL),
-                /\/engineer(?:_upgrades|ing_production)\.json(?:\?|$)/.test(filePath)
-                    ? { cache: 'no-cache' }
-                    : undefined
-            ).then(response => response.json())
+            data: await fetch(new URL(filePath, BONUSES_BASE_URL)).then(response => response.json())
         })));
     }
 

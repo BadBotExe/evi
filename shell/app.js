@@ -1,7 +1,7 @@
 import { domMessage, gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=2505fcfca3';
 import { escapeMarkup } from './ui/guideIcons.js?v=f510620d12';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js?v=c7a07e21a7';
-import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=1c47d43205';
+import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js?v=ccf0ebc1fd';
 import {
     closeShellTextPopover, renderGlobalSearchField, renderShellLayoutMarkup
 } from './layout/shellLayout.js?v=5a05627a1c';
@@ -183,7 +183,7 @@ function ensureAboutSection() {
 async function ensureBonusesSection() {
     if (sectionCache.bonuses) return sectionCache.bonuses;
     bonusesMountPromise ??= (async () => {
-        const { mountBonusesSection } = await import('/bonuses/app.js?v=a69572f47f');
+        const { mountBonusesSection } = await import('/bonuses/app.js?v=347704f880');
         const mount = createSectionMount();
         const section = { mount, handle: null };
         ensureMountAttached(section);
@@ -221,7 +221,7 @@ async function ensureToolsSection(search = window.location.search) {
     const section = { mount, handle: null };
     sectionCache.tools = section;
     ensureMountAttached(section);
-    const { mountToolsSection } = await import('/tools/app.js?v=ca57d70f45');
+    const { mountToolsSection } = await import('/tools/app.js?v=600f32c752');
     section.handle = await mountToolsSection({
         container: mount,
         initialRouteState: search

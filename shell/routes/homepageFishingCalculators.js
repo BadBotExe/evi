@@ -1,6 +1,6 @@
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
 import { gameTerm } from '../../i18n/locale.js?v=2505fcfca3';
-import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=a4d6dcd55f';
+import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=5b8376b582';
 import { fishingTalentModel } from './homepageFishingMath.js?v=65b401f32e';
 import { loadCardsData } from '../../cards/app/cardsDataLoader.js?v=74da204e93';
 import { calculate, copy, fishingSpecies, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js?v=0d12898211';

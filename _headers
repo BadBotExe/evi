@@ -1,13 +1,43 @@
-/bonuses/*.json
+/*.js
   Cache-Control: public, max-age=31536000, immutable
 
-/bonuses/sources/*.json
+/*.mjs
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.ico
+  Cache-Control: public, max-age=31536000, immutable
+
+/bonuses/*.json
   Cache-Control: public, max-age=31536000, immutable
 
 /cards/*.json
   Cache-Control: public, max-age=31536000, immutable
 
 /items/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/i18n/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/shell/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/smith/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/tools/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/generated/search/*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/generated/image-atlas-manifest.json
   Cache-Control: public, max-age=31536000, immutable
 
 /bonuses/app/saveMappings.js

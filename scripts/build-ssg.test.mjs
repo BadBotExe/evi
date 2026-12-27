@@ -287,6 +287,19 @@ test('publication preserves existing asset policies and makes all generated HTML
     assert(headers.includes('/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate'));
 });
 
+test('published static assets use immutable browser caching across applications', () => {
+    const headers = publicationHeaders(readFileSync(new URL('../_headers', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    const rules = headers.split('\n\n').filter(rule => rule.includes('max-age=31536000, immutable'))
+        .map(rule => new RegExp('^' + rule.split('\n')[0].replaceAll('.', '\\.').replaceAll('*', '.*') + '$'));
+    for (const path of ['/shell/app.js', '/bonuses/app/dataLoader.js', '/bonuses/bonuses.json',
+        '/bonuses/sources/hourglass.json', '/tools/style.css', '/images/icon.png', '/cards/cards.json']) {
+        assert.equal(rules.filter(rule => rule.test(path)).length, 1, path);
+    }
+    for (const path of ['/ru/mechanics/hourglass/', '/index.html', '/generated/published-routes.json']) {
+        assert.equal(rules.some(rule => rule.test(path)), false, path);
+    }
+});
+
 test('Cloudflare Pages include rules do not overlap', () => {
     const { include } = JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8'));
     for (const [index, rule] of include.entries()) {

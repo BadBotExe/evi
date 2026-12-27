@@ -127,6 +127,17 @@ test('sidebar group labels and existing game terminology localize without changi
     assert.equal(app.itemSubfilterEntries.find(entry => entry.id === 'chest').label, label(en, 'type:gear/slot:chest'));
 });
 
+test('Hourglass Awakening uses the menu translation in the section heading', async t => {
+    t.after(() => setLocale('en'));
+    const app = makeApp();
+    await app.selectItemNavigation(app.itemNavigation.destinations.find(entry => entry.id === 'type:hourglass').target);
+    for (const [locale, expected] of [['ru', 'Пробуждение'], ['en', 'Awakening']]) {
+        setLocale(locale);
+        const section = app.renderedItemSections.find(entry => entry.id === 'hourglass_awakening');
+        assert.equal(section.label, expected);
+    }
+});
+
 test('sidebar targets, filter chips and items share section state, independently of search', async () => {
     const app = makeApp();
     const route = new BonusUrlState(app);

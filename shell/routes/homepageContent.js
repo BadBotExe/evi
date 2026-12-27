@@ -4,7 +4,7 @@ import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
 import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=4d3d3d3c62';
 import { questNavigation, questSections } from './homepageQuests.js?v=7ef171815c';
 import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=ee265fff58';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=5d8415bbbb';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=8d28aba44e';
 import { trophyWeightBonus } from './homepageFishingMath.js?v=65b401f32e';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
