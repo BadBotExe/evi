@@ -19,3 +19,16 @@ test('catalog accepts only visible filter choices and bounds search length', () 
     });
     assert.equal(catalogHref([], undefined, { shared: true, mechanic: 'vein' }), '/items?i=&m=vein');
 });
+
+test('a shared URL restores multiple filters and their parent-specific subtypes without history', () => {
+    const types = ['gear', 'rune'];
+    const mechanics = ['smith', 'shop'];
+    const subtypes = [['gear', ['axe', 'belt']], ['rune', ['attack']]];
+    const keys = { types: { gear: 'g', rune: 'r' }, mechanics: { smith: 's', shop: 'p' } };
+    const href = catalogHref([], undefined, { types, mechanics, subtypes }, keys);
+    assert.equal(href, '/items?t=g-r&m=s-p&s.g=axe-belt&s.r=attack');
+    const restored = parseCatalogFilters(new URL(href, 'https://example.test').search, types, mechanics, keys);
+    assert.deepEqual(restored.types, types);
+    assert.deepEqual(restored.mechanics, mechanics);
+    assert.deepEqual(restored.subtypes, subtypes);
+});

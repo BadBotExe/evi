@@ -490,8 +490,7 @@ export async function mountCatalog(root, getBonusesApp) {
         const selection = route.shared && (!trackPublishedSelection || !ids.length) ? route.ids : ids;
         return publishedLinkHref(catalogHref(selection, keyById, {
             query: query.value,
-            type: [...selections.type].at(-1),
-            mechanic: [...selections.mechanic].at(-1),
+            ...filterHistory(),
             shared: route.shared
         }, filterKeys));
     }
@@ -1129,9 +1128,9 @@ export async function mountCatalog(root, getBonusesApp) {
     function restoreFilters(filters, saved) {
         const valid = { type: types, mechanic: visibleMechanics() };
         for (const [id, values] of Object.entries({ type: saved?.types, mechanic: saved?.mechanics })) {
-            selections[id] = new Set((values ?? [filters[id]]).filter(value => valid[id].includes(value)));
+            selections[id] = new Set((values ?? filters[id + "s"] ?? [filters[id]]).filter(value => valid[id].includes(value)));
         }
-        selections.subtypes = new Map((saved?.subtypes ?? [])
+        selections.subtypes = new Map((saved?.subtypes ?? filters.subtypes ?? [])
             .filter(([parent]) => selections.type.has(parent) && subtypeOptions.has(parent))
             .map(([parent, ids]) => [parent, new Set(ids.filter(id => subtypeOptions.get(parent).has(id)))]));
         category = saved?.category ?? 'type';

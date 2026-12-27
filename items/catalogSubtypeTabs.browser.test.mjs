@@ -86,6 +86,22 @@ async function browserScenario() {
 
     const beforeReload = frame.contentDocument;
     const href = view.location.href;
+    const recipient = frame.cloneNode(false);
+    recipient.src = href;
+    document.body.append(recipient);
+    const recipientDoc = await until(() => {
+        const doc = recipient.contentDocument;
+        return doc.querySelector(tab('gear')) && doc.querySelector(tab('rune')) && doc;
+    }, 'shared link in a fresh browsing context');
+    for (const [parent, ids] of [['gear', ['axe', 'belt']], ['rune', ['rune_word']]]) {
+        recipientDoc.querySelector(tab(parent)).click();
+        for (const id of ids) {
+            check(recipientDoc.querySelector(chip(id))?.getAttribute('aria-pressed') === 'true',
+                'shared link lost ' + id);
+        }
+    }
+    recipient.remove();
+
     view.location.reload();
     await until(() => frame.contentDocument !== beforeReload && selected('gear'), 'restored subtype tab');
     check(view.location.href === href, 'restored filters changed URL');

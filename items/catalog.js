@@ -256,22 +256,36 @@ function resolveFilter(value, choices, keys) {
 
 export function parseCatalogFilters(search, types, mechanics, keys) {
     const params = new URLSearchParams(search);
-    const type = params.get('t');
-    const mechanic = params.get('m');
-    return {
-        query: (params.get('q') ?? '').slice(0, catalogQueryLimit),
-        type: resolveFilter(type, types, keys?.types),
-        mechanic: resolveFilter(mechanic, mechanics, keys?.mechanics)
-    };
+    const filters = { query: (params.get('q') ?? '').slice(0, catalogQueryLimit) };
+    for (const [param, name, choices] of [['t', 'type', types], ['m', 'mechanic', mechanics]]) {
+        const values = (params.get(param) ?? '').split('-').map(value => resolveFilter(value, choices, keys?.[name + 's']));
+        filters[name] = values[0] ?? '';
+        if (values[0] && values.length > 1) filters[name + 's'] = [...new Set(values.filter(Boolean))];
+    }
+    const subtypes = [];
+    for (const parent of filters.types ?? [filters.type]) {
+        const key = keys ? keys.types[parent] : parent;
+        const ids = (params.get('s.' + key) ?? '').split('-').filter(Boolean);
+        if (parent && ids.length) subtypes.push([parent, ids]);
+    }
+    if (subtypes.length) filters.subtypes = subtypes;
+    return filters;
 }
 
-export function catalogHref(ids = [], keyById, { query, type, mechanic, shared = false } = {}, keys) {
+export function catalogHref(ids = [], keyById, filters = {}, keys) {
+    const { query, type, mechanic, shared = false } = filters;
     const params = new URLSearchParams();
     if (query?.trim()) params.set('q', query.slice(0, catalogQueryLimit));
-    const typeKey = keys ? keys.types[type] : type;
-    const mechanicKey = keys ? keys.mechanics[mechanic] : mechanic;
-    if (typeKey) params.set('t', typeKey);
-    if (mechanicKey) params.set('m', mechanicKey);
+    function addList(name, ids, mapping) {
+        const values = ids.map(id => mapping ? mapping[id] : id).filter(Boolean);
+        if (values.length) params.set(name, values.join('-'));
+    }
+    addList('t', filters.types ?? [type], keys?.types);
+    addList('m', filters.mechanics ?? [mechanic], keys?.mechanics);
+    for (const [parent, selected] of filters.subtypes ?? []) {
+        const key = keys ? keys.types[parent] : parent;
+        if (key) addList('s.' + key, selected);
+    }
     const itemParam = shared || ids.length
         ? 'i=' + ids.map(id => encodeURIComponent(keyById?.get(id) ?? id)).join(',')
         : '';
