@@ -3116,11 +3116,6 @@
           }
         },
         {
-          "id": "placeholder_card_2",
-          "name": "???",
-          "placeholder": true
-        },
-        {
           "id": "act_2_hard", "key": "a2h",
           "item_id": "act2_hard_card",
           "image_card":  "images/act2_hard.png?v=afb837f139",
@@ -3151,11 +3146,6 @@
           }
         },
         {
-          "id": "placeholder_card_4",
-          "name": "???",
-          "placeholder": true
-        },
-        {
           "id": "act_3_hard",
           "key": "a3h",
           "item_id": "act3_hard_card",
@@ -3170,16 +3160,6 @@
               ]
             }
           }
-        },
-        {
-          "id": "placeholder_card_6",
-          "name": "???",
-          "placeholder": true
-        },
-        {
-          "id": "placeholder_card_7",
-          "name": "???",
-          "placeholder": true
         }
       ]
     }
