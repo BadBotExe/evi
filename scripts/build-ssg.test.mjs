@@ -286,12 +286,24 @@ test('publication preserves existing asset policies and makes all generated HTML
     assert(headers.includes('/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate'));
 });
 
+test('Cloudflare Pages include rules do not overlap', () => {
+    const { include } = JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8'));
+    for (const [index, rule] of include.entries()) {
+        const prefix = rule.replace(/\*$/, '');
+        for (const [otherIndex, other] of include.entries()) {
+            if (index === otherIndex) continue;
+            const overlaps = rule.endsWith('*') ? other.startsWith(prefix) : other === rule;
+            assert(!overlaps, rule + ' overlaps ' + other);
+        }
+    }
+});
+
 test('private calculator requests and implementation files prohibit indexing without altering public pages', async () => {
     const routes = JSON.parse(readFileSync(new URL('../_routes.json', import.meta.url), 'utf8'));
     const matchesRoute = path => routes.include.some(rule => rule.endsWith('*') ? path.startsWith(rule.slice(0, -1)) : path === rule);
     const hidden = ['/tools/camp/?x=g', '/tools?x=g', '/tools/?x=curio-gacha', '/tools/index.html?x=g',
         '/en/tools/?x=g', '/ru/tools?x=g', '/ru/tools/camp/?x=c&x=g',
-        '/bonuses?v=c&x=g', '/en/bonuses/?x=g&v=c', '/ru/bonuses/attack-speed/?v=c&x=g'];
+        '/bonuses/?v=c&x=g', '/bonuses/index.html?v=c&x=g', '/bonuses?v=c&x=g', '/en/bonuses/?x=g&v=c', '/ru/bonuses/attack-speed/?v=c&x=g'];
     const publicPaths = ['/mechanics/', '/tools/camp/', '/tools/?x=e', '/en/tools/', '/en/tools/camp/', '/ru/bonuses/attack-speed/', '/ru/mechanics/', '/en/mechanics/hourglass/', '/bonuses?v=b&x=g'];
     for (const [paths, expected] of [[hidden, 'noindex'], [publicPaths, null]]) {
         for (const path of paths) {
