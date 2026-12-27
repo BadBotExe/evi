@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { resourceBreakdownMethods } from './resourceBreakdown.js';
+import { bonusMethods } from './bonuses.js';
 import { formulaMethods } from './formula.js';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 
@@ -210,4 +211,30 @@ test('engineer upgrade levels follow the current warehouse capacity and exact pr
     const vendor = upgrades.bonuses.find(source => source.name === 'Vendor Stock' && source.category === 'idea');
     assert.equal(resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(vendor, stockpiles).enhancement.max_level, 3);
     assert.equal(resourceBreakdownMethods.resolveEngineeringUpgradeStockpile(vendor, { ...stockpiles, idea: 3200 }).enhancement.max_level, 2);
+});
+
+test('Awakening multipliers and price totals follow the displayed level ranges', () => {
+    const file = JSON.parse(readFileSync(new URL('../sources/hourglass.json', import.meta.url), 'utf8'));
+    const upgrades = file.bonuses.filter(source => source.category === 'hourglass_awakening');
+    assert.equal(upgrades.length, 6);
+    for (const source of upgrades) {
+        const config = context.getResourceBreakdownDisplayConfig(source);
+        const engine = source.id === 'hourglass_awakening_boss';
+        const limit = engine ? 18 : 200;
+        const formula = source.bonuses[0].tiers_formula;
+        assert.equal(formula.max_tier, limit);
+        assert.equal(bonusMethods._applyFormula(formula), engine ? 5.5 : 1 + limit * 0.05);
+        assert.equal(config.levels.limit, limit);
+        assert.equal(config.totals.upto_level, limit);
+        assert.equal(config.totals.group_by, engine ? 3 : 50);
+        const totals = context.getResourceBreakdownTotalsView(source);
+        assert.equal(totals.groups.length, limit / config.totals.group_by);
+        assert.ok(context._resolveEnhancementLevelCosts(source, limit)[0].amount > 0);
+    }
+    const price = (index, level) => context._resolveEnhancementLevelCosts(upgrades[index], level)[0];
+    assert.deepEqual(price(0, 4), { item: 'kangaroo_boomerang', amount: 100 });
+    assert.deepEqual(price(0, 5), { item: 'sun_essence', amount: 1000 });
+    assert.equal(price(0, 9).amount, 1160);
+    assert.equal(price(1, 4).amount, 10);
+    assert.equal(price(2, 2).amount, 108);
 });

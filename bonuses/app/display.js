@@ -1,5 +1,5 @@
 import { formatVal, formatValFixed, normalizeValue, unitFor } from '../lib/utils.js?v=c411872a46';
-import { t } from '../../i18n/locale.js?v=0b32622e94';
+import { gameTerm, t } from '../../i18n/locale.js?v=0b32622e94';
 
 export function resolveDisplayLabel(definition, fallback, translate = label => label) {
     const label = definition?.label ?? fallback;
@@ -59,6 +59,7 @@ export const displayMethods = {
     },
 
     sourceName(src) {
+        if (src?.category === 'hourglass_awakening') return gameTerm('hourglassUi', src.id, src.name);
         return src?.name ?? '';
     },
 

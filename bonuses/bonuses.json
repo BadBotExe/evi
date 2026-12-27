@@ -217,6 +217,7 @@
     { "id": "pet_premium",            "label": "Premium",           "color": "#5f8fe0", "key": "pp" },
     { "id": "pet_regular",            "label": "Regular",           "color": "#d0d4dc", "key": "pg" },
     { "id": "pet_event",              "label": "Event",             "color": "#d0d4dc", "key": "pe" },
+    { "id": "hourglass_awakening", "label": "Awakening", "label_key": "bonuses.itemNav.awakening", "color": "#d8b45a", "key": "haw" },
     { "id": "hourglass_rift",         "label": "Rift",              "color": "#d8b45a", "key": "hr" },
     { "id": "hourglass_shop",         "label": "Shop",              "color": "#d8b45a", "key": "hs" },
     { "id": "hourglass_sand_generation", "label": "Sand Generation", "color": "#d8b45a", "key": "hsg" },

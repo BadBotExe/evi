@@ -1105,7 +1105,7 @@ export default {
     "Max Level: {0}": "Максимальный уровень: {0}",
     "Max Level: not specified, prices shown up to level {0}": "Максимальный уровень не указан. Стоимость показана до уровня {0}",
     "Upgrade cost for the selected level range up to {0}.": "Стоимость улучшения для выбранного диапазона уровней. Максимум - {0}.",
-    "Upgrade cost for the selected level range within the displayed limit of {0}.": "Стоимость улучшения для выбранного диапазона уровней. Расчёт доступен до уровня {0}.",
+    "Upgrade cost for the selected level range.": "Стоимость улучшений за выбранный диапазон уровней.",
     "Formula-driven segments are shown symbolically.": "Для диапазонов с расчётной стоимостью показаны формулы.",
     "Total invested Curio Coins": "Всего потрачено монет диковинок",
     "lvl": "уровень",

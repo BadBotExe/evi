@@ -3,6 +3,7 @@ export default {
     'bonuses.picker.title': 'Выбор бонуса',
     'bonuses.itemNav.character': 'Персонаж',
     'bonuses.itemNav.equipment': 'Снаряжение и коллекции',
+    'bonuses.itemNav.awakening': 'Пробуждение',
     'bonuses.itemNav.mechanics': 'Игровые механики',
     'bonuses.itemNav.shop': 'Магазин',
     'bonuses.itemNav.progress': 'Прогресс',

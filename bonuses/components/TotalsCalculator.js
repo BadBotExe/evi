@@ -4,6 +4,7 @@ export const TotalsCalculator = {
     components: { SpriteImage },
     props: {
         app: Object,
+        initialLevel: Number,
         maxLevel: {
             type: Number,
             default: 1
@@ -55,6 +56,9 @@ export const TotalsCalculator = {
         }
     },
     watch: {
+        initialLevel() {
+            this.resetRange();
+        },
         maxLevel: {
             immediate: true,
             handler() {
@@ -65,7 +69,7 @@ export const TotalsCalculator = {
     methods: {
         clampLevelInput(value, minimum = 1) {
             const numeric = Number(value);
-            const max = Math.max(1, Number(this.maxLevel ?? 1));
+            const max = this.maxLevel ?? Infinity;
             if (!Number.isFinite(numeric)) return minimum;
             return Math.min(max, Math.max(minimum, Math.floor(numeric)));
         },
@@ -77,7 +81,7 @@ export const TotalsCalculator = {
         },
         resetRange() {
             this.fromLevel = 1;
-            this.toLevel = Math.max(1, Number(this.maxLevel ?? 1));
+            this.toLevel = this.initialLevel ?? this.maxLevel ?? 1;
         },
         focusAndSelect(event) {
             event?.target?.select?.();

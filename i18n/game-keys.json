@@ -1531,6 +1531,13 @@
     "woodcutting_speed": ["Names", "stat_woodcuttingspeed"]
   },
   "hourglassUi": {
+    "hourglass_awakening_mobs1": ["UI", "hourglass_hardu_name_mobs1"],
+    "hourglass_awakening_boss": ["UI", "hourglass_hardu_name_boss"],
+    "hourglass_awakening_wood": ["UI", "hourglass_hardu_name_wood"],
+    "hourglass_awakening_mobs2": ["UI", "hourglass_hardu_name_mobs2"],
+    "hourglass_awakening_mobs3": ["UI", "hourglass_hardu_name_mobs3"],
+    "hourglass_awakening_ore": ["UI", "hourglass_hardu_name_ore"],
+
     "title": ["UI", "menu_hourglass"],
     "sand": ["UI", "hourglass-tab-1"],
     "upgrades": ["UI", "hourglass_tab_upgrades"],

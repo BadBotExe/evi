@@ -53,7 +53,12 @@ export const itemNavigation = {
             ]),
             view('camp_production', { messageKey: 'home.camp' }),
             view('curios', { messageKey: 'catalog.usage.curios' }),
-            view('hourglass')
+            view('hourglass', undefined, [
+                section('hourglass', 'category', 'hourglass_timeline'),
+                section('hourglass', 'category', 'hourglass_awakening'),
+                section('hourglass', 'category', 'hourglass_rift'),
+                section('hourglass', 'category', 'hourglass_shop')
+            ])
         ]),
         group('shop', [view('gem_shop')])
     ]

@@ -74,6 +74,10 @@ test('configuration covers each resolved type and has valid unique destinations 
             assert.ok(app.itemSectionCatalog.some(entry => entry.id === node.target.section.id));
         }
     }
+    const hourglass = nodes.find(node => node.id === 'type:hourglass');
+    assert.deepEqual(hourglass.children.map(entry => entry.target.section.id), [
+        'hourglass_timeline', 'hourglass_awakening', 'hourglass_rift', 'hourglass_shop'
+    ]);
     const progression = nodes.find(node => node.id === 'type:progression');
     assert.deepEqual(progression.children.map(group => group.children.map(entry => entry.target.section.id)), [
         ['progression_novice', 'progression_warrior', 'progression_rogue', 'progression_mage'],

@@ -5,6 +5,105 @@
   },
   "bonuses": [
     {
+      "id": "hourglass_awakening_mobs1",
+      "name": "All Generator Income I",
+      "image": "../items/images/materials/act3/sun_essence.png?v=691474bb63",
+      "category": "hourglass_awakening",
+      "infinite": true,
+      "bonuses": [
+        { "bonus": "sand_income", "unit_type": "multiplier", "tiers_formula": { "type": "linear", "init": 1, "coeff": 0.05, "max_tier": 200, "infinite": true } }
+      ],
+      "enhancement": {
+        "display": { "levels": { "limit": 200 }, "totals": { "enabled": true, "upto_level": 200, "group_by": 50 } },
+        "segments": [
+          { "from_level": 1, "to_level": 4, "cycling_items": ["sun_essence", "poop_ball", "cactus", "kangaroo_boomerang"], "costs": [{ "amount": 100 }] },
+          { "from_level": 5, "cycling_items": ["sun_essence", "poop_ball", "cactus", "kangaroo_boomerang"], "costs": [{ "amount": { "type": "exponential", "base": 1000, "growth": 1.16, "cycle_length": 4, "round": "ceil" } }] }
+        ]
+      }
+    },
+    {
+      "id": "hourglass_awakening_boss",
+      "name": "Timeline Engine Speed",
+      "image": "../items/images/materials/act3/gate_building_blocks.png?v=e9c0c2579c",
+      "category": "hourglass_awakening",
+      "infinite": true,
+      "bonuses": [
+        { "bonus": "timeline_engine_speed", "unit_type": "multiplier", "tiers_formula": { "type": "linear", "init": 1, "coeff": 0.25, "max_tier": 18, "infinite": true } }
+      ],
+      "enhancement": {
+        "display": { "levels": { "limit": 18 }, "totals": { "enabled": true, "upto_level": 18, "group_by": 3 } },
+        "segments": [
+          { "from_level": 1, "cycling_items": ["gate_building_blocks", "prism_beacon", "sceptre_shards"], "costs": [{ "amount": { "type": "exponential", "base": 1, "growth": 10, "cycle_length": 3, "round": "ceil" } }] }
+        ]
+      }
+    },
+    {
+      "id": "hourglass_awakening_wood",
+      "name": "All Generator Income II",
+      "image": "../items/images/materials/act3/palm_tree_log.png?v=2d4fb7b5c3",
+      "category": "hourglass_awakening",
+      "infinite": true,
+      "bonuses": [
+        { "bonus": "sand_income", "unit_type": "multiplier", "tiers_formula": { "type": "linear", "init": 1, "coeff": 0.05, "max_tier": 200, "infinite": true } }
+      ],
+      "enhancement": {
+        "display": { "levels": { "limit": 200 }, "totals": { "enabled": true, "upto_level": 200, "group_by": 50 } },
+        "segments": [
+          { "from_level": 1, "cycling_items": ["palm_tree_log"], "costs": [{ "amount": { "type": "exponential", "base": 100, "growth": 1.08, "cycle_length": 1, "round": "ceil" } }] }
+        ]
+      }
+    },
+    {
+      "id": "hourglass_awakening_mobs2",
+      "name": "All Generator Income III",
+      "image": "../items/images/materials/act3/fez_fez.png?v=8348770993",
+      "category": "hourglass_awakening",
+      "infinite": true,
+      "bonuses": [
+        { "bonus": "sand_income", "unit_type": "multiplier", "tiers_formula": { "type": "linear", "init": 1, "coeff": 0.05, "max_tier": 200, "infinite": true } }
+      ],
+      "enhancement": {
+        "display": { "levels": { "limit": 200 }, "totals": { "enabled": true, "upto_level": 200, "group_by": 50 } },
+        "segments": [
+          { "from_level": 1, "to_level": 4, "cycling_items": ["fez_fez", "serpent_feather", "bandiff_star", "beetleman_sting"], "costs": [{ "amount": 100 }] },
+          { "from_level": 5, "cycling_items": ["fez_fez", "serpent_feather", "bandiff_star", "beetleman_sting"], "costs": [{ "amount": { "type": "exponential", "base": 1000, "growth": 1.16, "cycle_length": 4, "round": "ceil" } }] }
+        ]
+      }
+    },
+    {
+      "id": "hourglass_awakening_mobs3",
+      "name": "All Generator Income IV",
+      "image": "../items/images/materials/act3/bow_tie.png?v=9ce06e4cdb",
+      "category": "hourglass_awakening",
+      "infinite": true,
+      "bonuses": [
+        { "bonus": "sand_income", "unit_type": "multiplier", "tiers_formula": { "type": "linear", "init": 1, "coeff": 0.05, "max_tier": 200, "infinite": true } }
+      ],
+      "enhancement": {
+        "display": { "levels": { "limit": 200 }, "totals": { "enabled": true, "upto_level": 200, "group_by": 50 } },
+        "segments": [
+          { "from_level": 1, "to_level": 4, "cycling_items": ["bow_tie", "mummy_wraps", "djinn_lamp", "horus_idle"], "costs": [{ "amount": 100 }] },
+          { "from_level": 5, "cycling_items": ["bow_tie", "mummy_wraps", "djinn_lamp", "horus_idle"], "costs": [{ "amount": { "type": "exponential", "base": 1000, "growth": 1.16, "cycle_length": 4, "round": "ceil" } }] }
+        ]
+      }
+    },
+    {
+      "id": "hourglass_awakening_ore",
+      "name": "All Generator Income V",
+      "image": "../items/images/materials/act3/sunstone_ore.png?v=ae4df2618b",
+      "category": "hourglass_awakening",
+      "infinite": true,
+      "bonuses": [
+        { "bonus": "sand_income", "unit_type": "multiplier", "tiers_formula": { "type": "linear", "init": 1, "coeff": 0.05, "max_tier": 200, "infinite": true } }
+      ],
+      "enhancement": {
+        "display": { "levels": { "limit": 200 }, "totals": { "enabled": true, "upto_level": 200, "group_by": 50 } },
+        "segments": [
+          { "from_level": 1, "cycling_items": ["sunstone_ore"], "costs": [{ "amount": { "type": "exponential", "base": 100, "growth": 1.08, "cycle_length": 1, "round": "ceil" } }] }
+        ]
+      }
+    },
+    {
       "id": "hourglass_sands_of_time_rift",
       "name": "Sands of Time Rift (8 hours)",
       "image": "images/hourglass/sands_of_time_rift.png?v=33e8751604",

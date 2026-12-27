@@ -146,7 +146,7 @@ export const PriceBreakdownPopover = {
             if (this.displayConfig.finiteMaxLevel != null) {
                 return this.$label('Upgrade cost for the selected level range up to {0}.', [maxLevel.toLocaleString()]);
             }
-            return this.$label('Upgrade cost for the selected level range within the displayed limit of {0}.', [maxLevel.toLocaleString()]);
+            return this.$label('Upgrade cost for the selected level range.');
         }
     },
     watch: {
@@ -191,7 +191,7 @@ export const PriceBreakdownPopover = {
         clampLevelInput(value, minimum = 1) {
             const numeric = Number(value);
             if (!Number.isFinite(numeric)) return minimum;
-            return Math.min(this.totalsRangeMaxLevel, Math.max(minimum, Math.floor(numeric)));
+            return Math.min(this.displayConfig.finiteMaxLevel ?? Infinity, Math.max(minimum, Math.floor(numeric)));
         },
         clampModifierInput(modifier, value) {
             const numeric = Number(value);
@@ -323,7 +323,8 @@ export const PriceBreakdownPopover = {
                         <template v-else-if="tab.id === 'totals'">
                             <div v-if="totalsView.summary" class="price-breakdown-note">{{ totalsView.summary }}</div>
                             <totals-calculator :app="app"
-                                               :max-level="totalsRangeMaxLevel"
+                                               :max-level="displayConfig.finiteMaxLevel"
+                                               :initial-level="totalsRangeMaxLevel"
                                                :level-label="levelLabel"
                                                :note="customTotalsSummary"
                                                :costs-for-range="customTotalsForRange"></totals-calculator>

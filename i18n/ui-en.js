@@ -3,6 +3,7 @@ export default {
     'bonuses.picker.title': 'Select a bonus',
     'bonuses.itemNav.character': 'Character',
     'bonuses.itemNav.equipment': 'Equipment and Collectibles',
+    'bonuses.itemNav.awakening': 'Awakening',
     'bonuses.itemNav.mechanics': 'Game Mechanics',
     'bonuses.itemNav.shop': 'Shop',
     'bonuses.itemNav.progress': 'Progress',

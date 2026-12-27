@@ -69,7 +69,8 @@ test('quest targets and rewards use localized card and item links', () => {
 
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
     assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 905);
-    assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 99);
+    assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 100);
+    assert.ok(catalog.pages.some(page => page.kind === 'bonus-source' && page.path === '/mechanics/hourglass/awakening/'));
     const paths = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
     assert.equal(paths.size, catalog.pages.length * addressLocales.length);
     assert.equal(catalog.byEntity.get('stat:con').path, '/bonuses/con-id/');
