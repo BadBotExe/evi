@@ -1,4 +1,4 @@
-import { renderLanguageSelect } from '../lib/siteLanguage.js?v=c74218ad2a';
+import { renderLanguageSelect } from '../lib/siteLanguage.js?v=54856e9ec8';
 import { renderDrawerHeader } from '../ui/overlays.js?v=dde5391c8e';
 
 export { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../ui/overlays.js?v=dde5391c8e';

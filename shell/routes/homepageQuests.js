@@ -1,6 +1,6 @@
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
-import { searchIcon } from '../layout/shellLayout.js?v=1baa49312e';
-import { t, onLocaleChange } from '../../i18n/locale.js?v=59ff68a9c2';
+import { searchIcon } from '../layout/shellLayout.js?v=e223c26534';
+import { t, onLocaleChange } from '../../i18n/locale.js?v=0457713597';
 
 const reference = /\[([^\]]+)\]\(([^)]+)\)/g;
 

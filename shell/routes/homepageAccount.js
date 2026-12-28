@@ -1,5 +1,5 @@
-import { acts } from './homepageQuests.js?v=e1c76d4e7c';
-import { gameTerm, t } from '../../i18n/locale.js?v=59ff68a9c2';
+import { acts } from './homepageQuests.js?v=928c85a285';
+import { gameTerm, t } from '../../i18n/locale.js?v=0457713597';
 
 const copy = key => t('home.account.' + key);
 const locations = [
