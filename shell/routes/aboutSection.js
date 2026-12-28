@@ -1,19 +1,19 @@
-import { renderAccountTimeline } from './homepageAccount.js';
-import { renderQuests } from './homepageQuests.js?v=7ef171815c';
+import { renderAccountTimeline } from './homepageAccount.js?v=8c54bb08f4';
+import { renderQuests } from './homepageQuests.js?v=e1c76d4e7c';
 import cardData from '../../cards/cards.json?v=4f25bf6132' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
 import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js?v=93682ee61f';
 import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=2505fcfca3';
+import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=59ff68a9c2';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
-import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=f510620d12';
-import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=75192d58a4';
+import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=ce40942f09';
+import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=79a3fb5e4b';
 
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=bfcbba28b3', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=a35e65096d', import.meta.url);
 
 function bonfireMessage(key) {
     const terms = {

@@ -1,14 +1,14 @@
 import { markRaw } from 'vue';
-import { gameTerm } from '../../i18n/locale.js?v=2505fcfca3';
+import { gameTerm } from '../../i18n/locale.js?v=59ff68a9c2';
 import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { paintGuidePlots } from '../../shell/ui/guidePlots.js?v=7824861aa3';
 import { persistOfflineFishingInputs } from '../app/offlineFishingState.js?v=07ba43de9f';
-import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondDrops } from '../lib/offlineFishing.js?v=138b78bc6b';
+import { offlineCastsPerHour, offlineFishingPlan, offlineFishingRun, offlinePondDrops } from '../lib/offlineFishing.js?v=3193c91a08';
 import {
     formatFishingChance, formatFishingTime, formatFishingWeight, nearestRecordPoint, offlineFishingResults, offlineRecordPlot,
     recordPlotBounds
-} from './offlineFishingResults.js?v=b0008056ea';
+} from './offlineFishingResults.js?v=afee802dc3';
 import { ToolsField } from './ToolsField.js?v=2eb2cb50a8';
 
 const fields = [

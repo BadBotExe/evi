@@ -1,11 +1,11 @@
 import { resolveShellRoute } from '../routing/routeResolver.js?v=93682ee61f';
 import { serializeCardsRouteState } from '../../cards/app/urlState.js?v=2dec42a3e8';
 import { CAMP } from '../../tools/lib/campData.js?v=7be83b5cba';
-import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=4d3d3d3c62';
-import { questNavigation, questSections } from './homepageQuests.js?v=7ef171815c';
-import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=ee265fff58';
-import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=95596e72b9';
-import { trophyWeightBonus } from './homepageFishingMath.js?v=65b401f32e';
+import { createCampVisuals, createOptimizeCampVisuals } from './homepageCamp.js?v=5a9113fc41';
+import { questNavigation, questSections } from './homepageQuests.js?v=e1c76d4e7c';
+import { createHourglassVisuals, hourglassSections } from './homepageHourglass.js?v=a76d63cb81';
+import { createFishingSections, createFishingVisuals, fishingNavigation } from './homepageFishing.js?v=aae95c8d91';
+import { trophyWeightBonus } from './homepageFishingMath.js?v=4e7363e4b1';
 import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
 
 const route = (key, label) => ({ href: resolveShellRoute(key).href, label, route: key });
@@ -103,7 +103,7 @@ export const classGuideSprites = {
     rogue: '/shell/images/mechanics/class-rogue.png?v=6830bd3dfd',
     mage: '/shell/images/mechanics/class-mage.png?v=6f494998d1'
 };
-export const talentsSprite = '/shell/images/mechanics/talents.png';
+export const talentsSprite = '/shell/images/mechanics/talents.png?v=892c1cc792';
 const classesIcon = ['📖', null, talentsSprite];
 export const difficultiesSprite = '/shell/images/mechanics/difficulties.png?v=068ba0cfac';
 const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png?v=d7251243d6'];
@@ -142,7 +142,7 @@ export const homepageSections = [
         id: 'mechanics',
         cards: [
             { label: 'home.aboutGame.label', localized: true, icon: ['ℹ', null, '/shell/images/mechanics/evitania-online.png?v=22a4301635'], detail: 'about-game' },
-            { label: 'home.account.title', localized: true, icon: ['♟', null, '/shell/images/mechanics/account-progression.png'], detail: 'account-progression' },
+            { label: 'home.account.title', localized: true, icon: ['♟', null, '/shell/images/mechanics/account-progression.png?v=6ea58cecf9'], detail: 'account-progression' },
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
             { label: 'home.difficulties.title', icon: ['◇', null, difficultiesSprite], detail: 'difficulties' },
