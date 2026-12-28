@@ -370,7 +370,10 @@ export function renderPage(template, page, data, catalog, prefix, preparedMetada
     const alternates = [...siteLocales.map(language => `<link rel="alternate" hreflang="${language}" href="${siteOrigin + localizedPath(page, language)}">`),
         `<link rel="alternate" hreflang="x-default" href="${siteOrigin + page.path}">`].join('\n');
     const metadata = `<meta name="description" content="${text(summary)}">
-<link rel="icon" type="image/png" sizes="96x96" href="/shell/images/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="${canonical}">${alternates}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${siteName}">

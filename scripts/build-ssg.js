@@ -96,7 +96,9 @@ export function serializePublishedRoutes(catalog, data, renderedMetadata) {
 }
 function buildFiles(directory, catalog, data, previous) {
     for (const name of publicDirectories) copyPublicDirectory(join(repository, name), join(directory, name));
-    copyFileSync(join(repository, 'favicon.ico'), join(directory, 'favicon.ico'));
+    for (const file of ['favicon.ico', 'favicon-32.png', 'favicon-16.png', 'apple-touch-icon.png']) {
+        copyFileSync(join(repository, file), join(directory, file));
+    }
     copyFileSync(join(repository, '_routes.json'), join(directory, '_routes.json'));
     for (const file of verificationFiles) copyFileSync(join(repository, file), join(directory, file));
     write(directory, '_redirects', verificationFiles.map(file => '/' + file + ' /' + basename(file, '.html') + ' 200').join('\n') + '\n');
