@@ -36,7 +36,7 @@ test('Runes chip, direct URL, section order, and contextual links follow the tem
 
 test('Runes progression and combination chances match the template', () => {
     const markup = render();
-    assert.deepEqual([...markup.matchAll(/ui-diagram-step ui-rarity-(\w+)"><img[^>]+\/(\w+)\.png/g)]
+    assert.deepEqual([...markup.matchAll(/ui-diagram-step ui-diagram-step-captioned ui-rarity-(\w+)"><img[^>]+\/(\w+)\.png/g)]
         .map(match => match.slice(1)), [['common', 'rys'], ['rare', 'lum'], ['epic', 'ort'], ['legendary', 'vex']]);
     const rows = [...markup.matchAll(/<div class="home-runes-fusion(?: ui-guide-divider ui-guide-divider-before)?">([\s\S]*?home-runes-sure">100%)/g)];
     assert.equal(rows.length, 3);

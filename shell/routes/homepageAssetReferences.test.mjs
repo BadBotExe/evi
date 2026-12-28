@@ -6,23 +6,10 @@ import { homepageDetails } from './homepageContent.js';
 
 const root = new URL('../../', import.meta.url);
 
-test('Curio pedestals render five statically versionable PNG URLs in order', async () => {
-    const source = await readFile(new URL('./aboutSection.js', import.meta.url), 'utf8');
-    const urls = [...source.matchAll(/\['(?:common|uncommon|rare|epic|legendary)', '(\/items\/images\/curio\/[^']+)'\]/g)]
-        .map(([, url]) => url);
+test('Curio shows five pedestal illustrations without example item images', () => {
     const markup = renderHomepageDetailMarkup(homepageDetails.curio, []);
-    const rendered = [...markup.matchAll(/<img[^>]+src="(\/items\/images\/curio\/[^"]+)"/g)]
-        .map(([, url]) => url);
-
-    assert.deepEqual(urls.map(url => url.split('?')[0]), [
-        '/items/images/curio/elden_monolith.png',
-        '/items/images/curio/urn_flask.png',
-        '/items/images/curio/century_tome.png',
-        '/items/images/curio/crystal_cranium.png',
-        '/items/images/curio/ever_eclipsed_sun.png'
-    ]);
-    assert.deepEqual(rendered, urls);
-    await Promise.all(urls.map(url => access(new URL('.' + url, root))));
+    assert.equal(markup.match(/class="home-curio-pedestal-art"/g).length, 5);
+    assert.doesNotMatch(markup, /<img[^>]+src="\/items\/images\/curio\//);
 });
 
 test('the fishing calculator declares a repo-root URL for progression data', async () => {

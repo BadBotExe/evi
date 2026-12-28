@@ -11,7 +11,7 @@ export default {
     'bonuses.itemNav.professions': 'Профессии',
     'bonuses.itemNav.ash': 'Пепел',
     'bonuses.itemNav.curioLimits': 'Лимиты диковинок',
-    'home.account.upcoming': '\u0413\u043e\u0442\u043e\u0432\u0438\u043c \u0448\u043a\u0430\u043b\u0443 \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u0430\u043a\u0442\u0430. \u0421\u043a\u043e\u0440\u043e \u0434\u043e\u0431\u0430\u0432\u0438\u043c, \u0441\u043b\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f\u043c\u0438!',
+    'home.account.upcoming': 'Готовим шкалу развития аккаунта для этого акта. Скоро покажем, какие возможности открываются по ходу игры. Следите за обновлениями!',
     'home.account.title': 'Развитие аккаунта',
     'home.account.town': 'Город',
     'home.account.any': 'Любая локация',

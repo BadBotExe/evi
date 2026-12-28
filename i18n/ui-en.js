@@ -11,7 +11,7 @@ export default {
     'bonuses.itemNav.professions': 'Professions',
     'bonuses.itemNav.ash': 'Ash',
     'bonuses.itemNav.curioLimits': 'Curio Limits',
-    'home.account.upcoming': 'This timeline is a work in progress. Coming soon, stay tuned!',
+    'home.account.upcoming': 'This timeline is a work in progress. Soon you can see which features unlock as you explore this act. Stay tuned!',
     'home.account.title': 'Account Progression',
     'home.account.town': 'Town',
     'home.account.any': 'Any location',

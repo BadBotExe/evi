@@ -68,8 +68,7 @@ test('quest targets and rewards use localized card and item links', () => {
 });
 
 test('all public entities have stable, unique links and reciprocal localized sitemap entries', () => {
-    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 906);
-    assert.ok(catalog.pages.some(page => page.path === '/guides/account-progression/'));
+    assert.equal(catalog.pages.filter(page => page.kind !== 'bonus-source').length, 908);
     assert.equal(catalog.pages.filter(page => page.kind === 'bonus-source').length, 100);
     assert.ok(catalog.pages.some(page => page.kind === 'bonus-source' && page.path === '/mechanics/hourglass/awakening/'));
     const paths = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
@@ -112,6 +111,14 @@ test('live links use the same static routes while multiple item IDs retain the e
                 assert.equal(publishedLinkHref('/#' + key + (index + 2), locale, registry), path);
                 assert.equal(catalog.byPath.get(path.slice(3)).sectionIndex, index + 1);
             });
+        }
+    }
+    assert.equal(catalog.byPath.has('/guides/account-progression/'), false);
+    for (const [act, hash] of [[1, '/#ap'], [2, '/#ap2'], [3, '/#ap3']]) {
+        const path = `/guides/account-progression/act-${act}/`;
+        assert.equal(catalog.byPath.get(path).href, hash);
+        for (const locale of ['', 'en', 'ru']) {
+            assert.equal(publishedLinkHref(hash, locale, registry), (locale ? '/' + locale : '') + path);
         }
     }
     assert.equal(publishedLinkHref('/#q', '', registry), '/guides/quests/act-1/');

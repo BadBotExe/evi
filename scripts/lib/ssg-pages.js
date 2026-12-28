@@ -108,7 +108,7 @@ export function buildPageCatalog(index = buildSearchIndex(), data = loadPageData
     for (const [guideId, sections] of Object.entries(homepageGuideSections)) {
         const guide = pages.find(page => page.kind === 'guide' && page.id === guideId);
         const basePath = guide.path;
-        const acts = guideId === 'quests';
+        const acts = guideId === 'quests' || guideId === 'account-progression';
         if (acts) guide.path = basePath + 'act-1/';
         for (let index = 1; index < sections.length; index++) {
             const slug = acts ? 'act-' + (index + 1) : guideSectionSlug(sections[index].title);
