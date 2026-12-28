@@ -1,3 +1,4 @@
+import { renderAccountTimeline } from './homepageAccount.js';
 import { renderQuests } from './homepageQuests.js?v=7ef171815c';
 import cardData from '../../cards/cards.json?v=4f25bf6132' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
@@ -10,7 +11,7 @@ import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
 import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=f510620d12';
-import { bonusDestination, classGuideSprites, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=75192d58a4';
+import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=75192d58a4';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=bfcbba28b3', import.meta.url);
 
@@ -761,21 +762,11 @@ function renderDetailBlockContent(block, definitions, context) {
         ${tools ? `<div class="ui-guide-stack">${tools.map(renderDetailTool).join('')}</div>` : ''}`;
 }
 
-const curioRarities = [
-    ['common', '/items/images/curio/elden_monolith.png?v=7142dfaa2a'],
-    ['uncommon', '/items/images/curio/urn_flask.png?v=e06e6f1cd4'],
-    ['rare', '/items/images/curio/century_tome.png?v=f510141e18'],
-    ['epic', '/items/images/curio/crystal_cranium.png?v=62f1bb51df'],
-    ['legendary', '/items/images/curio/ever_eclipsed_sun.png?v=b3b39e0b52']
-];
-
 function renderCurioPedestals() {
-    return `<div class="home-curio-pedestals">${curioRarities.map(([, spriteUrl], index) => `
+    return `<div class="home-curio-pedestals">${[1, 2, 3, 4, 5].map(number => `
         <div class="home-curio-pedestal ui-surface-panel ui-surface-radius-sm">
-            <div class="home-curio-pedestal-art" aria-hidden="true">
-                <span class="home-curio-pedestal-sprite">${renderGuideSprite(spriteUrl, 'heading')}</span>
-            </div>
-            ${index + 1}
+            <div class="home-curio-pedestal-art" aria-hidden="true"></div>
+            ${number}
         </div>`).join('')}</div>`;
 }
 
@@ -814,10 +805,11 @@ function renderPetUpgradeCycle() {
 }
 
 function renderPetFlow() {
+    const layout = 'ui-diagram-step-captioned';
     return renderDiagramFlow([
-        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png?v=07b6429238') + petCopy('egg')),
-        renderDiagramStep(petSprite('/items/images/pets/slyme.png?v=7550b11e17') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme')))),
-        renderDiagramStep(petSprite(petDiagramSprite) + petCopy('tierUp'))
+        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png?v=07b6429238') + petCopy('egg'), layout),
+        renderDiagramStep(petSprite('/items/images/pets/slyme.png?v=7550b11e17') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme'))), layout),
+        renderDiagramStep(petSprite(petDiagramSprite) + petCopy('tierUp'), layout)
     ], {
         classes: 'ui-diagram-flow-centered ui-diagram-flow-wide',
         separator: renderDiagramArrow('right')
@@ -851,7 +843,7 @@ const runeArrow = renderDiagramArrow('right', { graphic: 'rune', color: 'var(--d
 
 function renderRuneRarities() {
     const steps = runeRarities.map(([rarity, id]) =>
-        renderDiagramStep(renderRuneSprite(id, 'standard') + runeCopy(rarity), `ui-rarity-${rarity}`));
+        renderDiagramStep(renderRuneSprite(id, 'standard') + runeCopy(rarity), `ui-diagram-step-captioned ui-rarity-${rarity}`));
     return renderDiagramFlow(steps, {
         classes: 'ui-diagram-flow-mobile-tight ui-diagram-flow-captioned', separator: runeArrow
     });
@@ -886,13 +878,14 @@ function renderRuneWordBonuses(word, definitions) {
         '<div><strong>' + escapeMarkup(gameTerm('item', 'rune_' + id)) + '</strong>' + bonuses(entries) + '</div>').join('');
 }
 
-function renderDetailOverlayLink({ label, detail, disabled }) {
+function renderDetailOverlayLink({ label, detail, disabled, plain = false }) {
     if (disabled) {
         return `<button type="button" class="ui-contextual-link ui-button-text" aria-haspopup="dialog" disabled>${labelMarkup({ label })}</button>`;
     }
     return renderResourceLink({ label, href: homepageDetailHref(detail) }, {
         shellNavigation: false,
         attributes: ` data-home-overlay-detail="${detail}" aria-haspopup="dialog"`
+            + (plain ? ' data-contextual-link="plain"' : '')
     });
 }
 
@@ -955,6 +948,10 @@ function renderDifficultyBars() {
 }
 
 const guideVisuals = {
+    accountTimeline: () => renderAccountTimeline({
+        labelMarkup, renderGuideSprite, renderGuideIcon, renderDetailOverlayLink, renderResourceLink, renderQuestLink,
+        classGuideSprites, talentsSprite, detailSprites, homepageSections, renderDetailHeading, renderClassBranch
+    }),
     rightArrow: () => renderDiagramArrow('right'),
     curioPedestals: renderCurioPedestals,
     petTiers: renderPetTierProgression,
@@ -1099,11 +1096,14 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
         if (caption !== undefined) {
             return `${heading}<small>${escapeMarkup(t(caption.key, caption.params))}</small>`;
         }
+        if (settings.stretch) return heading;
         return section || overviewLabel || heading;
     }
+    const layout = sections.some(page => page.caption) ? ' ui-guide-overlay-section-nav-captioned'
+        : settings.stretch ? ' ui-guide-overlay-section-nav-stretch' : '';
     const controls = `
         <div class="ui-guide-overlay-section-controls">
-            <nav class="ui-guide-overlay-section-nav${sections.some(page => page.caption) ? ' ui-guide-overlay-section-nav-captioned' : ''}" data-i18n-aria-label="${labels.navigation}">
+            <nav class="ui-guide-overlay-section-nav${layout}" data-i18n-aria-label="${labels.navigation}">
                 ${sections.map((page, section) => `<button type="button"
                     class="ui-button-choice ui-guide-overlay-section-button" data-guide-section="${section}"
                     data-i18n-aria-label="${escapeMarkup(section === 0 && settings.overviewLabel ? settings.overviewLabel : page.title)}">${sectionLabel(page, section)}</button>`).join('')}

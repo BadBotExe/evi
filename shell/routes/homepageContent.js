@@ -15,7 +15,7 @@ const tool = (label, key) => ({
 });
 
 export const homepageDetailKeys = {
-    'about-game': 'ag', 'fishing': 'fi', 'hourglass': 'hh', 'optimize-camp': 'oc', 'camp': 'cp',
+    'account-progression': 'ap', 'about-game': 'ag', 'fishing': 'fi', 'hourglass': 'hh', 'optimize-camp': 'oc', 'camp': 'cp',
     'runes': 'rn', 'pets': 'pt', 'guild': 'gu', 'curio': 'cu',
     'engineer': 'en', 'improve-engineering': 'ie', 'quests': 'q', 'bonfire': 'b', 'hunter': 'h',
     'smithing': 'sf', 'craft': 'cr', 'mining': 'mi', 'mine-more-ore': 'mo',
@@ -103,7 +103,8 @@ export const classGuideSprites = {
     rogue: '/shell/images/mechanics/class-rogue.png?v=6830bd3dfd',
     mage: '/shell/images/mechanics/class-mage.png?v=6f494998d1'
 };
-const classesIcon = ['⚔', null, classGuideSprites.warrior];
+export const talentsSprite = '/shell/images/mechanics/talents.png';
+const classesIcon = ['📖', null, talentsSprite];
 export const difficultiesSprite = '/shell/images/mechanics/difficulties.png?v=068ba0cfac';
 const smithIcon = ['⚒', null, '/shell/images/mechanics/smithing.png?v=d7251243d6'];
 
@@ -141,6 +142,7 @@ export const homepageSections = [
         id: 'mechanics',
         cards: [
             { label: 'home.aboutGame.label', localized: true, icon: ['ℹ', null, '/shell/images/mechanics/evitania-online.png?v=22a4301635'], detail: 'about-game' },
+            { label: 'home.account.title', localized: true, icon: ['♟', null, '/shell/images/mechanics/account-progression.png'], detail: 'account-progression' },
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
             { label: 'home.difficulties.title', icon: ['◇', null, difficultiesSprite], detail: 'difficulties' },
@@ -429,13 +431,34 @@ const fishGoalBonus = (amount, label, emphasis = 'ui-guide-positive') => [
     box('home-fish-goal-amount ui-guide-value ' + emphasis, [amount], 'strong'), fishGoalText(label, 'span')
 ];
 
-export const homepageGuideSections = { hourglass: hourglassSections, fishing: fishingSections, quests: questSections };
-export const homepageGuideNavigation = { fishing: fishingNavigation, quests: questNavigation };
+const accountTimeline = box('ui-guide-section ui-guide-section-opening', [{ visual: 'accountTimeline' }], 'section');
+
+export const homepageGuideSections = {
+    hourglass: hourglassSections, fishing: fishingSections, quests: questSections,
+    'account-progression': [
+        { title: 'home.quests.act1', showStatsUnavailable: false, blocks: [accountTimeline] },
+        ...['home.quests.act2', 'home.quests.act3'].map(title => ({
+            title, showStatsUnavailable: false, blocks: [text('home.account.upcoming', 'p', { localized: true })]
+        }))
+    ]
+};
+export const homepageGuideNavigation = {
+    fishing: fishingNavigation, quests: questNavigation,
+    'account-progression': {
+        labels: questNavigation.labels,
+        stretch: true
+    }
+};
 
 const aboutGameText = prefix('home.aboutGame.', { localized: true });
 const aboutGameHeading = guideHeading('home.aboutGame.', 'h2', { localized: true });
 
 export const homepageDetails = {
+    'account-progression': {
+        title: 'home.account.title',
+        showStatsUnavailable: false,
+        blocks: [accountTimeline]
+    },
     'about-game': {
         title: 'home.aboutGame.title',
         articleClasses: 'ui-guide-prose',

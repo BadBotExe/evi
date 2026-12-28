@@ -14,15 +14,16 @@ export class BonusDataLoader {
             fetch(BONUSES_DATA_URL),
             this.loadAtlasManifest()
         ]);
-        this.app.data = await response.json();
-        this.app.data.image_atlas_manifest = atlasManifest;
-
+        const catalog = await response.json();
         const [itemArrays, itemSourceArrays, sourceArrays] = await Promise.all([
-            this.loadFiles(this.app.data.item_files ?? [], filePath => filePath),
-            this.loadFiles(this.app.data.item_source_files ?? []),
-            this.loadFiles(this.app.data.source_files, () => './')
+            this.loadFiles(catalog.item_files ?? [], filePath => filePath),
+            this.loadFiles(catalog.item_source_files ?? []),
+            this.loadFiles(catalog.source_files, () => './')
         ]);
 
+        // The resolvers read app.data. Finish all network requests before exposing it to Vue.
+        this.app.data = catalog;
+        this.app.data.image_atlas_manifest = atlasManifest;
         this.app.data.production_recipes = this.buildProductionRecipes(sourceArrays);
         const engineering = sourceArrays.find(({ data }) => data.type === 'engineering_production')?.data;
         this.app.data.engineering_stockpiles = Object.fromEntries(

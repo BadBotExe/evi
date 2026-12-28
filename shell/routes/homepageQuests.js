@@ -8,8 +8,9 @@ function questAct(index) {
     const source = t('home.quests.rows' + (index + 1));
     const rows = source.split('\n').map((line, i) => {
         const [category, title, reward, amount] = line.split('|');
-        const searchText = [i + 1, category, title, reward, amount].join(' ').replace(reference, '$1').toLowerCase();
-        return { number: i + 1, category, title, reward, amount: Number(amount), searchText };
+        const objective = title.replace(reference, '$1');
+        const searchText = [i + 1, category, objective, reward, amount].join(' ').replace(reference, '$1').toLowerCase();
+        return { number: i + 1, category, title, objective, reward, amount: Number(amount), searchText };
     });
     return {
         rows,

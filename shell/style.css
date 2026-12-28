@@ -1374,13 +1374,6 @@
     clip-path: polygon(16.67% 61.11%, 83.33% 61.11%, 83.33% 70.37%, 68.75% 70.37%, 68.75% 85.19%, 83.33% 85.19%, 83.33% 94.44%, 16.67% 94.44%, 16.67% 85.19%, 31.25% 85.19%, 31.25% 70.37%, 16.67% 70.37%);
 }
 
-.home-curio-pedestal-sprite {
-    position: absolute;
-    inset-block-start: 9.26%;
-    inset-inline-start: 50%;
-    translate: -50% 0;
-}
-
 @media (max-width: 480px) {
     .home-curio-pedestals {
         gap: 4px;
@@ -2655,6 +2648,121 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
     }
 
     .home-quest-gold {
+        font-size: 0.95rem;
+    }
+}
+
+.home-account-stage {
+    display: grid;
+    grid-template-columns: 108px 12px minmax(0, 1fr);
+    gap: 12px;
+}
+
+.home-account-place,
+.home-account-tree,
+.home-account-tree > span:first-child,
+.home-account-tree > div > span {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    text-align: center;
+    overflow-wrap: anywhere;
+    gap: 6px;
+}
+
+.home-account-place {
+    --guide-diagram-icon-size: 54px;
+    gap: 0;
+    padding-top: 8px;
+    font-weight: 600;
+}
+
+.home-account-place[data-place="bat"] > img {
+    margin-block-end: -13px;
+}
+
+.home-account-stage:has(> .home-account-cards > details:only-child) > .home-account-place:has(> img) {
+    padding-top: 0;
+    margin-top: -10px;
+}
+
+.home-account-axis {
+    display: grid;
+    justify-items: center;
+    grid-template-rows: 14px 10px 1fr;
+    --axis-color: var(--gold-muted, #82704c);
+    background: linear-gradient(var(--axis-color), var(--axis-color)) top / 2px calc(100% - 16px) no-repeat;
+}
+
+.home-account-axis::before {
+    content: "";
+    grid-row: 2;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold-lt);
+}
+
+.home-account-stage:first-child .home-account-axis {
+    background-position: center 14px;
+    background-size: 2px calc(100% - 30px);
+}
+
+.home-account-stage:last-child .home-account-axis {
+    background-size: 2px 14px;
+    background-position: top;
+}
+
+.home-account-cards {
+    display: grid;
+    gap: 8px;
+    padding-bottom: 16px;
+    min-width: 0;
+}
+
+.home-account-cards summary {
+    --guide-heading-icon-size: 30px;
+    --guide-info-icon-size: 36px;
+}
+
+.home-account-heading {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.home-account-heading small {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+.home-account-body {
+    margin: 0 12px;
+    padding-block: 12px;
+}
+
+.home-account-tree {
+    row-gap: 12px;
+    margin-block-end: 12px;
+    padding: 12px;
+    background: var(--bg-stat);
+    border-radius: var(--control-compact-radius);
+}
+
+.home-account-tree > div {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 480px) {
+    .home-account-stage {
+        grid-template-columns: 84px 12px minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    .home-account-place {
         font-size: 0.95rem;
     }
 }

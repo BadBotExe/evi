@@ -195,6 +195,15 @@
     min-inline-size: 0;
 }
 
+.ui-disclosure.ui-guide-panel > summary {
+    background: transparent;
+    color: inherit;
+}
+
+.ui-disclosure.ui-guide-panel[open] > summary {
+    border-bottom: 0;
+}
+
 :is(.ui-guide-panel-flow, .ui-guide-panel-block) {
     padding: var(--guide-panel-padding, 14px);
     border-radius: var(--guide-panel-radius, 10px);
@@ -394,6 +403,12 @@
 .ui-diagram-step {
     flex: 1 1 0;
     min-inline-size: 0;
+}
+
+.ui-diagram-step-captioned {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
 }
 
 .ui-diagram-step-wrap {

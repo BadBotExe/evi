@@ -33,7 +33,8 @@ test('homepage mechanics and related goals use the game menu icons', () => {
         .map(([, filename]) => filename.replace(/\?v=[a-f0-9]+$/, ''));
     assert.deepEqual(icons, [
         'evitania-online.png',
-        'class-warrior.png',
+        'account-progression.png',
+        'talents.png',
         'difficulties.png',
         'smithing.png',
         'hunter.png',
@@ -96,9 +97,9 @@ test('compact gameplay goals preserve direct links and expose only the intended 
     assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
-    assert.equal(mechanicsCards.length, 19);
+    assert.equal(mechanicsCards.length, 20);
     assert.ok(mechanicsCards.every(hasHomepageOverlay));
-    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 27);
+    assert.equal((markup.match(/aria-haspopup="dialog"/g) ?? []).length, 28);
     assert.equal((goals.match(/<article class="home-goal /g) ?? []).length, 8);
     assert.equal((goals.match(/class="home-goal-stats"/g) ?? []).length, 0);
     const statLists = [...goals.matchAll(/<ul class="home-goal-stats"[^>]*>(.*?)<\/ul>/gs)];

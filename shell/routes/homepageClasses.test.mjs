@@ -20,7 +20,7 @@ test('classes and Combat have registered chips and reciprocal contextual overlay
 test('class progression keeps its four routes and localized primary attributes', () => {
     try {
         for (const [locale, terms] of [
-            ['en', ['Beginner', 'Strength', 'Dexterity', 'Intelligence']],
+            ['en', ['Novice', 'Strength', 'Dexterity', 'Intelligence']],
             ['ru', ['Новичок', 'Сила', 'Ловкость', 'Интеллект']]
         ]) {
             setLocale(locale);
