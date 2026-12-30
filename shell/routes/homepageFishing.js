@@ -1,3 +1,4 @@
+import { escapeQuotedAttribute } from '../lib/markup.js';
 import { renderGuidePlot } from '../ui/guidePlots.js';
 import { gameTerm, translateLabel } from '../../i18n/locale.js';
 import { localeState } from '../../i18n/localeState.js';
@@ -7,7 +8,7 @@ import { prepareFishingGuide } from './homepageFishingCalculators.js';
 
 const key = name => 'home.fishingGuide.' + name;
 const math = (tex, display = false) => {
-    const escaped = tex.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+    const escaped = escapeQuotedAttribute(tex);
     return `<span data-fishing-tex="${escaped}"${display ? ' data-fishing-display' : ''}></span>`;
 };
 

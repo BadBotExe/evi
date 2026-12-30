@@ -1,41 +1,11 @@
-import { atlasSourcePathToImageAsset, resolveAtlasPathFromManifest } from '../../shell/lib/imageAtlas.js';
 
 const SMITH_BASE_URL = new URL('../', import.meta.url);
 
-function resolveSmithAtlasManifestUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../../generated/image-atlas-manifest.json', moduleUrl).toString();
-}
-
-function resolveSmithAtlasAssetUrl(atlasPath, moduleUrl = SMITH_BASE_URL) {
-    return resolveAtlasPathFromManifest(atlasPath, {
-        manifestUrl: resolveSmithAtlasManifestUrl(moduleUrl)
-    });
-}
-
-function resolveSmithAtlasSourcePath(assetPath) {
+export function mapItemAssetPath(assetPath, catalogUrl) {
     if (typeof assetPath !== 'string') return null;
     const trimmed = assetPath.trim();
     if (!trimmed) return null;
-    if (trimmed.startsWith('images/')) return `items/${trimmed}`;
-    if (trimmed.startsWith('../items/images/')) return trimmed.slice(3);
-    return null;
-}
-
-function mapItemAssetPath(assetPath, atlasManifest, moduleUrl = SMITH_BASE_URL) {
-    if (typeof assetPath !== 'string') return null;
-    const trimmed = assetPath.trim();
-    if (!trimmed) return null;
-    const atlasSourcePath = resolveSmithAtlasSourcePath(trimmed);
-    if (atlasSourcePath) {
-        const atlasAsset = atlasSourcePathToImageAsset(
-            atlasManifest,
-            atlasSourcePath,
-            value => resolveSmithAtlasAssetUrl(value, moduleUrl)
-        );
-        if (atlasAsset) return atlasAsset;
-    }
-    if (trimmed.startsWith('images/')) return `../items/${trimmed}`;
-    return trimmed;
+    return trimmed.startsWith('images/') ? new URL(trimmed, catalogUrl).href : trimmed;
 }
 
 function resolveItemIdFromRef(ref) {
@@ -51,7 +21,8 @@ function normalizeRefListEntry(entry, contextLabel) {
     return itemId;
 }
 
-function buildItemsById(rawItems, atlasManifest, moduleUrl = SMITH_BASE_URL) {
+function buildItemsById(rawItems, moduleUrl = SMITH_BASE_URL) {
+    const catalogUrl = resolveItemsDataUrl(moduleUrl);
     const itemsById = {};
     for (const item of rawItems ?? []) {
         if (!item?.id) continue;
@@ -60,7 +31,7 @@ function buildItemsById(rawItems, atlasManifest, moduleUrl = SMITH_BASE_URL) {
             key: typeof item.key === 'string' ? item.key.trim() : '',
             name: item.name ?? item.id,
             ...(item.category ? { category: item.category } : {}),
-            image: mapItemAssetPath(item.icon ?? item.image ?? null, atlasManifest, moduleUrl),
+            image: mapItemAssetPath(item.icon ?? item.image, catalogUrl),
             description: typeof item.description === 'string' ? item.description.trim() : ''
         };
     }
@@ -245,7 +216,7 @@ function buildSmelteryUpgradeConfig(rawGemShopData, {
 }
 
 export function buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCatalog, options = {}) {
-    const itemsById = buildItemsById(rawItems, options.atlasManifest, options.moduleUrl);
+    const itemsById = buildItemsById(rawItems, options.moduleUrl);
     const bonusLabelsById = buildBonusLabelsById(rawBonusesCatalog);
     const gearByItemId = buildGearByItemId(rawGearData, bonusLabelsById);
     const tabs = normalizeTabs(rawSmithData, itemsById);
@@ -292,30 +263,16 @@ export function resolveBonusesCatalogUrl(moduleUrl = SMITH_BASE_URL) {
     return new URL('../bonuses/bonuses.json', moduleUrl).toString();
 }
 
-export async function loadSmithAtlasManifest({
-    fetchImpl = fetch,
-    moduleUrl = SMITH_BASE_URL
-} = {}) {
-    try {
-        const response = await fetchImpl(resolveSmithAtlasManifestUrl(moduleUrl));
-        if (!response.ok) return { atlases: {}, entries: {} };
-        return await response.json();
-    } catch {
-        return { atlases: {}, entries: {} };
-    }
-}
-
 export async function loadSmithData({
     fetchImpl = fetch,
     moduleUrl = SMITH_BASE_URL
 } = {}) {
-    const [smithResponse, itemsResponse, gearResponse, gemShopResponse, bonusesResponse, atlasManifest] = await Promise.all([
+    const [smithResponse, itemsResponse, gearResponse, gemShopResponse, bonusesResponse] = await Promise.all([
         fetchImpl(resolveSmithDataUrl(moduleUrl)),
         fetchImpl(resolveItemsDataUrl(moduleUrl)),
         fetchImpl(resolveGearDataUrl(moduleUrl)),
         fetchImpl(resolveGemShopDataUrl(moduleUrl)),
-        fetchImpl(resolveBonusesCatalogUrl(moduleUrl)),
-        loadSmithAtlasManifest({ fetchImpl, moduleUrl })
+        fetchImpl(resolveBonusesCatalogUrl(moduleUrl))
     ]);
 
     const [rawSmithData, rawItems, rawGearData, rawGemShopData, rawBonusesCatalog] = await Promise.all([
@@ -327,7 +284,6 @@ export async function loadSmithData({
     ]);
 
     return buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCatalog, {
-        atlasManifest,
         moduleUrl,
         rawGemShopData
     });

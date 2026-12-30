@@ -1054,13 +1054,11 @@
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.max-delete-btn img {
+.max-delete-icon {
     display: block;
-    width: 20px;
-    height: 20px;
-    filter: grayscale(1) brightness(0.8);
-    opacity: 0.95;
-    transition: filter 0.15s ease, opacity 0.15s ease;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
 }
 
 .bd-toggle {
@@ -1092,11 +1090,6 @@
 
 .max-delete-btn:hover {
     color: #ff6b6b;
-}
-
-.max-delete-btn:hover img {
-    filter: none;
-    opacity: 1;
 }
 
 .bd-info-btn:hover {

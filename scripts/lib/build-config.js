@@ -1,5 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repository = new URL('../../', import.meta.url);
+export const publicationRoot = new URL('dist/', repository);
+
+export function readPublishedJson(url) {
+  const relativePath = path.relative(fileURLToPath(repository), fileURLToPath(url));
+  return JSON.parse(fs.readFileSync(path.join(fileURLToPath(publicationRoot), relativePath), 'utf8'));
+}
 
 function toPosix(value) {
   return String(value).split(path.sep).join('/');

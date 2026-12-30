@@ -14,9 +14,8 @@ export const MaxPanel = {
     },
     computed: {
         deleteIcon() {
-            return this.app._sourceResolver.resolveImageAsset(
+            return this.app._sourceResolver.resolveRelativeAssetPath(
                 ITEMS_CATALOG_BASE_PATH,
-                'items:delete',
                 '../items/images/delete.png'
             );
         },

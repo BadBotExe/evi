@@ -1,6 +1,16 @@
-import { encodeCompact } from '../shell/routing/publishedRoutes.js';
+import { publicationRoot } from './lib/build-config.js';
 import { attackSynonyms, expandSearchAbbreviations } from '../shell/search/searchQuery.js';
-export { encodeCompact } from '../shell/routing/publishedRoutes.js';
+const escapes = { '"': '\\"', '\\': '\\\\' };
+
+export function encodeCompact(value) {
+    if (typeof value === 'string') {
+        return '"' + value.replace(/["\\\u0000-\u001f\ud800-\udfff]/gu,
+            char => escapes[char] ?? '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
+    }
+    if (value === null || Number.isFinite(value)) return String(value);
+    if (Array.isArray(value)) return '[' + value.map(encodeCompact).join(',') + ']';
+    return '{' + Object.entries(value).map(([key, entry]) => encodeCompact(key) + ':' + encodeCompact(entry)).join(',') + '}';
+}
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, openSync, closeSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -278,6 +288,6 @@ export function publishSearchIndex(directory, artifact = serializeSearchIndex())
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const index = buildSearchIndex();
     const artifact = serializeSearchIndex(index);
-    publishSearchIndex(fileURLToPath(new URL('dist/generated/search/', root)), artifact);
+    publishSearchIndex(fileURLToPath(new URL('shell/search/', publicationRoot)), artifact);
     console.log('Generated ' + index.records.length + ' search records in ' + artifact.filename);
 }

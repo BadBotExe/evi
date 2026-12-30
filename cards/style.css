@@ -318,7 +318,7 @@
   image-rendering: pixelated;
 }
 
-.drop-icon .atlas-sprite-fill {
+.drop-icon .card-icon-fill {
   width: 100%;
   height: 100%;
   display: block;
@@ -466,7 +466,7 @@
   image-rendering: pixelated;
 }
 
-.footer-icon .atlas-sprite-fill {
+.footer-icon .card-icon-fill {
   width: 100%;
   height: 100%;
   display: block;

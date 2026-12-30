@@ -1,4 +1,4 @@
-import { readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { runBrowserHarness as runHarnessPage } from '../../scripts/browserTestRuntime.js';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -25,6 +25,12 @@ async function until(get, stage = 'search') {
     }
     throw new Error('Timed out waiting for ' + stage);
 }
+function loadedModule(view, path) {
+    const resource = view.performance.getEntriesByType('resource').find(entry => new URL(entry.name).pathname === path);
+    if (!resource) throw new Error('Missing module ' + path);
+    return view.eval("import('" + resource.name + "')");
+}
+
 async function run(width) {
     const frame = document.createElement('iframe');
     frame.width = width;
@@ -45,7 +51,7 @@ async function run(width) {
         input.value = value;
         input.dispatchEvent(new view.Event('input', { bubbles: true }));
     };
-    check(!view.performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/generated/search/manifest.json'), 'index was eager');
+    check(!view.performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/shell/search/manifest.json'), 'index was eager');
     if (width <= 600) {
         const realFetch = view.fetch.bind(view);
         let failed = false;
@@ -100,7 +106,7 @@ async function run(width) {
     key(input, 'ArrowUp');
     check(active() === allRows()[0], 'ArrowUp did not restore selection');
 
-    const locale = await view.eval("import('/i18n/locale.js')");
+    const locale = await loadedModule(view, '/i18n/locale.js');
     locale.setLocale('ru');
     check(active().textContent.includes('Рыбалка'), 'open panel did not update language');
     search(input, 'ЧЕРНОЙ');
@@ -327,7 +333,7 @@ async function checkHomepageSearch(width) {
             'homepage field lacks the visible Escape hint');
         check(field.placeholder === 'Search items, stats, mechanics and tools…', 'English placeholder');
         check(examples.firstElementChild.textContent === 'Try:', 'English example prefix');
-        check(!view.performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/generated/search/manifest.json'),
+        check(!view.performance.getEntriesByType('resource').some(entry => new URL(entry.name).pathname === '/shell/search/manifest.json'),
             'homepage loaded the search index before interaction');
         const destinations = [
             ['/bonuses?b=caf', '/#mo', '/cards?c=bf', '/cards?c=jo', '/#co'],
@@ -337,7 +343,7 @@ async function checkHomepageSearch(width) {
             ['Offline', 'Ore', 'Bandiff', 'Jotunn', 'Combat'],
             ['Офлайн', 'Руда', 'Бандифф', 'Йотунн', 'Бой']
         ];
-        const locale = await view.eval("import('/i18n/locale.js')");
+        const locale = await loadedModule(view, '/i18n/locale.js');
         for (const [localeIndex, queries] of cases.entries()) {
             locale.setLocale(localeIndex === 0 ? 'en' : 'ru');
             const buttons = [...examples.querySelectorAll('button')];
@@ -426,7 +432,7 @@ async function checkHomepageSearchDismissal() {
         check(dropdown.hidden && field.value === 'fishing', 'Escape did not close the reopened dropdown');
 
         field.click();
-        const { openOverlay } = await view.eval("import('/shell/ui/overlays.js')");
+        const { openOverlay } = await loadedModule(view, '/shell/ui/overlays.js');
         const overlay = openOverlay(doc.querySelector('[data-home-detail]'), { title: 'Guide' });
         check(dropdown.hidden, 'opening a popover left search open');
         overlay.close();
@@ -730,8 +736,9 @@ async function runBrowserHarness(t, query = '') {
                 return;
             }
             const page = ['/', '/bonuses', '/items', '/cards', '/smith', '/tools'].includes(pathname);
-            const file = resolve(root, '.' + (page ? pathname.replace(/\/$/, '') + '/index.html' : decodeURIComponent(pathname)));
-            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const base = pathname.startsWith('/node_modules/') || pathname.endsWith('.html') || page ? root : siteRoot;
+            const file = resolve(base, '.' + (page ? pathname.replace(/\/$/, '') + '/index.html' : decodeURIComponent(pathname)));
+            if (relative(base, file).startsWith('..')) throw new Error('Outside repository');
             const type = types.get(extname(file)) ?? 'application/octet-stream';
             const isText = ['.html', '.js', '.mjs', '.css', '.json', '.svg'].includes(extname(file));
             let content = isText ? await readBrowserTestAsset(file, 'utf8') : await readBrowserTestAsset(file);

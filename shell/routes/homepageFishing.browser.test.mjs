@@ -1,4 +1,4 @@
-import { localizeBrowserTestAssets, readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { extname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js';
+import { buildPathIndex } from '../../scripts/lib/image-atlas.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const types = new Map([
@@ -21,8 +21,9 @@ async function startServer() {
         try {
             const pathname = new URL(request.url, 'http://localhost').pathname;
             const pages = { '/': '/index.html', '/cards': '/cards/index.html', '/tools': '/tools/index.html' };
-            const file = resolve(root, '.' + (pages[pathname] ?? decodeURIComponent(pathname)));
-            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const base = pathname.startsWith('/node_modules/') || pathname.endsWith('.html') || pages[pathname] ? root : siteRoot;
+            const file = resolve(base, '.' + (pages[pathname] ?? decodeURIComponent(pathname)));
+            if (relative(base, file).startsWith('..')) throw new Error('Outside repository');
             const extension = extname(file);
             const content = await readBrowserTestAsset(file, textExtensions.has(extension) ? 'utf8' : undefined);
             response.writeHead(200, { 'Content-Type': types.get(extension) ?? 'application/octet-stream' });
@@ -88,31 +89,33 @@ async function verifyTableAlignment(send, scope = '.home-fishing-guide') {
     assert.deepEqual(misaligned, []);
 }
 
-const atlasManifestUrl = new URL('../../dist/generated/image-atlas-manifest.json', import.meta.url);
+const atlasManifestUrl = join(siteRoot, 'images/image-atlas-manifest.json');
 const atlasManifest = JSON.parse(await readFile(atlasManifestUrl, 'utf8'));
 
+const paths = buildPathIndex(atlasManifest);
 function expectedAtlasArtwork(source) {
-    const asset = atlasSourcePathToImageAsset(atlasManifest, source);
-    const url = new URL(asset.url, new URL('/generated/', 'https://homepage.test'));
+    const entry = atlasManifest.entries[paths.get(source.slice(1))];
+    const sheet = atlasManifest.atlases[entry.atlas];
+    const url = new URL(sheet.path, 'https://homepage.test/images/');
     assert.match(url.search, /^\?v=[a-f0-9]+$/);
-    const longest = Math.max(asset.width, asset.height);
-    const offset = (value, size, sheet) => sheet > size ? value / (sheet - size) * 100 : 0;
-    const round = value => Math.round(value * 1000) / 1000;
+    const size = Math.max(entry.width, entry.height);
     return [url.pathname + url.search, ...[
-        asset.width / longest * 100, asset.height / longest * 100,
-        asset.sheetWidth / asset.width * 100, asset.sheetHeight / asset.height * 100,
-        offset(asset.x, asset.width, asset.sheetWidth), offset(asset.y, asset.height, asset.sheetHeight)
-    ].map(round)];
+        sheet.width / size, sheet.height / size,
+        ((size - entry.width) / 2 - entry.x) / size,
+        ((size - entry.height) / 2 - entry.y) / size
+    ].map(n => Math.round(n * 1000) / 1000)];
 }
 
 function atlasArtwork(sprite) {
-    const { style } = sprite.querySelector('.ui-guide-atlas-art');
-    const url = new URL(style.backgroundImage.slice(5, -2), location.href);
-    const round = value => Math.round(parseFloat(value) * 1000) / 1000;
+    const img = sprite.querySelector('img');
+    const url = new URL(img.currentSrc, location.href);
+    const rect = sprite.getBoundingClientRect();
+    const image = img.getBoundingClientRect();
+    // Remove floating-point noise at half-thousandths before rounding the rendered ratios.
     return [url.pathname + url.search, ...[
-        style.getPropertyValue('--guide-atlas-width'), style.getPropertyValue('--guide-atlas-height'),
-        ...style.backgroundSize.split(' '), ...style.backgroundPosition.split(' ')
-    ].map(round)];
+        image.width / rect.width, image.height / rect.height,
+        (image.left - rect.left) / rect.width, (image.top - rect.top) / rect.height
+    ].map(n => Math.round(Number(n.toFixed(10)) * 1000) / 1000)];
 }
 
 async function verifyOverview(send, lang) {
@@ -121,7 +124,7 @@ async function verifyOverview(send, lang) {
         'related fishing stat links');
     await until(() => evaluate(send, `document
         .querySelector('.home-fishing-guide [data-home-overlay-detail="catch-more-fish"]')
-        ?.closest('section').querySelectorAll('.ui-guide-pair [data-home-atlas]').length >= 2`),
+        ?.closest('section').querySelectorAll('.ui-guide-pair [data-crop]').length >= 2`),
         'fishing mode atlas icons');
     const resources = await evaluate(send, `(() => {
         const article = document.querySelector('.home-fishing-guide');
@@ -136,7 +139,7 @@ async function verifyOverview(send, lang) {
             timeSkipRecords: article.querySelector('p[data-i18n="home.timeSkip.fishingRecords"]').textContent.trim(),
             lastHeadings: guideSections.slice(-5, -1).map(details),
             formulasLast: Boolean(guideSections.at(-1)?.querySelector('[data-guide-reference="1"]')),
-            modeIcons: [...modes.querySelectorAll('.ui-guide-pair [data-home-atlas]')].map(${atlasArtwork}),
+            modeIcons: [...modes.querySelectorAll('.ui-guide-pair [data-crop]')].map(${atlasArtwork}),
             modeHeadings: [...modes.querySelectorAll('.ui-guide-pair h3')].map(heading => heading.textContent.trim()),
             moreFish: backlink.textContent.trim(),
             groups: [...article.querySelectorAll('.home-detail-stat-group')].map(group => [
@@ -372,8 +375,8 @@ async function testFishingGuide(send, url, mobile, lang) {
         await evaluate(send, 'document.querySelector("details summary").click()');
         await until(() => evaluate(send, 'document.querySelectorAll("details table tbody tr").length === 6'), 'lazy reference rows');
         await verifyTableAlignment(send, '.home-fishing-guide details');
-        await until(() => evaluate(send, 'document.querySelectorAll("details table tbody [data-home-atlas]").length === 6'), 'drop reference icons');
-        await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-result table tbody [data-home-atlas]").length === 12'), 'drop calculation icons');
+        await until(() => evaluate(send, 'document.querySelectorAll("details table tbody [data-crop]").length === 6'), 'drop reference icons');
+        await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-result table tbody [data-crop]").length === 12'), 'drop calculation icons');
         await change(send, '[name="act"]', '1');
         assert.equal(await evaluate(send, 'document.querySelectorAll("details table tbody tr").length'), 5);
         await change(send, '[name="act"]', '2');
@@ -392,7 +395,7 @@ async function testFishingGuide(send, url, mobile, lang) {
             if (page === 2 || page === 3) {
                 await evaluate(send, 'document.querySelector(".home-fishing-guide summary").click()');
                 await until(() => evaluate(send, 'Boolean(document.querySelector(".home-fishing-guide details table"))'), 'weight reference table');
-                await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-guide details table [data-home-atlas]").length === 12'), 'base weight fish icons');
+                await until(() => evaluate(send, 'document.querySelectorAll(".home-fishing-guide details table [data-crop]").length === 12'), 'base weight fish icons');
                 const reference = await evaluate(send, `(() => {
                     const rows = [...document.querySelectorAll('.home-fishing-guide details table tbody tr')];
                     return {
@@ -575,7 +578,7 @@ async function testFishingGoal(send, url, mobile) {
             document.querySelector('.ui-guide-overlay').getAttribute('aria-label') === ${encodeProtocol(title)} &&
             ${element(goalGuide)}.querySelectorAll('a[href]').length === ${goalLinks.length}`), 'localized goal and resolved links');
 
-        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay-icon [data-home-atlas]'))"),
+        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay-icon [data-crop]'))"),
             'fishing goal atlas title icon');
         const guide = await evaluate(send, `(() => {
             const article = ${element(goalGuide)};
@@ -590,7 +593,7 @@ async function testFishingGoal(send, url, mobile) {
                 trophies: [...article.querySelectorAll('.home-fish-goal-trophy strong')].map(node => node.textContent),
                 shares: [...article.querySelectorAll('.home-fish-goal-distribution span')].map(node => node.textContent),
                 bonuses: [...article.querySelectorAll('.home-fish-goal-amount')].map(node => node.textContent),
-                titleIcon: ${atlasArtwork}(panel.querySelector('.ui-guide-overlay-icon [data-home-atlas]')),
+                titleIcon: ${atlasArtwork}(panel.querySelector('.ui-guide-overlay-icon [data-crop]')),
                 fullscreen: panel.classList.contains('ui-overlay-fullscreen'),
                 anchored: panel.classList.contains('ui-overlay-anchored'),
                 columns: [
@@ -1172,8 +1175,8 @@ test('desktop Cards thumbnails preserve original artwork framing and captions', 
     const cards = data.categories.flatMap(group => group.cards.filter(card => !card.placeholder));
     const spriteSizes = Object.fromEntries(cards.map(card => {
         const path = new URL(card.image_thumb ?? card.image_card, 'https://cards.test/cards/');
-        const asset = atlasSourcePathToImageAsset(atlasManifest, path.pathname);
-        return [card.id, [asset?.width ?? 0, asset?.height ?? 0, card.thumb_x ?? 50]];
+        const asset = atlasManifest.entries[paths.get(path.pathname.slice(1))];
+        return [card.id, [asset?.width ?? 0, asset?.height ?? 0, card.thumb_x ?? 50, asset?.x, asset?.y]];
     }));
     const expectedIds = cards.map(card => card.id);
     const setViewport = async width => {
@@ -1232,19 +1235,21 @@ test('desktop Cards thumbnails preserve original artwork framing and captions', 
                         style.objectFit !== 'cover' || style.imageRendering !== 'pixelated') {
                         issues.push([id, 'sprite fit']);
                     }
-                    const [width, height, focusX] = expected[id];
+                    const [width, height, focusX, x, y] = expected[id];
                     if (width) {
-                        const box = sprite.viewBox.baseVal;
-                        const matrix = sprite.getScreenCTM();
-                        const clip = sprite.querySelector('clipPath rect');
-                        const cropWidth = Math.min(width, height * 2 / 3);
-                        const cropHeight = Math.min(height, width * 1.5);
-                        if (Math.abs(box.width - cropWidth) > 1 || Math.abs(box.height - cropHeight) > 1 ||
-                            Number(clip.getAttribute('width')) !== box.width ||
-                            Number(clip.getAttribute('height')) !== box.height ||
-                            sprite.getAttribute('preserveAspectRatio') !== 'xMidYMid slice' ||
-                            Math.abs(matrix.a - matrix.d) > 0.001 ||
-                            box.width * matrix.a < artRect.width - 0.1 || box.height * matrix.d < artRect.height - 0.1) {
+                        const image = sprite.querySelector('img');
+                        const bounds = image.getBoundingClientRect();
+                        const scaleX = bounds.width / image.naturalWidth;
+                        const scaleY = bounds.height / image.naturalHeight;
+                        const left = bounds.left + x * scaleX;
+                        const top = bounds.top + y * scaleY;
+                        if (!image.currentSrc.includes('__atlas') || getComputedStyle(image).clipPath === 'none' ||
+                            Math.abs(scaleX - scaleY) > 0.001 ||
+                            Math.abs(left - artRect.left - (artRect.width - width * scaleX) * focusX / 100) > 0.1 ||
+                            Math.abs(top - artRect.top - (artRect.height - height * scaleY) / 2) > 0.1 ||
+                            left > artRect.left + 0.1 || top > artRect.top + 0.1 ||
+                            left + width * scaleX < artRect.right - 0.1 ||
+                            top + height * scaleY < artRect.bottom - 0.1) {
                             issues.push([id, 'atlas artwork leaves a gap or stretches']);
                         }
                     } else if (sprite.tagName !== 'IMG' || sprite.naturalWidth === 0 ||
@@ -1285,10 +1290,22 @@ test('desktop Cards thumbnails preserve original artwork framing and captions', 
         const card = cards.find(entry => entry.id === id);
         assert.equal(card.image_thumb, card.image_card, id);
         await evaluate(send, `document.getElementById('thumb-${id}').click()`);
+        const source = new URL(card.image_card, 'https://cards.test/cards/');
+        const entry = atlasManifest.entries[paths.get(source.pathname.slice(1))];
         const portraitFillsPanel = await evaluate(send, `(() => {
             const panel = document.querySelector('#card-art');
             const portrait = panel.querySelector('.card-art-image');
-            return portrait.getBoundingClientRect().height === panel.getBoundingClientRect().height;
+            const frame = portrait.getBoundingClientRect();
+            const image = portrait.querySelector('img') ?? portrait;
+            const bounds = image.getBoundingClientRect();
+            const entry = ${encodeProtocol(entry ?? null)};
+            if (frame.height !== panel.getBoundingClientRect().height) return false;
+            if (!entry) return getComputedStyle(image).objectFit === 'contain';
+            const scale = Math.min(frame.width / entry.width, frame.height / entry.height);
+            return Math.abs(bounds.width / image.naturalWidth - scale) < 0.001 &&
+                Math.abs(bounds.height / image.naturalHeight - scale) < 0.001 &&
+                Math.abs(bounds.left + (entry.x + entry.width / 2) * scale - frame.left - frame.width / 2) < 0.1 &&
+                Math.abs(bounds.top + (entry.y + entry.height / 2) * scale - frame.top - frame.height / 2) < 0.1;
         })()`);
         assert.equal(portraitFillsPanel, true, id);
     }

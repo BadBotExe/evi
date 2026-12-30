@@ -1,6 +1,6 @@
 import { toggleShellPopover } from '../shell/layout/shellLayout.js';
 import { effectiveRouteSearch, preservePublishedHref, resolvePublishedPath } from '../shell/routing/routeResolver.js';
-import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { activatePublishedLink, publishedEntityLink, publishedLinkHref, syncPublishedMetadata } from '../shell/routing/navigation.js';
 import { CampCalculatorPanel } from './components/CampCalculatorPanel.js';
 import { persistCampState, restoreCampState } from './app/campState.js';
 import { HourglassRebirthCalculatorPanel } from './components/HourglassRebirthCalculatorPanel.js';

@@ -20,7 +20,7 @@ const context = {
     ...formulaMethods,
     _sourceResolver: {
         resolveSourceItemRef(source) { return source; },
-        resolveImageAsset(_assetBasePath, _assetRef, assetPath) { return assetPath ?? null; },
+        resolveRelativeAssetPath(_assetBasePath, assetPath) { return assetPath ?? null; },
         resolveBonusEntryAssetRefs(_assetBasePath, entry) { return entry; }
     },
     data: {

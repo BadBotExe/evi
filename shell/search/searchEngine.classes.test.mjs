@@ -1,11 +1,11 @@
+import { readPublishedJson } from '../../scripts/lib/build-config.js';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
+import { createSearchLoader } from './searchLoader.js';
 
 test('short class queries lead to the bilingual class guide without unrelated fuzzy results', async () => {
     const load = createSearchLoader({
-        fetchImpl: async url => ({ ok: true, json: () => JSON.parse(readFileSync(url, 'utf8')) })
+        fetchImpl: async url => ({ ok: true, json: () => readPublishedJson(url) })
     });
     const engine = await load();
     const groups = engine.search('воин', { locale: 'ru' });

@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "pretest": "npm run build",
     "test:apps": "node scripts/run-app-tests.js apps",
-    "test:scripts": "node --test --test-concurrency=1 \"scripts/**/*.test.mjs\" \"shell/lib/**/*.test.mjs\" \"i18n/**/*.test.mjs\"",
+    "test:scripts": "node scripts/run-app-tests.js scripts",
+    "it": "node scripts/run-app-tests.js integration",
     "test:unit": "node scripts/run-app-tests.js unit",
     "test:browser": "node scripts/run-app-tests.js browser",
     "test:fast": "npm run test:scripts && npm run test:unit",

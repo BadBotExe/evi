@@ -1,4 +1,4 @@
-import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
+import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/navigation.js';
 import { isHiddenCalculatorRequest } from '../tools/app/calculatorEntries.js';
 
 export async function onRequest(context) {
@@ -12,7 +12,7 @@ export async function onRequest(context) {
   const hiddenCalculator = isHiddenCalculatorRequest(url);
   const sourcePage = /^(?:\/(en|ru))?\/bonuses(?:\/index\.html)?$/.exec(path);
   if (sourcePage && url.searchParams.get('v') === 'i' && context.env?.ASSETS && !hiddenCalculator) {
-    const manifest = await context.env.ASSETS.fetch(new Request(new URL('/generated/published-routes.json', url)));
+    const manifest = await context.env.ASSETS.fetch(new Request(new URL('/shell/routing/published-routes.json', url)));
     if (manifest.ok) {
       const registry = createPublishedRouteRegistry(await manifest.json());
       const locale = sourcePage[1] ?? '';

@@ -3,7 +3,7 @@
     "roots": [
       "bonuses",
       "cards",
-      "generated",
+      "images",
       "i18n",
       "items",
       "shell",
@@ -20,7 +20,7 @@
     ]
   },
   "imageAtlases": {
-    "manifestPath": "generated/image-atlas-manifest.json",
+    "manifestPath": "images/image-atlas-manifest.json",
     "targets": [
       {
         "id": "bonuses",

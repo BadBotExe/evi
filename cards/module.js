@@ -1,7 +1,8 @@
+import { escapeMarkup } from '../shell/lib/markup.js';
 import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js';
 import { searchIcon } from '../shell/layout/shellLayout.js';
 import { preservePublishedHref } from '../shell/routing/routeResolver.js';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/navigation.js';
 import { createLocalizedCardsData } from './app/localizedCardsData.js';
 import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js';
 import { adjustedDropRate, formatDropRate } from './app/dropRates.js';
@@ -35,11 +36,6 @@ import {
     desktopCategorySelection,
     normalizeCardSearchQuery
 } from './app/browserModel.js';
-import {
-    atlasSourcePathToImageAsset,
-    isAtlasImageAsset,
-    resolveAtlasPathFromManifest
-} from '../shell/lib/imageAtlas.js';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js';
 
 const DROP_QUANTITY_FIELD = `<label class="ui-field">
@@ -217,58 +213,12 @@ const TEMPLATE = `
 
 `;
 
-function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
-    return new URL('./', moduleUrl);
-}
-
-function resolveCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return new URL('../generated/image-atlas-manifest.json', moduleUrl).toString();
-}
-
-function resolveLegacyCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return resolveCardsAtlasManifestUrl(moduleUrl).replace('/generated/', '/bonuses/generated/');
-}
-
-function resolveCardsAtlasPathFromManifest(atlasPath, {
-    manifestUrl = '',
-    legacyManifestUrl = '',
-    legacyPrefixes = []
-} = {}) {
-    if (typeof resolveAtlasPathFromManifest === 'function') {
-        return resolveAtlasPathFromManifest(atlasPath, { manifestUrl, legacyManifestUrl, legacyPrefixes });
-    }
-
-    const trimmed = typeof atlasPath === 'string' ? atlasPath.trim() : '';
-    if (!trimmed) return atlasPath;
-
-    const baseUrl = legacyManifestUrl && legacyPrefixes.some(prefix => trimmed.startsWith(prefix))
-        ? legacyManifestUrl
-        : manifestUrl;
-    return new URL(trimmed, baseUrl || undefined).toString();
-}
-
-function resolveCardsAtlasAssetUrl(atlasPath, moduleUrl = import.meta.url) {
-    return resolveCardsAtlasPathFromManifest(atlasPath, {
-        manifestUrl: resolveCardsAtlasManifestUrl(moduleUrl),
-        legacyManifestUrl: resolveLegacyCardsAtlasManifestUrl(moduleUrl),
-        legacyPrefixes: ['../../cards/']
-    });
-}
-
-let cardsAtlasManifestContext = null;
-let cardsAtlasPathResolver = null;
-
-function normalizeCardsAssetPaths(node, moduleUrl = import.meta.url, atlasManifest = null) {
-    const baseUrl = resolveCardsBaseUrl(moduleUrl);
-    cardsAtlasManifestContext = atlasManifest;
-    cardsAtlasPathResolver = atlasPath => resolveCardsAtlasAssetUrl(atlasPath, moduleUrl);
-    normalizeCardsAssetNode(node, baseUrl);
-    cardsAtlasManifestContext = null;
-    cardsAtlasPathResolver = null;
+export function normalizeCardsAssetPaths(node, moduleUrl = import.meta.url) {
+    normalizeCardsAssetNode(node, new URL('./', moduleUrl));
     return node;
 }
 
-function resolveCardsAtlasSourcePath(value) {
+function resolveCardsSourcePath(value) {
     if (typeof value !== 'string') return null;
     if (value.startsWith('images/')) return `cards/${value}`;
     if (/^\.\.\/(?:items|cards|bonuses)\/images\//.test(value)) return value.slice(3);
@@ -283,12 +233,8 @@ function normalizeCardsAssetNode(node, baseUrl) {
     if (!node || typeof node !== 'object') return;
 
     Object.entries(node).forEach(([key, value]) => {
-        const atlasSourcePath = resolveCardsAtlasSourcePath(value);
-        if (atlasSourcePath) {
-            const atlasAsset = cardsAtlasManifestContext
-                ? atlasSourcePathToImageAsset(cardsAtlasManifestContext, atlasSourcePath, cardsAtlasPathResolver)
-                : null;
-            node[key] = atlasAsset ?? new URL(value, baseUrl).toString();
+        if (resolveCardsSourcePath(value)) {
+            node[key] = new URL(value, baseUrl).href;
             return;
         }
         normalizeCardsAssetNode(value, baseUrl);
@@ -314,8 +260,6 @@ let hostApi = null;
 let hostContainer = null;
 let dynamicStyleSheet = null;
 const dynamicClassRegistry = new Map();
-let atlasSpriteClipPathSequence = 0;
-
 const TAB_ORDER = ['card', 'drops', 'browse'];
 
 function resolveMobileTab(routeTab) {
@@ -430,161 +374,6 @@ function sc(n) {
 
 function mc(id) {
     return DATA.modes.find(m => m.id === id) || { id, label: `${id[0].toUpperCase()}${id.slice(1)}`, color: '#c8a020' };
-}
-
-function mkImg(src, alt) {
-    const i = document.createElement('img');
-    i.src = src;
-    i.alt = alt || '';
-    return i;
-}
-
-function clamp(value, min, max) {
-    return Math.min(Math.max(value, min), max);
-}
-
-function roundAtlasCropRect(rect, asset) {
-    const maxX = asset.x + asset.width;
-    const maxY = asset.y + asset.height;
-    const x = clamp(Math.round(rect.x), asset.x, maxX);
-    const y = clamp(Math.round(rect.y), asset.y, maxY);
-    const right = clamp(Math.round(rect.x + rect.width), x, maxX);
-    const bottom = clamp(Math.round(rect.y + rect.height), y, maxY);
-
-    return {
-        x,
-        y,
-        width: Math.max(1, right - x),
-        height: Math.max(1, bottom - y)
-    };
-}
-
-function resolveAtlasCropRect(asset, {
-    targetAspectRatio = null,
-    focusX = 50,
-    focusY = 50
-} = {}) {
-    const rect = {
-        x: asset.x,
-        y: asset.y,
-        width: asset.width,
-        height: asset.height
-    };
-
-    if (!(targetAspectRatio > 0) || !(asset.width > 0) || !(asset.height > 0)) {
-        return rect;
-    }
-
-    const assetAspectRatio = asset.width / asset.height;
-    if (Math.abs(assetAspectRatio - targetAspectRatio) < 0.0001) {
-        return rect;
-    }
-
-    if (assetAspectRatio > targetAspectRatio) {
-        const cropWidth = asset.height * targetAspectRatio;
-        const maxOffsetX = asset.width - cropWidth;
-        const offsetX = maxOffsetX * clamp(focusX, 0, 100) / 100;
-        return roundAtlasCropRect({
-            x: asset.x + offsetX,
-            y: asset.y,
-            width: cropWidth,
-            height: asset.height
-        }, asset);
-    }
-
-    const cropHeight = asset.width / targetAspectRatio;
-    const maxOffsetY = asset.height - cropHeight;
-    const offsetY = maxOffsetY * clamp(focusY, 0, 100) / 100;
-    return roundAtlasCropRect({
-        x: asset.x,
-        y: asset.y + offsetY,
-        width: asset.width,
-        height: cropHeight
-    }, asset);
-}
-
-function createAtlasSprite(asset, alt, {
-    className = '',
-    preserveAspectRatio = 'xMidYMid meet',
-    decorative = false,
-    targetAspectRatio = null,
-    focusX = 50,
-    focusY = 50
-} = {}) {
-    const viewBox = resolveAtlasCropRect(asset, { targetAspectRatio, focusX, focusY });
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    if (className) svg.setAttribute('class', className);
-    svg.setAttribute('viewBox', `${asset.x} ${asset.y} ${asset.width} ${asset.height}`);
-    svg.setAttribute('viewBox', `0 0 ${viewBox.width} ${viewBox.height}`);
-    svg.setAttribute('overflow', 'hidden');
-    svg.setAttribute('preserveAspectRatio', preserveAspectRatio);
-    if (decorative) {
-        svg.setAttribute('aria-hidden', 'true');
-    } else {
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', alt || '');
-    }
-
-    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
-    const clipPathId = `cards-atlas-sprite-clip-${atlasSpriteClipPathSequence++}`;
-    clipPath.setAttribute('id', clipPathId);
-    clipPath.setAttribute('clipPathUnits', 'userSpaceOnUse');
-
-    const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    clipRect.setAttribute('width', String(viewBox.width));
-    clipRect.setAttribute('height', String(viewBox.height));
-    clipPath.appendChild(clipRect);
-    defs.appendChild(clipPath);
-    svg.appendChild(defs);
-
-    const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-    image.setAttribute('href', asset.url);
-    image.setAttribute('x', '0');
-    image.setAttribute('y', '0');
-    image.setAttribute('clip-path', `url(#${clipPathId})`);
-    image.setAttribute('x', String(-viewBox.x));
-    image.setAttribute('y', String(-viewBox.y));
-    image.setAttribute('width', String(asset.sheetWidth));
-    image.setAttribute('height', String(asset.sheetHeight));
-    image.setAttribute('image-rendering', 'pixelated');
-    image.setAttribute('style', 'image-rendering: pixelated; shape-rendering: crispEdges;');
-    image.setAttribute('preserveAspectRatio', 'none');
-    svg.appendChild(image);
-    return svg;
-}
-
-function createAtlasThumbSprite(asset, alt, {
-    className = '',
-    decorative = false,
-    focusX = 50,
-    focusY = 50,
-    targetAspectRatio = 2 / 3,
-    preserveAspectRatio = 'none'
-} = {}) {
-    const viewBox = resolveAtlasCropRect(asset, { targetAspectRatio, focusX, focusY });
-    const svg = createAtlasSprite(asset, alt, {
-        className,
-        decorative,
-        preserveAspectRatio,
-        targetAspectRatio,
-        focusX,
-        focusY
-    });
-    return svg;
-}
-
-function createAssetNode(asset, alt, options = {}) {
-    if (isAtlasImageAsset(asset)) {
-        if (options.targetAspectRatio) {
-            return createAtlasThumbSprite(asset, alt, options);
-        }
-        return createAtlasSprite(asset, alt, options);
-    }
-
-    const image = mkImg(asset, alt);
-    if (options.className) image.className = options.className;
-    return image;
 }
 
 function ensureDynamicStyleSheet() {
@@ -954,22 +743,14 @@ function createDesktopThumbCard(entry) {
     };
     if (src) {
         const focusX = card.thumb_x ?? 50;
-        const assetNode = createAssetNode(src, '', {
-            className: 'thumb-img',
-            decorative: true,
-            targetAspectRatio: 2 / 3,
-            preserveAspectRatio: 'xMidYMid slice',
-            focusX
-        });
-        if (!isAtlasImageAsset(src)) {
-            applyDynamicNodeClass(assetNode, 'thumbPosition', 'cards-thumb-position', focusX,
-                `object-position: ${focusX}% 50%;`);
-            assetNode.onerror = () => {
-                assetNode.remove();
-                showPlaceholder();
-            };
-        }
-        cardEl.appendChild(assetNode);
+        cardEl.innerHTML = `<img class="thumb-img" src="${escapeMarkup(src)}" alt="">`;
+        const assetNode = cardEl.firstElementChild;
+        applyDynamicNodeClass(assetNode, 'thumbPosition', 'cards-thumb-position', focusX,
+            `object-position: ${focusX}% 50%;`);
+        assetNode.onerror = () => {
+            assetNode.remove();
+            showPlaceholder();
+        };
     } else {
         showPlaceholder();
     }
@@ -1007,22 +788,16 @@ function createMobileThumbCard(entry) {
     const name = card.short_name || card.name;
     if (src) {
         const shiftX = card.thumb_x ?? 50;
-        const assetNode = createAssetNode(src, name, {
-            className: 'thumb-img',
-            targetAspectRatio: 2 / 3,
-            focusX: shiftX
-        });
-        if (!isAtlasImageAsset(src)) {
-            applyDynamicNodeClass(assetNode, 'mobileThumbPosition', 'cards-mobile-thumb-position', shiftX, `object-position: ${shiftX}% 50%;`);
-            assetNode.onerror = function onMobileThumbError() {
-                this.remove();
-                const ph = document.createElement('div');
-                ph.className = 'm-thumb-ph';
-                ph.textContent = name;
-                thumb.prepend(ph);
-            };
-        }
-        thumb.appendChild(assetNode);
+        thumb.innerHTML = `<img class="thumb-img" src="${escapeMarkup(src)}" alt="${escapeMarkup(name || '')}">`;
+        const assetNode = thumb.firstElementChild;
+        applyDynamicNodeClass(assetNode, 'mobileThumbPosition', 'cards-mobile-thumb-position', shiftX, `object-position: ${shiftX}% 50%;`);
+        assetNode.onerror = function onMobileThumbError() {
+            this.remove();
+            const ph = document.createElement('div');
+            ph.className = 'm-thumb-ph';
+            ph.textContent = name;
+            thumb.prepend(ph);
+        };
     } else {
         const ph = document.createElement('div');
         ph.className = 'm-thumb-ph';
@@ -1204,13 +979,11 @@ function appendDropRows(listEl, drops, { rateLabel } = {}) {
         const iconWrap = document.createElement('div');
         iconWrap.className = 'drop-icon';
         if (drop.image) {
-            const assetNode = createAssetNode(drop.image, drop.name, { className: 'atlas-sprite-fill', decorative: true });
-            if (!isAtlasImageAsset(drop.image)) {
-                assetNode.onerror = () => {
-                    iconWrap.innerHTML = '<div class="icon-ph"></div>';
-                };
-            }
-            iconWrap.appendChild(assetNode);
+            iconWrap.innerHTML = `<img class="card-icon-fill" src="${escapeMarkup(drop.image)}" alt="${escapeMarkup(drop.name || '')}">`;
+            const assetNode = iconWrap.firstElementChild;
+            assetNode.onerror = () => {
+                iconWrap.innerHTML = '<div class="icon-ph"></div>';
+            };
         } else {
             iconWrap.innerHTML = '<div class="icon-ph"></div>';
         }
@@ -1239,13 +1012,11 @@ function appendFooterPills(footerEl, items) {
         const iconWrap = document.createElement('div');
         iconWrap.className = 'footer-icon';
         if (item.image) {
-            const assetNode = createAssetNode(item.image, item.label || '', { className: 'atlas-sprite-fill', decorative: true });
-            if (!isAtlasImageAsset(item.image)) {
-                assetNode.onerror = () => {
-                    iconWrap.replaceChildren(createFooterIconPlaceholder(item.color));
-                };
-            }
-            iconWrap.appendChild(assetNode);
+            iconWrap.innerHTML = `<img class="card-icon-fill" src="${escapeMarkup(item.image)}" alt="${escapeMarkup(item.label || '')}">`;
+            const assetNode = iconWrap.firstElementChild;
+            assetNode.onerror = () => {
+                iconWrap.replaceChildren(createFooterIconPlaceholder(item.color));
+            };
         } else {
             iconWrap.appendChild(createFooterIconPlaceholder(item.color));
         }
@@ -1346,13 +1117,11 @@ function renderCard() {
     if (art) {
         art.innerHTML = '';
         if (card.image_card) {
-            const assetNode = createAssetNode(card.image_card, card.name, { className: 'card-art-image' });
-            if (!isAtlasImageAsset(card.image_card)) {
-                assetNode.onerror = () => {
-                    art.replaceChildren(createArtPlaceholder());
-                };
-            }
-            art.appendChild(assetNode);
+            art.innerHTML = `<img class="card-art-image" src="${escapeMarkup(card.image_card)}" alt="${escapeMarkup(card.name || '')}">`;
+            const assetNode = art.firstElementChild;
+            assetNode.onerror = () => {
+                art.replaceChildren(createArtPlaceholder());
+            };
         } else {
             art.appendChild(createArtPlaceholder());
         }
@@ -1388,7 +1157,7 @@ function renderCard() {
             sw.className = 'stat-swatch';
             applyDynamicNodeClass(sw, 'statSwatchBg', 'cards-stat-swatch-bg', def.bg, `background: ${def.bg};`);
             if (def.icon) {
-                sw.appendChild(createAssetNode(def.icon, def.label, { className: 'stat-swatch-icon', decorative: true }));
+                sw.insertAdjacentHTML('beforeend', `<img class="stat-swatch-icon" src="${escapeMarkup(def.icon)}" alt="${escapeMarkup(def.label || '')}">`);
             }
             box.appendChild(sw);
             const text = document.createElement('div');
@@ -1774,19 +1543,13 @@ async function init() {
             initAppNav();
             try {
                 await runWithGlobalShellLoader(async () => {
-                    const [atlasManifest, cardsData] = await Promise.all([
-                        fetch(resolveCardsAtlasManifestUrl(import.meta.url))
-                            .then(result => result.ok ? result.json() : null)
-                            .catch(() => null),
-                        loadCardsData({
-                            fetchImpl: fetch,
-                            moduleUrl: import.meta.url
-                        })
-                    ]);
-                    DATA = cardsData;
-                    normalizeCardsAssetPaths(DATA, import.meta.url, atlasManifest);
+                    const cardsData = await loadCardsData({
+                        fetchImpl: fetch,
+                        moduleUrl: import.meta.url
+                    });
+                    DATA = normalizeCardsAssetPaths(cardsData);
                     const buildData = createLocalizedCardsData(cardsData);
-                    buildLocalizedCardsData = () => normalizeCardsAssetPaths(buildData(), import.meta.url, atlasManifest);
+                    buildLocalizedCardsData = () => normalizeCardsAssetPaths(buildData());
                     DATA = buildLocalizedCardsData();
                     onLocaleChange(() => {
                         cardsLanguageDirty = true;

@@ -43,10 +43,11 @@ Any deviation requires explicit user approval before implementation. Component r
 ## Mandatory testing
 
 - Every new feature or behavioral change must include corresponding automated tests. Every bug fix must include a regression test.
-- Run the complete test suite with `npm test` after implementation. A task is not complete while any tests are failing.
+- Run `npm test` from the repository root after implementation. It runs source checks and browser scenarios that work without `dist`. It does not build the site.
+- For full verification, also run `npm run it` after `npm test`. It builds the site once in dist/, runs build, published search index, and browser checks against it, and leaves the result in dist/. No prior `npm run build` is required. A task is not complete while any tests are failing.
 - Add or update tests as part of the approved implementation. No separate approval is required for in-scope test changes. Preserve existing assertions and coverage except where the requested behavior changes an expectation. Never remove, disable, skip, or weaken tests merely to make the suite pass.
 - Keep tests beside the code they verify whenever practical, using sibling `*.test.mjs` files. When moving logic, move or update its tests in the same change.
-- Integrate new tests into the unified `npm test` flow.
+- Register source tests in `npm test` and tests that require build output in `npm run it`. Check the file selection in `scripts/run-app-tests.js` and `scripts/browserSuite.mjs` when adding tests.
 
 Project context:
 - Read the local path to the game resource extractor from the repository root file `extractor-path.md`. If the file is missing, create it, ask the user where the extractor is located, and record the provided directory path in it.

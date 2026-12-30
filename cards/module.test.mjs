@@ -1,33 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { atlasSourcePathToImageAsset } from '../shell/lib/imageAtlas.js';
-
-function createMockElement(tagName) {
-    return {
-        tagName,
-        attributes: new Map(),
-        children: [],
-        setAttribute(name, value) {
-            this.attributes.set(name, String(value));
-        },
-        getAttribute(name) {
-            return this.attributes.get(name);
-        },
-        appendChild(child) {
-            this.children.push(child);
-            return child;
-        }
-    };
-}
-
-function createMockDocument() {
-    return {
-        createElementNS(_namespace, tagName) {
-            return createMockElement(tagName);
-        }
-    };
-}
-
 function createClassList(initial = []) {
     const names = new Set(initial);
     return {
@@ -92,46 +64,9 @@ assert.match(
 
 assert.match(
     moduleSource,
-    /await runWithGlobalShellLoader\(async \(\) => \{\s*const \[atlasManifest, cardsData\] = await Promise\.all\(\[[\s\S]*?loadCardsData\(\{\s*fetchImpl: fetch,\s*moduleUrl: import\.meta\.url\s*\}\)[\s\S]*?\]\);\s*DATA = cardsData;\s*normalizeCardsAssetPaths\(DATA, import\.meta\.url, atlasManifest\);[\s\S]*?\}\);/,
-    'cards module should wrap atlas and merged cards data loading in the shared loader'
+    /await runWithGlobalShellLoader\(async \(\) => \{\s*const cardsData = await loadCardsData\(\{\s*fetchImpl: fetch,\s*moduleUrl: import\.meta\.url\s*\}\);\s*DATA = normalizeCardsAssetPaths\(cardsData\);/,
+    'cards module should wrap merged cards data loading in the shared loader'
 );
-
-function loadCardsAtlasHelpers() {
-    const match = moduleSource.match(
-        /function resolveCardsBaseUrl\(moduleUrl = import\.meta\.url\) \{[\s\S]*?function normalizeCardsAssetNode\(node, baseUrl\) \{[\s\S]*?\n\}/
-    );
-    if (!match) {
-        throw new Error('cards atlas helpers were not found in cards/module.js');
-    }
-    const helperSource = match[0].replaceAll('import.meta.url', 'undefined');
-    return Function('atlasSourcePathToImageAsset', `${helperSource}; return { resolveCardsAtlasManifestUrl, normalizeCardsAssetPaths };`)(
-        atlasSourcePathToImageAsset
-    );
-}
-
-function loadThumbCropHelpers() {
-    const start = moduleSource.indexOf('function clamp(value, min, max) {');
-    const end = moduleSource.indexOf('function createAssetNode(asset, alt, options = {}) {');
-    if (start < 0 || end < 0 || end <= start) {
-        throw new Error('thumb crop helpers were not found in cards/module.js');
-    }
-    const helperSource = moduleSource.slice(start, end);
-    return Function(`${helperSource}; return { resolveAtlasCropRect };`)();
-}
-
-function loadSpriteHelpers() {
-    const start = moduleSource.indexOf('function clamp(value, min, max) {');
-    const end = moduleSource.indexOf('function ensureDynamicStyleSheet() {');
-    if (start < 0 || end < 0 || end <= start) {
-        throw new Error('sprite helpers were not found in cards/module.js');
-    }
-    const helperSource = moduleSource.slice(start, end);
-    return Function(
-        'document',
-        'isAtlasImageAsset',
-        `let atlasSpriteClipPathSequence = 0; ${helperSource}; return { createAtlasSprite, createAtlasThumbSprite, createAssetNode };`
-    )(createMockDocument(), value => !!value && typeof value === 'object' && value.kind === 'atlas');
-}
 
 function loadMobileChromeHelpers() {
     const start = moduleSource.indexOf('function getShellMobileInlineActionsHost() {');
@@ -148,7 +83,8 @@ function loadMobileChromeHelpers() {
     );
 }
 
-const { normalizeCardsAssetPaths } = loadCardsAtlasHelpers();
+const normalizer = moduleSource.slice(moduleSource.indexOf('export function normalizeCardsAssetPaths'), moduleSource.indexOf('let DATA = null;'));
+const normalizeCardsAssetPaths = Function(normalizer.replace('export ', '').replace('import.meta.url', 'undefined') + '; return normalizeCardsAssetPaths;')();
 const moduleUrl = 'https://example.com/tools/cards/module.js';
 
 const sample = {
@@ -175,195 +111,7 @@ assert.equal(sample.nested.untouched, '../shared/icon.png');
 assert.equal(sample.array[0].image_thumb, 'https://example.com/tools/cards/images/thumbs/gamma.png');
 assert.equal(sample.array[1], 'images/not-an-object.png');
 
-assert.match(
-    loadCardsAtlasHelpers().resolveCardsAtlasManifestUrl(moduleUrl),
-    /^https:\/\/example\.com\/tools\/generated\/image-atlas-manifest\.json$/
-);
-
-const atlasSample = {
-    image_card: 'images/cards/alpha.png',
-    item_icon: '../items/images/gold.png?v=123',
-    nested: {
-        image: 'images/icons/beta.png',
-        untouched: '../shared/icon.png'
-    },
-    array: [
-        { image_thumb: 'images/thumbs/gamma.png' },
-        'images/not-an-object.png'
-    ]
-};
-
-const manifest = {
-    atlases: {
-        'cards:cards': {
-            path: '../../cards/images/cards/__atlas.png',
-            width: 256,
-            height: 128
-        },
-        'items:root': {
-            path: '../items/images/__atlas.png',
-            width: 512,
-            height: 256
-        }
-    },
-    entries: {
-        alpha: {
-            atlas: 'cards:cards',
-            x: 0,
-            y: 0,
-            width: 64,
-            height: 64,
-            source: { root: 'cards', dir: 'images/cards', name: 'alpha', extension: 'png' }
-        },
-        beta: {
-            atlas: 'cards:cards',
-            x: 64,
-            y: 0,
-            width: 32,
-            height: 32,
-            source: { root: 'cards', dir: 'images/icons', name: 'beta', extension: 'png' }
-        },
-        gold: {
-            atlas: 'items:root',
-            x: 128,
-            y: 32,
-            width: 48,
-            height: 48,
-            source: { root: 'items', dir: 'images', name: 'gold', extension: 'png' }
-        }
-    }
-};
-
-const { normalizeCardsAssetPaths: normalizeCardsAssetPathsWithAtlas } = loadCardsAtlasHelpers();
-normalizeCardsAssetPathsWithAtlas(atlasSample, moduleUrl, manifest);
-
-assert.deepEqual(atlasSample.image_card, {
-    kind: 'atlas',
-    ref: 'alpha',
-    url: 'https://example.com/tools/cards/images/cards/__atlas.png',
-    x: 0,
-    y: 0,
-    width: 64,
-    height: 64,
-    sheetWidth: 256,
-    sheetHeight: 128
-});
-assert.deepEqual(atlasSample.nested.image, {
-    kind: 'atlas',
-    ref: 'beta',
-    url: 'https://example.com/tools/cards/images/cards/__atlas.png',
-    x: 64,
-    y: 0,
-    width: 32,
-    height: 32,
-    sheetWidth: 256,
-    sheetHeight: 128
-});
-assert.deepEqual(atlasSample.item_icon, {
-    kind: 'atlas',
-    ref: 'gold',
-    url: 'https://example.com/tools/items/images/__atlas.png',
-    x: 128,
-    y: 32,
-    width: 48,
-    height: 48,
-    sheetWidth: 512,
-    sheetHeight: 256
-});
-assert.equal(atlasSample.nested.untouched, '../shared/icon.png');
-assert.equal(atlasSample.array[0].image_thumb, 'https://example.com/tools/cards/images/thumbs/gamma.png');
-assert.equal(atlasSample.array[1], 'images/not-an-object.png');
-
-const { resolveAtlasCropRect } = loadThumbCropHelpers();
-
-assert.deepEqual(
-    resolveAtlasCropRect(
-        { x: 100, y: 200, width: 180, height: 120 },
-        { targetAspectRatio: 2 / 3, focusX: 0 }
-    ),
-    { x: 100, y: 200, width: 80, height: 120 }
-);
-assert.deepEqual(
-    resolveAtlasCropRect(
-        { x: 100, y: 200, width: 180, height: 120 },
-        { targetAspectRatio: 2 / 3, focusX: 50 }
-    ),
-    { x: 150, y: 200, width: 80, height: 120 }
-);
-assert.deepEqual(
-    resolveAtlasCropRect(
-        { x: 100, y: 200, width: 180, height: 120 },
-        { targetAspectRatio: 2 / 3, focusX: 100 }
-    ),
-    { x: 200, y: 200, width: 80, height: 120 }
-);
-assert.deepEqual(
-    resolveAtlasCropRect(
-        { x: 10, y: 20, width: 60, height: 180 },
-        { targetAspectRatio: 2 / 3, focusY: 100 }
-    ),
-    { x: 10, y: 110, width: 60, height: 90 }
-);
-assert.deepEqual(
-    resolveAtlasCropRect(
-        { x: 10, y: 20, width: 61, height: 180 },
-        { targetAspectRatio: 2 / 3, focusY: 100 }
-    ),
-    { x: 10, y: 109, width: 61, height: 91 }
-);
-
-const { createAtlasSprite, createAtlasThumbSprite, createAssetNode } = loadSpriteHelpers();
-const asset = {
-    kind: 'atlas',
-    ref: 'alpha',
-    url: 'https://example.com/cards/__atlas.png',
-    x: 100,
-    y: 200,
-    width: 180,
-    height: 120,
-    sheetWidth: 512,
-    sheetHeight: 512
-};
-
-const sprite = createAtlasSprite(asset, 'Alpha');
-const spriteImage = sprite.children.at(-1);
-const spriteDefs = sprite.children[0];
-const spriteClipPath = spriteDefs.children[0];
-
-assert.equal(sprite.getAttribute('viewBox'), '0 0 180 120');
-assert.equal(spriteImage.getAttribute('x'), '-100');
-assert.equal(spriteImage.getAttribute('y'), '-200');
-assert.equal(spriteImage.getAttribute('clip-path'), `url(#${spriteClipPath.getAttribute('id')})`);
-assert.equal(spriteClipPath.getAttribute('clipPathUnits'), 'userSpaceOnUse');
-assert.equal(spriteClipPath.children[0].getAttribute('width'), '180');
-assert.equal(spriteClipPath.children[0].getAttribute('height'), '120');
-
-const thumb = createAtlasThumbSprite(asset, 'Alpha', {
-    targetAspectRatio: 2 / 3,
-    focusX: 50
-});
-const thumbImage = thumb.children.at(-1);
-const thumbClipPath = thumb.children[0].children[0];
-
-assert.equal(thumb.getAttribute('viewBox'), '0 0 80 120');
-assert.equal(thumbImage.getAttribute('x'), '-150');
-assert.equal(thumbImage.getAttribute('y'), '-200');
-assert.equal(thumbImage.getAttribute('clip-path'), `url(#${thumbClipPath.getAttribute('id')})`);
-assert.equal(thumbClipPath.children[0].getAttribute('width'), '80');
-assert.equal(thumbClipPath.children[0].getAttribute('height'), '120');
-
-const createdNode = createAssetNode(asset, 'Alpha', {
-    className: 'thumb-img',
-    targetAspectRatio: 2 / 3,
-    focusX: 100
-});
-const createdNodeImage = createdNode.children.at(-1);
-
-assert.equal(createdNode.getAttribute('class'), 'thumb-img');
-assert.equal(createdNode.getAttribute('viewBox'), '0 0 80 120');
-assert.equal(createdNodeImage.getAttribute('x'), '-200');
-assert.equal(createdNodeImage.getAttribute('y'), '-200');
-
+assert.match(moduleSource, /<img class="thumb-img" src=/);
 assert.doesNotMatch(moduleSource, /\sstyle=/);
 assert.doesNotMatch(moduleSource, /\.style\.cssText\s*=/);
 assert.doesNotMatch(moduleSource, /\.style\./);
@@ -451,12 +199,6 @@ assert.match(moduleSource, /function resolveMobileTab\(routeTab\)\s*{\s*return T
 assert.match(moduleSource, /requestAnimationFrame\(\(\) => syncMobilePanelPosition\(currentTab, 'auto'\)\);/);
 assert.match(moduleSource, /const previousDesktopThumb = document\.getElementById\(`thumb-\$\{selectedId\}`\);\s*if \(previousDesktopThumb\) previousDesktopThumb\.classList\.remove\('selected'\);/);
 assert.match(moduleSource, /const previousMobileThumb = document\.getElementById\(`m-thumb-\$\{selectedId\}`\);\s*if \(previousMobileThumb\) previousMobileThumb\.classList\.remove\('selected'\);/);
-assert.match(moduleSource, /svg\.setAttribute\('viewBox', `\$\{asset\.x\} \$\{asset\.y\} \$\{asset\.width\} \$\{asset\.height\}`\);/);
-assert.match(moduleSource, /svg\.setAttribute\('overflow', 'hidden'\);/);
-assert.match(moduleSource, /image\.setAttribute\('x', '0'\);/);
-assert.match(moduleSource, /image\.setAttribute\('y', '0'\);/);
-assert.match(moduleSource, /image\.setAttribute\('image-rendering', 'pixelated'\);/);
-assert.match(moduleSource, /shape-rendering: crispEdges;/);
 assert.doesNotMatch(moduleSource, /<header class="mobile-header">/);
 assert.match(moduleSource, /<div class="ui-mobile-browse-search">\s*<div class="ui-mobile-catalog-toolbar">\s*<div class="global-search-field">[\s\S]*?<input[\s\S]*?id="m-search-input-panel"[\s\S]*?class="ui-button-surface ui-button-compact ui-mobile-catalog-filter"[\s\S]*?id="m-filter-btn"/s);
 assert.match(moduleSource, /document\.getElementById\('m-search-input-panel'\)\.addEventListener\('input', renderMobileBrowse\);/);

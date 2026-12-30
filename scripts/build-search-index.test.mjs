@@ -1,3 +1,4 @@
+import { publicationRoot } from './lib/build-config.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
@@ -66,11 +67,11 @@ test('localized records preserve source artwork, location aliases, and Smithing 
     assert.deepEqual(find('pond', 'pond_shallows')[7].sourceIds, ['fishing_pond_1_1']);
 });
 
-test('generation is deterministic and checked-in files match the source data', () => {
+test('generation is deterministic and published files match the source data', () => {
     const artifact = serializeSearchIndex(index);
     assert.deepEqual(serializeSearchIndex(), artifact);
     assert.deepEqual(JSON.parse(artifact.payload), index);
-    const directory = new URL('../dist/generated/search/', import.meta.url);
+    const directory = new URL('shell/search/', publicationRoot);
     const publishedManifest = readFileSync(new URL('manifest.json', directory), 'utf8');
     const { v, file } = JSON.parse(publishedManifest);
     const reference = /^index\.json(?:\?v=([0-9a-f]{10}))?$/.exec(file);
@@ -89,7 +90,7 @@ test('generation is deterministic and checked-in files match the source data', (
     } else {
         assert.equal(publishedManifest, artifact.manifest);
     }
-    assert.deepEqual(readdirSync(directory, { encoding: 'utf8' }).sort(), [filename, 'manifest.json']);
+    assert.deepEqual(readdirSync(directory, { encoding: 'utf8' }).filter(name => name.endsWith('.json')).sort(), [filename, 'manifest.json']);
 });
 
 test('publication retains a valid manifest on payload failure and cleans only obsolete payloads', () => {

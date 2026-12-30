@@ -1,24 +1,16 @@
 import { onLocaleChange, t, translateLabel, translateMarkup } from '../../i18n/locale.js';
 import { localeState } from '../../i18n/localeState.js';
-import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js';
 import { renderGlobalSearchField } from '../layout/shellLayout.js';
 import { GLOBAL_SEARCH_MIN_LENGTH, countSearchCharacters } from './searchQuery.js';
 import { openOverlay } from '../ui/overlays.js';
-import { createAssetNode } from '../../smith/module.js';
+import { escapeMarkup } from '../lib/markup.js';
 import { loadSearchEngine } from './searchLoader.js';
-import { publishedLinkHref } from '../routing/publishedRoutes.js';
+import { publishedLinkHref } from '../routing/navigation.js';
 
 const categoryLabels = {
     item: 'search.item', stat: 'search.stat', monster: 'cards.filterMonsters', resource: 'search.resource',
     pond: 'search.pond', card: 'catalog.type.card', guide: 'search.guide', tool: 'nav.tools'
 };
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
-let atlasRequest;
-
-function loadAtlas() {
-    atlasRequest ??= fetch(atlasUrl).then(response => response.ok ? response.json() : null).catch(() => null);
-    return atlasRequest;
-}
 
 function node(doc, tag, className = '', text = '') {
     const element = doc.createElement(tag);
@@ -29,20 +21,12 @@ function node(doc, tag, className = '', text = '') {
 
 function renderArtwork(slot, { icon, metadata }) {
     if (!icon) return;
+    slot.innerHTML = `<img src="${escapeMarkup(icon)}" alt="" loading="lazy">`;
     if (metadata?.thumbX != null) {
-        const image = createAssetNode(icon, '', 'global-search-thumb');
-        image.loading = 'lazy';
+        const image = slot.firstElementChild;
+        image.className = 'global-search-thumb';
         image.style.objectPosition = Math.min(100, Math.max(0, metadata.thumbX)) + '% 50%';
-        slot.append(image);
-        return;
     }
-    loadAtlas().then(manifest => {
-        if (!slot.isConnected) return;
-        const asset = atlasSourcePathToImageAsset(manifest, icon, path => new URL(path, atlasUrl).href) ?? icon;
-        const artwork = createAssetNode(asset, '');
-        if (artwork.tagName === 'IMG') artwork.loading = 'lazy';
-        slot.append(artwork);
-    });
 }
 
 function resultRow(doc, result) {

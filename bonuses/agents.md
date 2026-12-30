@@ -24,7 +24,7 @@ Testing rules:
 - Tests should live next to the file they test whenever practical, using sibling `*.test.mjs` files.
 - When moving logic, move/update its tests in the same change.
 - Any meaningful logic change should add or update tests.
-- Repo-wide verification must continue to work through `npm test`.
+- Follow the root AGENTS.md testing instructions. Run `npm test` for source checks and `npm run it` for build and published-site checks.
 
 Code principles:
 - minimum amount of code

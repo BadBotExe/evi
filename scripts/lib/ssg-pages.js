@@ -16,7 +16,7 @@ import { viewStateComputed } from '../../bonuses/app/viewState.js';
 import { resolveDisplayLabel } from '../../bonuses/app/display.js';
 import { DEFAULT_ITEM_CATEGORY_KEY } from '../../bonuses/lib/utils.js';
 import { TOP_LEVEL_ROUTES } from '../../shell/routing/routeResolver.js';
-import { createPublishedRouteRegistry, legacyRouteKey, publicPath } from '../../shell/routing/publishedRoutes.js';
+import { createPublishedRouteRegistry, legacyRouteKey, publicPath } from '../../shell/routing/navigation.js';
 import { homepageSections, homepageGoals, homepageGuideSections, homepageDetailHref } from '../../shell/routes/homepageContent.js';
 
 export const siteOrigin = 'https://evitania-online.com';

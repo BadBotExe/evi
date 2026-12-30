@@ -1,3 +1,5 @@
+import { escapeMarkup } from '../lib/markup.js';
+
 // Assets measured at alpha > 32. Bounds are intrinsic pixels with exclusive right and bottom edges.
 const spriteBounds = new Map([
     ['/shell/images/mechanics/account-progression.png', [256, 256, 20, 40, 237, 226]],
@@ -136,11 +138,6 @@ export function getGuideSpriteFit(source) {
     };
 }
 
-export function escapeMarkup(value) {
-    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-}
-
 export function guideArtAttributes(src) {
     const fit = getGuideSpriteFit(src);
     if (!fit || (fit.scale === 1 && fit.x === 0 && fit.y === 0)) return '';
@@ -149,12 +146,6 @@ export function guideArtAttributes(src) {
 
 function guideArtStyle({ scale, x, y }, suffix = '') {
     return ` data-guide-art style="--guide-art-scale:${scale.toFixed(6)};--guide-art-x:${x.toFixed(6)}%;--guide-art-y:${y.toFixed(6)}%${suffix}"`;
-}
-
-// Keep the source URL inert until the manifest and sheet have been checked.
-export function stageHomepageImages(markup) {
-    return markup.replace(/(<img\b[^<>]*?\s)src="/g, '$1data-home-src="')
-        .replace(/(<image\b[^<>]*?\s)href="/g, '$1data-home-src="');
 }
 
 export function renderGuideSprite(src, variant, alt = '') {
@@ -168,27 +159,4 @@ export function getGuideCardIconSource([, , source]) {
 
 export function renderGuideIcon(name, classes = '') {
     return `<span class="ui-guide-icon${classes ? ' ' + classes : ''}" data-guide-icon="${name}" aria-hidden="true"></span>`;
-}
-
-export function createGuideAtlasSprite(asset, alt, classes, document) {
-    const { width, height, sheetWidth, sheetHeight, x, y, url } = asset;
-    const sprite = document.createElement('span');
-    const artwork = document.createElement('span');
-    const longestSide = Math.max(width, height);
-
-    sprite.className = ['ui-guide-atlas', classes].filter(Boolean).join(' ');
-    if (alt) {
-        sprite.setAttribute('role', 'img');
-        sprite.setAttribute('aria-label', alt);
-    }
-    artwork.className = 'ui-guide-atlas-art';
-    artwork.style.setProperty('--guide-atlas-width', `${width / longestSide * 100}%`);
-    artwork.style.setProperty('--guide-atlas-height', `${height / longestSide * 100}%`);
-    artwork.style.backgroundImage = `url("${url}")`;
-    artwork.style.backgroundSize = `${sheetWidth / width * 100}% ${sheetHeight / height * 100}%`;
-    const backgroundOffset = (offset, spriteSize, sheetSize) =>
-        sheetSize > spriteSize ? offset / (sheetSize - spriteSize) * 100 : 0;
-    artwork.style.backgroundPosition = `${backgroundOffset(x, width, sheetWidth)}% ${backgroundOffset(y, height, sheetHeight)}%`;
-    sprite.append(artwork);
-    return sprite;
 }

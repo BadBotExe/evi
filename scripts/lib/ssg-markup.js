@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { parse, parseFragment, serialize } from 'parse5';
 import { gameTerm, setLocale, t, translateLabel } from '../../i18n/locale.js';
-import { escapeMarkup as escape } from '../../shell/ui/guideIcons.js';
+import { escapeMarkup as escape } from '../../shell/lib/markup.js';
 import { renderShellLayoutMarkup } from '../../shell/layout/shellLayout.js';
 import { homepageMessage, renderAboutSectionMarkup, renderHomepageDetailMarkup } from '../../shell/routes/aboutSection.js';
 import { homepageDetails, homepageGuideSections } from '../../shell/routes/homepageContent.js';
@@ -12,9 +12,9 @@ import { resolveCardField, resolveCardFooter } from '../../cards/app/cardDataMod
 import { formatDropRate } from '../../cards/app/dropRates.js';
 import { fishingDropRows } from '../../cards/app/fishingOdds.js';
 import { getShellRouteStyleHref } from '../../shell/loading/routeStyles.js';
-import { publishedLinkHref, unprefixedPath } from '../../shell/routing/publishedRoutes.js';
+import { publishedLinkHref, unprefixedPath } from '../../shell/routing/navigation.js';
 import { siteOrigin, siteLocales, localizedPath, legacyKey } from './ssg-pages.js';
-import { structuredPageData } from '../../shell/routing/publishedRoutes.js';
+import { encodeCompact } from '../build-search-index.js';
 import { bonusPageDescription } from './ssg-descriptions.js';
 
 const panel = 'ui-surface-panel ui-surface-bordered ui-surface-radius-sm ui-surface-pad-md';
@@ -299,7 +299,14 @@ function sectionContent(page, data, catalog, locale) {
         if (page.id === 'bonuses') return entry.kind === 'stat';
         return entry.routeId === page.routeId;
     });
-    return article(pageTitle(page, locale), block(pageTitle(page, locale), list(entries.map(entry => link(entry, pageTitle(entry, locale), locale)))));
+    const rows = entries.map(entry => {
+        const name = pageTitle(entry, locale);
+        const icon = entry.kind === 'item' && entry.icon
+            ? `<img class="catalog-item-icon" src="${text(entry.icon)}" alt="${text(name)}" loading="lazy">`
+            : '';
+        return icon + link(entry, name, locale);
+    });
+    return article(pageTitle(page, locale), block(pageTitle(page, locale), list(rows)));
 }
 function renderContent(page, data, catalog, locale) {
     if (page.kind === 'section') return sectionContent(page, data, catalog, locale);
@@ -359,10 +366,10 @@ export function renderPage(template, page, data, catalog, prefix, preparedMetada
     if (data.buildDate) setAttr(html, 'data-build-date', data.buildDate);
     replaceChildren(titleNode, text(title));
     root.attrs = root.attrs.filter(entry => entry.name !== 'data-shell-cloak');
-    setAttr(root, 'data-ssg-rendered', '');
-    setAttr(root, 'data-ssg-path', path);
-    setAttr(root, 'data-ssg-href', page.href);
-    setAttr(root, 'data-ssg-title', title);
+    setAttr(root, 'data-page-rendered', '');
+    setAttr(root, 'data-page-path', path);
+    setAttr(root, 'data-page-href', page.href);
+    setAttr(root, 'data-page-title', title);
     replaceChildren(root, renderShellLayoutMarkup(pageTitle(page, locale)));
     const host = [...walk(root)].find(node => attr(node, 'id') === 'shell-route-host');
     replaceChildren(host, renderContent(page, data, catalog, locale));
@@ -383,7 +390,7 @@ export function renderPage(template, page, data, catalog, prefix, preparedMetada
 <meta property="og:image" content="${text(image)}">
 <meta property="og:locale" content="${locale === 'ru' ? 'ru_RU' : 'en_US'}">
 <meta property="og:locale:alternate" content="${locale === 'ru' ? 'en_US' : 'ru_RU'}">
-<script id="ssg-structured-data" type="application/ld+json">${schema}</script>`;
+<script id="page-structured-data" type="application/ld+json">${schema}</script>`;
     for (const child of parseFragment(metadata).childNodes) { child.parentNode = head; head.childNodes.push(child); }
     const routeStyle = getShellRouteStyleHref(page.routeId);
     if (routeStyle && !nodes.some(node => attr(node, 'id') === 'shell-route-style')) {
@@ -391,4 +398,20 @@ export function renderPage(template, page, data, catalog, prefix, preparedMetada
         child.parentNode = head; head.childNodes.push(child);
     }
     return serialize(doc) + '\n';
+}
+
+export function structuredPageData(origin, locale, path, title, description, trail) {
+    const canonical = origin + path;
+    const website = { '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: 'Evitania Online', inLanguage: ['en', 'ru'] };
+    const webpage = { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title, description,
+        inLanguage: locale, isPartOf: { '@id': website['@id'] } };
+    const graph = [website, webpage];
+    if (trail.length > 1) {
+        const breadcrumb = { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb',
+            itemListElement: trail.map(([name, href], index) => ({ '@type': 'ListItem', position: index + 1,
+                name, item: origin + href })) };
+        webpage.breadcrumb = { '@id': breadcrumb['@id'] };
+        graph.push(breadcrumb);
+    }
+    return encodeCompact({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 }

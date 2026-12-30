@@ -114,23 +114,9 @@ assert.match(
     'smith recipe rows should encode craftable state and nesting depth for tree styling'
 );
 
-assert.match(
-    source,
-    /import \{ isAtlasImageAsset \} from '\.\.\/shell\/lib\/imageAtlas\.js';/,
-    'smith module should import atlas image detection helper'
-);
-
-assert.match(
-    source,
-    /function createAssetNode\(asset, alt, className\) \{[\s\S]*?if \(isAtlasImageAsset\(asset\)\) \{[\s\S]*?return createAtlasSprite\(asset, alt, className\);[\s\S]*?\}[\s\S]*?return createImage\(asset, alt, className\);[\s\S]*?\}/,
-    'smith module should render atlas-backed icons through the atlas sprite path'
-);
-
-assert.match(
-    source,
-    /function createAtlasSprite\(asset, alt, className\) \{[\s\S]*?clipPathId = `smith-atlas-sprite-clip-\$\{atlasSpriteClipPathSequence\+\+\}`[\s\S]*?image\.setAttribute\('x', String\(-asset\.x\)\);[\s\S]*?image\.setAttribute\('y', String\(-asset\.y\)\);[\s\S]*?image\.setAttribute\('image-rendering', 'pixelated'\);/,
-    'smith atlas sprite renderer should clip and offset the atlas sheet to the target icon'
-);
+for (const name of ['smith-cell-image', 'smith-mobile-cell-image', 'smith-ingredient-image', 'smith-item-image']) {
+    assert.ok(source.includes('<img class="' + name + '" src="'));
+}
 
 assert.match(
     source,

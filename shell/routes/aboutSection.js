@@ -1,19 +1,18 @@
+import { escapeMarkup } from '../lib/markup.js';
 import { renderAccountTimeline } from './homepageAccount.js';
 import { renderQuests } from './homepageQuests.js';
 import cardData from '../../cards/cards.json' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js';
 import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js';
-import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js';
+import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/navigation.js';
 import { paintGuidePlots } from '../ui/guidePlots.js';
 import { localeState } from '../../i18n/localeState.js';
 import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
-import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js';
 import { openOverlay } from '../ui/overlays.js';
-import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js';
+import { getGuideCardIconSource, guideArtAttributes, renderGuideIcon, renderGuideSprite } from '../ui/guideIcons.js';
 import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
 
 function bonfireMessage(key) {
     const terms = {
@@ -241,64 +240,6 @@ async function readHomepageData(url) {
     const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`Could not load ${url}: ${response.status}`);
     return response.json();
-}
-
-function homepageAtlasAsset(manifest, path) {
-    return atlasSourcePathToImageAsset(manifest, path, value => new URL(value, atlasUrl).href);
-}
-
-function loadSprite(url) {
-    return new Promise((resolve, reject) => {
-        const image = new Image();
-        image.addEventListener('load', resolve, { once: true });
-        image.addEventListener('error', reject, { once: true });
-        image.src = url;
-    });
-}
-
-export { stageHomepageImages };
-
-export async function enhanceHomepageAtlasImages(root, { manifest, createAssetNode, preload }, { staged = false } = {}) {
-    if (!manifest && !staged) return;
-    const images = root.querySelectorAll(staged ? '[data-home-src]' : 'img[src^="/shell/images/"]');
-    await Promise.all(Array.from(images, async image => {
-        const source = image.getAttribute(staged ? 'data-home-src' : 'src');
-        const asset = homepageAtlasAsset(manifest, source);
-        const embedded = image.localName === 'image';
-
-        if (staged) image.removeAttribute('data-home-src');
-        if (!asset || !await preload(asset.url).then(() => true, () => false)) {
-            if (staged) image.setAttribute(embedded ? 'href' : 'src', source);
-            return;
-        }
-        if (!image.parentNode) return;
-
-        const alt = image.alt ?? '';
-        const sprite = createAssetNode(asset, alt, embedded ? '' : image.className, image.ownerDocument);
-        sprite.setAttribute('data-home-atlas', '');
-        if (!alt) sprite.setAttribute('aria-hidden', 'true');
-        if (embedded) {
-            for (const attribute of ['x', 'y', 'width', 'height']) {
-                sprite.setAttribute(attribute, image.getAttribute(attribute));
-            }
-        }
-        if (image.hasAttribute('data-guide-art')) {
-            sprite.setAttribute('data-guide-art', '');
-            sprite.setAttribute('style', image.getAttribute('style'));
-        }
-        image.replaceWith(sprite);
-    }));
-}
-
-function createHomepageAtlasResources() {
-    const preloads = new Map();
-    function preload(url) {
-        if (!preloads.has(url)) preloads.set(url, loadSprite(url));
-        return preloads.get(url);
-    }
-    return readHomepageData(atlasUrl).catch(() => null).then(manifest => ({
-        manifest, createAssetNode: createGuideAtlasSprite, preload
-    }));
 }
 
 function renderOverlayGroup(label, listClass, links, divided = false) {
@@ -975,7 +916,7 @@ export function renderHomepageDetailMarkup(detail, definitions, failed = false, 
 function setOverlayTitle(overlay, title, icon) {
     const heading = overlay.panel.querySelector('.shell-popover-title');
     heading.textContent = title;
-    heading.insertAdjacentHTML('afterbegin', stageHomepageImages(`<span class="ui-guide-overlay-icon" aria-hidden="true">${icon}</span>`));
+    heading.insertAdjacentHTML('afterbegin', `<span class="ui-guide-overlay-icon" aria-hidden="true">${icon}</span>`);
 }
 
 function resolveHomepageAnchor(hash, search = '') {
@@ -1072,9 +1013,9 @@ function localizeHomepageMarkup(root) {
 
 function renderOverlayBody(overlay, entry, definitions, failed, options = {}) {
     const { target = overlay.body, controls, position = true } = options;
-    target.innerHTML = stageHomepageImages(controls ?? (entry.detail
+    target.innerHTML = controls ?? (entry.detail
         ? renderHomepageDetailMarkup(entry.detail, definitions, failed, entry.bonusRows)
-        : renderMechanicsOverlayMarkup(entry.card, definitions, failed)));
+        : renderMechanicsOverlayMarkup(entry.card, definitions, failed));
     localizeHomepageMarkup(overlay.body);
     if (position) overlay.position();
 }
@@ -1154,7 +1095,7 @@ function bindGuideSections(overlay, sections, icon, settings = {}) {
         const section = sections[index];
         if (heading) {
             heading.textContent = (index ? index + '. ' : '') + guideTitle(section.title);
-            if (section.icon) heading.insertAdjacentHTML('afterbegin', stageHomepageImages(renderGuideSprite(section.icon, 'heading')));
+            if (section.icon) heading.insertAdjacentHTML('afterbegin', renderGuideSprite(section.icon, 'heading'));
             previous.disabled = index <= (settings.technicalOnly ? 1 : 0);
             next.disabled = index === sections.length - 1;
         }
@@ -1218,11 +1159,6 @@ export function bindAboutSection(mount) {
     let routeClosing = false;
     let statDefinitions = [];
     let failed = false;
-
-    const atlasResources = createHomepageAtlasResources();
-    function enhanceAtlasImages(root) {
-        atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources, { staged: true })).catch(() => {});
-    }
 
     const configUrl = '/bonuses/bonuses.json';
     const loadConfig = readHomepageData(configUrl);
@@ -1309,7 +1245,7 @@ export function bindAboutSection(mount) {
             desktopVerticalBounds: navigation ? { topBoundary: navigation, inset: 16 } : undefined,
             mobilePresentation: entry.detail || entry.card?.fullscreen ? 'fullscreen' : 'sheet',
             onClose(outsideTarget) {
-                atlasObserver.disconnect();
+                plotObserver.disconnect();
                 active = null;
                 const link = outsideTarget?.closest('a[href]');
                 const destination = link && new URL(link.href, view.location.href);
@@ -1320,11 +1256,10 @@ export function bindAboutSection(mount) {
                 }
             }
         });
-        const atlasObserver = new view.MutationObserver(() => {
-            enhanceAtlasImages(overlay.panel);
+        const plotObserver = new view.MutationObserver(() => {
             paintGuidePlots(overlay.panel);
         });
-        atlasObserver.observe(overlay.panel, { childList: true, subtree: true });
+        plotObserver.observe(overlay.panel, { childList: true, subtree: true });
         if (entry.detail) overlay.panel.classList.add('ui-guide-document');
         overlay.panel.querySelector('.ui-overlay-close').classList.add('ui-button-surface', 'ui-button-close');
         const iconSource = getGuideCardIconSource(entry.card.icon);
@@ -1432,7 +1367,6 @@ export function bindAboutSection(mount) {
     });
 
     observeHomepageGoals(mount.querySelector('.home-goal-grid'), view);
-    enhanceAtlasImages(mount);
     return {
         close() {
             routeClosing = true;

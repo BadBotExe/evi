@@ -1,4 +1,4 @@
-import { readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -23,8 +23,9 @@ async function startServer() {
     const server = createServer(async (request, response) => {
         try {
             const pathname = new URL(request.url, 'http://localhost').pathname;
-            const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
-            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const base = pathname === '/' || pathname.startsWith('/node_modules/') ? root : siteRoot;
+            const file = resolve(base, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
+            if (relative(base, file).startsWith('..')) throw new Error('Outside repository');
             const extension = extname(file);
             const content = await readBrowserTestAsset(file, textExtensions.has(extension) ? 'utf8' : undefined);
             response.writeHead(200, { 'Content-Type': types.get(extension) ?? 'application/octet-stream' });
@@ -91,7 +92,7 @@ for (const mobile of [false, true]) {
         assert.equal(await sourceCount(), 1);
         assert.deepEqual(await readStatLinks(), expectedLinks('en'));
         assert.equal(await evaluate(send, 'location.hash'), '#lw');
-        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay .ui-guide-overlay-icon [data-home-atlas]'))"), 'wolf icon');
+        await until(() => evaluate(send, "Boolean(document.querySelector('.ui-guide-overlay .ui-guide-overlay-icon [data-crop]'))"), 'wolf icon');
         const image = await sharp(join(root, 'shell/images/mechanics/lone-wolf.png')).metadata();
         assert.deepEqual([image.width, image.height, image.hasAlpha], [32, 32, true]);
         const layout = await evaluate(send, '(' + function inspect() {
@@ -203,9 +204,9 @@ for (const mobile of [false, true]) {
                                 index % 4 === 3 && value > 0)),
                         columns: columns ? getComputedStyle(columns).gridTemplateColumns.split(' ').length : null,
                         atlas: [...panel.querySelectorAll(panel.matches('.ui-guide-overlay-sectioned')
-                            ? '.ui-guide-atlas-art' : '.ui-guide-overlay-icon .ui-guide-atlas-art')].some(art => {
+                            ? 'picture[data-crop] > img' : '.ui-guide-overlay-icon picture[data-crop] > img')].some(art => {
                             const rect = art.getBoundingClientRect();
-                            return rect.width > 0 && rect.height > 0 && getComputedStyle(art).backgroundImage.startsWith('url(');
+                            return rect.width > 0 && rect.height > 0 && art.currentSrc.includes('/__atlas.png') && getComputedStyle(art).clipPath.startsWith('inset(');
                         })
                     };
                 })()`), 'guide ' + id);

@@ -284,6 +284,15 @@ async function browserScenario() {
     const total = () => find('.bonus-desktop-max .max-panel-val')?.textContent.trim();
     await until(() => find(bonusNav + ' [aria-current="true"]')?.textContent.includes('ATK') &&
         findAll(maxGroup).length > 1, 'desktop bonus navigation and grouped MAX');
+    const deleteIcon = findAll(maxGroup + ' .max-delete-icon').find(icon => icon.getBoundingClientRect().width > 0);
+    check(deleteIcon, 'visible MAX delete icon');
+    const iconStyle = view.getComputedStyle(deleteIcon);
+    const iconRect = deleteIcon.getBoundingClientRect();
+    const button = deleteIcon.closest('.max-delete-btn');
+    check(iconRect.width === button.clientWidth && iconRect.height === button.clientHeight,
+        'MAX delete icon fills the button content area');
+    check(iconStyle.filter === 'none' && iconStyle.opacity === '1' && iconStyle.imageRendering === 'pixelated',
+        'MAX delete icon retains its original colors and pixel rendering');
     const navigationBounds = find(bonusNav).getBoundingClientRect();
     check(find('.bonus-desktop-sources .global-search-field > svg + .global-search-input.ui-input'),
         'bonus source search uses the shared search icon');

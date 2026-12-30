@@ -15,7 +15,7 @@ export const resourceBreakdownMethods = {
         const meta = {
             enhancement: {
                 kind: 'enhancement',
-                icon_ref: 'items:gold',
+
                 icon: '../items/images/gold.png',
                 assetBasePath: ITEMS_CATALOG_BASE_PATH,
                 ariaLabel: 'Open enhancement price breakdown popover',
@@ -24,7 +24,7 @@ export const resourceBreakdownMethods = {
             },
             disenchantment: {
                 kind: 'disenchantment',
-                icon_ref: 'bonuses:salvage',
+
                 icon: './images/salvage.png',
                 assetBasePath: './',
                 ariaLabel: 'Open disenchantment return breakdown popover',
@@ -35,9 +35,9 @@ export const resourceBreakdownMethods = {
         return meta[kind] ?? meta.enhancement;
     },
 
-    _resolveResourceBreakdownImage(assetBasePath, assetRef, assetPath) {
+    _resolveResourceBreakdownImage(assetBasePath, assetPath) {
         if (!this._sourceResolver) return assetPath ?? null;
-        return this._sourceResolver.resolveImageAsset(assetBasePath, assetRef, assetPath);
+        return this._sourceResolver.resolveRelativeAssetPath(assetBasePath, assetPath);
     },
 
     _resourceBreakdownAliases(kind = 'enhancement') {
@@ -296,7 +296,7 @@ export const resourceBreakdownMethods = {
                 const meta = this.getResourceBreakdownMeta(kind);
                 return {
                     kind,
-                    icon: this._resolveResourceBreakdownImage(meta.assetBasePath ?? './', meta.icon_ref, meta.icon),
+                    icon: this._resolveResourceBreakdownImage(meta.assetBasePath ?? './', meta.icon),
                     ariaLabel: meta.ariaLabel
                 };
             });
@@ -455,7 +455,7 @@ export const resourceBreakdownMethods = {
                     : src?.tier;
                 return {
                     ...src,
-                    image: this._sourceResolver.resolveImageAsset(assetBasePath, src?.image_ref, src?.image),
+                    image: this._sourceResolver.resolveRelativeAssetPath(assetBasePath, src?.image),
                     tier: resolvedTier,
                     bonuses: this._resolveBonusEntryRefs(file, src?.bonuses, src, 'bonuses')
                         .map(entry => this._sourceResolver.resolveBonusEntryAssetRefs(assetBasePath, entry)),
@@ -647,7 +647,7 @@ export const resourceBreakdownMethods = {
         if (!item) return null;
         return this._resolveResourceBreakdownImage(
             item?._asset_base_path ?? ITEMS_CATALOG_BASE_PATH,
-            item?.icon_ref,
+
             item?.icon
         );
     },

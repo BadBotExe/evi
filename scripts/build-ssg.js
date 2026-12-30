@@ -1,10 +1,13 @@
+import { unprefixedPath } from '../shell/routing/navigation.js';
+import { preparePictures, pictureMarkup } from './lib/imageAtlas.js';
+import { loadImageAtlasBuildConfig, publicationRoot } from './lib/build-config.js';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, lstatSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPageCatalog, loadPageData, localizedPath, addressLocales, siteLocales, siteOrigin } from './lib/ssg-pages.js';
-import { renderPage, pageMetadata } from './lib/ssg-markup.js';
+import { renderPage, pageMetadata, structuredPageData } from './lib/ssg-markup.js';
 import { setLocale } from '../i18n/locale.js';
 import { encodeCompact, serializeSearchIndex, publishSearchIndex } from './build-search-index.js';
 
@@ -60,7 +63,7 @@ export function publicationHeaders(current) {
         '/guides/*', '/mechanics/*', '/items/*/', '/bonuses/*/', '/cards/*/', '/tools/*/', '/en', '/en/*', '/ru', '/ru/*', '/404.html', '/robots.txt', '/sitemap.xml'];
     const verificationPaths = verificationFiles.flatMap(file => ['/' + file, '/' + basename(file, '.html')]);
     return current.trimEnd() + '\n\n' + [...paths, ...verificationPaths].map(path => path + htmlHeaders).join('\n') +
-        '\n/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate\n' +
+        '\n/shell/routing/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate\n' +
         `\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:worker.:account.workers.dev/*\n  X-Robots-Tag: noindex\n`;
 }
 function validateOutput(directory) {
@@ -87,8 +90,12 @@ export function serializePublishedRoutes(catalog, data, renderedMetadata) {
         const metadata = renderedMetadata?.get(page) ?? Object.fromEntries(siteLocales.map(locale => [locale, pageMetadata(page, data, catalog, locale)]));
         const names = Object.fromEntries(siteLocales.map(locale => [locale, metadata[locale].title]));
         const details = Object.fromEntries(siteLocales.map(locale => {
-            const { description, image, trail } = metadata[locale];
-            return [locale, { description, image, trail }];
+            const { title, description, image, trail } = metadata[locale];
+            const schema = structuredPageData(siteOrigin, locale, localizedPath(page, locale), title, description, trail);
+            const defaultSchema = locale === 'en'
+                ? structuredPageData(siteOrigin, locale, page.path, title, description, trail.map(([name, href]) => [name, unprefixedPath(href)]))
+                : undefined;
+            return [locale, defaultSchema ? { description, image, schema, defaultSchema } : { description, image, schema }];
         }));
         return [page.path, page.href, names, details];
     });
@@ -96,9 +103,11 @@ export function serializePublishedRoutes(catalog, data, renderedMetadata) {
     return encodeCompact(entries) + '\n';
 }
 function copyAssets(directory) {
-    mkdirSync(join(directory, 'generated'), { recursive: true });
+    mkdirSync(directory, { recursive: true });
     copyFileSync(join(repository, 'index.html'), join(directory, 'index.html'));
     for (const name of publicDirectories) copyPublicDirectory(join(repository, name), join(directory, name));
+    write(directory, 'shell/app.js', "import './lib/publishedAssets.js';\n" + readFileSync(join(repository, 'shell/app.js'), 'utf8'));
+    copyFileSync(join(repository, 'scripts/lib/publishedAssets.js'), join(directory, 'shell/lib/publishedAssets.js'));
     for (const file of ['favicon.ico', 'favicon-32.png', 'favicon-16.png', 'apple-touch-icon.png']) {
         copyFileSync(join(repository, file), join(directory, file));
     }
@@ -115,12 +124,7 @@ function generateAssets(directory, script) {
     });
 }
 
-function buildFiles(directory, catalog, data, previous) {
-    const section = join(directory, 'bonuses', 'section.html');
-    write(directory, 'bonuses/section/index.html', readFileSync(section, 'utf8'));
-    rmSync(section);
-    const templates = Object.fromEntries(Object.entries(templateByRoute)
-        .map(([routeId, path]) => [routeId, readFileSync(join(directory, path), 'utf8')]));
+export function writeLocalizedPages(directory, catalog, data, previous, pictures, templates) {
     const renderedMetadata = new Map();
     for (const page of catalog.pages) {
         const metadata = {};
@@ -130,11 +134,23 @@ function buildFiles(directory, catalog, data, previous) {
             const path = localizedPath(page, locale).slice(1) + 'index.html';
             const language = locale || 'en';
             metadata[language] ??= pageMetadata(page, data, catalog, language);
-            write(directory, path, renderPage(template, page, data, catalog, locale, metadata[language]), previous);
+            const html = renderPage(template, page, data, catalog, locale, metadata[language]);
+            // Compile image URLs after localization so the original src and alt survive serialization.
+            write(directory, path, pictureMarkup(html, pictures), previous);
         }
     }
     for (const file of previous) rmSync(file);
-    write(directory, 'generated/published-routes.json', serializePublishedRoutes(catalog, data, renderedMetadata));
+    return renderedMetadata;
+}
+
+function buildFiles(directory, catalog, data, previous, pictures) {
+    const section = join(directory, 'bonuses', 'section.html');
+    write(directory, 'bonuses/section/index.html', readFileSync(section, 'utf8'));
+    rmSync(section);
+    const templates = Object.fromEntries(Object.entries(templateByRoute)
+        .map(([routeId, path]) => [routeId, readFileSync(join(directory, path), 'utf8')]));
+    const renderedMetadata = writeLocalizedPages(directory, catalog, data, previous, pictures, templates);
+    write(directory, 'shell/routing/published-routes.json', serializePublishedRoutes(catalog, data, renderedMetadata));
     write(directory, 'robots.txt', `User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`);
     write(directory, 'sitemap.xml', sitemap(catalog));
     write(directory, '_headers', publicationHeaders(readFileSync(join(repository, '_headers'), 'utf8')));
@@ -144,23 +160,31 @@ function buildFiles(directory, catalog, data, previous) {
 
 function prepareAssets(target, stage) {
     writeFileSync(join(target, '.build-in-progress'), 'evi', 'utf8');
-    if (stage === 'ssg' || stage === 'build-image-atlases' || !existsSync(join(target, 'index.html'))) {
+    if (stage === 'ssg' || !existsSync(join(target, 'index.html'))) {
         copyAssets(target);
+    } else if (stage === 'build-image-atlases') {
+        for (const { imagesDir } of loadImageAtlasBuildConfig(repository).targets) {
+            copyPublicDirectory(imagesDir, join(target, relative(repository, imagesDir)));
+        }
     }
-    if (stage === 'ssg' || stage === 'build-image-atlases') generateAssets(target, 'build-image-atlases');
+    let pictures;
+    if (stage === 'ssg' || stage === 'build-image-atlases') {
+        generateAssets(target, 'build-image-atlases');
+        pictures = preparePictures(repository, target);
+    }
     if (stage === 'ssg' || stage === 'build-search-index') {
-        publishSearchIndex(join(target, 'generated', 'search'), serializeSearchIndex());
+        publishSearchIndex(join(target, 'shell', 'search'), serializeSearchIndex());
     }
     if (stage === 'ssg' || stage === 'stamp-bonuses-cache') generateAssets(target, 'stamp-bonuses-cache');
     if (stage !== 'ssg' && existsSync(join(target, 'sitemap.xml'))) rmSync(join(target, '.build-in-progress'));
+    return pictures;
 }
 
-export function buildSsg(output = join(repository, 'dist'), stage = 'ssg') {
+export function prepareOutputDirectory(output, partial = false) {
     const target = resolve(output);
     const inRepository = relative(repository, target);
     assert(target !== resolve(repository) && (!inRepository.startsWith('..' + sep) ? inRepository === 'dist' : true),
         'The only permitted build output inside the repository is dist');
-    const partial = stage !== 'ssg';
     const previous = new Set();
     const existing = lstatSync(target, { throwIfNoEntry: false });
     if (existing) {
@@ -168,7 +192,7 @@ export function buildSsg(output = join(repository, 'dist'), stage = 'ssg') {
         const entries = readdirSync(target);
         assert(!entries.length || existsSync(join(target, '.build-in-progress')) || (existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html'))),
             'Output directory is not an SSG build');
-        if (partial) return prepareAssets(target, stage);
+        if (partial) return { target, previous };
         for (const entry of entries) {
             const path = join(target, entry);
             if (siteLocales.includes(entry) && lstatSync(path).isDirectory()) collectLocalizedPages(path, previous);
@@ -177,12 +201,18 @@ export function buildSsg(output = join(repository, 'dist'), stage = 'ssg') {
     } else {
         mkdirSync(target, { recursive: true });
     }
-    prepareAssets(target, stage);
+    return { target, previous };
+}
+
+export function buildSsg(output = fileURLToPath(publicationRoot), stage = 'ssg') {
+    const partial = stage !== 'ssg';
+    const { target, previous } = prepareOutputDirectory(output, partial);
+    const pictures = prepareAssets(target, stage);
     if (partial) return;
     const data = loadPageData();
     data.buildDate = new Date().toISOString().slice(0, 10);
     const catalog = buildPageCatalog(undefined, data);
-    buildFiles(target, catalog, data, previous);
+    buildFiles(target, catalog, data, previous, pictures);
     rmSync(join(target, '.build-in-progress'));
     const { files, bytes } = validateOutput(target);
     return { pages: catalog.pages.length * addressLocales.length, files, bytes };

@@ -1,10 +1,12 @@
+import { createSearchLoader } from './searchLoader.js';
+import { publicationRoot, readPublishedJson } from '../../scripts/lib/build-config.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import Fuse from '../vendor/fuse/7.1.0/fuse.min.mjs';
 import { createSearchEngine } from './searchEngine.js';
 
-const manifest = new URL('../../dist/generated/search/manifest.json', import.meta.url);
+const manifest = new URL('shell/search/manifest.json', publicationRoot);
 const { file } = JSON.parse(readFileSync(manifest, 'utf8'));
 const index = JSON.parse(readFileSync(new URL(file, manifest), 'utf8'));
 const engine = createSearchEngine(index, Fuse);
@@ -88,4 +90,10 @@ test('enforces ranking tiers and deduplicates by entity identity before grouping
     const oneGroup = createSearchEngine({ ...fixture, records: records.map(entry => [0, ...entry.slice(1)]) }, Fuse);
     assert.deepEqual(oneGroup.search('copper')[0].results.map(result => result.id),
         ['exact', 'alias', 'prefix', 'substring', 'fuzzy']);
+});
+
+test('default imports load the pinned Fuse module and the actual generated dataset', async () => {
+    const load = createSearchLoader({ fetchImpl: url => ({ ok: true, json: async () => readPublishedJson(url) }) });
+    const search = await load();
+    assert.equal(search.search('coper sword')[0].results[0].id, 'copper_sword');
 });

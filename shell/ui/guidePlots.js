@@ -1,3 +1,4 @@
+import { escapeQuotedAttribute } from '../lib/markup.js';
 const geometry = {
     rect([x, y, width, height, radius]) {
         const path = new Path2D();
@@ -15,8 +16,7 @@ const geometry = {
 };
 
 export function renderGuidePlot(width, height, shapes, attributes = '') {
-    const data = shapes.map(shape => shape.join('|')).join('\n')
-        .replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+    const data = escapeQuotedAttribute(shapes.map(shape => shape.join('|')).join('\n'));
     return `<canvas width="${width}" height="${height}" data-guide-plot="${data}"${attributes}></canvas>`;
 }
 

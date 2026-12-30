@@ -1,22 +1,8 @@
 import assert from 'node:assert/strict';
 import { SpriteImage } from './SpriteImage.js';
 
-assert.match(
-    SpriteImage.template,
-    /<clipPath :id="atlasClipPathId" clipPathUnits="userSpaceOnUse">/,
-    'atlas sprites define a clip path to prevent atlas bleed outside sprite bounds'
-);
-
-assert.match(
-    SpriteImage.template,
-    /image-rendering="pixelated"/,
-    'atlas sprites force pixelated rendering on the sampled atlas image'
-);
-
-assert.match(
-    SpriteImage.template,
-    /shape-rendering: crispEdges;/,
-    'atlas sprites request crisp edge rendering on the sampled atlas image'
-);
+assert.match(SpriteImage.template, /<img v-if="resolvedUrl && !failed" :src="resolvedUrl"/);
+assert.equal(SpriteImage.computed.resolvedUrl.call({ image: '/items/images/gold.png' }), '/items/images/gold.png');
+assert.equal(SpriteImage.computed.resolvedUrl.call({ fallbackSrc: 'fallback.png' }), 'fallback.png');
 
 console.log('bonuses/components/SpriteImage.test.mjs passed');

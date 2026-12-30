@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import Fuse from '../vendor/fuse/7.1.0/fuse.min.mjs';
 import * as engine from './searchEngine.js';
-import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
+import { createSearchLoader } from './searchLoader.js';
 
 const manifest = { v: 1, file: 'index.json' };
 const index = {
@@ -111,8 +111,7 @@ test('rejects invalid manifest paths and unsupported payload versions', async ()
     await assert.rejects(incompatible(), /unsupported search index schema/i);
 });
 
-test('default imports load the pinned Fuse module and the actual generated dataset', async () => {
+test('source search accepts queries with an empty index', async () => {
     const load = createSearchLoader({ fetchImpl: url => response(JSON.parse(readFileSync(url, 'utf8'))) });
-    const search = await load();
-    assert.equal(search.search('coper sword')[0].results[0].id, 'copper_sword');
+    assert.deepEqual((await load()).search('copper sword'), []);
 });

@@ -17,7 +17,7 @@ const resolvedSources = resourceBreakdownMethods._resolveSourceRefs.call({
     ...resourceBreakdownMethods,
     _sourceResolver: {
         resolveSourceItemRef(source) { return source; },
-        resolveImageAsset(_assetBasePath, _assetRef, assetPath) { return assetPath ?? null; },
+        resolveRelativeAssetPath(_assetBasePath, assetPath) { return assetPath ?? null; },
         resolveBonusEntryAssetRefs(_assetBasePath, entry) { return entry; }
     }
 }, hunterUpgrades, './').bonuses;
@@ -36,7 +36,7 @@ const context = {
         items: items.reduce((acc, item) => acc.set(item.id, item), new Map())
     },
     _sourceResolver: {
-        resolveImageAsset(_assetBasePath, _assetRef, assetPath) { return assetPath ?? null; }
+        resolveRelativeAssetPath(_assetBasePath, assetPath) { return assetPath ?? null; }
     },
     normalizeValue(value, digits = 2) {
         const multiplier = 10 ** digits;

@@ -1,5 +1,5 @@
 import { runBrowserHarness } from '../scripts/browserTestRuntime.js';
-import { localizeBrowserTestAssets, readBrowserTestAsset } from '../scripts/browserTestAssets.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset, siteRoot } from '../scripts/browserTestAssets.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -44,13 +44,19 @@ async function browserScenario() {
     iconSizes(iconSelector, 30, 'shared desktop');
     iconSizes('.catalog-desktop-detail-top .catalog-item-icon', 30, 'details header');
     find('.catalog-desktop-selection a').click();
-    await until(() => cards().length > 4 && find('.catalog-card svg.catalog-item-icon') &&
-        find('.catalog-card img.catalog-item-icon'), 'full catalog with both icon types');
+    await until(() => cards().length > 4 && find('.catalog-card picture.catalog-item-icon img')?.currentSrc.includes('/__atlas.png'),
+        'full catalog with sheet artwork');
     iconSizes(iconSelector, 30, 'full desktop');
-    check(find('.catalog-card svg.catalog-item-icon').getAttribute('preserveAspectRatio') === 'xMidYMid meet',
-        'atlas sprite aspect ratio changed');
-    check(frame.contentWindow.getComputedStyle(find('.catalog-card img.catalog-item-icon')).objectFit === 'contain',
-        'standalone sprite aspect ratio changed');
+    const page = frame.contentWindow;
+    const icons = [...frame.contentDocument.querySelectorAll('.catalog-card picture.catalog-item-icon img')];
+    check(icons.every(image => image.previousElementSibling.srcset.includes('/__atlas.png') &&
+        (!image.currentSrc || image.currentSrc.includes('/__atlas.png'))),
+        'catalog icon loaded its fallback URL');
+    check(page.getComputedStyle(icons[0]).clipPath.startsWith('inset('), 'missing image crop');
+    const originals = new Set(icons.map(image => new URL(image.src).pathname));
+    const requests = page.performance.getEntriesByType('resource').map(resource => new URL(resource.name).pathname);
+    check(requests.some(path => path.endsWith('/__atlas.png')), 'no sheet was requested');
+    check(!requests.some(path => originals.has(path)), 'downloaded a standalone icon alongside its sheet');
 
     frame.width = 390;
     await until(() => frame.contentWindow.innerWidth === 390 && visible(iconSelector) &&
@@ -71,8 +77,9 @@ async function runBrowser(t) {
                 response.end(harness);
                 return;
             }
-            const file = resolve(root, '.' + (pathname === '/items' ? '/items/index.html' : decodeURIComponent(pathname)));
-            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const base = pathname === '/items' || pathname.startsWith('/node_modules/') ? root : siteRoot;
+            const file = resolve(base, '.' + (pathname === '/items' ? '/items/index.html' : decodeURIComponent(pathname)));
+            if (relative(base, file).startsWith('..')) throw new Error('Outside repository');
             const type = types.get(extname(file));
             const content = type ? await readBrowserTestAsset(file, 'utf8') : await readBrowserTestAsset(file);
 

@@ -16,48 +16,7 @@ const resolver = new BonusSourceResolver({
             ['cyclic_b', { id: 'cyclic_b', type: 'source_group', name: 'Cyclic B', source_refs: ['cyclic_a'] }],
             ['night_event', { id: 'night_event', type: 'event', name: 'Night Event' }]
         ]),
-        image_atlas_manifest: {
-            atlases: {
-                bonuses: {
-                    path: '../images/__atlas.png?v=atlas-bonuses',
-                    width: 54,
-                    height: 55
-                },
-                items: {
-                    path: '../../items/images/__atlas.png?v=atlas-items',
-                    width: 48,
-                    height: 88
-                }
-            },
-            entries: {
-                'bonuses:salvage': {
-                    atlas: 'bonuses',
-                    x: 8,
-                    y: 8,
-                    width: 16,
-                    height: 16,
-                    source: {
-                        root: 'bonuses',
-                        dir: 'images',
-                        name: 'salvage',
-                        extension: 'png'
-                    }
-                },
-                'items:gold': {
-                    atlas: 'items',
-                    x: 8,
-                    y: 8,
-                    width: 32,
-                    height: 32,
-                    source: {
-                        root: 'items',
-                        dir: 'images',
-                        name: 'gold',
-                        extension: 'png'
-                    }
-                }
-            }
-        }
+
     }
 });
 
@@ -109,52 +68,22 @@ assert.deepEqual(
     [
         {
             kind: 'enhancement',
-            icon: {
-                kind: 'atlas',
-                ref: 'items:gold',
-                url: '/items/images/__atlas.png?v=atlas-items',
-                x: 8,
-                y: 8,
-                width: 32,
-                height: 32,
-                sheetWidth: 48,
-                sheetHeight: 88
-            },
+            icon: '/items/images/gold.png',
             ariaLabel: 'Open enhancement price breakdown popover'
         },
         {
             kind: 'disenchantment',
-            icon: {
-                kind: 'atlas',
-                ref: 'bonuses:salvage',
-                url: '/bonuses/images/__atlas.png?v=atlas-bonuses',
-                x: 8,
-                y: 8,
-                width: 16,
-                height: 16,
-                sheetWidth: 54,
-                sheetHeight: 55
-            },
+            icon: '/bonuses/images/salvage.png',
             ariaLabel: 'Open disenchantment return breakdown popover'
         }
     ],
-    'resource breakdown badge icons resolve to atlas assets'
+    'resource breakdown badge icons resolve to original images'
 );
 
 assert.deepEqual(
     resourceBreakdownMethods.resourceBreakdownResourceImage.call(breakdownContext, 'gold'),
-    {
-        kind: 'atlas',
-        ref: 'items:gold',
-        url: '/items/images/__atlas.png?v=atlas-items',
-        x: 8,
-        y: 8,
-        width: 32,
-        height: 32,
-        sheetWidth: 48,
-        sheetHeight: 88
-    },
-    'resource breakdown resource icons resolve through atlas-aware item assets'
+    '/items/images/gold.png?v=68c77ec774',
+    'resource breakdown resource icons resolve from item paths'
 );
 
 assert.deepEqual(

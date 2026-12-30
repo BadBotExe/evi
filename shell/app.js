@@ -1,7 +1,7 @@
 import { domMessage, gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js';
-import { escapeMarkup } from './ui/guideIcons.js';
+import { escapeMarkup } from './lib/markup.js';
 import { installSiteLanguage, SITE_LOCALES } from './lib/siteLanguage.js';
-import { bindAboutSection, renderAboutSectionMarkup, stageHomepageImages } from './routes/aboutSection.js';
+import { bindAboutSection, renderAboutSectionMarkup } from './routes/aboutSection.js';
 import {
     closeShellTextPopover, renderGlobalSearchField, renderShellLayoutMarkup
 } from './layout/shellLayout.js';
@@ -17,7 +17,7 @@ import {
     resolveShellRoute,
     resolveTopLevelRoute
 } from './routing/routeResolver.js';
-import { loadPublishedRoutes, publishedLinkHref, publishedRouteTitle, refreshPublishedLinks, syncPublishedMetadata } from './routing/publishedRoutes.js';
+import { pageMarkup, mountPage, publishedLinkHref, publishedRouteTitle, refreshPublishedLinks, syncPublishedMetadata } from './routing/navigation.js';
 
 const sectionCache = {
     about: null,
@@ -39,8 +39,8 @@ const SAVE_TOOLS_STORAGE_KEY = 'evitania_bonuses_save_tools';
 function ensureShellLayout() {
     const root = document.getElementById('shell-root');
     if (!root) return;
-    if (document.getElementById('shell-route-host') && !root.hasAttribute('data-ssg-rendered')) return;
-    root.removeAttribute('data-ssg-rendered');
+    if (document.getElementById('shell-route-host') && pageMarkup(root) === null) return;
+    mountPage(root);
     const initialMobileTitle = root.dataset.shellMobileTitle || 'Menu';
     root.innerHTML = renderShellLayoutMarkup(initialMobileTitle);
     installSiteLanguage(document, navigator, SITE_LOCALES);
@@ -73,8 +73,7 @@ function currentMobileTitle(routeId, search = effectiveRouteSearch()) {
 }
 
 function setSectionTitle(routeId, search) {
-    const root = document.getElementById('shell-root');
-    const publishedTitle = publishedRouteTitle(location.pathname) ?? (root?.dataset.ssgPath === location.pathname ? root.dataset.ssgTitle : undefined);
+    const publishedTitle = publishedRouteTitle(location.pathname);
     document.title = publishedTitle ?? (routeId === 'about' ? t('about.eyebrow') : `Evitania - ${currentMobileTitle(routeId, search)}`);
     syncPublishedMetadata();
 }
@@ -172,7 +171,7 @@ function createSectionMount(className = '') {
 function ensureAboutSection() {
     if (sectionCache.about) return sectionCache.about;
     const mount = createSectionMount();
-    mount.innerHTML = stageHomepageImages(renderAboutSectionMarkup());
+    mount.innerHTML = renderAboutSectionMarkup();
     mount.querySelector('#home-search-slot').insertAdjacentHTML('afterend', renderHomepageSearch());
     translateMarkup(mount);
     const dismissSearch = bindHomepageSearch(mount);
@@ -599,9 +598,7 @@ function refreshShellLanguage() {
     setSectionTitle(routeId);
 }
 
-const initialStaticMarkup = document.getElementById('shell-root')?.hasAttribute('data-ssg-rendered')
-    ? document.getElementById('shell-root').innerHTML : null;
-await loadPublishedRoutes().catch(error => console.error(error));
+const initialStaticMarkup = pageMarkup(document.getElementById('shell-root'));
 ensureShellLayout();
 ensureShellLoader();
 document.getElementById('shell-root')?.removeAttribute('data-shell-cloak');

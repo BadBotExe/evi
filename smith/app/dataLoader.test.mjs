@@ -100,37 +100,11 @@ const rawGemShopData = {
     ]
 };
 
-const atlasManifest = {
-    atlases: {
-        'items:gear:act1': {
-            path: '../items/images/gear/act1/__atlas.png?v=atlas1',
-            width: 193,
-            height: 430
-        }
-    },
-    entries: {
-        bronze_boots: {
-            atlas: 'items:gear:act1',
-            x: 8,
-            y: 40,
-            width: 32,
-            height: 32,
-            source: { root: 'items', dir: 'images/gear/act1', name: 'bronze_boots', extension: 'png' }
-        }
-    }
-};
-
 const data = buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCatalog);
-const atlasData = buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCatalog, {
-    atlasManifest,
-    moduleUrl: 'https://example.com/smith/module.js',
-    rawGemShopData
-});
-
 assert.equal('default_act_id' in data, false);
 assert.equal(data.tabs[0].key, 'a1');
 assert.equal(data.itemsById.bronze_boots.key, 'bbt');
-assert.equal(data.itemsById.bronze_boots.image, '../items/images/gear/act1/bronze_boots.png?v=1');
+assert.equal(data.itemsById.bronze_boots.image, new URL('../../items/images/gear/act1/bronze_boots.png?v=1', import.meta.url).href);
 assert.equal(data.itemsById.sunstone_boots.description, 'Drops from Act 3 Smith');
 assert.deepEqual(data.tabs[1].item_ids, ['infinite_boots_2']);
 assert.deepEqual(data.tabs[2].item_ids, ['copper_bar']);
@@ -151,13 +125,13 @@ assert.deepEqual(data.smelteryMulticraft, {
     tierStep: 0,
     maxLevel: 0
 });
-assert.deepEqual(atlasData.smelteryGemshop, {
+assert.deepEqual(buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCatalog, { rawGemShopData }).smelteryGemshop, {
     name: 'Gemshop Smeltery Speed',
     initMultiplier: 1,
     tierStep: 0.5,
     maxLevel: 4
 });
-assert.deepEqual(atlasData.smelteryMulticraft, {
+assert.deepEqual(buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCatalog, { rawGemShopData }).smelteryMulticraft, {
     name: 'Gemshop Smeltery Multicraft',
     initMultiplier: 1,
     tierStep: 0.5,
@@ -168,18 +142,6 @@ assert.deepEqual(data.gearByItemId.get('infinite_boots_2').stats, [
     { id: 'strength', label: 'STR', value: '+60' },
     { id: 'movement_speed', label: 'Movement Speed', value: '+15%' }
 ]);
-assert.deepEqual(atlasData.itemsById.bronze_boots.image, {
-    kind: 'atlas',
-    ref: 'bronze_boots',
-    url: 'https://example.com/items/images/gear/act1/__atlas.png?v=atlas1',
-    x: 8,
-    y: 40,
-    width: 32,
-    height: 32,
-    sheetWidth: 193,
-    sheetHeight: 430
-});
-
 assert.throws(
     () => buildSmithData(
         {
@@ -252,7 +214,6 @@ const fetchPayloads = new Map([
     [resolveGearDataUrl(exampleModuleUrl), rawGearData],
     [resolveGemShopDataUrl(exampleModuleUrl), rawGemShopData],
     [resolveBonusesCatalogUrl(exampleModuleUrl), rawBonusesCatalog],
-    ['https://example.com/generated/image-atlas-manifest.json', { atlases: {}, entries: {} }]
 ]);
 
 const loadedData = await loadSmithData({
@@ -264,6 +225,7 @@ const loadedData = await loadSmithData({
         }
     })
 });
+assert.equal(loadedData.itemsById.bronze_boots.image, 'https://example.com/items/images/gear/act1/bronze_boots.png?v=1');
 assert.equal(loadedData.tabs.at(-1).id, 'smeltery');
 assert.equal(loadedData.tabs.at(-1).label, 'Smeltery');
 assert.deepEqual(loadedData.tabs.at(-1).item_ids, ['copper_bar']);

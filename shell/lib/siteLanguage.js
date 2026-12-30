@@ -1,6 +1,6 @@
 import { setLocale, SITE_LOCALES } from '../../i18n/locale.js';
 import { resolvePublishedPath } from '../routing/routeResolver.js';
-import { publicPath, setBrowserLocale, unprefixedPath } from '../routing/publishedRoutes.js';
+import { hasPagePath, publicPath, setBrowserLocale, unprefixedPath } from '../routing/navigation.js';
 
 export { SITE_LOCALES };
 
@@ -66,7 +66,7 @@ export function installSiteLanguage(
 
     const location = doc.defaultView?.location;
     const published = location && resolvePublishedPath(location.pathname);
-    const publishedPage = doc.getElementById?.('shell-root')?.dataset?.ssgPath || published?.locale;
+    const publishedPage = hasPagePath(doc) || published?.locale;
     applyPreference(published?.locale);
     controls.forEach(control => {
         control.addEventListener('change', () => {

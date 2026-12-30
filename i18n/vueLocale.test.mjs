@@ -21,7 +21,7 @@ test('Vue can render localized components before section setup installs the root
     }
 });
 
-test('localizing a SpriteImage keeps SVG directives out of the HTML parser', () => {
+test('localizing a SpriteImage keeps the original source binding', () => {
     const originalDocument = globalThis.document;
     const templates = [];
     globalThis.document = {
@@ -36,9 +36,8 @@ test('localizing a SpriteImage keeps SVG directives out of the HTML parser', () 
     try {
         const localized = localizeComponents({ SpriteImage }).SpriteImage;
         assert.doesNotMatch(templates[0], /<svg\b/);
-        const svg = /<svg\b[\s\S]*?<\/svg>/;
-        assert.equal(localized.template.match(svg)?.[0], SpriteImage.template.match(svg)?.[0]);
-        assert.match(localized.template, /:viewBox="viewBox"/);
+        assert.match(localized.template, /:src="resolvedUrl"/);
+        assert.match(localized.template, /:alt="alt"/);
     } finally {
         globalThis.document = originalDocument;
     }

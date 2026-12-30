@@ -2,7 +2,6 @@ import { CARD_SAVE_KEYS } from './saveMappings.js';
 
 const BONUSES_BASE_URL = new URL('../', import.meta.url);
 const BONUSES_DATA_URL = new URL('../bonuses.json', import.meta.url);
-const ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
 
 export class BonusDataLoader {
     constructor(app) {
@@ -10,10 +9,7 @@ export class BonusDataLoader {
     }
 
     async load() {
-        const [response, atlasManifest] = await Promise.all([
-            fetch(BONUSES_DATA_URL),
-            this.loadAtlasManifest()
-        ]);
+        const response = await fetch(BONUSES_DATA_URL);
         const catalog = await response.json();
         const [itemArrays, itemSourceArrays, sourceArrays] = await Promise.all([
             this.loadFiles(catalog.item_files ?? [], filePath => filePath),
@@ -23,7 +19,6 @@ export class BonusDataLoader {
 
         // The resolvers read app.data. Finish all network requests before exposing it to Vue.
         this.app.data = catalog;
-        this.app.data.image_atlas_manifest = atlasManifest;
         this.app.data.production_recipes = this.buildProductionRecipes(sourceArrays);
         const engineering = sourceArrays.find(({ data }) => data.type === 'engineering_production')?.data;
         this.app.data.engineering_stockpiles = Object.fromEntries(
@@ -106,16 +101,6 @@ export class BonusDataLoader {
             assetBasePath: assetBasePath(filePath),
             data: await fetch(new URL(filePath, BONUSES_BASE_URL)).then(response => response.json())
         })));
-    }
-
-    async loadAtlasManifest() {
-        try {
-            const response = await fetch(ATLAS_MANIFEST_URL);
-            if (!response.ok) return { atlases: {}, entries: {} };
-            return await response.json();
-        } catch {
-            return { atlases: {}, entries: {} };
-        }
     }
 
     clonePlainData(value) {

@@ -1,10 +1,6 @@
-import { loadSmithData } from '../../smith/app/dataLoader.js';
+import { loadSmithData, mapItemAssetPath } from '../../smith/app/dataLoader.js';
 import { CURIO_GUIDS } from '../../bonuses/app/saveMappings.js';
 import { buildCurioGachaData } from '../lib/curioGacha.js';
-import {
-    atlasSourcePathToImageAsset,
-    resolveAtlasPathFromManifest
-} from '../../shell/lib/imageAtlas.js';
 
 const BONUSES_DATA_URL = new URL('../../bonuses/bonuses.json', import.meta.url);
 const ENGINEERING_DATA_URL = new URL('../../bonuses/sources/engineering_production.json', import.meta.url);
@@ -13,38 +9,20 @@ const CURIOS_DATA_URL = new URL('../../bonuses/sources/curios.json', import.meta
 const GEAR_DATA_URL = new URL('../../bonuses/sources/gear.json', import.meta.url);
 const ITEMS_DATA_URL = new URL('../../items/items.json', import.meta.url);
 const CARDS_DATA_URL = new URL('../../cards/cards.json', import.meta.url);
-const IMAGE_ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
 const SMITH_MODULE_URL = new URL('../../smith/module.js', import.meta.url).toString();
 
-function buildItemsMap(rawItems, curioAtlasManifest = null) {
+function buildItemsMap(rawItems) {
     return new Map(
         (rawItems ?? [])
             .filter(item => item?.id)
-            .map(item => [item.id, resolveToolItem(item, curioAtlasManifest)])
+            .map(item => [item.id, resolveToolItem(item)])
     );
 }
 
-function resolveCurioAtlasPath(atlasPath) {
-    return resolveAtlasPathFromManifest(atlasPath, {
-        manifestUrl: IMAGE_ATLAS_MANIFEST_URL.toString()
-    });
-}
-
-function resolveToolItem(item, curioAtlasManifest = null) {
-    const icon = item?.icon;
-    const image = item?.image;
-    const iconPath = typeof icon === 'string' && icon ? `items/${icon}` : '';
-    const atlasImage = curioAtlasManifest && iconPath
-        ? atlasSourcePathToImageAsset(curioAtlasManifest, iconPath, resolveCurioAtlasPath)
-        : null;
-    const resolvedImage = typeof image === 'string' && image.startsWith('images/')
-        ? `../items/${image}`
-        : image ?? null;
+function resolveToolItem(item) {
     return {
         ...item,
-        image: atlasImage ?? (typeof icon === 'string' && icon
-            ? `../items/${icon}`
-            : resolvedImage)
+        image: mapItemAssetPath(item.icon || item.image, ITEMS_DATA_URL)
     };
 }
 
@@ -126,7 +104,7 @@ export class ToolsDataLoader {
 
     async load() {
         const shouldLoadSmithData = !!this.app?.smithCalculatorState;
-        const [bonusesResponse, engineeringResponse, gemShopResponse, curiosResponse, gearResponse, itemsResponse, cardsResponse, curioAtlasResponse, smithData] = await Promise.all([
+        const [bonusesResponse, engineeringResponse, gemShopResponse, curiosResponse, gearResponse, itemsResponse, cardsResponse, smithData] = await Promise.all([
             fetch(BONUSES_DATA_URL),
             fetch(ENGINEERING_DATA_URL, { cache: 'no-cache' }),
             fetch(GEM_SHOP_DATA_URL),
@@ -134,21 +112,19 @@ export class ToolsDataLoader {
             fetch(GEAR_DATA_URL),
             fetch(ITEMS_DATA_URL),
             fetch(CARDS_DATA_URL),
-            fetch(IMAGE_ATLAS_MANIFEST_URL),
             shouldLoadSmithData
                 ? loadSmithData({ moduleUrl: SMITH_MODULE_URL })
                 : Promise.resolve(null)
         ]);
 
-        const [bonusesData, engineeringFile, gemShopFile, curiosFile, gearFile, rawItems, cardsData, curioAtlasManifest] = await Promise.all([
+        const [bonusesData, engineeringFile, gemShopFile, curiosFile, gearFile, rawItems, cardsData] = await Promise.all([
             bonusesResponse.json(),
             engineeringResponse.json(),
             gemShopResponse.json(),
             curiosResponse.json(),
             gearResponse.json(),
             itemsResponse.json(),
-            cardsResponse.json(),
-            curioAtlasResponse.json()
+            cardsResponse.json()
         ]);
 
         const engineeringSources = resolveSourceFile(engineeringFile, bonusesData.tiers_formula);
@@ -159,7 +135,7 @@ export class ToolsDataLoader {
                 .concat(['gem_shop_smeltery_speed', 'gem_shop_smeltery_multicraft'])
         );
 
-        const items = buildItemsMap(rawItems, curioAtlasManifest);
+        const items = buildItemsMap(rawItems);
 
         this.app.data = {
             engineeringPlanner: engineeringFile?.planner ?? null,

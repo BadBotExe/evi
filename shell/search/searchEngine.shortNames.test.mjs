@@ -1,12 +1,12 @@
+import { readPublishedJson } from '../../scripts/lib/build-config.js';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import Fuse from '../vendor/fuse/7.1.0/fuse.min.mjs';
 import { createSearchEngine } from './searchEngine.js';
-import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
+import { createSearchLoader } from './searchLoader.js';
 
 const load = createSearchLoader({
-    fetchImpl: async url => ({ ok: true, json: () => JSON.parse(readFileSync(url, 'utf8')) })
+    fetchImpl: async url => ({ ok: true, json: () => readPublishedJson(url) })
 });
 
 test('two-character queries return only exact names and aliases from the live index', async () => {

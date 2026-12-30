@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readPublishedJson } from './lib/build-config.js';
 import { performance } from 'node:perf_hooks';
 import { createSearchLoader } from '../shell/search/searchLoader.js';
 
-const fetchFile = url => ({ ok: true, json: () => JSON.parse(readFileSync(url, 'utf8')) });
-const manifestUrl = new URL('../generated/search/manifest.json', import.meta.url);
+const fetchFile = url => ({ ok: true, json: () => readPublishedJson(url) });
+const manifestUrl = new URL('../shell/search/manifest.json', import.meta.url);
 const { file } = fetchFile(manifestUrl).json();
 const { records } = fetchFile(new URL(file, manifestUrl)).json();
 const queries = [

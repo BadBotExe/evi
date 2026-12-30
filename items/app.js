@@ -1,13 +1,13 @@
+import { escapeMarkup } from '../shell/lib/markup.js';
 import { localeState } from '../i18n/localeState.js';
 import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js';
 import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js';
 import { loadSmithData } from '../smith/app/dataLoader.js';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js';
+import { renderSmithRecipeRows } from '../smith/module.js';
 import { searchIcon } from '../shell/layout/shellLayout.js';
 import { effectiveRouteSearch, preservePublishedHref, resolveTopLevelRoute, resolvePublishedPath } from '../shell/routing/routeResolver.js';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/navigation.js';
 import { openOverlay } from '../shell/ui/overlays.js';
-import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js';
 import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js';
 import gameRu from '../i18n/game-ru.js';
 import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch, sourceLocation } from './catalog.js';
@@ -164,18 +164,12 @@ function itemSources(item, details, resolveRequirements, groupLabel, bonusData) 
     return section;
 }
 
-function itemTitle(item, tag, typeLabel, atlasAsset) {
+function itemTitle(item, tag, typeLabel) {
     const title = node(tag, null, 'catalog-item-name');
     const asset = item.icon ?? item.image;
     if (asset) {
-        const usesAtlas = isAtlasImageAsset(atlasAsset);
-        const image = createAssetNode(
-            usesAtlas ? atlasAsset : new URL(asset, location.origin + '/items/').href,
-            '', 'catalog-item-icon'
-        );
-        if (!usesAtlas) image.loading = 'lazy';
-        image.setAttribute('aria-hidden', 'true');
-        title.append(image);
+        const src = new URL(asset, location.origin + '/items/').href;
+        title.innerHTML = `<img class="catalog-item-icon" src="${escapeMarkup(src)}" alt="" loading="lazy" aria-hidden="true">`;
     }
     const label = node('span', null, 'catalog-item-label');
     label.append(node('span', itemName(item)));
@@ -198,12 +192,12 @@ function itemGroupLink(data, source) {
     };
 }
 
-function createItemCard(item, openItem, typeLabel, atlasAsset, keyById) {
+function createItemCard(item, openItem, typeLabel, keyById) {
     const card = node('li', null, 'catalog-card');
     const legacy = catalogHref([item.id], keyById);
     const href = publishedLinkHref(legacy);
     const linked = href !== legacy;
-    const title = itemTitle(item, linked ? 'a' : 'button', typeLabel, atlasAsset);
+    const title = itemTitle(item, linked ? 'a' : 'button', typeLabel);
     if (linked) {
         title.href = href;
         title.setAttribute('role', 'button');
@@ -613,9 +607,7 @@ export async function mountCatalog(root, getBonusesApp) {
         const link = node('a', name, 'catalog-requirement-link');
         const image = showIcon && catalogItemImage(item);
         if (image) {
-            const icon = createAssetNode(image, '', 'ui-reference-link-icon');
-            icon.setAttribute('aria-hidden', 'true');
-            link.prepend(icon);
+            link.insertAdjacentHTML('afterbegin', `<img class="ui-reference-link-icon" src="${escapeMarkup(image)}" alt="" aria-hidden="true">`);
         }
         link.href = publishedLinkHref(catalogHref([item.id], keyById));
         link.classList.add('ui-reference-link');
@@ -656,7 +648,7 @@ export async function mountCatalog(root, getBonusesApp) {
     function renderItemDetail(state) {
         const { item } = state;
         const sources = detailSources(item);
-        const title = itemTitle(item, 'h2', typeLabel, smithData?.itemsById[item.id]?.image);
+        const title = itemTitle(item, 'h2', typeLabel);
         const titleLabel = title.querySelector('.catalog-item-label');
         titleLabel.firstElementChild.classList.add('item-popover-name');
         titleLabel.lastElementChild.classList.add('item-popover-type');
@@ -1033,7 +1025,7 @@ export async function mountCatalog(root, getBonusesApp) {
             return;
         }
         const cards = filtered.map(item => {
-            const card = createItemCard(item, openItem, typeLabel, smithData?.itemsById[item.id]?.image, keyById);
+            const card = createItemCard(item, openItem, typeLabel, keyById);
             const button = card.firstElementChild;
             button.dataset.catalogItem = item.id;
             if (!mobile) {

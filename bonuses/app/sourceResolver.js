@@ -1,7 +1,3 @@
-import { atlasEntryToImageAsset, atlasSourcePathToImageAsset, resolveAtlasPathFromManifest } from '../../shell/lib/imageAtlas.js';
-
-const ATLAS_MANIFEST_PATH = '../generated/image-atlas-manifest.json';
-const LEGACY_BONUSES_ATLAS_MANIFEST_PATH = ATLAS_MANIFEST_PATH.slice(3);
 
 export class BonusSourceResolver {
     constructor(app) {
@@ -23,62 +19,13 @@ export class BonusSourceResolver {
         }
     }
 
-    resolveImageAsset(assetBasePath, refKey, assetPath) {
-        const manifest = this.app.data?.image_atlas_manifest ?? { atlases: {}, entries: {} };
-        const atlasAsset = atlasEntryToImageAsset(
-            manifest,
-            refKey,
-            atlasPath => this.resolveAtlasAssetPath(atlasPath)
-        );
-        if (atlasAsset) return atlasAsset;
-        const legacyAtlasAsset = this.resolveLegacyAtlasAsset(assetBasePath, assetPath, manifest);
-        if (legacyAtlasAsset) return legacyAtlasAsset;
-        return this.resolveRelativeAssetPath(assetBasePath, assetPath);
-    }
-
-    resolveAtlasAssetPath(atlasPath) {
-        const resolved = resolveAtlasPathFromManifest(atlasPath, {
-            manifestUrl: new URL(ATLAS_MANIFEST_PATH, this.app.bonusesBaseUrl ?? window.location.href).toString(),
-            legacyManifestUrl: new URL(LEGACY_BONUSES_ATLAS_MANIFEST_PATH, this.app.bonusesBaseUrl ?? window.location.href).toString(),
-            legacyPrefixes: ['../images/']
-        });
-
-        try {
-            const url = new URL(resolved);
-            return `${url.pathname}${url.search}${url.hash}`;
-        } catch {
-            return resolved;
-        }
-    }
-
-    resolveLegacyAtlasAsset(assetBasePath, assetPath, manifest) {
-        if (typeof assetPath !== 'string' || !assetPath.trim()) return null;
-
-        let pathname = '';
-        try {
-            const resolved = new URL(this.resolveRelativeAssetPath(assetBasePath, assetPath), this.app.bonusesBaseUrl ?? window.location.href);
-            pathname = resolved.pathname;
-        } catch {
-            return null;
-        }
-
-        const repoRelativePath = pathname.replace(/^\/+/, '');
-        if (!repoRelativePath) return null;
-
-        return atlasSourcePathToImageAsset(
-            manifest,
-            repoRelativePath,
-            atlasPath => this.resolveAtlasAssetPath(atlasPath)
-        );
-    }
-
     resolveItemFileRefs(file, assetBasePath) {
         const items = Array.isArray(file) ? file : (file.items ?? []);
         return items.map(item => ({
             ...item,
             _asset_base_path: assetBasePath,
-            icon: this.resolveImageAsset(assetBasePath, item?.icon_ref, item?.icon),
-            image: this.resolveImageAsset(assetBasePath, item?.image_ref, item?.image)
+            icon: this.resolveRelativeAssetPath(assetBasePath, item?.icon),
+            image: this.resolveRelativeAssetPath(assetBasePath, item?.image)
         }));
     }
 
@@ -402,8 +349,8 @@ export class BonusSourceResolver {
         if (!bonusEntry || typeof bonusEntry !== 'object') return bonusEntry;
         return {
             ...bonusEntry,
-            icon: this.resolveImageAsset(assetBasePath, bonusEntry?.icon_ref, bonusEntry?.icon),
-            image: this.resolveImageAsset(assetBasePath, bonusEntry?.image_ref, bonusEntry?.image)
+            icon: this.resolveRelativeAssetPath(assetBasePath, bonusEntry?.icon),
+            image: this.resolveRelativeAssetPath(assetBasePath, bonusEntry?.image)
         };
     }
 

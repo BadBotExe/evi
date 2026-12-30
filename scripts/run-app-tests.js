@@ -9,13 +9,17 @@ const scriptPatterns = ['scripts/**/*.test.mjs', 'shell/lib/**/*.test.mjs', 'i18
 const browserSuffix = '.browser.test.mjs';
 // The optimizer asserts a wall-clock budget and needs an idle test runner.
 const performanceTest = join('bonuses', 'lib', 'optimizer.v2.test.mjs');
-// The SSG integration test writes the complete publication tree. Keep that disk
-// and CPU work separate from browser tests that exercise native input timing.
 const ssgBuildTest = join('scripts', 'build-ssg.test.mjs');
+const buildTests = globSync(['scripts/build-*.test.mjs', 'scripts/stamp-*.test.mjs']);
+const publishedSearchTests = globSync('shell/search/searchEngine*.test.mjs');
+
+function scriptTests() {
+    return globSync(scriptPatterns).filter(file => !buildTests.includes(file));
+}
 
 function findUnitTests() {
     const paths = globSync(appDirectories.map(directory => directory + '/**/*.test.mjs'));
-    return paths.filter(path => !path.endsWith(browserSuffix)).sort();
+    return paths.filter(path => !path.endsWith(browserSuffix) && !publishedSearchTests.includes(path)).sort();
 }
 
 function runFiles(files, options, workers, env = process.env) {
@@ -28,24 +32,36 @@ function runFiles(files, options, workers, env = process.env) {
     });
 }
 
-async function runBrowserTests(options) {
+async function runBrowserTests(options, environment = process.env) {
     const browserCount = availableParallelism() >= 4 ? 2 : 1;
     const attempts = await Promise.allSettled(Array.from({ length: browserCount }, () => launchBrowser()));
     const browsers = attempts.filter(result => result.status === 'fulfilled').map(result => result.value);
     try {
         const failed = attempts.find(result => result.status === 'rejected');
         if (failed) throw failed.reason;
-        const env = { ...process.env, [browserTestEndpoints]: browsers.map(browser => browser.endpoint).join(',') };
+        const env = { ...environment, [browserTestEndpoints]: browsers.map(browser => browser.endpoint).join(',') };
         return await runFiles([join('scripts', 'browserSuite.mjs')], options, 1, env);
     } finally {
         await Promise.all(browsers.map(browser => browser.close()));
     }
 }
 
+async function runIntegrationTests(options) {
+    const status = await runFiles([ssgBuildTest], [], 1);
+    if (status) return status;
+    const [checks, browser] = await Promise.all([
+        runFiles([...buildTests.filter(file => file !== ssgBuildTest), ...publishedSearchTests], options, 1),
+        runBrowserTests(options, { ...process.env, EVI_INTEGRATION_BROWSER: '1' })
+    ]);
+    return checks || browser;
+}
+
 async function main([suite, ...options]) {
+    if (suite === 'integration') return runIntegrationTests(options);
+    if (suite === 'scripts') return runFiles(scriptTests(), options, 1);
     if (suite === 'browser') return runBrowserTests(options);
     if (!['unit', 'apps', 'all'].includes(suite)) {
-        console.error('Choose a test suite: unit, browser, apps, or all.');
+        console.error('Choose a test suite: unit, scripts, browser, apps, integration, or all.');
         return 1;
     }
     const unitFiles = findUnitTests();
@@ -54,13 +70,12 @@ async function main([suite, ...options]) {
     const unitOptions = ['--test-isolation=none', ...options];
     if (suite === 'unit') return (await runFiles(files, unitOptions, 1)) || performanceStatus;
 
-    const buildStatus = suite === 'all' ? await runFiles([ssgBuildTest], options, 1) : 0;
-    const allUnitFiles = suite === 'all' ? [...new Set([...files, ...globSync(scriptPatterns)])].filter(path => path !== ssgBuildTest) : files;
+    const allUnitFiles = suite === 'all' ? [...new Set([...files, ...scriptTests()])] : files;
     const [unitStatus, browserStatus] = await Promise.all([
         runFiles(allUnitFiles, unitOptions, 1),
         runBrowserTests(options)
     ]);
-    return performanceStatus || buildStatus || unitStatus || browserStatus;
+    return performanceStatus || unitStatus || browserStatus;
 }
 
 const started = performance.now();

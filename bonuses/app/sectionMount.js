@@ -1,11 +1,9 @@
+import { sectionUrl } from '../../shell/routing/navigation.js';
 import { createRouteSyncBuffer } from './urlState.js';
 import { installVueLocale } from '../../i18n/vueLocale.js';
 import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js';
 
-const SECTION_TEMPLATE_URL = new URL('../section.html', import.meta.url);
-if (globalThis.document?.getElementById('shell-root')?.hasAttribute('data-ssg-path')) {
-    SECTION_TEMPLATE_URL.pathname = new URL('./section/', SECTION_TEMPLATE_URL).pathname;
-}
+const SECTION_TEMPLATE_URL = sectionUrl(new URL('../section.html', import.meta.url));
 let sectionTemplateMarkupPromise = null;
 
 export function resolveInitialViewMode(sectionKind, viewParam) {

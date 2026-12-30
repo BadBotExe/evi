@@ -1,3 +1,4 @@
+import { escapeMarkup } from '../shell/lib/markup.js';
 import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js';
 import { searchIcon } from '../shell/layout/shellLayout.js';
 import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js';
@@ -11,7 +12,7 @@ import {
 } from './app/browserModel.js';
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js';
 import { loadSmithData } from './app/dataLoader.js';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/navigation.js';
 import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js';
 import {
     buildSmelteryTimingRows,
@@ -22,7 +23,6 @@ import {
     normalizeSmelterySpeed,
     parseSmelteryMeasuredDuration
 } from './app/smelteryModel.js';
-import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js';
 import { localeState } from '../i18n/localeState.js';
 import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js';
 
@@ -320,59 +320,6 @@ function updateHostRouteState() {
     syncPublishedMetadata();
 }
 
-let atlasSpriteClipPathSequence = 0;
-
-function createImage(src, alt, className) {
-    const image = document.createElement('img');
-    image.src = src;
-    image.alt = alt;
-    if (className) image.className = className;
-    return image;
-}
-
-function createAtlasSprite(asset, alt, className) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    if (className) svg.setAttribute('class', className);
-    svg.setAttribute('viewBox', `0 0 ${asset.width} ${asset.height}`);
-    svg.setAttribute('overflow', 'hidden');
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', alt || '');
-
-    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
-    const clipPathId = `smith-atlas-sprite-clip-${atlasSpriteClipPathSequence++}`;
-    clipPath.setAttribute('id', clipPathId);
-    clipPath.setAttribute('clipPathUnits', 'userSpaceOnUse');
-
-    const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    clipRect.setAttribute('width', String(asset.width));
-    clipRect.setAttribute('height', String(asset.height));
-    clipPath.appendChild(clipRect);
-    defs.appendChild(clipPath);
-    svg.appendChild(defs);
-
-    const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-    image.setAttribute('href', asset.url);
-    image.setAttribute('clip-path', `url(#${clipPathId})`);
-    image.setAttribute('x', String(-asset.x));
-    image.setAttribute('y', String(-asset.y));
-    image.setAttribute('width', String(asset.sheetWidth));
-    image.setAttribute('height', String(asset.sheetHeight));
-    image.setAttribute('image-rendering', 'pixelated');
-    image.setAttribute('style', 'image-rendering: pixelated; shape-rendering: crispEdges;');
-    image.setAttribute('preserveAspectRatio', 'none');
-    svg.appendChild(image);
-    return svg;
-}
-
-export function createAssetNode(asset, alt, className) {
-    if (isAtlasImageAsset(asset)) {
-        return createAtlasSprite(asset, alt, className);
-    }
-    return createImage(asset, alt, className);
-}
-
 function smithItemName(item, fallback = '') {
     return item ? gameTerm('item', item.id, translateLabel(item.name)) : fallback;
 }
@@ -496,7 +443,7 @@ function createGridCell(entry) {
     const frame = document.createElement('div');
     frame.className = 'smith-cell-frame';
     if (entry.item.image) {
-        frame.appendChild(createAssetNode(entry.item.image, entry.item.name, 'smith-cell-image'));
+        frame.innerHTML = `<img class="smith-cell-image" src="${escapeMarkup(entry.item.image)}" alt="${escapeMarkup(entry.item.name || '')}">`;
     } else {
         const fallback = document.createElement('div');
         fallback.className = 'smith-cell-fallback';
@@ -527,7 +474,7 @@ function createMobileBrowseCell(entry) {
     const frame = document.createElement('div');
     frame.className = 'smith-mobile-cell-frame';
     if (entry.item.image) {
-        frame.appendChild(createAssetNode(entry.item.image, entry.item.name, 'smith-mobile-cell-image'));
+        frame.innerHTML = `<img class="smith-mobile-cell-image" src="${escapeMarkup(entry.item.image)}" alt="${escapeMarkup(entry.item.name || '')}">`;
     } else {
         const fallback = document.createElement('div');
         fallback.className = 'smith-cell-fallback';
@@ -630,7 +577,7 @@ export function renderSmithRecipeRows(list, rows, DATA, onToggle, { groupBranche
         const icon = document.createElement('div');
         icon.className = 'smith-ingredient-icon';
         if (entry.item?.image) {
-            icon.appendChild(createAssetNode(entry.item.image, entry.item.name, 'smith-ingredient-image'));
+            icon.innerHTML = `<img class="smith-ingredient-image" src="${escapeMarkup(entry.item.image)}" alt="${escapeMarkup(entry.item.name || '')}">`;
         } else {
             const fallback = document.createElement('div');
             fallback.className = 'smith-ingredient-fallback';
@@ -891,7 +838,7 @@ function renderDetailPanel({ thumbId, nameId, statsTableId, recipeListId, recipe
 
     clearNode(thumb);
     if (item?.image) {
-        thumb.appendChild(createAssetNode(item.image, item.name, 'smith-item-image'));
+        thumb.innerHTML = `<img class="smith-item-image" src="${escapeMarkup(item.image)}" alt="${escapeMarkup(item.name || '')}">`;
     } else if (item) {
         const fallback = document.createElement('div');
         fallback.className = 'smith-item-fallback';

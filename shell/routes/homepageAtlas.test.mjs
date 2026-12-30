@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadImageAtlasBuildConfig } from '../../scripts/lib/build-config.js';
 import { buildAtlasArtifacts } from '../../scripts/lib/image-atlas.js';
 import { auditCss, auditMarkup, buildThemeContract } from '../ui/homepageArchitecture.mjs';
-import { enhanceHomepageAtlasImages } from './aboutSection.js';
+import { compilePictures, pictureMarkup } from '../../scripts/lib/imageAtlas.js';
 
 test('the configured shell image target packs mechanics and their nested folders', async () => {
     const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -39,7 +39,8 @@ test('the configured shell image target packs mechanics and their nested folders
     }
 });
 
-const manifest = {
+test('build preserves the original guide URL and fitting attributes while cropping the sheet', () => {
+    const manifest = {
     atlases: {
         'shell:mechanics': {
             path: '../shell/images/mechanics/__atlas.png?v=example',
@@ -59,77 +60,14 @@ const manifest = {
     }
 };
 
-function mockGuideImage(source, style) {
-    const attributes = new Map([['src', source]]);
-    if (style) {
-        attributes.set('data-guide-art', '');
-        attributes.set('style', style);
-    }
-    const image = {
-        alt: '',
-        className: 'ui-guide-sprite ui-guide-sprite-heading',
-        parentNode: {},
-        getAttribute: name => attributes.get(name),
-        hasAttribute: name => attributes.has(name),
-        replaceWith(sprite) {
-            image.replacement = sprite;
-            image.parentNode = null;
-        }
-    };
-    return image;
-}
-
-test('homepage shell sprites keep their sizing and art alignment when promoted to the atlas', async () => {
-    const style = '--guide-art-scale:1.2;--guide-art-x:0%;--guide-art-y:0%';
-    const image = mockGuideImage('/shell/images/mechanics/camp.png?v=original', style);
-    const missing = mockGuideImage('/shell/images/mechanics/missing.png');
-    const root = {
-        querySelectorAll(selector) {
-            assert.equal(selector, 'img[src^="/shell/images/"]');
-            return [image, missing];
-        }
-    };
-    const sprite = new Map();
-    sprite.setAttribute = sprite.set;
-    let loadedUrl;
-    await enhanceHomepageAtlasImages(root, {
-        manifest,
-        preload(url) { loadedUrl = url; return Promise.resolve(); },
-        createAssetNode(asset, alt, classes) {
-            assert.equal(asset.url, loadedUrl);
-            assert.match(new URL(asset.url).pathname, /\/shell\/images\/mechanics\/__atlas\.png$/);
-            assert.equal(new URL(asset.url).search, '?v=example');
-            assert.deepEqual([asset.x, asset.y, asset.width, asset.height], [16, 32, 32, 32]);
-            assert.equal(alt, '');
-            assert.equal(classes, image.className);
-            return sprite;
-        }
-    });
-    assert.equal(image.replacement, sprite);
-    assert.ok(sprite.has('data-home-atlas'));
-    assert.equal(sprite.get('aria-hidden'), 'true');
-    assert.ok(sprite.has('data-guide-art'));
-    assert.equal(sprite.get('style'), style);
-    assert.equal(missing.replacement, undefined);
-});
-
-test('homepage keeps the original shell sprites when the manifest or sheet is unavailable', async () => {
-    const source = '/shell/images/mechanics/camp.png?v=original';
-    const image = mockGuideImage(source);
-    const root = { querySelectorAll: () => [image] };
-    const createAssetNode = () => assert.fail('The original image should remain');
-    await enhanceHomepageAtlasImages(root, {
-        manifest: null,
-        preload: () => assert.fail('No sheet to load'),
-        createAssetNode
-    });
-    await enhanceHomepageAtlasImages(root, {
-        manifest,
-        preload: () => Promise.reject(new Error('Missing sheet')),
-        createAssetNode
-    });
-    assert.equal(image.getAttribute('src'), source);
-    assert.equal(image.replacement, undefined);
+    const { sources, css } = compilePictures(manifest);
+    const image = '<img class="ui-guide-sprite" src="/shell/images/mechanics/camp.png?v=original" alt="Camp" data-guide-art style="--guide-art-scale:1.2">';
+    const output = pictureMarkup(image, sources);
+    assert.ok(output.includes('<source srcset="/shell/images/mechanics/__atlas.png?v=example">'));
+    assert.ok(output.includes('<img src="/shell/images/mechanics/camp.png?v=original" alt="Camp">'));
+    assert.ok(output.includes('data-guide-art style="--guide-art-scale:1.2"'));
+    assert.match(css, /width:400%;height:400%;left:-50%;top:-100%/);
+    assert.equal(pictureMarkup(image, new Map()), image);
 });
 
 test('measured fitting allows atlas artwork while still rejecting text scaling', async () => {

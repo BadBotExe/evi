@@ -1,4 +1,4 @@
-import { publishedDestination, publishedLinkHref } from './publishedRoutes.js';
+import { publishedDestination, publishedLinkHref } from './navigation.js';
 
 export const TOP_LEVEL_ROUTES = Object.freeze({
     about: '/',
@@ -40,11 +40,7 @@ export function resolvePublishedPath(pathname) {
 }
 
 export function publishedRouteDestination(location = globalThis.location, doc = globalThis.document) {
-    const destination = publishedDestination(location);
-    if (destination) return destination;
-    const root = doc?.getElementById?.('shell-root');
-    if (!root || !location || root.dataset.ssgPath !== location.pathname || !root.dataset.ssgHref) return null;
-    return new URL(root.dataset.ssgHref, location.origin);
+    return publishedDestination(location, doc);
 }
 
 export function effectiveRouteSearch(location = globalThis.location, doc = globalThis.document) {

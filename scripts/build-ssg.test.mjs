@@ -1,3 +1,6 @@
+import { fileURLToPath } from 'node:url';
+import { publicationRoot } from './lib/build-config.js';
+import { compilePictures, pictureMarkup } from './lib/imageAtlas.js';
 import assert from 'node:assert/strict';
 import { statSync, utimesSync, mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,8 +11,8 @@ import { t } from '../i18n/locale.js';
 import { buildPageCatalog, loadPageData, localizedPath, publicSlug, addressLocales, siteLocales, siteOrigin } from './lib/ssg-pages.js';
 import { renderPage, pageMetadata } from './lib/ssg-markup.js';
 import { sourceDescriptions, statDescriptions } from './lib/ssg-descriptions.js';
-import { buildSsg, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
-import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/publishedRoutes.js';
+import { buildSsg, prepareOutputDirectory, writeLocalizedPages, publicationHeaders, serializePublishedRoutes, sitemap } from './build-ssg.js';
+import { createPublishedRouteRegistry, publishedLinkHref } from '../shell/routing/navigation.js';
 import { onRequest } from '../functions/_middleware.js';
 
 const catalog = buildPageCatalog();
@@ -159,7 +162,7 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
     const response = await onRequest({
         request: new Request(siteOrigin + '/ru/bonuses/?v=i&iy=hg'),
         env: { ASSETS: { fetch: async request => {
-            assert.equal(new URL(request.url).pathname, '/generated/published-routes.json');
+            assert.equal(new URL(request.url).pathname, '/shell/routing/published-routes.json');
             return new Response(manifest);
         } } },
         next: async () => { throw new Error('Legacy URL should redirect'); }
@@ -222,8 +225,8 @@ test('item, bonus, card and calculator pages use current catalog data and origin
     assert.match(content(main), /Чертёж/);
     assert.match(content(main), /Инженер/);
     const root = blueprint.find(node => attr(node, 'id') === 'shell-root');
-    assert.equal(attr(root, 'data-ssg-href'), '/items?i=bl');
-    assert.equal(attr(root, 'data-ssg-path'), '/ru/items/blueprint/');
+    assert.equal(attr(root, 'data-page-href'), '/items?i=bl');
+    assert.equal(attr(root, 'data-page-path'), '/ru/items/blueprint/');
     assert.equal(attr(blueprint.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + '/ru/items/blueprint/');
     const bonus = documentFor('stat', 'attack_speed', 'en');
     assert.match(content(bonus.find(node => node.tagName === 'main')), /Bone Dagger/);
@@ -261,7 +264,7 @@ test('SEO metadata describes actual localized content and distinguishes seasonal
             ['/favicon-16.png', '16x16']
         ]);
         assert.equal(attr(home.find(node => attr(node, 'rel') === 'apple-touch-icon'), 'href'), '/apple-touch-icon.png');
-        const schema = JSON.parse(content(home.find(node => attr(node, 'id') === 'ssg-structured-data')));
+        const schema = JSON.parse(content(home.find(node => attr(node, 'id') === 'page-structured-data')));
         assert.equal(schema['@graph'].find(node => node['@type'] === 'WebSite').url, siteOrigin + '/');
     }
 });
@@ -296,7 +299,7 @@ test('publication preserves existing asset policies and makes all generated HTML
         assert(headers.includes(path + '\n  Cache-Control: no-cache, no-store, must-revalidate'));
     }
     assert(headers.includes('https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex'));
-    assert(headers.includes('/generated/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate'));
+    assert(headers.includes('/shell/routing/published-routes.json\n  Cache-Control: public, max-age=0, must-revalidate'));
 });
 
 test('published static assets use immutable browser caching across applications', () => {
@@ -307,7 +310,7 @@ test('published static assets use immutable browser caching across applications'
         '/bonuses/sources/hourglass.json', '/tools/style.css', '/images/icon.png', '/cards/cards.json']) {
         assert.equal(rules.filter(rule => rule.test(path)).length, 1, path);
     }
-    for (const path of ['/ru/mechanics/hourglass/', '/index.html', '/generated/published-routes.json']) {
+    for (const path of ['/ru/mechanics/hourglass/', '/index.html', '/shell/routing/published-routes.json']) {
         assert.equal(rules.some(rule => rule.test(path)), false, path);
     }
 });
@@ -356,124 +359,143 @@ test('SSG clears a previous build before loading page data', t => {
     for (const file of ['sitemap.xml', 'en/index.html', 'obsolete.html']) {
         writeFileSync(join(dest, file), 'old', 'utf8');
     }
-    const stop = new Error('stop before rendering');
-    t.mock.method(Date.prototype, 'toISOString', () => { throw stop; });
-    assert.throws(() => buildSsg(dest), error => error === stop);
+    const { previous } = prepareOutputDirectory(dest);
+    assert.ok(previous.has(join(dest, 'en', 'index.html')));
+    assert.ok(!existsSync(join(dest, 'sitemap.xml')));
     assert.ok(existsSync(dest));
     assert.ok(!existsSync(join(dest, 'obsolete.html')));
 });
 
-test('complete output contains every sitemap page and deployable public assets', { timeout: 90000 }, () => {
-    const work = mkdtempSync(join(tmpdir(), 'evi-ssg-test-'));
-    try {
-        const dest = join(work, 'site');
-        const today = new Date().toISOString().slice(0, 10);
-        mkdirSync(join(dest, 'en', 'obsolete'), { recursive: true });
-        const stale = join(dest, 'en', 'obsolete', 'index.html');
-        const homePath = join(dest, 'en', 'index.html');
-        writeFileSync(stale, 'obsolete', 'utf8');
-        writeFileSync(join(dest, 'sitemap.xml'), 'old', 'utf8');
-        writeFileSync(homePath, renderPage(template, catalog.byPath.get('/'), { ...data, buildDate: today }, catalog, 'en'), 'utf8');
-        utimesSync(homePath, 1000000000, 1000000000);
-        const result = buildSsg(dest);
-        assert.ok(existsSync(join(dest, 'generated/image-atlas-manifest.json')));
-        assert.equal(existsSync(join(dest, '.build-in-progress')), false);
-        assert.equal(existsSync(stale), false);
-        assert.equal(existsSync(join(dest, 'bonuses/section.html')), false);
-        assert.equal(readFileSync(join(dest, 'bonuses/section/index.html'), 'utf8').replace(/\?v=[a-f0-9]{10}/g, ''),
-            readFileSync(new URL('../bonuses/section.html', import.meta.url), 'utf8'));
-        const builtHome = readFileSync(homePath, 'utf8');
-        assert.match(builtHome, /\?v=[a-f0-9]{10}/);
-        assert.equal(builtHome.replace(/\?v=[a-f0-9]{10}/g, ''), renderPage(template, catalog.byPath.get('/'), { ...data, buildDate: today }, catalog, 'en'));
-        assert.notEqual(statSync(homePath).mtimeMs, 1000000000000);
-        for (const locale of siteLocales) {
-            const home = readFileSync(join(dest, locale, 'index.html'), 'utf8');
-            assert.equal(home.match(/<p class="site-version"><span>/g)?.length, 1);
-            assert.match(home, /<p class="site-version"><span>\s*<span><svg[^]*?<\/strong><\/span>\s*<span><svg/);
-            assert(home.includes('<time datetime="' + today + '">'));
-            assert(home.includes('data-build-date="' + today + '"'));
-            assert.match(home, /data-i18n="home.gameVersion"[^]*?<strong>\d+\.\d+\.\d+<\/strong>/);
-            assert(home.includes(locale === 'ru' ? 'Последнее обновление сайта:' : 'Site last updated:'));
-            assert(home.indexOf('home.intro') < home.indexOf('class="site-version"'));
-        }
-        assert.equal(result.pages, catalog.pages.length * addressLocales.length);
-        assert(result.files < 20000);
-        const published = readFileSync(join(dest, 'generated/published-routes.json'), 'utf8');
-        assert.equal(published === serializePublishedRoutes(buildPageCatalog(undefined, data), data), true);
-        const registry = createPublishedRouteRegistry(JSON.parse(published));
-        const byUrl = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
-        for (const pagePath of byUrl) {
-            const file = join(dest, pagePath, 'index.html');
-            assert(existsSync(file), pagePath);
-            const nodes = [...walk(parse(readFileSync(file, 'utf8')))];
-            const main = nodes.find(node => node.tagName === 'main');
-            assert(main && content(main).trim(), 'Missing visible HTML text: ' + pagePath);
-            assert.equal(attr(nodes.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + pagePath);
-            const prefix = pagePath.match(/^\/(en|ru)\//)?.[1];
-            const locale = prefix || 'en';
-            const neutral = prefix ? pagePath.slice(3) : pagePath;
-            const entry = registry.byPath.get(neutral);
-            for (const language of addressLocales) {
-                const alternate = nodes.find(node => attr(node, 'hreflang') === (language || 'x-default'));
-                assert.equal(attr(alternate, 'href'), siteOrigin + localizedPath(entry, language));
-            }
-            const meta = selector => attr(nodes.find(node => attr(node, 'property') === selector), 'content');
-            const title = content(nodes.find(node => node.tagName === 'title'));
-            const description = attr(nodes.find(node => attr(node, 'name') === 'description'), 'content');
-            assert.equal(title, entry.names[locale]);
-            assert.equal(description, entry.metadata[locale].description);
-            assert.equal(meta('og:title'), title);
-            assert.equal(meta('og:description'), description);
-            assert.equal(meta('og:url'), siteOrigin + pagePath);
-            const image = new URL(meta('og:image'));
-            assert.equal(image.origin, siteOrigin);
-            assert(existsSync(join(dest, image.pathname)), image.pathname);
-            const icon = attr(nodes.find(node => attr(node, 'rel') === 'icon'), 'href');
-            assert(existsSync(join(dest, icon)), icon);
-            const graph = JSON.parse(content(nodes.find(node => attr(node, 'id') === 'ssg-structured-data')))['@graph'];
-            const webpage = graph.find(node => node['@type'] === 'WebPage');
-            assert.equal(webpage.url, siteOrigin + pagePath);
-            assert.equal(webpage.name, title);
-            assert.equal(webpage.description, description);
-            assert.equal(webpage.inLanguage, locale);
-            const breadcrumbs = graph.find(node => node['@type'] === 'BreadcrumbList');
-            if (breadcrumbs) for (const entry of breadcrumbs.itemListElement) {
-                assert(byUrl.has(new URL(entry.item).pathname), entry.item);
-            }
+test('localized output removes obsolete pages and rewrites changed HTML', t => {
+    const dest = mkdtempSync(join(tmpdir(), 'evi-pages-'));
+    t.after(() => rmSync(dest, { recursive: true, force: true }));
+    const homePath = join(dest, 'en', 'index.html');
+    const stale = join(dest, 'en', 'obsolete', 'index.html');
+    mkdirSync(join(dest, 'en', 'obsolete'), { recursive: true });
+    writeFileSync(stale, 'obsolete', 'utf8');
+    writeFileSync(join(dest, 'sitemap.xml'), 'old', 'utf8');
+    const home = catalog.byPath.get('/');
+    writeFileSync(homePath, renderPage(template, home, { ...data, buildDate: '2001-09-09' }, catalog, 'en'), 'utf8');
+    utimesSync(homePath, 1000000000, 1000000000);
+    const { previous } = prepareOutputDirectory(dest);
+    const updated = { ...data, buildDate: '2001-09-10' };
+    writeLocalizedPages(dest, { ...catalog, pages: [home] }, updated, previous, new Map(), { [home.routeId]: template });
+    assert.equal(existsSync(stale), false);
+    assert.notEqual(statSync(homePath).mtimeMs, 1000000000000);
+    assert.equal(readFileSync(homePath, 'utf8'), renderPage(template, home, updated, catalog, 'en'));
+});
 
-            assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), locale);
-            for (const node of nodes) {
-                const href = attr(node, 'href');
-                if (node.tagName !== 'a' || !/^\/(en|ru)\//.test(href ?? '')) continue;
-                const url = new URL(href, siteOrigin);
-                assert(byUrl.has(url.pathname), 'Broken published link: ' + pagePath + ' -> ' + href);
-                assert.equal(url.pathname.split('/')[1], prefix, 'Link changes language: ' + pagePath + ' -> ' + href);
-            }
+test('complete output contains every sitemap page and deployable public assets', { timeout: 90000 }, () => {
+    const dest = fileURLToPath(publicationRoot);
+    const today = new Date().toISOString().slice(0, 10);
+    const homePath = join(dest, 'en', 'index.html');
+    const result = buildSsg();
+    assert.ok(existsSync(join(dest, 'images/image-atlas-manifest.json')));
+    const sourceApp = readFileSync(new URL('../shell/app.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(sourceApp, /publishedAssets/);
+    assert.match(readFileSync(join(dest, 'shell/app.js'), 'utf8'), /import '\.\/lib\/publishedAssets\.js/);
+    assert.doesNotMatch(readFileSync(join(dest, 'shell/lib/publishedAssets.js'), 'utf8'), /image-atlas-manifest/);
+    const catalogHtml = readFileSync(join(dest, 'en/items/index.html'), 'utf8');
+    assert.match(catalogHtml, /<picture [^>]+><source srcset="\/items\/images\/[^"]+__atlas\.png[^"]*"><img src="\/items\/images\/[^"]+\.png[^"]*" alt="[^"]+"/);
+    assert.equal((catalogHtml.match(/<picture /g) ?? []).length, catalog.pages.filter(page => page.kind === 'item' && page.icon).length);
+    assert.equal(existsSync(join(dest, 'generated')), false);
+    assert.equal(existsSync(join(dest, '.build-in-progress')), false);
+    assert.equal(existsSync(join(dest, 'bonuses/section.html')), false);
+    assert.equal(readFileSync(join(dest, 'bonuses/section/index.html'), 'utf8').replace(/\?v=[a-f0-9]{10}/g, ''),
+        readFileSync(new URL('../bonuses/section.html', import.meta.url), 'utf8'));
+    const builtHome = readFileSync(homePath, 'utf8');
+    const { sources } = compilePictures(JSON.parse(readFileSync(join(dest, 'images/image-atlas-manifest.json'), 'utf8')));
+    assert.match(builtHome, /\?v=[a-f0-9]{10}/);
+    const expectedHome = pictureMarkup(renderPage(template, catalog.byPath.get('/'), { ...data, buildDate: today }, catalog, 'en'), sources);
+    const withoutVersions = html => html.replace(/[?]v=[a-f0-9]{10}/g, '');
+    assert.equal(withoutVersions(builtHome), withoutVersions(expectedHome));
+    for (const locale of siteLocales) {
+        const home = readFileSync(join(dest, locale, 'index.html'), 'utf8');
+        assert.equal(home.match(/<p class="site-version"><span>/g)?.length, 1);
+        assert.match(home, /<p class="site-version"><span>\s*<span><svg[^]*?<\/strong><\/span>\s*<span><svg/);
+        assert(home.includes('<time datetime="' + today + '">'));
+        assert(home.includes('data-build-date="' + today + '"'));
+        assert.match(home, /data-i18n="home.gameVersion"[^]*?<strong>\d+\.\d+\.\d+<\/strong>/);
+        assert(home.includes(locale === 'ru' ? 'Последнее обновление сайта:' : 'Site last updated:'));
+        assert(home.indexOf('home.intro') < home.indexOf('class="site-version"'));
+    }
+    assert.equal(result.pages, catalog.pages.length * addressLocales.length);
+    assert(result.files < 20000);
+    const published = readFileSync(join(dest, 'shell/routing/published-routes.json'), 'utf8');
+    assert.equal(published === serializePublishedRoutes(buildPageCatalog(undefined, data), data), true);
+    const registry = createPublishedRouteRegistry(JSON.parse(published));
+    const byUrl = new Set(catalog.pages.flatMap(page => addressLocales.map(locale => localizedPath(page, locale))));
+    for (const pagePath of byUrl) {
+        const file = join(dest, pagePath, 'index.html');
+        assert(existsSync(file), pagePath);
+        const nodes = [...walk(parse(readFileSync(file, 'utf8')))];
+        const main = nodes.find(node => node.tagName === 'main');
+        assert(main && content(main).trim(), 'Missing visible HTML text: ' + pagePath);
+        assert.equal(attr(nodes.find(node => attr(node, 'rel') === 'canonical'), 'href'), siteOrigin + pagePath);
+        const prefix = pagePath.match(/^\/(en|ru)\//)?.[1];
+        const locale = prefix || 'en';
+        const neutral = prefix ? pagePath.slice(3) : pagePath;
+        const entry = registry.byPath.get(neutral);
+        for (const language of addressLocales) {
+            const alternate = nodes.find(node => attr(node, 'hreflang') === (language || 'x-default'));
+            assert.equal(attr(alternate, 'href'), siteOrigin + localizedPath(entry, language));
         }
-        for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'generated/search/index.json', 'generated/published-routes.json']) {
-            assert(existsSync(join(dest, file)), file);
+        const meta = selector => attr(nodes.find(node => attr(node, 'property') === selector), 'content');
+        const title = content(nodes.find(node => node.tagName === 'title'));
+        const description = attr(nodes.find(node => attr(node, 'name') === 'description'), 'content');
+        assert.equal(title, entry.names[locale]);
+        assert.equal(description, entry.metadata[locale].description);
+        assert.equal(meta('og:title'), title);
+        assert.equal(meta('og:description'), description);
+        assert.equal(meta('og:url'), siteOrigin + pagePath);
+        const image = new URL(meta('og:image'));
+        assert.equal(image.origin, siteOrigin);
+        assert(existsSync(join(dest, image.pathname)), image.pathname);
+        const icon = attr(nodes.find(node => attr(node, 'rel') === 'icon'), 'href');
+        assert(existsSync(join(dest, icon)), icon);
+        const graph = JSON.parse(content(nodes.find(node => attr(node, 'id') === 'page-structured-data')))['@graph'];
+        const webpage = graph.find(node => node['@type'] === 'WebPage');
+        assert.equal(webpage.url, siteOrigin + pagePath);
+        assert.equal(webpage.name, title);
+        assert.equal(webpage.description, description);
+        assert.equal(webpage.inLanguage, locale);
+        const breadcrumbs = graph.find(node => node['@type'] === 'BreadcrumbList');
+        if (breadcrumbs) for (const entry of breadcrumbs.itemListElement) {
+            assert(byUrl.has(new URL(entry.item).pathname), entry.item);
         }
-        for (const [file, size] of [['favicon-32.png', 32], ['favicon-16.png', 16], ['apple-touch-icon.png', 180]]) {
-            const png = Buffer.from(readFileSync(join(dest, file), 'base64'), 'base64');
-            assert.equal(png.readUInt32BE(16), size);
-            assert.equal(png.readUInt32BE(20), size);
+
+        assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), locale);
+        for (const node of nodes) {
+            const href = attr(node, 'href');
+            if (node.tagName !== 'a' || !/^\/(en|ru)\//.test(href ?? '')) continue;
+            const url = new URL(href, siteOrigin);
+            assert(byUrl.has(url.pathname), 'Broken published link: ' + pagePath + ' -> ' + href);
+            assert.equal(url.pathname.split('/')[1], prefix, 'Link changes language: ' + pagePath + ' -> ' + href);
         }
-        const ico = Buffer.from(readFileSync(join(dest, 'favicon.ico'), 'base64'), 'base64');
-        assert.equal(ico.readUInt16LE(2), 1);
-        assert.equal(ico.readUInt16LE(4), 1);
-        assert.deepEqual([...ico.subarray(6, 8)], [48, 48]);
-        assert.equal(ico.toString('base64'), readFileSync(new URL('../favicon.ico', import.meta.url), 'base64'));
-        const verificationFile = 'yandex_5bc06d7e70b17065.html';
-        const verification = readFileSync(join(dest, verificationFile), 'utf8');
-        assert.equal(verification, readFileSync(new URL('../' + verificationFile, import.meta.url), 'utf8'));
-        assert.match(verification, /<body>Verification: 5bc06d7e70b17065<\/body>/);
-        assert.equal(readFileSync(join(dest, '_redirects'), 'utf8'), '/yandex_5bc06d7e70b17065.html /yandex_5bc06d7e70b17065 200\n');
-        assert(!readFileSync(join(dest, 'sitemap.xml'), 'utf8').includes(verificationFile));
-        assert(readFileSync(join(dest, '_headers'), 'utf8').includes('/' + verificationFile + '\n  Cache-Control: no-cache, no-store, must-revalidate'));
-        assert(!existsSync(join(dest, 'fonts')), 'Build must not depend on the empty, untracked local fonts directory');
-        assert(!existsSync(join(dest, 'node_modules')));
-        assert(!existsSync(join(dest, 'shell/routing/routeResolver.test.mjs')));
-        assert.match(readFileSync(join(dest, 'items/items.json'), 'utf8'), /\?v=[a-f0-9]{10}/);
-        assert.match(readFileSync(join(dest, 'shell/app.js'), 'utf8'), /\?v=[a-f0-9]{10}/);
-    } finally { rmSync(work, { recursive: true, force: true }); }
+    }
+    for (const file of ['index.html', 'robots.txt', 'sitemap.xml', '404.html', '_headers', '_routes.json', 'shell/app.js', 'items/items.json', 'shell/search/index.json', 'shell/routing/published-routes.json']) {
+        assert(existsSync(join(dest, file)), file);
+    }
+    for (const [file, size] of [['favicon-32.png', 32], ['favicon-16.png', 16], ['apple-touch-icon.png', 180]]) {
+        const png = Buffer.from(readFileSync(join(dest, file), 'base64'), 'base64');
+        assert.equal(png.readUInt32BE(16), size);
+        assert.equal(png.readUInt32BE(20), size);
+    }
+    const ico = Buffer.from(readFileSync(join(dest, 'favicon.ico'), 'base64'), 'base64');
+    assert.equal(ico.readUInt16LE(2), 1);
+    assert.equal(ico.readUInt16LE(4), 1);
+    assert.deepEqual([...ico.subarray(6, 8)], [48, 48]);
+    assert.equal(ico.toString('base64'), readFileSync(new URL('../favicon.ico', import.meta.url), 'base64'));
+    const verificationFile = 'yandex_5bc06d7e70b17065.html';
+    const verification = readFileSync(join(dest, verificationFile), 'utf8');
+    assert.equal(verification, readFileSync(new URL('../' + verificationFile, import.meta.url), 'utf8'));
+    assert.match(verification, /<body>Verification: 5bc06d7e70b17065<\/body>/);
+    assert.equal(readFileSync(join(dest, '_redirects'), 'utf8'), '/yandex_5bc06d7e70b17065.html /yandex_5bc06d7e70b17065 200\n');
+    assert(!readFileSync(join(dest, 'sitemap.xml'), 'utf8').includes(verificationFile));
+    assert(readFileSync(join(dest, '_headers'), 'utf8').includes('/' + verificationFile + '\n  Cache-Control: no-cache, no-store, must-revalidate'));
+    assert(!existsSync(join(dest, 'fonts')), 'Build must not depend on the empty, untracked local fonts directory');
+    assert(!existsSync(join(dest, 'node_modules')));
+    assert(!existsSync(join(dest, 'shell/routing/routeResolver.test.mjs')));
+    assert.match(readFileSync(join(dest, 'items/items.json'), 'utf8'), /\?v=[a-f0-9]{10}/);
+    assert.match(readFileSync(join(dest, 'shell/app.js'), 'utf8'), /\?v=[a-f0-9]{10}/);
 });

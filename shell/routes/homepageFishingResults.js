@@ -1,4 +1,4 @@
-import { renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js';
+import { renderGuideSprite } from '../ui/guideIcons.js';
 import { renderGuidePlot } from '../ui/guidePlots.js';
 import { gameTerm, translateLabel } from '../../i18n/locale.js';
 import { localeState } from '../../i18n/localeState.js';
@@ -89,7 +89,7 @@ export function itemName(data, id) {
 
 export function fishingItemLabel(data, id) {
     const image = data.items[id]?.image?.replace(/^\.\.\//, '/');
-    return `<span class="ui-panel-with-icon ui-guide-info-row" data-fishing-item="${html(id)}">${image ? stageHomepageImages(renderGuideSprite(image)) : ''}<span>${html(itemName(data, id))}</span></span>`;
+    return `<span class="ui-panel-with-icon ui-guide-info-row" data-fishing-item="${html(id)}">${image ? renderGuideSprite(image) : ''}<span>${html(itemName(data, id))}</span></span>`;
 }
 
 export function fishingSpecies(data) {

@@ -138,32 +138,6 @@ const itemsData = [
     }
 ];
 
-const curioAtlasManifest = {
-    id: 'items:curio',
-    atlases: {
-        main: {
-            path: '__atlas.png',
-            width: 128,
-            height: 128
-        }
-    },
-    entries: {
-        'items:curio:elden_monolith': {
-            atlas: 'main',
-            x: 4,
-            y: 8,
-            width: 32,
-            height: 40,
-            source: {
-                root: 'items',
-                dir: 'images/curio',
-                name: 'elden_monolith',
-                extension: 'png'
-            }
-        }
-    }
-};
-
 {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = async (url) => {
@@ -175,7 +149,6 @@ const curioAtlasManifest = {
         if (target.includes('gear.json')) return createResponse(gearFile);
         if (target.includes('items.json')) return createResponse(itemsData);
         if (target.includes('cards/cards.json')) return createResponse(cardsFile);
-        if (target.includes('generated/image-atlas-manifest.json')) return createResponse(curioAtlasManifest);
         throw new Error(`Unexpected fetch: ${target}`);
     };
 
@@ -224,13 +197,13 @@ const curioAtlasManifest = {
         'tools data loader should resolve table tier formula to the max tier value'
     );
     assert.equal(
-        app.data.items.get('curio_elden_monolith')?.image?.kind,
-        'atlas',
-        'tools data loader should resolve curio item icons through the curio atlas manifest'
+        app.data.items.get('curio_elden_monolith')?.image,
+        new URL('../../items/images/curio/elden_monolith.png?v=7142dfaa2a', import.meta.url).href,
+        'tools data loader should resolve curio item icons relative to the item catalog'
     );
     assert.equal(
         app.data.items.get('starter_sword')?.image,
-        '../items/images/gear/legacy/starter_sword.png?v=ccd6a7fcfb',
+        new URL('../../items/images/gear/legacy/starter_sword.png?v=ccd6a7fcfb', import.meta.url).href,
         'tools data loader should resolve item.image paths relative to items/'
     );
     assert.deepEqual(

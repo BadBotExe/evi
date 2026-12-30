@@ -72,13 +72,6 @@ export function configurePublishedRoutes(entries) {
     registry = createPublishedRouteRegistry(entries);
 }
 
-export async function loadPublishedRoutes(doc = globalThis.document, fetchImpl = globalThis.fetch) {
-    if (!doc?.getElementById('shell-root')?.hasAttribute('data-ssg-rendered')) return;
-    const response = await fetchImpl('/generated/published-routes.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('Could not load published routes: ' + response.status);
-    configurePublishedRoutes(await response.json());
-}
-
 function localizedRoute(pathname, routeRegistry = registry) {
     const match = /^\/(en|ru)(?=\/|$)/.exec(pathname);
     const path = unprefixedPath(pathname).replace(/\/?$/, '/');
@@ -86,9 +79,12 @@ function localizedRoute(pathname, routeRegistry = registry) {
     return entry ? { ...entry, locale: match?.[1] ?? '' } : null;
 }
 
-export function publishedDestination(location = globalThis.location) {
+export function publishedDestination(location = globalThis.location, doc = globalThis.document) {
     const route = location && localizedRoute(location.pathname);
-    return route ? new URL(route.href, location.origin) : null;
+    if (route) return new URL(route.href, location.origin);
+    const root = doc?.getElementById?.('shell-root');
+    return location && root?.dataset.pagePath === location.pathname && root.dataset.pageHref
+        ? new URL(root.dataset.pageHref, location.origin) : null;
 }
 
 export function publishedLinkHref(href, locale = linkLocale(), routeRegistry = registry) {
@@ -130,9 +126,27 @@ export function activatePublishedLink(event) {
     return true;
 }
 
+export function pageMarkup(root) {
+    return root?.hasAttribute('data-page-rendered') ? root.innerHTML : null;
+}
+
+export function mountPage(root) {
+    root.removeAttribute('data-page-rendered');
+}
+
+export function hasPagePath(doc) {
+    return !!doc?.getElementById?.('shell-root')?.dataset?.pagePath;
+}
+
+export function sectionUrl(url) {
+    if (hasPagePath(globalThis.document)) url.pathname = new URL('./section/', url).pathname;
+    return url;
+}
+
 export function publishedRouteTitle(pathname) {
     const route = localizedRoute(pathname);
-    return route?.names?.[route.locale || globalThis.document?.documentElement?.lang];
+    const root = globalThis.document?.getElementById('shell-root');
+    return route?.names?.[route.locale || globalThis.document?.documentElement?.lang] ?? (root?.dataset.pagePath === pathname ? root.dataset.pageTitle : undefined);
 }
 
 export function syncPublishedMetadata(doc = globalThis.document) {
@@ -180,11 +194,8 @@ export function syncPublishedMetadata(doc = globalThis.document) {
         const node = doc.querySelector(selector);
         if (node) node.setAttribute('content', value);
     }
-    const schema = doc.getElementById('ssg-structured-data');
-    if (schema) {
-        const trail = metadata.trail.map(([name, href]) => [name, publicPath(unprefixedPath(href), route.locale)]);
-        schema.textContent = structuredPageData(origin, locale, path, route.names[locale], metadata.description, trail);
-    }
+    const schema = doc.getElementById('page-structured-data');
+    if (schema && metadata.schema) schema.textContent = route.locale ? metadata.schema : metadata.defaultSchema ?? metadata.schema;
 }
 
 export function refreshPublishedLinks(container, locale = linkLocale()) {
@@ -194,32 +205,4 @@ export function refreshPublishedLinks(container, locale = linkLocale()) {
         const published = publishedLinkHref(href, locale);
         if (href !== published) link.setAttribute('href', published);
     }
-}
-
-const escapes = { '"': '\\"', '\\': '\\\\' };
-
-export function encodeCompact(value) {
-    if (typeof value === 'string') {
-        return '"' + value.replace(/["\\\u0000-\u001f\ud800-\udfff]/gu,
-            char => escapes[char] ?? '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
-    }
-    if (value === null || Number.isFinite(value)) return String(value);
-    if (Array.isArray(value)) return '[' + value.map(encodeCompact).join(',') + ']';
-    return '{' + Object.entries(value).map(([key, entry]) => encodeCompact(key) + ':' + encodeCompact(entry)).join(',') + '}';
-}
-
-export function structuredPageData(origin, locale, path, title, description, trail) {
-    const canonical = origin + path;
-    const website = { '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: 'Evitania Online', inLanguage: ['en', 'ru'] };
-    const webpage = { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title, description,
-        inLanguage: locale, isPartOf: { '@id': website['@id'] } };
-    const graph = [website, webpage];
-    if (trail.length > 1) {
-        const breadcrumb = { '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb',
-            itemListElement: trail.map(([name, href], index) => ({ '@type': 'ListItem', position: index + 1,
-                name, item: origin + href })) };
-        webpage.breadcrumb = { '@id': breadcrumb['@id'] };
-        graph.push(breadcrumb);
-    }
-    return encodeCompact({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 }

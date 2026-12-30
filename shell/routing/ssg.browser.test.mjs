@@ -5,7 +5,7 @@ import { extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
-import { localizeBrowserTestAssets, readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
+import { localizeBrowserTestAssets, readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { buildPageCatalog, loadPageData, localizedPath } from '../../scripts/lib/ssg-pages.js';
 import { renderPage } from '../../scripts/lib/ssg-markup.js';
 import { serializePublishedRoutes } from '../../scripts/build-ssg.js';
@@ -27,7 +27,7 @@ async function startServer(t, { publishedRoutesReady, failShellModule = false } 
                 response.end();
                 return;
             }
-            if (pathname === '/generated/published-routes.json') {
+            if (pathname === '/shell/routing/published-routes.json') {
                 await publishedRoutesReady;
                 response.writeHead(200, { 'Content-Type': 'application/json' });
                 response.end(manifest);
@@ -50,8 +50,9 @@ async function startServer(t, { publishedRoutesReady, failShellModule = false } 
                 response.end(localizeBrowserTestAssets(renderPage(template, legacy, data, catalog, '')));
                 return;
             }
-            const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
-            if (relative(root, file).startsWith('..')) throw new Error('Outside repository');
+            const base = pathname.startsWith('/node_modules/') || pathname.endsWith('.html') ? root : siteRoot;
+            const file = resolve(base, '.' + (pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
+            if (relative(base, file).startsWith('..')) throw new Error('Outside repository');
             const ext = extname(file);
             const type = types.get(ext);
             const body = await readBrowserTestAsset(file, ['.html', '.css', '.js', '.mjs', '.json', '.svg'].includes(ext) ? 'utf8' : undefined);
@@ -77,7 +78,7 @@ async function navigate(send, url, expected) {
     await until(async () => {
         const state = await evaluate(send, expected);
         return state || null;
-    }, 'published route ' + url, 400).catch(async error => { const state = await evaluate(send, '[location.href, document.readyState, document.documentElement.lang, document.querySelector("#shell-root")?.hasAttribute("data-ssg-rendered"), document.body?.innerText.slice(0, 1000)]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
+    }, 'published route ' + url, 400).catch(async error => { const state = await evaluate(send, '[location.href, document.readyState, document.documentElement.lang, document.querySelector("#shell-root")?.hasAttribute("data-page-rendered"), document.body?.innerText.slice(0, 1000)]'); throw new Error(error.message + '\n' + state.join(' | ') + '\n' + send.diagnostics.join('\n')); });
 }
 
 test('smith URLs follow the recipient browser and preserve the recipe on language changes', { timeout: 60000 }, async t => {
@@ -132,7 +133,7 @@ test('published bonus pages show the loader before the application can start', {
     await setLanguages(send, ['en-US']);
     await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
     try {
-        await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('#shell-root[data-ssg-rendered]') && document.querySelector('#shell-loader') && document.querySelector('#shell-route-host')`);
+        await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('#shell-root[data-page-rendered]') && document.querySelector('#shell-loader') && document.querySelector('#shell-route-host')`);
         await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).position === 'fixed'`), 'shell stylesheet applied');
         assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility`), 'visible');
         assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).opacity`), '1');
@@ -141,7 +142,7 @@ test('published bonus pages show the loader before the application can start', {
     } finally {
         releasePublishedRoutes();
     }
-    await until(() => evaluate(send, `document.querySelector('.bonus-navigation') && !document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`), 'interactive bonuses');
+    await until(() => evaluate(send, `document.querySelector('.bonus-navigation') && !document.querySelector('#shell-root').hasAttribute('data-page-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`), 'interactive bonuses');
     assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
 });
 
@@ -150,7 +151,7 @@ test('published pages reveal their static content if the application module fail
     const send = await startBrowser(t);
     await send('Runtime.enable');
     await setLanguages(send, ['en-US']);
-    await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('#shell-root[data-ssg-rendered][data-shell-startup-failed]') && document.querySelector('#shell-route-host')`);
+    await navigate(send, base + '/ru/bonuses/attack/?c=w&t=a', `document.querySelector('#shell-root[data-page-rendered][data-shell-startup-failed]') && document.querySelector('#shell-route-host')`);
     assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
     await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility === 'hidden'`), 'loader hidden after module failure');
 });
@@ -164,14 +165,14 @@ test('published pages render without JavaScript and activate original routes wit
     await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Emulation.setScriptExecutionDisabled', { value: true });
     await navigate(send, base + '/items/blueprint/', "document.querySelector('main')?.textContent.includes('Blueprint') && document.documentElement.lang === 'en'");
-    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('main')?.textContent.includes('Чертёж') && document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
+    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('main')?.textContent.includes('Чертёж') && document.querySelector('#shell-root')?.hasAttribute('data-page-rendered')`);
     assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
     await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).position === 'fixed'`), 'shell stylesheet applied without JavaScript');
     assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
     assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility`), 'hidden');
     await send('Emulation.setScriptExecutionDisabled', { value: false });
     await send('Page.navigate', { url: 'about:blank' });
-    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('Чертёж') && !document.querySelector('#shell-root')?.hasAttribute('data-ssg-rendered')`);
+    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('Чертёж') && !document.querySelector('#shell-root')?.hasAttribute('data-page-rendered')`);
     assert.equal(await evaluate(send, 'location.pathname'), '/ru/items/blueprint/');
     assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
     assert.equal(await evaluate(send, `document.querySelector('meta[property="og:locale"]').content`), 'ru_RU');
@@ -192,7 +193,7 @@ test('published pages render without JavaScript and activate original routes wit
     await until(() => evaluate(send, `location.pathname === '/cards/bat/' && document.querySelector('#card-name').textContent.includes('Bat')`), 'card selection changes URL without reloading');
     await until(() => evaluate(send, `document.title.startsWith('Bat |') && document.querySelector('meta[name="description"]').content.startsWith('Bat.')`), 'SEO metadata updates with card selection');
     assert.equal(await evaluate(send, `document.querySelector('meta[property="og:url"]').content`), 'https://evitania-online.com/cards/bat/');
-    assert.equal(await evaluate(send, `JSON.parse(document.getElementById('ssg-structured-data').textContent)['@graph'].find(node => node['@type'] === 'WebPage').url`), 'https://evitania-online.com/cards/bat/');
+    assert.equal(await evaluate(send, `JSON.parse(document.getElementById('page-structured-data').textContent)['@graph'].find(node => node['@type'] === 'WebPage').url`), 'https://evitania-online.com/cards/bat/');
 
     assert.equal(await evaluate(send, 'window.__ssgNavigationMarker'), 'same-document');
     await navigate(send, base + '/bonuses/attack-speed/', `document.querySelector('.bonus-navigation [aria-current="true"]')?.textContent.includes('Attack Speed')`);
@@ -279,7 +280,7 @@ test('all section navigation keeps the current language and language changes kee
     await setLanguages(send, ['en-US']);
     await send('Log.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
-    const ready = `!document.querySelector('#shell-root').hasAttribute('data-ssg-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`;
+    const ready = `!document.querySelector('#shell-root').hasAttribute('data-page-rendered') && !document.querySelector('#shell-root').classList.contains('shell-loading-active')`;
     await navigate(send, base + '/ru/items/', `document.querySelector('[data-catalog-item="blueprint"]')?.getAttribute('href') === '/ru/items/blueprint/' && ${ready}`);
     await evaluate(send, `window.__ssgLanguageMarker = 'same-document'; document.querySelector('.app-nav [data-shell-route="bonus"]').click()`);
     await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && document.querySelector('.bonus-character-button') && ${ready}`), 'Russian bonus section', 400);
