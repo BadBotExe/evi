@@ -40,7 +40,9 @@ function copyPublicDirectory(source, target) {
         const from = join(source, entry.name);
         const to = join(target, entry.name);
         if (entry.isDirectory()) copyPublicDirectory(from, to);
-        else if (entry.isFile()) copyFileSync(from, to);
+        else if (from === join(repository, 'bonuses', 'section.html')) {
+            write(target, 'section/index.html', readFileSync(from, 'utf8'));
+        } else if (entry.isFile()) copyFileSync(from, to);
     }
 }
 export function sitemap(catalog) {

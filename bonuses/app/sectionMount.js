@@ -3,6 +3,9 @@ import { installVueLocale } from '../../i18n/vueLocale.js?v=436a463f5a';
 import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=93682ee61f';
 
 const SECTION_TEMPLATE_URL = new URL('../section.html?v=8f4514243b', import.meta.url);
+if (globalThis.document?.getElementById('shell-root')?.hasAttribute('data-ssg-path')) {
+    SECTION_TEMPLATE_URL.pathname = new URL('./section/', SECTION_TEMPLATE_URL).pathname;
+}
 let sectionTemplateMarkupPromise = null;
 
 export function resolveInitialViewMode(sectionKind, viewParam) {

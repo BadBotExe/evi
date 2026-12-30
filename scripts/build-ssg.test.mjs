@@ -377,6 +377,9 @@ test('complete output contains every sitemap page and deployable public assets',
         utimesSync(homePath, 1000000000, 1000000000);
         const result = buildSsg(dest);
         assert.equal(existsSync(stale), false);
+        assert.equal(existsSync(join(dest, 'bonuses/section.html')), false);
+        assert.equal(readFileSync(join(dest, 'bonuses/section/index.html'), 'utf8'),
+            readFileSync(new URL('../bonuses/section.html', import.meta.url), 'utf8'));
         assert.equal(statSync(homePath).mtimeMs, 1000000000000);
         for (const locale of siteLocales) {
             const home = readFileSync(join(dest, locale, 'index.html'), 'utf8');

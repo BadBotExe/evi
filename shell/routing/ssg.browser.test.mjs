@@ -33,6 +33,11 @@ async function startServer(t, { publishedRoutesReady, failShellModule = false } 
                 response.end(manifest);
                 return;
             }
+            if (pathname === '/bonuses/section/') {
+                response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+                response.end(await readBrowserTestAsset(resolve(root, 'bonuses/section.html'), 'utf8'));
+                return;
+            }
             const published = pages.get(pathname);
             if (published) {
                 response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
