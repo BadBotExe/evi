@@ -95,7 +95,7 @@ export function decodeSmithRouteState(state = {}, { data = null } = {}) {
     };
 }
 
-export function serializeSmithRouteState(state = {}, { data = null } = {}) {
+export function serializeSmithRouteState(state = {}, { data = null, defaults = {} } = {}) {
     const normalized = normalizeSmithRouteState(state);
     const maps = buildRouteValueMaps(data);
     const params = new URLSearchParams();
@@ -106,8 +106,8 @@ export function serializeSmithRouteState(state = {}, { data = null } = {}) {
     if (actKey) params.set(SHORT_PARAM_KEYS.act, actKey);
     if (itemKey) params.set(SHORT_PARAM_KEYS.item, itemKey);
     if (tabKey) params.set(SHORT_PARAM_KEYS.tab, tabKey);
-    if (normalized.speed) params.set(SHORT_PARAM_KEYS.speed, normalized.speed);
-    if (normalized.gemshop) params.set(SHORT_PARAM_KEYS.gemshop, normalized.gemshop);
-    if (normalized.multicraft) params.set(SHORT_PARAM_KEYS.multicraft, normalized.multicraft);
+    if (normalized.speed && normalized.speed !== defaults.speed) params.set(SHORT_PARAM_KEYS.speed, normalized.speed);
+    if (normalized.gemshop && normalized.gemshop !== defaults.gemshop) params.set(SHORT_PARAM_KEYS.gemshop, normalized.gemshop);
+    if (normalized.multicraft && normalized.multicraft !== defaults.multicraft) params.set(SHORT_PARAM_KEYS.multicraft, normalized.multicraft);
     return params;
 }

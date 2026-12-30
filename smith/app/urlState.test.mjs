@@ -97,4 +97,8 @@ assert.equal(decodeSmithRouteState({ act: 'missing' }, { data }).act, '');
 assert.equal(serializeSmithRouteState({ act: 'act1,smeltery', item: 'steel_boots' }, { data }).toString(), 'a=a1-sm&i=sbt');
 assert.equal(serializeSmithRouteState({ act: '', item: 'steel_boots' }, { data }).toString(), 'i=sbt');
 
+const defaults = { speed: '120', gemshop: '3', multicraft: '5' };
+assert.equal(serializeSmithRouteState(defaults, { data, defaults }).toString(), '');
+assert.equal(serializeSmithRouteState({ multicraft: '0' }, { data, defaults }).toString(), 'mc=0');
+
 console.log('smith/app/urlState.test.mjs passed');

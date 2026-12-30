@@ -109,7 +109,7 @@ test('smith URLs follow the recipient browser and preserve the recipe on languag
         await navigate(send, base + '/smith/copper-boots/?mc=0', ready);
         for (const [slug, name] of [['copper-gloves', language === 'ru' ? 'Медные Перчатки' : 'Copper Gloves'],
             ['copper-boots', language === 'ru' ? 'Медные Сапоги' : 'Copper Boots']]) {
-            const path = '/smith/' + slug + '/?mc=0';
+            const path = '/smith/' + slug + '/';
             const selected = 'document.querySelector("#smith-item-name")?.textContent.trim() === ' + encodeProtocol(name);
             await evaluate(send, '[...document.querySelectorAll(".smith-cell")].find(cell => cell.textContent.trim() === ' + encodeProtocol(name) + ').click()');
             await until(() => evaluate(send, selected), name);
@@ -286,7 +286,7 @@ test('all section navigation keeps the current language and language changes kee
     await evaluate(send, `document.querySelector('.bonus-character-button').click()`);
     await until(() => evaluate(send, `document.querySelector('.bonus-character-popover .class-btn')`), 'Russian character settings');
     await evaluate(send, `document.querySelector('.bonus-character-popover .class-btn').click()`);
-    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && new URLSearchParams(location.search).get('v') === 'b' && new URLSearchParams(location.search).has('c')`), 'bonus state preserves Russian URL');
+    await until(() => evaluate(send, `location.pathname === '/ru/bonuses/' && !location.search`), 'bonus state preserves Russian URL');
     await evaluate(send, `document.querySelector('.app-nav [data-shell-route="item"]').click()`);
     await until(() => evaluate(send, `location.pathname === '/ru/mechanics/base-stats/' && !location.search && document.querySelector('.item-nav-panel [data-nav-id=\"type:base_stats\"] [aria-current=\"true\"]') && ${ready}`), 'mechanics preserves Russian URL', 400);
     for (const [route, path, selector] of [['cards', '/ru/cards/', '#game-card'], ['smith', '/ru/smith/', '.smith-root'], ['tools', '/ru/tools/', '.calc-nav-btn'], ['catalog', '/ru/items/', '[data-catalog-item="blueprint"]']]) {
@@ -303,8 +303,8 @@ test('all section navigation keeps the current language and language changes kee
         return [before, document.documentElement.lang];
     })()`);
     assert.deepEqual(before, ['ru', 'ru']);
-    await until(() => evaluate(send, `location.pathname === '/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.documentElement?.lang === 'en' && document.querySelector('.bonus-character-button')?.textContent.includes('Warrior')`), 'English bonus page keeps settings');
-    await navigate(send, base + '/bonuses?v=b&c=w', `location.pathname === '/bonuses/' && new URLSearchParams(location.search).get('c') === 'w' && document.querySelector('.bonus-character-button')?.textContent.includes('Warrior')`);
+    await until(() => evaluate(send, `location.pathname === '/bonuses/' && !location.search && document.documentElement?.lang === 'en' && document.querySelector('.bonus-character-button')?.textContent.includes('Warrior')`), 'English bonus page keeps settings');
+    await navigate(send, base + '/bonuses?v=b&c=w', `location.pathname === '/bonuses/' && !location.search && document.querySelector('.bonus-character-button')?.textContent.includes('Warrior')`);
 });
 
 

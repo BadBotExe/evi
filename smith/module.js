@@ -12,7 +12,7 @@ import {
 import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
 import { loadSmithData } from './app/dataLoader.js?v=a9b17b4b22';
 import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
-import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=3523fe348b';
+import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=6d57a7eaf2';
 import {
     buildSmelteryTimingRows,
     calculateSmelteryGemshopMultiplier,
@@ -288,6 +288,14 @@ function resolveSmelteryCalculatorItemId(itemId = '') {
     return smelteryItems()[0]?.id ?? '';
 }
 
+function resolveSmelterySettings(state) {
+    return {
+        speed: normalizeSmelterySpeed(state.speed),
+        gemshop: normalizeSmelteryGemshopLevel(state.gemshop, DATA?.smelteryGemshop?.maxLevel),
+        multicraft: normalizeSmelteryGemshopLevel(state.multicraft, DATA?.smelteryMulticraft?.maxLevel)
+    };
+}
+
 function updateHostRouteState() {
     const nextState = {
         act: [...activeActIds].join(','),
@@ -298,7 +306,7 @@ function updateHostRouteState() {
         multicraft: isSelectedSmelteryDependentItem() ? smelteryMulticraftLevel : ''
     };
 
-    const params = serializeSmithRouteState(nextState, { data: DATA });
+    const params = serializeSmithRouteState(nextState, { data: DATA, defaults: resolveSmelterySettings({}) });
 
     if (hostApi.onRouteChange) {
         const compactState = Object.fromEntries(params.entries());
@@ -1125,9 +1133,10 @@ function applyRouteState(state) {
     if (!DATA) return;
 
     const routeState = decodeSmithRouteState(routeStateFromHost(), { data: DATA });
-    smelterySpeed = normalizeSmelterySpeed(routeState.speed);
-    smelteryGemshopLevel = normalizeSmelteryGemshopLevel(routeState.gemshop, DATA?.smelteryGemshop?.maxLevel);
-    smelteryMulticraftLevel = normalizeSmelteryGemshopLevel(routeState.multicraft, DATA?.smelteryMulticraft?.maxLevel);
+    const settings = resolveSmelterySettings(routeState);
+    smelterySpeed = settings.speed;
+    smelteryGemshopLevel = settings.gemshop;
+    smelteryMulticraftLevel = settings.multicraft;
     const previousSelectedItemId = selectedItemId;
     activeActIds = new Set(routeState.act.split(',').filter(Boolean));
     selectedItemId = resolveSelectedSmithItemId(DATA, routeState.item, activeActIds);

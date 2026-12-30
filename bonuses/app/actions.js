@@ -10,6 +10,8 @@ import {
     shouldShowBonusTypeSubfilters
 } from './bonusTypeSubfilters.js?v=2e8f40dcee';
 
+import { resolveSelectedClassId } from './urlState.js?v=ad1dd919d8';
+
 export const actionsMethods = {
     _navigateWithinShellRoute(routeKey) {
         if (window.EvitaniaShell?.navigateToRoute) {
@@ -332,14 +334,13 @@ export const actionsMethods = {
 
     _buildBonusViewParams() {
         const params = new URLSearchParams();
-        params.set('v', 'b');
         if (this.bonusSourceSearch) params.set('bq', this.bonusSourceSearch);
         if (this.selectedBonus) {
             const bt = this.data.bonus_types.find(b => b.id === this.selectedBonus);
             const value = bonusRouteValue(bt, this.data.bonus_types);
             if (value) params.set('b', value);
         }
-        if (this.selectedClass) {
+        if (this.selectedClass && this.selectedClass !== resolveSelectedClassId(this.data.classes)) {
             const cls = this.data.classes.find(c => c.id === this.selectedClass);
             if (cls?.key) params.set('c', cls.key);
         }
