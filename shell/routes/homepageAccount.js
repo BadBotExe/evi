@@ -4,7 +4,7 @@ import { gameTerm, t } from '../../i18n/locale.js?v=0457713597';
 const copy = key => t('home.account.' + key);
 const locations = [
     ['boar', ['first', 'talents', 'auto']],
-    ['town', ['smith', 'stash', 'shop', 'craft']],
+    ['town', ['smith', 'stash', 'shop']],
     ['pebble', ['mining']],
     ['town', ['smeltery', 'map', 'hunter']],
     ['any', ['afk']],
@@ -18,17 +18,17 @@ const locations = [
 
 const conditions = {
     first: { level: 1 }, talents: { level: 2 }, auto: { level: 2 }, smith: 'visit', stash: 'visit', shop: 'visit',
-    craft: 'craftCondition', mining: 6, smeltery: 7, map: 'mapCondition', hunter: { level: 10 }, afk: 11,
+    mining: 6, smeltery: 7, map: 'mapCondition', hunter: { level: 10 }, afk: 11,
     premium: 'visit', second: 'boss', award: 'boss', journal: 'access',
     enhance: 15, tower: { level: 20 },
     pet: 22, wood: 21, engineer: { level: 40 }, third: 'boss', next: 'boss'
 };
 
 const guides = {
-    first: 'classes-talents', talents: 'classes-talents',
-    smith: 'smithing', craft: 'smithing',
+    talents: 'classes-talents',
+    smith: 'smithing',
     mining: 'mining', smeltery: 'smithing', hunter: 'hunter',
-    second: 'lone-wolf', third: 'lone-wolf', pet: 'pets',
+    second: 'lone-wolf', pet: 'pets',
     wood: 'woodcutting', engineer: 'engineer'
 };
 
@@ -56,7 +56,7 @@ function condition(id, location) {
 
 export function renderAccountTimeline({
     labelMarkup, renderGuideSprite, renderDetailOverlayLink, renderResourceLink, renderQuestLink,
-    classGuideSprites, talentsSprite, detailSprites, homepageSections, renderDetailHeading, renderClassBranch
+    classGuideSprites, talentsSprite, detailSprites, homepageSections, renderDetailHeading
 }) {
     const labels = Object.fromEntries(homepageSections.flatMap(section => section.cards)
         .filter(card => card.detail).map(card => [card.detail, card.label]));
@@ -69,7 +69,7 @@ export function renderAccountTimeline({
         first: classGuideSprites.beginner, talents: talentsSprite, auto: detailSprites.attack,
         smith: '/shell/images/mechanics/smithing.png?v=d7251243d6', stash: '/shell/images/mechanics/stash.png?v=ffafd4cbab',
         shop: '/items/images/gold.png?v=68c77ec774',
-        craft: detailSprites.attack, mining: detailSprites.pickaxe, smeltery: detailSprites.smeltery,
+        mining: detailSprites.pickaxe, smeltery: detailSprites.smeltery,
         map: '/shell/images/mechanics/map.png?v=f1e397df2f',
         hunter: '/shell/images/mechanics/hunter.png?v=f86f6857cf', afk: detailSprites.time, premium: '/items/images/gem.png?v=7baa400b18',
         second: classGuideSprites.beginner, award: '/items/images/usables/rename_feather.png?v=85c9ec101a',
@@ -81,11 +81,16 @@ export function renderAccountTimeline({
     };
     const label = key => labelMarkup({ label: key, displayLabel: false });
     const sprite = id => renderGuideSprite('/cards/images/' + id + '.png', 'diagram');
-    const classes = ['Warrior', 'Mage', 'Rogue'].map(name =>
-        `<span>${renderGuideSprite(classGuideSprites[name.toLowerCase()], 'heading')}${label('display:' + name)}</span>`).join('');
-
     function description(id) {
-        if (id === 'mining') return t('home.account.miningCopy', { ore: renderQuestLink(copy('ore'), '/items?i=coor') });
+        if (id === 'first') return t('home.account.firstCopy', { boars: renderQuestLink(copy('boars'), '/cards?c=bo') });
+        if (id === 'talents') return t('home.account.talentsCopy', {
+            xp: renderQuestLink(copy('combatXp'), '/bonuses?b=ce')
+        });
+        if (id === 'mining') return t('home.account.miningCopy', {
+            pebble: renderQuestLink(gameTerm('card', 'pebble'), '/cards?c=pe'),
+            vein: renderQuestLink(gameTerm('card', 'copper_vein'), '/cards?c=cv'),
+            ore: renderQuestLink(copy('ore'), '/items?i=coor')
+        });
         if (id === 'wood') return t('home.account.woodCopy', {
             pickaxe: renderQuestLink(copy('pickaxe'), '/items?i=bpx'),
             fuel: renderQuestLink(copy('fuel'), '/items?i=sofu')
@@ -94,14 +99,14 @@ export function renderAccountTimeline({
             dust: renderQuestLink(copy('dust'), '/items?i=badu'),
             bat: renderQuestLink(copy('bat'), '/items?i=baba')
         });
-        return copy(['second', 'third'].includes(id) ? 'additionalCopy' : id + 'Copy');
+        if (id === 'next') return t('home.account.nextCopy', {
+            boss: renderQuestLink(copy('bossName'), '/cards?c=yr')
+        });
+        return copy(id === 'third' ? 'additionalCopy' : id + 'Copy');
     }
 
     function body(id) {
         const parts = [`<p>${description(id)}</p>`];
-        if (id === 'talents') parts.push(`<div class="home-account-tree ui-guide-gold">
-            <span>${renderGuideSprite(classGuideSprites.beginner, 'heading')}${copy('novice')}</span>
-            ${renderClassBranch()}<div>${classes}</div></div>`);
         if (id === 'journal') {
             parts.push(`<p>${t('home.account.accessCopy', { wolf: gameTerm('card', 'wolf') })}</p>`);
         }

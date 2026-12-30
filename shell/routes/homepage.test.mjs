@@ -92,9 +92,13 @@ test('About the game opens from the first homepage card and uses responsive comp
 test('compact gameplay goals preserve direct links and expose only the intended detail URLs', () => {
     const markup = renderAboutSectionMarkup(definitions);
     const search = markup.indexOf('id="home-search-slot"');
+    const start = markup.indexOf('home-section-startHere');
     const mechanics = markup.indexOf('home-section-mechanics');
     const gameplay = markup.indexOf('home-section-goals');
-    assert.ok(search >= 0 && search < mechanics && mechanics < gameplay);
+    assert.ok(search >= 0 && search < start && start < mechanics && mechanics < gameplay);
+    assert.deepEqual(homepageSections[0].cards.map(card => card.detail), ['about-game', 'account-progression']);
+    assert.equal(homepageSections[1].id, 'mechanics');
+    assert.equal(homepageSections[1].cards.length, 18);
     const goals = markup.slice(gameplay);
     assert.equal(homepageGoals.length, 8);
     assert.equal(mechanicsCards.length, 20);

@@ -139,10 +139,15 @@ export const homepageGoals = [
 
 export const homepageSections = [
     {
-        id: 'mechanics',
+        id: 'startHere',
         cards: [
             { label: 'home.aboutGame.label', localized: true, icon: ['ℹ', null, '/shell/images/mechanics/evitania-online.png?v=22a4301635'], detail: 'about-game' },
             { label: 'home.account.title', localized: true, icon: ['♟', null, '/shell/images/mechanics/account-progression.png?v=6ea58cecf9'], detail: 'account-progression' },
+        ]
+    },
+    {
+        id: 'mechanics',
+        cards: [
             { label: 'catalog.mechanic.zone', icon: combatIcon, detail: 'combat' },
             { label: 'home.classes.title', icon: classesIcon, detail: 'classes-talents' },
             { label: 'home.difficulties.title', icon: ['◇', null, difficultiesSprite], detail: 'difficulties' },

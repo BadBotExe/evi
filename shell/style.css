@@ -815,7 +815,7 @@
 .home-grid {
     grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
 }
-.home-section-mechanics .home-grid {
+:is(.home-section-startHere, .home-section-mechanics) .home-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
@@ -971,7 +971,7 @@
     padding: 12px;
 }
 
-.home-section-mechanics .home-card {
+:is(.home-section-startHere, .home-section-mechanics) .home-card {
     min-height: 64px;
 }
 
@@ -1537,7 +1537,7 @@
 }
 
 @media (max-width: 1280px) {
-    .home-section-mechanics .home-grid {
+    :is(.home-section-startHere, .home-section-mechanics) .home-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
@@ -1564,12 +1564,12 @@
         margin-bottom: 8px;
     }
 
-    .home-section-mechanics .home-grid {
+    :is(.home-section-startHere, .home-section-mechanics) .home-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
     }
 
-    .home-section-mechanics .home-card {
+    :is(.home-section-startHere, .home-section-mechanics) .home-card {
         min-height: 44px;
         gap: 6px;
         padding: 6px 8px;
@@ -1586,7 +1586,7 @@
 }
 
 @media (max-width: 620px) {
-    .home-section-mechanics .home-grid {
+    :is(.home-section-startHere, .home-section-mechanics) .home-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -2658,10 +2658,7 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
     gap: 12px;
 }
 
-.home-account-place,
-.home-account-tree,
-.home-account-tree > span:first-child,
-.home-account-tree > div > span {
+.home-account-place {
     display: grid;
     justify-items: center;
     align-content: start;
@@ -2740,20 +2737,6 @@ body:has(#shell-route-host > :not(.shell-hidden) > .about-view)
 .home-account-body {
     margin: 0 12px;
     padding-block: 12px;
-}
-
-.home-account-tree {
-    row-gap: 12px;
-    margin-block-end: 12px;
-    padding: 12px;
-    background: var(--bg-stat);
-    border-radius: var(--control-compact-radius);
-}
-
-.home-account-tree > div {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 @media (max-width: 480px) {

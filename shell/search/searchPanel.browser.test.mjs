@@ -310,10 +310,10 @@ async function checkHomepageSearch(width) {
         const view = frame.contentWindow;
         const form = await until(() => frame.contentDocument?.querySelector('[data-home-global-search]'));
         const doc = form.ownerDocument;
-        check(form.nextElementSibling?.matches('.home-section-mechanics'), 'homepage search placement');
+        check(form.nextElementSibling?.matches('.home-section-startHere'), 'homepage search placement');
         check(!doc.querySelector('#shell-desktop-global-search').getClientRects().length,
             'desktop homepage has a duplicate search button');
-        const grid = form.nextElementSibling.querySelector('.home-grid').getBoundingClientRect();
+        const grid = doc.querySelector('.home-section-mechanics .home-grid').getBoundingClientRect();
         const bounds = form.getBoundingClientRect();
         check(Math.abs(bounds.left - grid.left) < 2 && Math.abs(bounds.right - grid.right) < 2,
             'homepage search is not aligned with the mechanics grid');

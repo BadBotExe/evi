@@ -950,7 +950,7 @@ function renderDifficultyBars() {
 const guideVisuals = {
     accountTimeline: () => renderAccountTimeline({
         labelMarkup, renderGuideSprite, renderGuideIcon, renderDetailOverlayLink, renderResourceLink, renderQuestLink,
-        classGuideSprites, talentsSprite, detailSprites, homepageSections, renderDetailHeading, renderClassBranch
+        classGuideSprites, talentsSprite, detailSprites, homepageSections, renderDetailHeading
     }),
     rightArrow: () => renderDiagramArrow('right'),
     curioPedestals: renderCurioPedestals,

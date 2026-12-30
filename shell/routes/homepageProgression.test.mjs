@@ -46,10 +46,10 @@ test('Act 1 groups account milestones and keeps each disclosure independent', ()
     assert.deepEqual(stages.map(stage => stage.match(/data-place="([^"]+)"/)[1]), [
         'boar', 'town', 'pebble', 'town', 'any', 'plant', 'bringer_of_death', 'town', 'bat', 'town', 'yrsainir'
     ]);
-    assert.deepEqual(stages.map(stage => stage.match(/<details/g).length), [3, 4, 1, 3, 1, 1, 2, 3, 1, 2, 2]);
+    assert.deepEqual(stages.map(stage => stage.match(/<details/g).length), [3, 3, 1, 3, 1, 1, 2, 3, 1, 2, 2]);
     assert.doesNotMatch(markup, /<details[^>]+name=|Q12gotown|home\.account\.\w+<|undefined|data-guide-icon="person"|Quest \d+/);
     for (const index of [1, 3, 7, 9]) assert.match(stages[index], /act1-town\.png/);
-    assert.match(stages[10], /act2-town\.png[\s\S]*Defeating the boss unlocks Act 2/);
+    assert.match(stages[10], /act2-town\.png[\s\S]*Defeating <a [^>]*href="\/cards\?c=yr"[^>]*>Yrsainir, Champion of the Red<\/a> unlocks Act 2/);
     assert.match(stages[0], /Character Level 1/);
     assert.equal(stages[0].match(/Character Level 2</g).length, 2);
     assert.match(stages[7], /Go to Town[\s\S]*visits Wolf[\s\S]*Obtaining a card or unlocking a pet/);
@@ -63,10 +63,15 @@ test('Act 1 keeps item links inline and opens the corresponding guides separatel
     const cards = [...markup.matchAll(/<details[^>]*>([\s\S]*?)<\/details>/g)].map(match => match[1]);
     const links = card => [...card.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
     const card = title => cards.find(content => content.includes(title));
+    assert.doesNotMatch(card('Talents'), /home-account-tree/);
+    assert.deepEqual(links(card('Talents')), ['/bonuses?b=ce', '/#ct']);
+    assert.match(card('Talents'), />Combat XP<\/a>.*one progression point.*Novice tree.*choose a class/);
     assert.deepEqual(links(card('Auto fight')), []);
+    assert.deepEqual(links(card('First character')), ['/cards?c=bo']);
+    assert.match(card('First character'), />Boars<\/a> area in Act 1.*in-game quests/);
     assert.deepEqual(links(card('AFK progress')), []);
     assert.deepEqual(links(card('Equipment enhancement')), []);
-    assert.deepEqual(links(card('Mine Copper Ore')), ['/items?i=coor', '/#mi']);
+    assert.deepEqual(links(card('Mine Copper Ore')), ['/cards?c=pe', '/cards?c=cv', '/items?i=coor', '/#mi']);
     assert.deepEqual(links(card('First pet')), ['/items?i=badu', '/items?i=baba', '/#pt']);
     assert.deepEqual(links(card('Craft Bronze Pickaxe')), ['/items?i=bpx', '/items?i=sofu', '/#wc']);
 });
