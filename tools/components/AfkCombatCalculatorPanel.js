@@ -1,7 +1,7 @@
-import { toggleShellPopover } from '../../shell/layout/shellLayout.js?v=c1362012e1';
-import { ToolsMobileTabs, TOOLS_TAB_ICONS } from './ToolsMobileTabs.js?v=b07e21c9a1';
-import { ToolsField } from './ToolsField.js?v=2eb2cb50a8';
-import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
+import { toggleShellPopover } from '../../shell/layout/shellLayout.js';
+import { ToolsMobileTabs, TOOLS_TAB_ICONS } from './ToolsMobileTabs.js';
+import { ToolsField } from './ToolsField.js';
+import { SpriteImage } from '../../bonuses/components/SpriteImage.js';
 
 const AFK_TAB_ENTRIES = [
     { id: 'input', label: 'Input', icon: TOOLS_TAB_ICONS.input },

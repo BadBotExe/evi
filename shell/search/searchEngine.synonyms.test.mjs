@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createSearchLoader } from './searchLoader.js';
+import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
 
 const load = createSearchLoader({
     fetchImpl: async url => ({ ok: true, json: () => JSON.parse(readFileSync(url, 'utf8')) })

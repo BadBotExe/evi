@@ -1,12 +1,12 @@
-import gameRu from '../../i18n/game-ru.js?v=76e8a2b500';
-import { campCatReferencePanel } from './campCatReference.js?v=d718bd8942';
-import { resolveDisplayLabel } from './display.js?v=76b58619b2';
-import { activeItemNavigation, buildItemNavigation, defaultItemType, itemSectionDefinitions } from './itemNavigation.js?v=5c681bf3cd';
-import { attackSynonyms, expandSearchAbbreviations, normalizeSearchText } from '../../shell/search/searchQuery.js?v=ba06b3a3e8';
+import gameRu from '../../i18n/game-ru.js';
+import { campCatReferencePanel } from './campCatReference.js';
+import { resolveDisplayLabel } from './display.js';
+import { activeItemNavigation, buildItemNavigation, defaultItemType, itemSectionDefinitions } from './itemNavigation.js';
+import { attackSynonyms, expandSearchAbbreviations, normalizeSearchText } from '../../shell/search/searchQuery.js';
 import {
     DEFAULT_ITEM_CATEGORY_ID,
     formatFixedNumber,
-} from '../lib/utils.js?v=c411872a46';
+} from '../lib/utils.js';
 
 function createSearchMatcher(value) {
     const query = value.trim().toLowerCase();

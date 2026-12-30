@@ -109,8 +109,8 @@ assert.equal(data.items.boar_meat.rate, '1 in 4');
 assert.equal(data.items.boar_card.image, '../items/images/cards/act1/boar_card.png?v=3');
 assert.equal(data.items.boar_card.rate, '1 in 10,000');
 assert.equal(data.items.pet_beeb.rate, '1 in 5,000,000');
-assert.equal(data.items.exp.image, '../cards/images/items/exp.png?v=a52a7b2c15');
-assert.equal(dataWithExpDropOverride.items.exp.image, '../cards/images/items/exp.png?v=a52a7b2c15');
+assert.equal(data.items.exp.image, '../cards/images/items/exp.png');
+assert.equal(dataWithExpDropOverride.items.exp.image, '../cards/images/items/exp.png');
 
 const card = data.categories[0].cards[0];
 assert.equal(card.name, 'Boar');
@@ -243,9 +243,9 @@ assert.throws(
     /Missing mode key/
 );
 
-assert.match(resolveCardsDataUrl('https://example.com/cards/module.js'), /\/cards\/cards\.json\?v=/);
-assert.match(resolveCardsBonusDataUrl('https://example.com/cards/module.js'), /\/bonuses\/sources\/cards\.json\?v=/);
-assert.match(resolveBonusesCatalogUrl('https://example.com/cards/module.js'), /\/bonuses\/bonuses\.json\?v=/);
-assert.match(resolveItemsDataUrl('https://example.com/cards/module.js'), /\/items\/items\.json\?v=/);
+assert.match(resolveCardsDataUrl('https://example.com/cards/module.js'), /\/cards\/cards\.json$/);
+assert.match(resolveCardsBonusDataUrl('https://example.com/cards/module.js'), /\/bonuses\/sources\/cards\.json$/);
+assert.match(resolveBonusesCatalogUrl('https://example.com/cards/module.js'), /\/bonuses\/bonuses\.json$/);
+assert.match(resolveItemsDataUrl('https://example.com/cards/module.js'), /\/items\/items\.json$/);
 
 console.log('cards/app/cardsDataLoader.test.mjs passed');

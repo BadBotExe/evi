@@ -1,8 +1,8 @@
-import { CARD_SAVE_KEYS } from './saveMappings.js?v=0a04b533a8';
+import { CARD_SAVE_KEYS } from './saveMappings.js';
 
 const BONUSES_BASE_URL = new URL('../', import.meta.url);
-const BONUSES_DATA_URL = new URL('../bonuses.json?v=ba7dea02cb', import.meta.url);
-const ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json?v=a35e65096d', import.meta.url);
+const BONUSES_DATA_URL = new URL('../bonuses.json', import.meta.url);
+const ATLAS_MANIFEST_URL = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
 
 export class BonusDataLoader {
     constructor(app) {

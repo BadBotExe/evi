@@ -1,9 +1,9 @@
-import { atlasSourcePathToImageAsset, resolveAtlasPathFromManifest } from '../../shell/lib/imageAtlas.js?v=2593e30b08';
+import { atlasSourcePathToImageAsset, resolveAtlasPathFromManifest } from '../../shell/lib/imageAtlas.js';
 
 const SMITH_BASE_URL = new URL('../', import.meta.url);
 
 function resolveSmithAtlasManifestUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../../generated/image-atlas-manifest.json?v=a35e65096d', moduleUrl).toString();
+    return new URL('../../generated/image-atlas-manifest.json', moduleUrl).toString();
 }
 
 function resolveSmithAtlasAssetUrl(atlasPath, moduleUrl = SMITH_BASE_URL) {
@@ -273,23 +273,23 @@ export function buildSmithData(rawSmithData, rawItems, rawGearData, rawBonusesCa
 }
 
 export function resolveSmithDataUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('./smith.json?v=d60803af99', moduleUrl).toString();
+    return new URL('./smith.json', moduleUrl).toString();
 }
 
 export function resolveItemsDataUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../items/items.json?v=ef8596e9aa', moduleUrl).toString();
+    return new URL('../items/items.json', moduleUrl).toString();
 }
 
 export function resolveGearDataUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../bonuses/sources/gear.json?v=c3bac5111f', moduleUrl).toString();
+    return new URL('../bonuses/sources/gear.json', moduleUrl).toString();
 }
 
 export function resolveGemShopDataUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../bonuses/sources/gem_shop.json?v=9d586e3ffc', moduleUrl).toString();
+    return new URL('../bonuses/sources/gem_shop.json', moduleUrl).toString();
 }
 
 export function resolveBonusesCatalogUrl(moduleUrl = SMITH_BASE_URL) {
-    return new URL('../bonuses/bonuses.json?v=ba7dea02cb', moduleUrl).toString();
+    return new URL('../bonuses/bonuses.json', moduleUrl).toString();
 }
 
 export async function loadSmithAtlasManifest({

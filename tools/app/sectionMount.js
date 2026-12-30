@@ -1,8 +1,8 @@
-import { createToolsApp } from '../module.js?v=8509ef8072';
-import { installVueLocale } from '../../i18n/vueLocale.js?v=436a463f5a';
-import { buildToolsRouteQuery, resolveToolsRouteState } from './urlState.js?v=2a8f21972d';
+import { createToolsApp } from '../module.js';
+import { installVueLocale } from '../../i18n/vueLocale.js';
+import { buildToolsRouteQuery, resolveToolsRouteState } from './urlState.js';
 
-const SECTION_TEMPLATE_URL = new URL('../section.html?v=4f11a02110', import.meta.url);
+const SECTION_TEMPLATE_URL = new URL('../section.html', import.meta.url);
 let sectionTemplateMarkupPromise = null;
 
 function extractSectionRootMarkup(html) {

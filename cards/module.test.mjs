@@ -80,13 +80,13 @@ const moduleSource = fs.readFileSync(new URL('./module.js', import.meta.url), 'u
 
 assert.match(
     moduleSource,
-    /import \{\s*loadCardsData\s*\} from '\.\/app\/cardsDataLoader\.js\?v=[0-9a-f]+';/,
+    /import \{\s*loadCardsData\s*\} from '\.\/app\/cardsDataLoader\.js';/,
     'cards module should import the cards data loader adapter'
 );
 
 assert.match(
     moduleSource,
-    /import \{ runWithGlobalShellLoader \} from '\.\.\/shell\/loading\/shellLoader\.js\?v=[0-9a-f]+';/,
+    /import \{ runWithGlobalShellLoader \} from '\.\.\/shell\/loading\/shellLoader\.js';/,
     'cards module should import the shared shell loader helper'
 );
 
@@ -177,7 +177,7 @@ assert.equal(sample.array[1], 'images/not-an-object.png');
 
 assert.match(
     loadCardsAtlasHelpers().resolveCardsAtlasManifestUrl(moduleUrl),
-    /^https:\/\/example\.com\/tools\/generated\/image-atlas-manifest\.json\?v=[0-9a-f]+$/
+    /^https:\/\/example\.com\/tools\/generated\/image-atlas-manifest\.json$/
 );
 
 const atlasSample = {

@@ -1,5 +1,5 @@
-@import url('/bonuses/style.css?v=69afdcf976');
-@import url('/smith/style.css?v=da7c2e5abf');
+@import url('/bonuses/style.css');
+@import url('/smith/style.css');
 
 :root {
     --catalog-min-font-size: 0.95rem;

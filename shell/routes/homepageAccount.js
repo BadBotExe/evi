@@ -1,5 +1,5 @@
-import { acts } from './homepageQuests.js?v=05bf90df20';
-import { gameTerm, t } from '../../i18n/locale.js?v=76d7b21e29';
+import { acts } from './homepageQuests.js';
+import { gameTerm, t } from '../../i18n/locale.js';
 
 const copy = key => t('home.account.' + key);
 const locations = [
@@ -67,17 +67,17 @@ export function renderAccountTimeline({
     };
     const artwork = {
         first: classGuideSprites.beginner, talents: talentsSprite, auto: detailSprites.attack,
-        smith: '/shell/images/mechanics/smithing.png?v=d7251243d6', stash: '/shell/images/mechanics/stash.png?v=ffafd4cbab',
-        shop: '/items/images/gold.png?v=68c77ec774',
+        smith: '/shell/images/mechanics/smithing.png', stash: '/shell/images/mechanics/stash.png',
+        shop: '/items/images/gold.png',
         mining: detailSprites.pickaxe, smeltery: detailSprites.smeltery,
-        map: '/shell/images/mechanics/map.png?v=f1e397df2f',
-        hunter: '/shell/images/mechanics/hunter.png?v=f86f6857cf', afk: detailSprites.time, premium: '/items/images/gem.png?v=7baa400b18',
-        second: classGuideSprites.beginner, award: '/items/images/usables/rename_feather.png?v=85c9ec101a',
-        journal: '/shell/images/mechanics/journal.png?v=1deb2dafe7', enhance: detailSprites.attack,
-        pet: '/items/images/pets/basic_bat.png?v=4b0ffd915c', wood: detailSprites.axe,
-        tower: '/shell/images/mechanics/tower.png?v=17ca5c4589',
-        engineer: '/shell/images/mechanics/engineer.png?v=9fdd456e5e', third: classGuideSprites.beginner,
-        next: '/shell/images/mechanics/act2-town.png?v=110f3f2f18'
+        map: '/shell/images/mechanics/map.png',
+        hunter: '/shell/images/mechanics/hunter.png', afk: detailSprites.time, premium: '/items/images/gem.png',
+        second: classGuideSprites.beginner, award: '/items/images/usables/rename_feather.png',
+        journal: '/shell/images/mechanics/journal.png', enhance: detailSprites.attack,
+        pet: '/items/images/pets/basic_bat.png', wood: detailSprites.axe,
+        tower: '/shell/images/mechanics/tower.png',
+        engineer: '/shell/images/mechanics/engineer.png', third: classGuideSprites.beginner,
+        next: '/shell/images/mechanics/act2-town.png'
     };
     const label = key => labelMarkup({ label: key, displayLabel: false });
     const sprite = id => renderGuideSprite('/cards/images/' + id + '.png', 'diagram');
@@ -128,7 +128,7 @@ export function renderAccountTimeline({
 
     function stage([place, ids]) {
         const location = place === 'town' || place === 'any' ? copy(place) : gameTerm('card', place);
-        const image = place === 'town' ? renderGuideSprite('/shell/images/mechanics/act1-town.png?v=779f98f1d0', 'diagram')
+        const image = place === 'town' ? renderGuideSprite('/shell/images/mechanics/act1-town.png', 'diagram')
             : place === 'any' ? '' : sprite(place);
         return `<div class="home-account-stage"><div class="home-account-place" data-place="${place}">${image}${location}</div>
             <div class="home-account-axis" aria-hidden="true"></div><div class="home-account-cards">${ids.map(id => card(id, location)).join('')}</div></div>`;

@@ -8,7 +8,7 @@
     {
       "id": "engineer_upgrades_idea_vendor_stock",
       "name": "Vendor Stock",
-      "image": "images/engineer_upgrades/vendor_stock.png?v=026986992f",
+      "image": "images/engineer_upgrades/vendor_stock.png",
       "category": "idea",
       "bonuses": [
         { "bonus": "vendor_stock_1", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 } }
@@ -26,7 +26,7 @@
     {
       "id": "engineer_upgrades_idea_hunter_tax_returns",
       "name": "Hunter Tax Returns",
-      "image": "images/engineer_upgrades/hunter_tax_returns.png?v=2c952e64b1",
+      "image": "images/engineer_upgrades/hunter_tax_returns.png",
       "category": "idea",
       "bonuses": [
         { "bonus": "hunter_upgrade_refund", "unit_type": "percent", "tiers_formula": { "coeff": 5, "max_tier": 5 } }
@@ -44,7 +44,7 @@
     {
       "id": "engineer_upgrades_idea_mining_industries",
       "name": "Mining Industries",
-      "image": "images/engineer_upgrades/mining_industries.png?v=d11c9cd5f0",
+      "image": "images/engineer_upgrades/mining_industries.png",
       "category": "idea",
       "bonuses": [
         { "bonus": "mining_experience", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
@@ -61,7 +61,7 @@
     {
       "id": "engineer_upgrades_idea_johnny_treeman",
       "name": "Johnny Treeman",
-      "image": "images/engineer_upgrades/johnny_treeman.png?v=344fc64cbd",
+      "image": "images/engineer_upgrades/johnny_treeman.png",
       "category": "idea",
       "bonuses": [
         { "bonus": "woodcutting_experience", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
@@ -78,7 +78,7 @@
     {
       "id": "engineer_upgrades_idea_blueprint",
       "name": "Blueprint",
-      "image": "../items/images/engineer/blueprint.png?v=bd6dace299",
+      "image": "../items/images/engineer/blueprint.png",
       "category": "idea",
       "bonuses": [
         { "bonus": "Unlocks Blueprint crafting on Production Tab", "format": "plain", "value": "" }
@@ -96,7 +96,7 @@
     {
       "id": "engineer_upgrades_blueprint_daily_activity_enhancer_1",
       "name": "Daily Activity Enhancer I",
-      "image": "images/engineer_upgrades/daily_activity_enhancer.png?v=58168433b2",
+      "image": "images/engineer_upgrades/daily_activity_enhancer.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "hunting_keys_from_quests", "unit_type": "flat", "value": 1 }
@@ -114,7 +114,7 @@
     {
       "id": "engineer_upgrades_blueprint_basic_keyring",
       "name": "Basic Keyring",
-      "image": "images/engineer_upgrades/basic_keyring.png?v=52bf702a8c",
+      "image": "images/engineer_upgrades/basic_keyring.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "hunting_keys_capacity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -132,7 +132,7 @@
     {
       "id": "engineer_upgrades_blueprint_more_hunting",
       "name": "More Hunting",
-      "image": "images/engineer_upgrades/more_hunting.png?v=f8ee0ca613",
+      "image": "images/engineer_upgrades/more_hunting.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "hunter_max_level", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -150,7 +150,7 @@
     {
       "id": "engineer_upgrades_blueprint_vendor_stock",
       "name": "Vendor Stock",
-      "image": "images/engineer_upgrades/vendor_stock.png?v=026986992f",
+      "image": "images/engineer_upgrades/vendor_stock.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "vendor_stock_1", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 } }
@@ -168,7 +168,7 @@
     {
       "id": "engineer_upgrades_blueprint_more_materials",
       "name": "More Materials",
-      "image": "images/engineer_upgrades/more_materials.png?v=cfecfdfeef",
+      "image": "images/engineer_upgrades/more_materials.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "combat_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 10 } }
@@ -186,7 +186,7 @@
     {
       "id": "engineer_upgrades_blueprint_faster_portals",
       "name": "Faster Portals",
-      "image": "images/engineer_upgrades/faster_portals.png?v=8632d35643",
+      "image": "images/engineer_upgrades/faster_portals.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "portal_kills", "unit_type": "flat", "value": "1" }
@@ -204,7 +204,7 @@
     {
       "id": "engineer_upgrades_blueprint_achievement_hunter",
       "name": "Achievement Hunter",
-      "image": "images/engineer_upgrades/achievement_hunter.png?v=40b3e5b232",
+      "image": "images/engineer_upgrades/achievement_hunter.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "drop_quantity", "unit_type": "flat", "scales_with": "achievements", "tiers_formula": { "init": -1, "coeff": 1, "max_tier": 10 }, "scale_formula": { "type": "param_over_base_minus_value", "base": 20 } }
@@ -222,7 +222,7 @@
     {
       "id": "engineer_upgrades_blueprint_hunter_tax_returns",
       "name": "Hunter Tax Returns",
-      "image": "images/engineer_upgrades/hunter_tax_returns.png?v=2c952e64b1",
+      "image": "images/engineer_upgrades/hunter_tax_returns.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "hunter_upgrade_refund", "unit_type": "percent", "tiers_formula": { "coeff": 5, "max_tier": 5 } }
@@ -240,7 +240,7 @@
     {
       "id": "engineer_upgrades_blueprint_remote_engineering",
       "name": "Remote Engineering",
-      "image": "images/engineer_upgrades/remote_engineering.png?v=7f3ee62ec2",
+      "image": "images/engineer_upgrades/remote_engineering.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "Engineer Slot upgrades can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
@@ -258,7 +258,7 @@
     {
       "id": "engineer_upgrades_blueprint_smelting_patterns",
       "name": "Smelting Patterns",
-      "image": "images/engineer_upgrades/smelting_patterns.png?v=21f51002d2",
+      "image": "images/engineer_upgrades/smelting_patterns.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "smeltery_speed", "unit_type": "percent", "tiers_formula": { "coeff": 6 } }
@@ -276,7 +276,7 @@
     {
       "id": "engineer_upgrades_blueprint_combat_experience",
       "name": "Combat Experience",
-      "image": "images/engineer_upgrades/combat_experience.png?v=f094ae4f08",
+      "image": "images/engineer_upgrades/combat_experience.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "combat_experience", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
@@ -294,7 +294,7 @@
     {
       "id": "engineer_upgrades_blueprint_runic_blueprint",
       "name": "Runic Blueprint",
-      "image": "../items/images/engineer/runic_blueprint.png?v=6fade41833",
+      "image": "../items/images/engineer/runic_blueprint.png",
       "category": "blueprint",
       "bonuses": [
         { "bonus": "Unlocks Runic Blueprint crafting on Production Tab", "format": "plain", "value": "" }
@@ -312,7 +312,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_daily_activity_enhancer_2",
       "name": "Daily Activity Enhancer II",
-      "image": "images/engineer_upgrades/daily_activity_enhancer.png?v=58168433b2",
+      "image": "images/engineer_upgrades/daily_activity_enhancer.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "hunting_keys_from_quests", "unit_type": "flat", "value": 1 }
@@ -330,7 +330,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_advanced_keyring",
       "name": "Advanced Keyring",
-      "image": "images/engineer_upgrades/basic_keyring.png?v=52bf702a8c",
+      "image": "images/engineer_upgrades/basic_keyring.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "hunting_keys_capacity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -348,7 +348,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_more_hunting",
       "name": "More Hunting",
-      "image": "images/engineer_upgrades/more_hunting.png?v=f8ee0ca613",
+      "image": "images/engineer_upgrades/more_hunting.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "hunter_max_level", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -366,7 +366,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_vendor_stock",
       "name": "Vendor Stock",
-      "image": "images/engineer_upgrades/vendor_stock.png?v=026986992f",
+      "image": "images/engineer_upgrades/vendor_stock.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "vendor_stock_2", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 } }
@@ -384,7 +384,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_more_materials",
       "name": "More Materials",
-      "image": "images/engineer_upgrades/more_materials.png?v=cfecfdfeef",
+      "image": "images/engineer_upgrades/more_materials.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "combat_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 10 } }
@@ -402,7 +402,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_more_sacrifices",
       "name": "More Sacrifices",
-      "image": "images/engineer_upgrades/more_sacrifices.png?v=b0fe52b786",
+      "image": "images/engineer_upgrades/more_sacrifices.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "sacrifice_max_level", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -420,7 +420,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_slime_feeding",
       "name": "Slyme Feeding",
-      "image": "images/engineer_upgrades/slime_feeding.png?v=838fad0b42",
+      "image": "images/engineer_upgrades/slime_feeding.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Increases the food points gained while sacrificing a Slyme by 30%", "format": "plain", "value": "" }
@@ -438,7 +438,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_rare_slime_feeding",
       "name": "Rare Slyme Feeding",
-      "image": "images/engineer_upgrades/slime_feeding.png?v=838fad0b42",
+      "image": "images/engineer_upgrades/slime_feeding.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Increases the food points gained while sacrificing a Rare Slyme by 50%", "format": "plain", "value": "" }
@@ -456,7 +456,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_epic_slime_feeding",
       "name": "Epic Slyme Feeding",
-      "image": "images/engineer_upgrades/slime_feeding.png?v=838fad0b42",
+      "image": "images/engineer_upgrades/slime_feeding.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Increases the food points gained while sacrificing an Epic Slyme by 70%", "format": "plain", "value": "" }
@@ -474,7 +474,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_legendary_slime_feeding",
       "name": "Legendary Slyme Feeding",
-      "image": "images/engineer_upgrades/slime_feeding.png?v=838fad0b42",
+      "image": "images/engineer_upgrades/slime_feeding.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Increases the food points gained while sacrificing a Legendary Slyme by 100%", "format": "plain", "value": "" }
@@ -492,7 +492,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_humble_sacrifices",
       "name": "Humble Sacrifices",
-      "image": "images/engineer_upgrades/humble_sacrifices.png?v=74431d7d4c",
+      "image": "images/engineer_upgrades/humble_sacrifices.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "sacrifices_upgrade_refund", "unit_type": "percent", "tiers_formula": { "coeff": 5, "max_tier": 5 } }
@@ -510,7 +510,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_faster_hatching",
       "name": "Faster Hatching",
-      "image": "images/engineer_upgrades/faster_hatching.png?v=8bc06d730d",
+      "image": "images/engineer_upgrades/faster_hatching.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "pet_egg_cooldown", "unit_type": "flat", "tiers_formula": { "coeff": -0.5, "max_tier": 4 } }
@@ -528,7 +528,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_remote_crafting",
       "name": "Remote Crafting",
-      "image": "images/engineer_upgrades/remote_crafting.png?v=9e193386a1",
+      "image": "images/engineer_upgrades/remote_crafting.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Crafting can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
@@ -546,7 +546,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_camp_stash",
       "name": "Camp Stash",
-      "image": "images/engineer_upgrades/camp_stash.png?v=aec1ec1a8b",
+      "image": "images/engineer_upgrades/camp_stash.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Places a Stash in the Camp", "format": "plain", "value": "" }
@@ -564,7 +564,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_rune_stacking",
       "name": "Rune Stacking",
-      "image": "images/engineer_upgrades/rune_stacking.png?v=ff7645f5ed",
+      "image": "images/engineer_upgrades/rune_stacking.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "maximum_rune_stack", "unit_type": "flat", "tiers_formula": { "type": "table", "values": [100, 400, 900], "max_tier": 3 } }
@@ -582,7 +582,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_bonfire_prototyping",
       "name": "Bonfire Prototyping",
-      "image": "images/engineer_upgrades/bonfire_prototyping.png?v=b0d5101e7b",
+      "image": "images/engineer_upgrades/bonfire_prototyping.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "ash_chance", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
@@ -600,7 +600,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_pet_training",
       "name": "Pet Training",
-      "image": "images/engineer_upgrades/pet_training.png?v=c14be0b32b",
+      "image": "images/engineer_upgrades/pet_training.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "pet_experience", "unit_type": "percent", "tiers_formula": { "coeff": 2 } }
@@ -618,7 +618,7 @@
     {
       "id": "engineer_upgrades_runic_blueprint_sun_scroll",
       "name": "Sun Scroll",
-      "image": "../items/images/engineer/sun_scroll.png?v=b719074452",
+      "image": "../items/images/engineer/sun_scroll.png",
       "category": "runic_blueprint",
       "bonuses": [
         { "bonus": "Unlocks Sun Scroll crafting on Production Tab", "format": "plain", "value": "" }
@@ -636,7 +636,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_daily_activity_enhancer_3",
       "name": "Daily Activity Enhancer III",
-      "image": "images/engineer_upgrades/daily_activity_enhancer.png?v=58168433b2",
+      "image": "images/engineer_upgrades/daily_activity_enhancer.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "hunting_keys_from_quests", "unit_type": "flat", "value": 1 }
@@ -654,7 +654,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_master_keyring",
       "name": "Master Keyring",
-      "image": "images/engineer_upgrades/basic_keyring.png?v=52bf702a8c",
+      "image": "images/engineer_upgrades/basic_keyring.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "hunting_keys_capacity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -672,7 +672,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_more_hunting",
       "name": "More Hunting",
-      "image": "images/engineer_upgrades/more_hunting.png?v=f8ee0ca613",
+      "image": "images/engineer_upgrades/more_hunting.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "hunter_max_level", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -690,7 +690,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_vendor_stock",
       "name": "Vendor Stock",
-      "image": "images/engineer_upgrades/vendor_stock.png?v=026986992f",
+      "image": "images/engineer_upgrades/vendor_stock.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "vendor_stock_3", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 } }
@@ -708,7 +708,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_more_materials",
       "name": "More Materials",
-      "image": "images/engineer_upgrades/more_materials.png?v=cfecfdfeef",
+      "image": "images/engineer_upgrades/more_materials.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "combat_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 10 } }
@@ -726,7 +726,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_more_sacrifices",
       "name": "More Sacrifices",
-      "image": "images/engineer_upgrades/more_sacrifices.png?v=b0fe52b786",
+      "image": "images/engineer_upgrades/more_sacrifices.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "sacrifice_max_level", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 } }
@@ -744,7 +744,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_double_crit",
       "name": "Double Crit",
-      "image": "images/engineer_upgrades/double_crit.png?v=457e43c2fe",
+      "image": "images/engineer_upgrades/double_crit.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Crit Chance over 100% increases your chance of scoring a Mega Crit (up to 200% crit chance) dealing double the critical damage", "format": "plain", "value": "" }
@@ -762,7 +762,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_faster_hatching",
       "name": "Faster Hatching",
-      "image": "images/engineer_upgrades/faster_hatching.png?v=8bc06d730d",
+      "image": "images/engineer_upgrades/faster_hatching.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "pet_egg_cooldown", "unit_type": "flat", "tiers_formula": { "coeff": -0.5, "max_tier": 4 } }
@@ -780,7 +780,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_4_star_cards",
       "name": "4 Star Cards",
-      "image": "images/engineer_upgrades/4_star_cards.png?v=04178eb4b6",
+      "image": "images/engineer_upgrades/4_star_cards.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Cards now can be leveled to 4 Stars", "format": "plain", "value": "" }
@@ -798,7 +798,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_remote_hunting",
       "name": "Remote Hunting",
-      "image": "images/engineer_upgrades/remote_hunting.png?v=3eaf2d5fc2",
+      "image": "images/engineer_upgrades/remote_hunting.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Hunter upgrades can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
@@ -816,7 +816,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_remote_sacrificing",
       "name": "Remote Sacrificing",
-      "image": "images/engineer_upgrades/remote_sacrificing.png?v=572c50d121",
+      "image": "images/engineer_upgrades/remote_sacrificing.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Sacrifice upgrades can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
@@ -834,7 +834,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_infinite_ii_armor",
       "name": "Infinite II Armor",
-      "image": "images/engineer_upgrades/infinite_ii_armor.png?v=6329dae4e4",
+      "image": "images/engineer_upgrades/infinite_ii_armor.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Unlocks Infinite II Armor crafting recipe", "format": "plain", "value": "" }
@@ -852,7 +852,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_infinite_ii_weapons",
       "name": "Infinite II Weapons",
-      "image": "images/engineer_upgrades/infinite_ii_weapons.png?v=f23dbc3bb1",
+      "image": "images/engineer_upgrades/infinite_ii_weapons.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Unlocks Infinite II Weapon crafting recipe", "format": "plain", "value": "" }
@@ -870,7 +870,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_infinite_ii_tools",
       "name": "Infinite II Tools",
-      "image": "images/engineer_upgrades/infinite_ii_tools.png?v=010d6421d4",
+      "image": "images/engineer_upgrades/infinite_ii_tools.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Unlocks Infinite II Tool crafting recipes", "format": "plain", "value": "" }
@@ -888,7 +888,7 @@
     {
       "id": "engineer_upgrades_runic_sun_scroll_gold_research",
       "name": "Gold Research",
-      "image": "images/engineer_upgrades/gold_research.png?v=8fc79e5221",
+      "image": "images/engineer_upgrades/gold_research.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "gold_multiplier", "unit_type": "percent", "tiers_formula": { "coeff": 1 } }
@@ -905,7 +905,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_remote_camp",
       "name": "Remote Camp",
-      "image": "images/engineer_upgrades/remote_camp.png?v=498ae6bf17",
+      "image": "images/engineer_upgrades/remote_camp.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Camp upgrades can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }
@@ -923,7 +923,7 @@
     {
       "id": "engineer_upgrades_sun_scroll_remote_hourglass",
       "name": "Remote Hourglass",
-      "image": "images/engineer_upgrades/remote_hourglass.png?v=1900c66a38",
+      "image": "images/engineer_upgrades/remote_hourglass.png",
       "category": "sun_scroll",
       "bonuses": [
         { "bonus": "Hourglass upgrades and rerolls can now consume materials stored in your Stash, not just those in your inventory", "format": "plain", "value": "" }

@@ -252,7 +252,7 @@ const fetchPayloads = new Map([
     [resolveGearDataUrl(exampleModuleUrl), rawGearData],
     [resolveGemShopDataUrl(exampleModuleUrl), rawGemShopData],
     [resolveBonusesCatalogUrl(exampleModuleUrl), rawBonusesCatalog],
-    ['https://example.com/generated/image-atlas-manifest.json?v=0b94192dcd', { atlases: {}, entries: {} }]
+    ['https://example.com/generated/image-atlas-manifest.json', { atlases: {}, entries: {} }]
 ]);
 
 const loadedData = await loadSmithData({
@@ -324,10 +324,10 @@ assert.throws(
     /Duplicate smith tab key/
 );
 
-assert.match(resolveSmithDataUrl(exampleModuleUrl), /\/smith\/smith\.json\?v=/);
-assert.match(resolveItemsDataUrl(exampleModuleUrl), /\/items\/items\.json\?v=/);
-assert.match(resolveGearDataUrl(exampleModuleUrl), /\/bonuses\/sources\/gear\.json\?v=/);
-assert.match(resolveGemShopDataUrl(exampleModuleUrl), /\/bonuses\/sources\/gem_shop\.json\?v=/);
-assert.match(resolveBonusesCatalogUrl(exampleModuleUrl), /\/bonuses\/bonuses\.json\?v=/);
+assert.match(resolveSmithDataUrl(exampleModuleUrl), /\/smith\/smith\.json$/);
+assert.match(resolveItemsDataUrl(exampleModuleUrl), /\/items\/items\.json$/);
+assert.match(resolveGearDataUrl(exampleModuleUrl), /\/bonuses\/sources\/gear\.json$/);
+assert.match(resolveGemShopDataUrl(exampleModuleUrl), /\/bonuses\/sources\/gem_shop\.json$/);
+assert.match(resolveBonusesCatalogUrl(exampleModuleUrl), /\/bonuses\/bonuses\.json$/);
 
 console.log('smith/app/dataLoader.test.mjs passed');

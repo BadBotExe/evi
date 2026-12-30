@@ -35,7 +35,7 @@ async function browserScenario() {
         const quantities = selector => [...frame.contentDocument.querySelectorAll(selector + ' .smith-ingredient-quantity-value')]
             .map(element => element.textContent.replace(/\s/g, ' '));
         await until(() => find('details[data-section="recipe"] .smith-ingredient'), 'fish crafting recipe');
-        const locale = await frame.contentWindow.eval('import("/i18n/locale.js?v=bd29705bf6")');
+        const locale = await frame.contentWindow.eval('import("/i18n/locale.js")');
         locale.setLocale('en');
         check(quantities('details[data-section="recipe"]').includes('200,000 kg'), 'recipe converts fish units to kilograms');
         locale.setLocale('ru');
@@ -65,7 +65,7 @@ async function browserScenario() {
     }
     const recipeRow = usage + ' .smith-recipe-list .smith-ingredient';
     await until(() => find(recipeRow), 'desktop usage rows');
-    const locale = await frame.contentWindow.eval('import("/i18n/locale.js?v=bd29705bf6")');
+    const locale = await frame.contentWindow.eval('import("/i18n/locale.js")');
     locale.setLocale('en');
     check(find(usage).open && find(usage + ' summary').textContent === 'Used in', 'default disclosure and English label');
     check(find(usage).previousElementSibling.dataset.section === 'recipe', 'usage follows Crafting');

@@ -1,7 +1,7 @@
-import { MixedBreakdown } from './MixedBreakdown.js?v=c68ec99571';
-import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
-import { normalizeValue } from '../lib/utils.js?v=c411872a46';
-import { buildMaxPanelBreakdownRows, maxPanelItemBaseKey, maxPanelItemHasNodeEdits, maxPanelItemKey } from './maxPanelHelpers.js?v=fe64144cb0';
+import { MixedBreakdown } from './MixedBreakdown.js';
+import { SpriteImage } from './SpriteImage.js';
+import { normalizeValue } from '../lib/utils.js';
+import { buildMaxPanelBreakdownRows, maxPanelItemBaseKey, maxPanelItemHasNodeEdits, maxPanelItemKey } from './maxPanelHelpers.js';
 
 const ITEMS_CATALOG_BASE_PATH = '../items/items.json';
 
@@ -17,7 +17,7 @@ export const MaxPanel = {
             return this.app._sourceResolver.resolveImageAsset(
                 ITEMS_CATALOG_BASE_PATH,
                 'items:delete',
-                '../items/images/delete.png?v=dd6946db7e'
+                '../items/images/delete.png'
             );
         },
         displayItems() {

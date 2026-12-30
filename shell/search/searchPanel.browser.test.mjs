@@ -100,7 +100,7 @@ async function run(width) {
     key(input, 'ArrowUp');
     check(active() === allRows()[0], 'ArrowUp did not restore selection');
 
-    const locale = await view.eval("import('/i18n/locale.js?v=dc6073636b')");
+    const locale = await view.eval("import('/i18n/locale.js')");
     locale.setLocale('ru');
     check(active().textContent.includes('Рыбалка'), 'open panel did not update language');
     search(input, 'ЧЕРНОЙ');
@@ -337,7 +337,7 @@ async function checkHomepageSearch(width) {
             ['Offline', 'Ore', 'Bandiff', 'Jotunn', 'Combat'],
             ['Офлайн', 'Руда', 'Бандифф', 'Йотунн', 'Бой']
         ];
-        const locale = await view.eval("import('/i18n/locale.js?v=dc6073636b')");
+        const locale = await view.eval("import('/i18n/locale.js')");
         for (const [localeIndex, queries] of cases.entries()) {
             locale.setLocale(localeIndex === 0 ? 'en' : 'ru');
             const buttons = [...examples.querySelectorAll('button')];

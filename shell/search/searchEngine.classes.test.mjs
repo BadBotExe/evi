@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createSearchLoader } from './searchLoader.js';
+import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
 
 test('short class queries lead to the bilingual class guide without unrelated fuzzy results', async () => {
     const load = createSearchLoader({

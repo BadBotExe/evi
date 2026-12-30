@@ -376,11 +376,16 @@ test('complete output contains every sitemap page and deployable public assets',
         writeFileSync(homePath, renderPage(template, catalog.byPath.get('/'), { ...data, buildDate: today }, catalog, 'en'), 'utf8');
         utimesSync(homePath, 1000000000, 1000000000);
         const result = buildSsg(dest);
+        assert.ok(existsSync(join(dest, 'generated/image-atlas-manifest.json')));
+        assert.equal(existsSync(join(dest, '.build-in-progress')), false);
         assert.equal(existsSync(stale), false);
         assert.equal(existsSync(join(dest, 'bonuses/section.html')), false);
-        assert.equal(readFileSync(join(dest, 'bonuses/section/index.html'), 'utf8'),
+        assert.equal(readFileSync(join(dest, 'bonuses/section/index.html'), 'utf8').replace(/\?v=[a-f0-9]{10}/g, ''),
             readFileSync(new URL('../bonuses/section.html', import.meta.url), 'utf8'));
-        assert.equal(statSync(homePath).mtimeMs, 1000000000000);
+        const builtHome = readFileSync(homePath, 'utf8');
+        assert.match(builtHome, /\?v=[a-f0-9]{10}/);
+        assert.equal(builtHome.replace(/\?v=[a-f0-9]{10}/g, ''), renderPage(template, catalog.byPath.get('/'), { ...data, buildDate: today }, catalog, 'en'));
+        assert.notEqual(statSync(homePath).mtimeMs, 1000000000000);
         for (const locale of siteLocales) {
             const home = readFileSync(join(dest, locale, 'index.html'), 'utf8');
             assert.equal(home.match(/<p class="site-version"><span>/g)?.length, 1);
@@ -468,7 +473,7 @@ test('complete output contains every sitemap page and deployable public assets',
         assert(!existsSync(join(dest, 'fonts')), 'Build must not depend on the empty, untracked local fonts directory');
         assert(!existsSync(join(dest, 'node_modules')));
         assert(!existsSync(join(dest, 'shell/routing/routeResolver.test.mjs')));
-        assert.equal(readFileSync(join(dest, 'items/items.json'), 'utf8'), readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'));
-        assert.equal(readFileSync(join(dest, 'shell/app.js'), 'utf8'), readFileSync(new URL('../shell/app.js', import.meta.url), 'utf8'));
+        assert.match(readFileSync(join(dest, 'items/items.json'), 'utf8'), /\?v=[a-f0-9]{10}/);
+        assert.match(readFileSync(join(dest, 'shell/app.js'), 'utf8'), /\?v=[a-f0-9]{10}/);
     } finally { rmSync(work, { recursive: true, force: true }); }
 });

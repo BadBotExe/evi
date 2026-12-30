@@ -278,6 +278,6 @@ export function publishSearchIndex(directory, artifact = serializeSearchIndex())
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const index = buildSearchIndex();
     const artifact = serializeSearchIndex(index);
-    publishSearchIndex(fileURLToPath(new URL('generated/search/', root)), artifact);
+    publishSearchIndex(fileURLToPath(new URL('dist/generated/search/', root)), artifact);
     console.log('Generated ' + index.records.length + ' search records in ' + artifact.filename);
 }

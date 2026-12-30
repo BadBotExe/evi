@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pretest": "npm run build",
     "test:apps": "node scripts/run-app-tests.js apps",
     "test:scripts": "node --test --test-concurrency=1 \"scripts/**/*.test.mjs\" \"shell/lib/**/*.test.mjs\" \"i18n/**/*.test.mjs\"",
     "test:unit": "node scripts/run-app-tests.js unit",
@@ -11,12 +12,11 @@
     "test": "node scripts/run-app-tests.js all",
     "test:setup": "node scripts/browserTestBinary.js",
     "postinstall": "node scripts/browserTestBinary.js",
-    "build:image-atlases": "node scripts/build-image-atlases.js",
-    "build:search-index": "node scripts/build-search-index.js",
+    "build:image-atlases": "node scripts/build-ssg.js --build-image-atlases",
+    "build:search-index": "node scripts/build-ssg.js --build-search-index",
     "build:ssg": "node scripts/build-ssg.js",
-    "prebuild": "npm run build:search-index",
-    "build:stamp-bonuses": "node scripts/stamp-bonuses-cache.js",
-    "build": "npm run build:image-atlases && npm run build:stamp-bonuses"
+    "build:stamp-bonuses": "node scripts/build-ssg.js --stamp-bonuses-cache",
+    "build": "node scripts/build-ssg.js"
   },
   "dependencies": {
     "sharp": "^0.34.2"

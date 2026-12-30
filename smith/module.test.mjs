@@ -5,13 +5,13 @@ const source = readFileSync(new URL('./module.js', import.meta.url), 'utf8');
 
 assert.match(
     source,
-    /import \{ loadSmithData \} from '\.\/app\/dataLoader\.js\?v=[0-9a-f]+';/,
+    /import \{ loadSmithData \} from '\.\/app\/dataLoader\.js';/,
     'smith module should import the smith data loader'
 );
 
 assert.match(
     source,
-    /import \{ runWithGlobalShellLoader \} from '\.\.\/shell\/loading\/shellLoader\.js\?v=[0-9a-f]+';/,
+    /import \{ runWithGlobalShellLoader \} from '\.\.\/shell\/loading\/shellLoader\.js';/,
     'smith module should import the shared shell loader helper'
 );
 
@@ -56,7 +56,7 @@ assert.doesNotMatch(source, /id="m-smith-smeltery-calc-(?:item|hours|minutes|sec
 
 assert.match(
     source,
-    /import \{ buildFlattenedSmithRecipeRows \} from '\.\/app\/recipeTree\.js\?v=[0-9a-f]+';/,
+    /import \{ buildFlattenedSmithRecipeRows \} from '\.\/app\/recipeTree\.js';/,
     'smith module should import the smith recipe tree helper'
 );
 
@@ -116,7 +116,7 @@ assert.match(
 
 assert.match(
     source,
-    /import \{ isAtlasImageAsset \} from '\.\.\/shell\/lib\/imageAtlas\.js\?v=[0-9a-f]+';/,
+    /import \{ isAtlasImageAsset \} from '\.\.\/shell\/lib\/imageAtlas\.js';/,
     'smith module should import atlas image detection helper'
 );
 

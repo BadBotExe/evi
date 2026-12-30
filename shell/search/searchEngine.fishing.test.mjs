@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { createSearchLoader } from './searchLoader.js';
+import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
 
 test('Fishing queries exclude Harvest Shirt and still find the guide with a typo', async () => {
     const load = createSearchLoader({

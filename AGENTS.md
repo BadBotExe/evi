@@ -32,8 +32,8 @@ Any deviation requires explicit user approval before implementation. Component r
 11. This project uses UTF-8 characters in files and custom JSON compact formatting that should be preserved. Under no
     circumstance JSON.stringify should be used.
 12. Do not manually edit cache-busted query string versions such as ?v=... under any circumstances.
-    Do not run cache-stamping scripts under any circumstances.
-    Never include cache stamping or manual ?v= changes in an implementation plan.
+    Run build steps, including cache stamping, freely inside dist. Never stamp repository sources.
+    Cache stamping in dist may be included in build plans. Manual version changes remain forbidden.
 13. All changes must be made consciously, no guesswork.
 14. Under no circumstances should small files containing only 1-2 functions be created.
 15. If the user’s message can be satisfied by action, you must act instead of discussing. Any explanatory or reflective

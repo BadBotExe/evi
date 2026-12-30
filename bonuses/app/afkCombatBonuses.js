@@ -1,8 +1,8 @@
-import { bonusMethods } from './bonuses.js?v=ec7cf95444';
-import { BonusDataLoader } from './dataLoader.js?v=4fa1c115cd';
-import { resourceBreakdownMethods } from './resourceBreakdown.js?v=03c329a065';
-import { BonusSourceResolver } from './sourceResolver.js?v=83ac96689c';
-import { optimizeAdditivePair } from '../lib/optimizer.v2.js?v=b72ef6935b';
+import { bonusMethods } from './bonuses.js';
+import { BonusDataLoader } from './dataLoader.js';
+import { resourceBreakdownMethods } from './resourceBreakdown.js';
+import { BonusSourceResolver } from './sourceResolver.js';
+import { optimizeAdditivePair } from '../lib/optimizer.v2.js';
 
 const SPAWN_TIME = 'respawn_time';
 const COMBAT_GAINS = 'combat_offline_gains';

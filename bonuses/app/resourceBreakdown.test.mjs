@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resourceBreakdownMethods } from './resourceBreakdown.js';
 import { bonusMethods } from './bonuses.js';
 import { formulaMethods } from './formula.js';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
+import { localeState } from '../../i18n/localeState.js';
 
 const hunterUpgrades = JSON.parse(
     readFileSync(new URL('../sources/hunter_upgrades.json', import.meta.url), 'utf8')

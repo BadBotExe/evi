@@ -1,12 +1,12 @@
-import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
-import { gameTerm } from '../../i18n/locale.js?v=76d7b21e29';
-import { BonusDataLoader } from '../../bonuses/app/dataLoader.js?v=4fa1c115cd';
-import { fishingTalentModel } from './homepageFishingMath.js?v=ee2fff0fd7';
-import { loadCardsData } from '../../cards/app/cardsDataLoader.js?v=918959e408';
-import { calculate, copy, fishingSpecies, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js?v=bcec7aa890';
+import { availableCardModes } from '../../cards/app/cardDataModel.js';
+import { gameTerm } from '../../i18n/locale.js';
+import { BonusDataLoader } from '../../bonuses/app/dataLoader.js';
+import { fishingTalentModel } from './homepageFishingMath.js';
+import { loadCardsData } from '../../cards/app/cardsDataLoader.js';
+import { calculate, copy, fishingSpecies, itemName, overviewBiteBars, referenceTable } from './homepageFishingResults.js';
 
-const cardsModule = new URL('../../cards/module.js?v=ce68d00576', import.meta.url);
-const mathSource = new URL('../vendor/mathjax/tex-svg.js?v=cfb8e18acf', import.meta.url).href;
+const cardsModule = new URL('../../cards/module.js', import.meta.url);
+const mathSource = new URL('../vendor/mathjax/tex-svg.js', import.meta.url).href;
 let cardsData;
 let fishingTalents;
 let mathJax;
@@ -20,7 +20,7 @@ function loadFishingData() {
 }
 
 function loadFishingTalents() {
-    fishingTalents ??= new BonusDataLoader().loadFiles(['/bonuses/sources/progression.json?v=8461ee2099'])
+    fishingTalents ??= new BonusDataLoader().loadFiles(['/bonuses/sources/progression.json'])
         .then(([source]) => fishingTalentModel(source.data)).catch(error => {
             fishingTalents = undefined;
             throw error;

@@ -38,14 +38,14 @@ test('stat links use full IDs for all definitions with ambiguous route keys', ()
 test('localized records preserve source artwork, location aliases, and Smithing joins', () => {
     const sword = find('item', 'copper_sword');
     assert.deepEqual(sword.slice(2, 5), ['Copper Sword', 'Медный Меч', '/items?i=csw']);
-    assert.match(sword[5], /^\/items\/images\/gear\/act1\/copper_sword\.png\?v=/);
+    assert.match(sword[5], /^\/items\/images\/gear\/act1\/copper_sword\.png$/);
     assert.deepEqual(sword[7].smith, ['/smith?a=a1&i=csw']);
     assert.equal(recordsOf('item').filter(row => row[7]?.smith).length, 118);
     assert.deepEqual(find('item', 'rune_rys').slice(2, 4), ['RYS', null]);
     const aboutGame = find('guide', 'about-game');
     assert.deepEqual(aboutGame.slice(2, 5),
         ['What is Evitania Online?', 'Что такое Evitania Online?', '/#ag']);
-    assert.match(aboutGame[5], /^\/shell\/images\/mechanics\/evitania-online\.png\?v=[0-9a-f]{10}$/);
+    assert.match(aboutGame[5], /^\/shell\/images\/mechanics\/evitania-online\.png$/);
     const flask = find('item', 'upgrade_flask');
     assert.deepEqual(flask.slice(2, 5), ['Upgrade Flask', 'Флакон улучшения', '/items?i=ufl']);
     const items = JSON.parse(readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'));
@@ -70,7 +70,7 @@ test('generation is deterministic and checked-in files match the source data', (
     const artifact = serializeSearchIndex(index);
     assert.deepEqual(serializeSearchIndex(), artifact);
     assert.deepEqual(JSON.parse(artifact.payload), index);
-    const directory = new URL('../generated/search/', import.meta.url);
+    const directory = new URL('../dist/generated/search/', import.meta.url);
     const publishedManifest = readFileSync(new URL('manifest.json', directory), 'utf8');
     const { v, file } = JSON.parse(publishedManifest);
     const reference = /^index\.json(?:\?v=([0-9a-f]{10}))?$/.exec(file);
@@ -81,7 +81,9 @@ test('generation is deterministic and checked-in files match the source data', (
     const filename = publishedUrl.pathname.split('/').at(-1);
     assert.equal(filename, artifact.filename);
     const payload = readFileSync(publishedUrl, 'utf8');
-    assert.equal(payload, artifact.payload);
+    assert.match(payload, /copper_sword\.png\?v=[a-f0-9]{10}/);
+    assert.match(payload, /evitania-online\.png\?v=[a-f0-9]{10}/);
+    assert.equal(payload.replace(/\?v=[a-f0-9]{10}/g, ''), artifact.payload);
     if (reference[1]) {
         assert.equal(reference[1], createHash('sha1').update(payload, 'utf8').digest('hex').slice(0, 10));
     } else {

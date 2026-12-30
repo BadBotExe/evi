@@ -1,9 +1,9 @@
-import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=76d7b21e29';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { fishingCopy } from './homepageFishingCopy.js?v=88af38ec97';
-import { fishingTemplate } from './homepageFishingTemplate.js?v=09720a8617';
-import { prepareFishingGuide } from './homepageFishingCalculators.js?v=2bda31ddf1';
+import { renderGuidePlot } from '../ui/guidePlots.js';
+import { gameTerm, translateLabel } from '../../i18n/locale.js';
+import { localeState } from '../../i18n/localeState.js';
+import { fishingCopy } from './homepageFishingCopy.js';
+import { fishingTemplate } from './homepageFishingTemplate.js';
+import { prepareFishingGuide } from './homepageFishingCalculators.js';
 
 const key = name => 'home.fishingGuide.' + name;
 const math = (tex, display = false) => {
@@ -99,8 +99,8 @@ function renderFragment(fragment, ui, technical) {
         const rod = content.includes('🎣');
         const plain = content.replace(/[🐟🎣]/gu, '');
         const sprite = fish
-            ? '/items/images/materials/fishing/swordfish.png?v=224418a2f0'
-            : rod ? '/items/images/gear/act1/ash_fishing_rod.png?v=5b6670d50b' : null;
+            ? '/items/images/materials/fishing/swordfish.png'
+            : rod ? '/items/images/gear/act1/ash_fishing_rod.png' : null;
         const text = plain.trim().startsWith('\\[') ? plain.trim() : localizeText(plain);
         const copy = technical ? localizeMath(text) : text;
         return '>' + (sprite ? ui.renderGuideSprite(sprite, 'diagram') : '') + copy + '<';

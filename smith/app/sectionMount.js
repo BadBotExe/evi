@@ -1,5 +1,5 @@
-import { mountSmithApp } from '../module.js?v=b17d0e3282';
-import { resolveSmithRouteState } from './urlState.js?v=6d57a7eaf2';
+import { mountSmithApp } from '../module.js';
+import { resolveSmithRouteState } from './urlState.js';
 
 export { resolveSmithRouteState };
 

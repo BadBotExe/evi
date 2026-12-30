@@ -1,6 +1,6 @@
-import { formatFishQuantity, fishingUnitsToKg, FISH_UNITS_PER_KG } from '../../bonuses/lib/utils.js?v=c411872a46';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
+import { formatFishQuantity, fishingUnitsToKg, FISH_UNITS_PER_KG } from '../../bonuses/lib/utils.js';
+import { localeState } from '../../i18n/localeState.js';
+import { SpriteImage } from '../../bonuses/components/SpriteImage.js';
 
 export const SmithCalculatorPanel = {
     props: ['app'],

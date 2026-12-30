@@ -8,7 +8,7 @@
     {
       "id": "progression_novice_attack_damage",
       "name": "Attack Damage",
-      "image": "images/progression/novice_attack_damage.png?v=b3831749fe",
+      "image": "images/progression/novice_attack_damage.png",
       "category": "progression_novice",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 4 }, "label": "Nodes 1-4" }
@@ -17,7 +17,7 @@
     {
       "id": "progression_novice_more_hp",
       "name": "More HP",
-      "image": "images/progression/novice_more_hp.png?v=0dc93744d8",
+      "image": "images/progression/novice_more_hp.png",
       "category": "progression_novice",
       "bonuses": [
         { "bonus": "hp", "unit_type": "flat", "value": 5, "label": "Node 1" }
@@ -26,7 +26,7 @@
     {
       "id": "progression_novice_more_levels",
       "name": "More Levels",
-      "image": "images/progression/novice_more_levels.png?v=8324748419",
+      "image": "images/progression/novice_more_levels.png",
       "category": "progression_novice",
       "bonuses": [
         { "bonus": "combat_experience", "unit_type": "percent", "value": 5, "label": "Node 1" }
@@ -35,7 +35,7 @@
     {
       "id": "progression_novice_more_defence",
       "name": "More Defence",
-      "image": "images/progression/novice_more_defence.png?v=971abca1e7",
+      "image": "images/progression/novice_more_defence.png",
       "category": "progression_novice",
       "bonuses": [
         { "bonus": "phys_defence", "unit_type": "flat", "value": 1, "label": "Node 1" }
@@ -44,7 +44,7 @@
     {
       "id": "progression_novice_more_loot",
       "name": "More Loot",
-      "image": "images/progression/novice_more_loot.png?v=5d3692d5d5",
+      "image": "images/progression/novice_more_loot.png",
       "category": "progression_novice",
       "bonuses": [
         { "bonus": "drop_quantity", "unit_type": "flat", "value": 5, "label": "Node 1" }
@@ -53,7 +53,7 @@
     {
       "id": "progression_warrior_bonus_xp",
       "name": "Bonus XP",
-      "image": "images/progression/warrior_bonus_xp.png?v=8ff7656ec0",
+      "image": "images/progression/warrior_bonus_xp.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "combat_experience", "unit_type": "percent", "tiers_formula": { "coeff": 5, "max_tier": 10 }, "label": "Nodes 1-2" }
@@ -63,7 +63,7 @@
     {
       "id": "progression_warrior_defence",
       "name": "Defence",
-      "image": "images/progression/warrior_defence.png?v=ae2d650736",
+      "image": "images/progression/warrior_defence.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "phys_defence", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 13 }, "label": "Nodes 1-3" },
@@ -75,7 +75,7 @@
     {
       "id": "progression_warrior_attack",
       "name": "Attack!",
-      "image": "images/progression/warrior_attack.png?v=94257f7708",
+      "image": "images/progression/warrior_attack.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 10 }, "label": "Nodes 1-3" }
@@ -85,7 +85,7 @@
     {
       "id": "progression_warrior_attack_percent",
       "name": "Attack Percent",
-      "image": "images/progression/warrior_attack.png?v=94257f7708",
+      "image": "images/progression/warrior_attack.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "attack", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 10 }, "label": "Nodes 1-2" }
@@ -95,7 +95,7 @@
     {
       "id": "progression_warrior_movespeed",
       "name": "Movespeed",
-      "image": "images/progression/warrior_movespeed.png?v=cd66a7caa9",
+      "image": "images/progression/warrior_movespeed.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "movement_speed", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 4 }, "label": "Nodes 1-2" }
@@ -105,7 +105,7 @@
     {
       "id": "progression_warrior_magicfind",
       "name": "Magicfind",
-      "image": "images/progression/warrior_magicfind.png?v=d3a257e890",
+      "image": "images/progression/warrior_magicfind.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "drop_quantity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 15 }, "label": "Nodes 1-3" }
@@ -115,7 +115,7 @@
     {
       "id": "progression_warrior_mana_regen",
       "name": "Mana Regen",
-      "image": "images/progression/warrior_mana_regen.png?v=a98da13e07",
+      "image": "images/progression/warrior_mana_regen.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "mana_regeneration", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 }, "label": "Nodes 1-3" }
@@ -125,7 +125,7 @@
     {
       "id": "progression_warrior_maximum_mana",
       "name": "Maximum Mana",
-      "image": "images/progression/warrior_maximum_mana.png?v=b3e09d3370",
+      "image": "images/progression/warrior_maximum_mana.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "mana", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 5 }, "label": "Nodes 1-2" }
@@ -135,7 +135,7 @@
     {
       "id": "progression_warrior_crit_chance",
       "name": "Crit Chance",
-      "image": "images/progression/warrior_crit_chance.png?v=621071cfd2",
+      "image": "images/progression/warrior_crit_chance.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "crit_chance", "unit_type": "percent", "tiers_formula": { "coeff": 2, "max_tier": 15 }, "label": "Nodes 1-3" }
@@ -145,7 +145,7 @@
     {
       "id": "progression_warrior_crit_damage",
       "name": "Critical Damage",
-      "image": "images/progression/warrior_crit_damage.png?v=25a8f2a4f4",
+      "image": "images/progression/warrior_crit_damage.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "crit_damage", "unit_type": "percent", "tiers_formula": { "coeff": 2, "max_tier": 15 }, "label": "Nodes 1-2" }
@@ -155,7 +155,7 @@
     {
       "id": "progression_warrior_attack_speed",
       "name": "Attack Speed",
-      "image": "images/progression/warrior_attack_speed.png?v=3bb33078b6",
+      "image": "images/progression/warrior_attack_speed.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "attack_speed", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 15 }, "label": "Nodes 1-2" }
@@ -165,7 +165,7 @@
     {
       "id": "progression_warrior_max_hp",
       "name": "Max HP",
-      "image": "images/progression/warrior_max_hp.png?v=5dbf0cc579",
+      "image": "images/progression/warrior_max_hp.png",
       "category": "progression_warrior",
       "bonuses": [
         { "bonus": "hp", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 9 }, "label": "Nodes 1-2" }
@@ -175,7 +175,7 @@
     {
       "id": "progression_rogue_crit_chance",
       "name": "Crit Chance",
-      "image": "images/progression/rogue_crit_chance.png?v=6af4810ff5",
+      "image": "images/progression/rogue_crit_chance.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "crit_chance", "unit_type": "percent", "tiers_formula": { "coeff": 2, "max_tier": 20 }, "label": "Nodes 1-4" }
@@ -185,7 +185,7 @@
     {
       "id": "progression_rogue_crit_damage",
       "name": "Critical Damage",
-      "image": "images/progression/rogue_crit_damage.png?v=d92a82893b",
+      "image": "images/progression/rogue_crit_damage.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "crit_damage", "unit_type": "percent", "tiers_formula": { "coeff": 2, "max_tier": 20 }, "label": "Nodes 1-2" }
@@ -195,7 +195,7 @@
     {
       "id": "progression_rogue_attack",
       "name": "Attack!",
-      "image": "images/progression/rogue_attack.png?v=7df67f7c15",
+      "image": "images/progression/rogue_attack.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 14 }, "label": "Nodes 1-4" }
@@ -205,7 +205,7 @@
     {
       "id": "progression_rogue_attack_percent",
       "name": "Attack Percent",
-      "image": "images/progression/rogue_attack_percent.png?v=7df67f7c15",
+      "image": "images/progression/rogue_attack_percent.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "attack", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 15 }, "label": "Nodes 1-2" }
@@ -215,7 +215,7 @@
     {
       "id": "progression_rogue_defence",
       "name": "Defence",
-      "image": "images/progression/rogue_defence.png?v=32d5ffabde",
+      "image": "images/progression/rogue_defence.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "phys_defence", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 }, "label": "Nodes 1-2" },
@@ -229,7 +229,7 @@
     {
       "id": "progression_rogue_attack_speed",
       "name": "Attack Speed",
-      "image": "images/progression/rogue_attack_speed.png?v=9b37de102f",
+      "image": "images/progression/rogue_attack_speed.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "attack_speed", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 20 }, "label": "Nodes 1-3" }
@@ -239,7 +239,7 @@
     {
       "id": "progression_rogue_maximum_mana",
       "name": "Maximum Mana",
-      "image": "images/progression/rogue_maximum_mana.png?v=924446749e",
+      "image": "images/progression/rogue_maximum_mana.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "mana", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 5 }, "label": "Nodes 1-2" }
@@ -249,7 +249,7 @@
     {
       "id": "progression_rogue_maximum_hp",
       "name": "Maximum Mana",
-      "image": "images/progression/rogue_maximum_hp.png?v=7cad5ada1e",
+      "image": "images/progression/rogue_maximum_hp.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "hp", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 7 }, "label": "Nodes 1-2" }
@@ -259,7 +259,7 @@
     {
       "id": "progression_rogue_magicfind",
       "name": "Magicfind",
-      "image": "images/progression/rogue_magicfind.png?v=712a31658f",
+      "image": "images/progression/rogue_magicfind.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "drop_quantity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 20 }, "label": "Nodes 1-3" }
@@ -269,7 +269,7 @@
     {
       "id": "progression_rogue_mana_regen",
       "name": "Mana Regen",
-      "image": "images/progression/rogue_mana_regen.png?v=d975a38899",
+      "image": "images/progression/rogue_mana_regen.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "mana_regeneration", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 5 }, "label": "Nodes 1-3" }
@@ -279,7 +279,7 @@
     {
       "id": "progression_rogue_movespeed",
       "name": "Movespeed",
-      "image": "images/progression/rogue_movespeed.png?v=aa02182e4f",
+      "image": "images/progression/rogue_movespeed.png",
       "category": "progression_rogue",
       "bonuses": [
         { "bonus": "movement_speed", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 5 }, "label": "Nodes 1-2" }
@@ -289,7 +289,7 @@
     {
       "id": "progression_mage_maximum_mana",
       "name": "Maximum Mana",
-      "image": "images/progression/mage_maximum_mana.png?v=64877fae34",
+      "image": "images/progression/mage_maximum_mana.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "mana", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 13 }, "label": "Nodes 1-4" }
@@ -299,7 +299,7 @@
     {
       "id": "progression_mage_attack",
       "name": "Attack!",
-      "image": "images/progression/mage_attack.png?v=38e797e041",
+      "image": "images/progression/mage_attack.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 12 }, "label": "Nodes 1-3" }
@@ -309,7 +309,7 @@
     {
       "id": "progression_mage_attack_percent",
       "name": "Attack Percent",
-      "image": "images/progression/mage_attack_percent.png?v=4d711aad04",
+      "image": "images/progression/mage_attack_percent.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "attack", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 10 }, "label": "Nodes 1-2" }
@@ -319,7 +319,7 @@
     {
       "id": "progression_mage_bonus_xp",
       "name": "Bonus XP",
-      "image": "images/progression/mage_bonus_xp.png?v=ae8ad55782",
+      "image": "images/progression/mage_bonus_xp.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "combat_experience", "unit_type": "percent", "tiers_formula": { "coeff": 5, "max_tier": 25 }, "label": "Nodes 1-2" }
@@ -329,7 +329,7 @@
     {
       "id": "progression_mage_magicfind",
       "name": "Magicfind",
-      "image": "images/progression/mage_magicfind.png?v=af0a3b4f9a",
+      "image": "images/progression/mage_magicfind.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "drop_quantity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 30 }, "label": "Nodes 1-4" }
@@ -339,7 +339,7 @@
     {
       "id": "progression_mage_movespeed",
       "name": "Movespeed",
-      "image": "images/progression/mage_movespeed.png?v=446d0589f9",
+      "image": "images/progression/mage_movespeed.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "movement_speed", "unit_type": "percent", "tiers_formula": { "coeff": 5, "max_tier": 2 }, "label": "Node 1" }
@@ -349,7 +349,7 @@
     {
       "id": "progression_mage_crit_chance",
       "name": "Crit Chance",
-      "image": "images/progression/mage_crit_chance.png?v=d32824af52",
+      "image": "images/progression/mage_crit_chance.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "crit_chance", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 10 }, "label": "Nodes 1-2" }
@@ -359,7 +359,7 @@
     {
       "id": "progression_mage_crit_damage",
       "name": "Critical Damage",
-      "image": "images/progression/mage_crit_damage.png?v=fca67e11d6",
+      "image": "images/progression/mage_crit_damage.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "crit_damage", "unit_type": "percent", "tiers_formula": { "coeff": 2, "max_tier": 10 }, "label": "Nodes 1-2" }
@@ -369,7 +369,7 @@
     {
       "id": "progression_mage_mana_regen",
       "name": "Mana Regen",
-      "image": "images/progression/mage_mana_regen.png?v=390db16756",
+      "image": "images/progression/mage_mana_regen.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "mana_regeneration", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 14 }, "label": "Nodes 1-3" }
@@ -379,7 +379,7 @@
     {
       "id": "progression_mage_max_hp",
       "name": "Max HP",
-      "image": "images/progression/mage_mana_regen.png?v=390db16756",
+      "image": "images/progression/mage_mana_regen.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "hp", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 5 }, "label": "Node 1" }
@@ -389,7 +389,7 @@
     {
       "id": "progression_mage_defence",
       "name": "Defence",
-      "image": "images/progression/mage_defence.png?v=890baae7eb",
+      "image": "images/progression/mage_defence.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "phys_defence", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 17 } }
@@ -399,7 +399,7 @@
     {
       "id": "progression_mage_defence",
       "name": "Defence",
-      "image": "images/progression/mage_defence.png?v=890baae7eb",
+      "image": "images/progression/mage_defence.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "phys_defence", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 17 }, "label": "Nodes 1-3" }
@@ -409,7 +409,7 @@
     {
       "id": "progression_mage_attack_speed",
       "name": "Attack Speed",
-      "image": "images/progression/mage_attack_speed.png?v=b98804f9ea",
+      "image": "images/progression/mage_attack_speed.png",
       "category": "progression_mage",
       "bonuses": [
         { "bonus": "attack_speed", "unit_type": "percent", "tiers_formula": { "coeff": 1, "max_tier": 10 }, "label": "Node 1" }
@@ -419,7 +419,7 @@
     {
       "id": "progression_fishing_power",
       "name": "Flat Fishing Power",
-      "image": "images/progression/fishing_power.png?v=6779cbdfcf",
+      "image": "images/progression/fishing_power.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_power", "unit_type": "flat", "tiers_formula": { "coeff": 10, "max_tier": 3 }, "label": "Node 1" },
@@ -429,7 +429,7 @@
     {
       "id": "progression_fishing_manual_multiloot",
       "name": "Minigame Fishing Multiloot",
-      "image": "images/progression/fishing_manual_multiloot.png?v=09339732e9",
+      "image": "images/progression/fishing_manual_multiloot.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_manual_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 5, "max_tier": 4 }, "label": "Node 1" },
@@ -439,7 +439,7 @@
     {
       "id": "progression_fishing_speed",
       "name": "Fishing Speed",
-      "image": "images/progression/fishing_speed.png?v=30d69d1c21",
+      "image": "images/progression/fishing_speed.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_speed", "unit_type": "percent", "tiers_formula": { "coeff": 2.0, "max_tier": 3 }, "label": "Node 1" },
@@ -450,7 +450,7 @@
     {
       "id": "progression_fishing_experience",
       "name": "Fishing XP",
-      "image": "images/progression/fishing_experience.png?v=6089dd9061",
+      "image": "images/progression/fishing_experience.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_experience", "unit_type": "percent", "tiers_formula": { "coeff": 10.0, "max_tier": 4 }, "label": "Node 1" },
@@ -461,7 +461,7 @@
     {
       "id": "progression_fishing_focus",
       "name": "Fishing Focus",
-      "image": "images/progression/fishing_focus.png?v=05acbdb3f2",
+      "image": "images/progression/fishing_focus.png",
       "category": "progression_fishing",
       "description": "Each Focus stack grants Fishing Multiloot.",
       "bonuses": [
@@ -472,7 +472,7 @@
     {
       "id": "progression_fishing_damage",
       "name": "DAMAGE",
-      "image": "images/progression/fishing_damage.png?v=b8df052776",
+      "image": "images/progression/fishing_damage.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "scales_with": "fishing_level", "tiers_formula": { "coeff": 0.2, "max_tier": 2 }, "label": "Node 1" },
@@ -482,7 +482,7 @@
     {
       "id": "progression_fishing_proficiency",
       "name": "Fishing Proficiency",
-      "image": "images/progression/fishing_proficiency.png?v=f793953dbc",
+      "image": "images/progression/fishing_proficiency.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_power", "unit_type": "flat", "scales_with": "int", "tiers_formula": { "coeff": 0.1, "max_tier": 2 }, "label": "Node 1" },
@@ -493,7 +493,7 @@
     {
       "id": "progression_fishing_weight",
       "name": "Fish Weight",
-      "image": "images/progression/fishing_weight.png?v=0dcac8967d",
+      "image": "images/progression/fishing_weight.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_weight", "unit_type": "percent", "tiers_formula": { "coeff": 5.0, "max_tier": 3 }, "label": "Node 1" },
@@ -504,7 +504,7 @@
     {
       "id": "progression_fishing_offline",
       "name": "Offline Fishing",
-      "image": "images/progression/fishing_offline.png?v=05acbdb3f2",
+      "image": "images/progression/fishing_offline.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_offline_gains", "unit_type": "percent", "tiers_formula": { "coeff": 1.0, "max_tier": 3 }, "label": "Node 1" },
@@ -515,7 +515,7 @@
     {
       "id": "progression_fishing_power_percent",
       "name": "Fishing Power",
-      "image": "images/progression/fishing_power_percent.png?v=6779cbdfcf",
+      "image": "images/progression/fishing_power_percent.png",
       "category": "progression_fishing",
       "bonuses": [
         { "bonus": "fishing_power", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 3 }, "label": "Node 1" },
@@ -525,7 +525,7 @@
     {
       "id": "progression_mining_power",
       "name": "Mining Power",
-      "image": "images/progression/mining_power.png?v=83a961c448",
+      "image": "images/progression/mining_power.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_power", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 }, "label": "Node 1" },
@@ -536,7 +536,7 @@
     {
       "id": "progression_mining_power_percent",
       "name": "Mining Power",
-      "image": "images/progression/mining_power_percent.png?v=7a50a010e9",
+      "image": "images/progression/mining_power_percent.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_power", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 7 }, "label": "Nodes 1-2" }
@@ -545,7 +545,7 @@
     {
       "id": "progression_mining_proficiency",
       "name": "Mining Proficiency",
-      "image": "images/progression/mining_proficiency.png?v=bf0195ad82",
+      "image": "images/progression/mining_proficiency.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_power", "unit_type": "flat", "tiers_formula": { "coeff": 0.1, "max_tier": 10 }, "scales_with": "str", "label": "Nodes 1-3" }
@@ -554,7 +554,7 @@
     {
       "id": "progression_mining_multiloot",
       "name": "Mining Multiloot",
-      "image": "images/progression/mining_multiloot.png?v=c1e138d2fc",
+      "image": "images/progression/mining_multiloot.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 10, "max_tier": 7 }, "label": "Nodes 1-2" }
@@ -563,7 +563,7 @@
     {
       "id": "progression_mining_crit_chance",
       "name": "Mining Crit",
-      "image": "images/progression/mining_crit_chance.png?v=787dcc97d3",
+      "image": "images/progression/mining_crit_chance.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_crit_chance", "unit_type": "percent", "tiers_formula": { "coeff": 4, "max_tier": 3 }, "label": "Node 1" },
@@ -573,7 +573,7 @@
     {
       "id": "progression_mining_speed",
       "name": "Mining Speed",
-      "image": "images/progression/mining_speed.png?v=bc9381d8cf",
+      "image": "images/progression/mining_speed.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_speed", "unit_type": "percent", "tiers_formula": { "coeff": 2.25, "max_tier": 4 }, "label": "Node 1" },
@@ -583,7 +583,7 @@
     {
       "id": "progression_mining_crit_damage",
       "name": "Mining Crit Damage",
-      "image": "images/progression/mining_crit_damage.png?v=8522277c44",
+      "image": "images/progression/mining_crit_damage.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_crit_damage", "unit_type": "percent", "tiers_formula": { "coeff": 4, "max_tier": 4 }, "label": "Node 1" },
@@ -593,7 +593,7 @@
     {
       "id": "progression_mining_exp",
       "name": "Mining EXP",
-      "image": "images/progression/mining_exp.png?v=a4fd1d8c9b",
+      "image": "images/progression/mining_exp.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "mining_experience", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 4 }, "label": "Node 1" },
@@ -603,7 +603,7 @@
     {
       "id": "progression_mining_damage",
       "name": "DAMAGE",
-      "image": "images/progression/mining_damage.png?v=3b8f6a2a42",
+      "image": "images/progression/mining_damage.png",
       "category": "progression_mining",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "scales_with": "mining_level", "tiers_formula": { "coeff": 0.15, "max_tier": 2 }, "label": "Node 1" },
@@ -613,7 +613,7 @@
     {
       "id": "progression_woodcutting_power",
       "name": "Woodcutting Power",
-      "image": "images/progression/woodcutting_power.png?v=9ef805d74f",
+      "image": "images/progression/woodcutting_power.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_power", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 }, "label": "Node 1" },
@@ -624,7 +624,7 @@
     {
       "id": "progression_woodcutting_power_percent",
       "name": "Woodcutting Power",
-      "image": "images/progression/woodcutting_power_percent.png?v=00c045932d",
+      "image": "images/progression/woodcutting_power_percent.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_power", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 7 }, "label": "Nodes 1-2" }
@@ -633,7 +633,7 @@
     {
       "id": "progression_woodcutting_proficiency",
       "name": "Woodcutting Proficiency",
-      "image": "images/progression/woodcutting_proficiency.png?v=b08cb2d7ce",
+      "image": "images/progression/woodcutting_proficiency.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_power", "unit_type": "flat", "tiers_formula": { "coeff": 0.1, "max_tier": 10 }, "scales_with": "dex", "label": "Nodes 1-3" }
@@ -642,7 +642,7 @@
     {
       "id": "progression_woodcutting_multiloot",
       "name": "Woodcutting Multiloot",
-      "image": "images/progression/woodcutting_multiloot.png?v=5b1e663cf6",
+      "image": "images/progression/woodcutting_multiloot.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_multiloot", "unit_type": "flat", "tiers_formula": { "coeff": 10, "max_tier": 7 }, "label": "Nodes 1-2" }
@@ -651,7 +651,7 @@
     {
       "id": "progression_woodcutting_crit_chance",
       "name": "Woodcutting Crit",
-      "image": "images/progression/woodcutting_crit_chance.png?v=fd4707eaea",
+      "image": "images/progression/woodcutting_crit_chance.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_crit_chance", "unit_type": "percent", "tiers_formula": { "coeff": 4, "max_tier": 3 }, "label": "Node 1" },
@@ -661,7 +661,7 @@
     {
       "id": "progression_woodcutting_speed",
       "name": "Woodcutting Speed",
-      "image": "images/progression/woodcutting_speed.png?v=0b4b0da516",
+      "image": "images/progression/woodcutting_speed.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_speed", "unit_type": "percent", "tiers_formula": { "coeff": 2.25, "max_tier": 4 }, "label": "Node 1" },
@@ -671,7 +671,7 @@
     {
       "id": "progression_woodcutting_crit_damage",
       "name": "Woodcutting Crit Damage",
-      "image": "images/progression/woodcutting_crit_damage.png?v=8d55bd9519",
+      "image": "images/progression/woodcutting_crit_damage.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_crit_damage", "unit_type": "percent", "tiers_formula": { "coeff": 8, "max_tier": 4 }, "label": "Node 1" },
@@ -681,7 +681,7 @@
     {
       "id": "progression_woodcutting_exp",
       "name": "Woodcutting EXP",
-      "image": "images/progression/woodcutting_xp.png?v=6cbf24d6a4",
+      "image": "images/progression/woodcutting_xp.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "woodcutting_experience", "unit_type": "percent", "tiers_formula": { "coeff": 10, "max_tier": 4 }, "label": "Node 1" },
@@ -691,7 +691,7 @@
     {
       "id": "progression_woodcutting_damage",
       "name": "DAMAGE",
-      "image": "images/progression/woodcutting_damage.png?v=e739fbd3cb",
+      "image": "images/progression/woodcutting_damage.png",
       "category": "progression_woodcutting",
       "bonuses": [
         { "bonus": "attack", "unit_type": "flat", "scales_with": "woodcutting_level", "tiers_formula": { "coeff": 0.15, "max_tier": 2 }, "label": "Node 1" },

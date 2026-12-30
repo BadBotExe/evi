@@ -68,7 +68,7 @@ assert.equal(getShellRouteStyleHref('about'), null);
 for (const route of ['bonuses', 'cards', 'smith', 'tools']) {
     const href = new URL(getShellRouteStyleHref(route), 'https://example.test');
     assert.equal(href.pathname, `/${route}/style.css`);
-    assert.ok(href.searchParams.get('v'), `${route} stylesheet should have a cache version`);
+    assert.equal(href.search, '', `${route} source stylesheet has no build version`);
 }
 
 const cardsHref = getShellRouteStyleHref('cards');

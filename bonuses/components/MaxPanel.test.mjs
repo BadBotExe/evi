@@ -46,7 +46,7 @@ assert.deepEqual(
     {
         assetBasePath: '../items/items.json',
         assetRef: 'items:delete',
-        assetPath: '../items/images/delete.png?v=dd6946db7e',
+        assetPath: '../items/images/delete.png',
         kind: 'atlas'
     },
     'max panel delete icon is resolved through atlas-aware source resolver'

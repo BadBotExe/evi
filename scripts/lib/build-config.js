@@ -6,7 +6,7 @@ function toPosix(value) {
 }
 
 export function loadBuildConfig(repoRoot = process.cwd()) {
-  const configPath = path.join(repoRoot, 'scripts', 'build-config.json');
+  const configPath = process.env.EVI_BUILD_CONFIG || path.join(repoRoot, 'scripts', 'build-config.json');
   const content = fs.readFileSync(configPath, 'utf8');
   return JSON.parse(content);
 }

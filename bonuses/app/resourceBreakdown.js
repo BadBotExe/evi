@@ -1,6 +1,6 @@
-import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFishQuantity, FISH_UNITS_PER_KG } from '../lib/utils.js?v=c411872a46';
+import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFishQuantity, FISH_UNITS_PER_KG } from '../lib/utils.js';
 
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
+import { localeState } from '../../i18n/localeState.js';
 
 const ITEMS_CATALOG_BASE_PATH = '../items/items.json';
 
@@ -16,7 +16,7 @@ export const resourceBreakdownMethods = {
             enhancement: {
                 kind: 'enhancement',
                 icon_ref: 'items:gold',
-                icon: '../items/images/gold.png?v=68c77ec774',
+                icon: '../items/images/gold.png',
                 assetBasePath: ITEMS_CATALOG_BASE_PATH,
                 ariaLabel: 'Open enhancement price breakdown popover',
                 emptyText: 'No enhancement prices',
@@ -25,7 +25,7 @@ export const resourceBreakdownMethods = {
             disenchantment: {
                 kind: 'disenchantment',
                 icon_ref: 'bonuses:salvage',
-                icon: './images/salvage.png?v=a56ee3e91f',
+                icon: './images/salvage.png',
                 assetBasePath: './',
                 ariaLabel: 'Open disenchantment return breakdown popover',
                 emptyText: 'No disenchantment returns',

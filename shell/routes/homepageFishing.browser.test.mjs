@@ -88,7 +88,7 @@ async function verifyTableAlignment(send, scope = '.home-fishing-guide') {
     assert.deepEqual(misaligned, []);
 }
 
-const atlasManifestUrl = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
+const atlasManifestUrl = new URL('../../dist/generated/image-atlas-manifest.json', import.meta.url);
 const atlasManifest = JSON.parse(await readFile(atlasManifestUrl, 'utf8'));
 
 function expectedAtlasArtwork(source) {

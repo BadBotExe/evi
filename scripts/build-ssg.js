@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, lstatSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
@@ -8,7 +9,7 @@ import { setLocale } from '../i18n/locale.js';
 import { encodeCompact, serializeSearchIndex, publishSearchIndex } from './build-search-index.js';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
-const publicDirectories = ['bonuses', 'cards', 'generated', 'i18n', 'images', 'items', 'shell', 'smith', 'tools'];
+const publicDirectories = ['bonuses', 'cards', 'i18n', 'images', 'items', 'shell', 'smith', 'tools'];
 const templateByRoute = { about: 'index.html', bonuses: 'bonuses/index.html', catalog: 'items/index.html', cards: 'cards/index.html', smith: 'smith/index.html', tools: 'tools/index.html' };
 const verificationFiles = ['yandex_5bc06d7e70b17065.html'];
 const fileLimit = 20000;
@@ -40,9 +41,7 @@ function copyPublicDirectory(source, target) {
         const from = join(source, entry.name);
         const to = join(target, entry.name);
         if (entry.isDirectory()) copyPublicDirectory(from, to);
-        else if (from === join(repository, 'bonuses', 'section.html')) {
-            write(target, 'section/index.html', readFileSync(from, 'utf8'));
-        } else if (entry.isFile()) copyFileSync(from, to);
+        else if (entry.isFile()) copyFileSync(from, to);
     }
 }
 export function sitemap(catalog) {
@@ -96,7 +95,9 @@ export function serializePublishedRoutes(catalog, data, renderedMetadata) {
     setLocale('en');
     return encodeCompact(entries) + '\n';
 }
-function buildFiles(directory, catalog, data, previous) {
+function copyAssets(directory) {
+    mkdirSync(join(directory, 'generated'), { recursive: true });
+    copyFileSync(join(repository, 'index.html'), join(directory, 'index.html'));
     for (const name of publicDirectories) copyPublicDirectory(join(repository, name), join(directory, name));
     for (const file of ['favicon.ico', 'favicon-32.png', 'favicon-16.png', 'apple-touch-icon.png']) {
         copyFileSync(join(repository, file), join(directory, file));
@@ -104,8 +105,22 @@ function buildFiles(directory, catalog, data, previous) {
     copyFileSync(join(repository, '_routes.json'), join(directory, '_routes.json'));
     for (const file of verificationFiles) copyFileSync(join(repository, file), join(directory, file));
     write(directory, '_redirects', verificationFiles.map(file => '/' + file + ' /' + basename(file, '.html') + ' 200').join('\n') + '\n');
+}
+
+function generateAssets(directory, script) {
+    execFileSync(process.execPath, [join(repository, 'scripts', script + '.js')], {
+        cwd: directory,
+        env: { ...process.env, EVI_BUILD_CONFIG: join(repository, 'scripts', 'build-config.json') },
+        stdio: 'inherit'
+    });
+}
+
+function buildFiles(directory, catalog, data, previous) {
+    const section = join(directory, 'bonuses', 'section.html');
+    write(directory, 'bonuses/section/index.html', readFileSync(section, 'utf8'));
+    rmSync(section);
     const templates = Object.fromEntries(Object.entries(templateByRoute)
-        .map(([routeId, path]) => [routeId, readFileSync(join(repository, path), 'utf8')]));
+        .map(([routeId, path]) => [routeId, readFileSync(join(directory, path), 'utf8')]));
     const renderedMetadata = new Map();
     for (const page of catalog.pages) {
         const metadata = {};
@@ -124,21 +139,36 @@ function buildFiles(directory, catalog, data, previous) {
     write(directory, 'sitemap.xml', sitemap(catalog));
     write(directory, '_headers', publicationHeaders(readFileSync(join(repository, '_headers'), 'utf8')));
     write(directory, '404.html', '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | Evitania Online</title></head><body><main><h1>Page not found</h1><p><a href="/en/">Evitania Online</a></p></main></body></html>\n');
-    publishSearchIndex(join(directory, 'generated', 'search'), serializeSearchIndex());
+
 }
 
-export function buildSsg(output = join(repository, 'dist')) {
+function prepareAssets(target, stage) {
+    writeFileSync(join(target, '.build-in-progress'), 'evi', 'utf8');
+    if (stage === 'ssg' || stage === 'build-image-atlases' || !existsSync(join(target, 'index.html'))) {
+        copyAssets(target);
+    }
+    if (stage === 'ssg' || stage === 'build-image-atlases') generateAssets(target, 'build-image-atlases');
+    if (stage === 'ssg' || stage === 'build-search-index') {
+        publishSearchIndex(join(target, 'generated', 'search'), serializeSearchIndex());
+    }
+    if (stage === 'ssg' || stage === 'stamp-bonuses-cache') generateAssets(target, 'stamp-bonuses-cache');
+    if (stage !== 'ssg' && existsSync(join(target, 'sitemap.xml'))) rmSync(join(target, '.build-in-progress'));
+}
+
+export function buildSsg(output = join(repository, 'dist'), stage = 'ssg') {
     const target = resolve(output);
     const inRepository = relative(repository, target);
     assert(target !== resolve(repository) && (!inRepository.startsWith('..' + sep) ? inRepository === 'dist' : true),
         'The only permitted build output inside the repository is dist');
+    const partial = stage !== 'ssg';
     const previous = new Set();
     const existing = lstatSync(target, { throwIfNoEntry: false });
     if (existing) {
         assert(existing.isDirectory(), 'Output must be a directory');
         const entries = readdirSync(target);
-        assert(!entries.length || (existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html'))),
+        assert(!entries.length || existsSync(join(target, '.build-in-progress')) || (existsSync(join(target, 'sitemap.xml')) && existsSync(join(target, 'en', 'index.html'))),
             'Output directory is not an SSG build');
+        if (partial) return prepareAssets(target, stage);
         for (const entry of entries) {
             const path = join(target, entry);
             if (siteLocales.includes(entry) && lstatSync(path).isDirectory()) collectLocalizedPages(path, previous);
@@ -147,16 +177,26 @@ export function buildSsg(output = join(repository, 'dist')) {
     } else {
         mkdirSync(target, { recursive: true });
     }
+    prepareAssets(target, stage);
+    if (partial) return;
     const data = loadPageData();
     data.buildDate = new Date().toISOString().slice(0, 10);
     const catalog = buildPageCatalog(undefined, data);
     buildFiles(target, catalog, data, previous);
+    rmSync(join(target, '.build-in-progress'));
     const { files, bytes } = validateOutput(target);
     return { pages: catalog.pages.length * addressLocales.length, files, bytes };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const start = performance.now();
-    const result = buildSsg(process.argv[2]);
-    console.log(`Generated ${result.pages} public HTML pages (${result.files} files, ${Math.round(result.bytes / 1024 / 1024)} MiB) in ${((performance.now() - start) / 1000).toFixed(1)} seconds.`);
+    const argument = process.argv[2];
+    if (argument?.startsWith('--')) {
+        const stage = argument.slice(2);
+        assert(['build-image-atlases', 'stamp-bonuses-cache', 'build-search-index'].includes(stage));
+        buildSsg(undefined, stage);
+    } else {
+        const result = buildSsg(argument);
+        console.log(`Generated ${result.pages} public HTML pages (${result.files} files, ${Math.round(result.bytes / 1024 / 1024)} MiB) in ${((performance.now() - start) / 1000).toFixed(1)} seconds.`);
+    }
 }

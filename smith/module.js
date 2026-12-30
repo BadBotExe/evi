@@ -1,18 +1,18 @@
-import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=c1362012e1';
-import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
-import { normalizeSearchText } from '../shell/search/searchQuery.js?v=ba06b3a3e8';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=76d7b21e29';
-import { bindStaticLabels } from '../i18n/staticLocale.js?v=999a7c45ed';
+import { createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js';
+import { searchIcon } from '../shell/layout/shellLayout.js';
+import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js';
+import { normalizeSearchText } from '../shell/search/searchQuery.js';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js';
+import { bindStaticLabels } from '../i18n/staticLocale.js';
 import {
     buildSmithBrowseSections,
     buildSmithTabSummaries,
     resolveSelectedSmithItemId
-} from './app/browserModel.js?v=0a9ea79c6b';
-import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js?v=b35f588051';
-import { loadSmithData } from './app/dataLoader.js?v=a9b17b4b22';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
-import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js?v=6d57a7eaf2';
+} from './app/browserModel.js';
+import { buildFlattenedSmithRecipeRows } from './app/recipeTree.js';
+import { loadSmithData } from './app/dataLoader.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { decodeSmithRouteState, normalizeSmithRouteState, serializeSmithRouteState } from './app/urlState.js';
 import {
     buildSmelteryTimingRows,
     calculateSmelteryGemshopMultiplier,
@@ -21,10 +21,10 @@ import {
     normalizeSmelteryGemshopLevel,
     normalizeSmelterySpeed,
     parseSmelteryMeasuredDuration
-} from './app/smelteryModel.js?v=af4efceeda';
-import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
-import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
-import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=c411872a46';
+} from './app/smelteryModel.js';
+import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js';
+import { localeState } from '../i18n/localeState.js';
+import { formatCompactNumber, formatFishQuantity } from '../bonuses/lib/utils.js';
 
 const TEMPLATE = `
     <div class="smith-page">

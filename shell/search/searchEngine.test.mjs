@@ -4,7 +4,7 @@ import test from 'node:test';
 import Fuse from '../vendor/fuse/7.1.0/fuse.min.mjs';
 import { createSearchEngine } from './searchEngine.js';
 
-const manifest = new URL('../../generated/search/manifest.json', import.meta.url);
+const manifest = new URL('../../dist/generated/search/manifest.json', import.meta.url);
 const { file } = JSON.parse(readFileSync(manifest, 'utf8'));
 const index = JSON.parse(readFileSync(new URL(file, manifest), 'utf8'));
 const engine = createSearchEngine(index, Fuse);

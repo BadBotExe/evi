@@ -1,14 +1,14 @@
-import { renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=ce40942f09';
-import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, translateLabel } from '../../i18n/locale.js?v=76d7b21e29';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
-import { fishingDropRows, fishingLandingChanceAtWeight } from '../../cards/app/fishingOdds.js?v=c306cde2c3';
+import { renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js';
+import { renderGuidePlot } from '../ui/guidePlots.js';
+import { gameTerm, translateLabel } from '../../i18n/locale.js';
+import { localeState } from '../../i18n/localeState.js';
+import { formatFixedNumber } from '../../bonuses/lib/utils.js';
+import { fishingDropRows, fishingLandingChanceAtWeight } from '../../cards/app/fishingOdds.js';
 import {
     FISHING_BUCKET_COUNT, FISHING_BUCKET_SECONDS, FISHING_FOCUS_INTERVAL_SECONDS, FISHING_FOCUS_MAX_STACKS,
     fishWeightModel, fishingExperience, fishingFocus, fishingLimit, fishingMultiloot,
     rollFishWeight, speciesLanding, trophyChance, trophyWeightBonus
-} from './homepageFishingMath.js?v=ee2fff0fd7';
+} from './homepageFishingMath.js';
 
 const isRussian = () => localeState.current === 'ru';
 export const copy = (en, ru) => isRussian() ? ru : en;

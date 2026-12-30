@@ -1,5 +1,5 @@
-import { MixedBreakdown } from './MixedBreakdown.js?v=c68ec99571';
-import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
+import { MixedBreakdown } from './MixedBreakdown.js';
+import { SpriteImage } from './SpriteImage.js';
 
 export const ItemPopoverContent = {
     components: { MixedBreakdown, SpriteImage },

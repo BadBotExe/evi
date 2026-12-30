@@ -1,5 +1,5 @@
-import { renderGuidePlot } from '../ui/guidePlots.js?v=7824861aa3';
-import { gameTerm, t } from '../../i18n/locale.js?v=76d7b21e29';
+import { renderGuidePlot } from '../ui/guidePlots.js';
+import { gameTerm, t } from '../../i18n/locale.js';
 
 const productionLabel = 'home.hourglassGuide.0.the-two-production-systems-reinforce';
 const productionLabels = [
@@ -84,7 +84,7 @@ const diagramCell = (...parts) => grouped('div', 'ui-guide-cell ui-diagram-step'
 const tierStatus = (name, status, ...states) => diagramCell(phrase(name),
     grouped('div', 'ui-guide-icon-tiles', states.map(state => grouped('span',
         'ui-guide-icon-tile ui-guide-icon-tile-' + state, [state === 'locked'
-            ? image('/shell/images/mechanics/hourglass/locked.png?v=20c401324d', 'mini') : { visual: state }]))), phrase(status));
+            ? image('/shell/images/mechanics/hourglass/locked.png', 'mini') : { visual: state }]))), phrase(status));
 
 const rift = (src, id) => grouped('div', 'ui-panel-with-icon ui-guide-info-row',
     [image(src), grouped('span', '', [term(id)])]);
@@ -94,7 +94,7 @@ const dragon = (src, tone, name) => grouped('span', 'ui-guide-inline-art ' + ton
     [image(src, 'mini'), phrase('8.' + name)]);
 
 const gemHeading = section => ({
-    parts: [{ parts: [{ sprite: { src: '/items/images/gem.png?v=7baa400b18', variant: 'heading' } },
+    parts: [{ parts: [{ sprite: { src: '/items/images/gem.png', variant: 'heading' } },
         { text: copy(section + '.gem-shop'), plain: true, tag: 'span' }],
         group: { tag: 'span', classes: 'ui-guide-accent' } }],
     group: { tag: 'h4', classes: 'ui-guide-heading' }
@@ -107,8 +107,8 @@ const occupiedCells = (count, icon, tone) => Array.from({ length: count }, () =>
 
 const rebirthBoard = {
     parts: [
-        ...occupiedCells(10, '/shell/images/mechanics/hourglass/engine.png?v=9e38435921', 'ui-guide-blue'),
-        ...occupiedCells(5, '/shell/images/mechanics/hourglass/sand.png?v=fd66be593a', 'ui-guide-accent'),
+        ...occupiedCells(10, '/shell/images/mechanics/hourglass/engine.png', 'ui-guide-blue'),
+        ...occupiedCells(5, '/shell/images/mechanics/hourglass/sand.png', 'ui-guide-accent'),
         ...Array.from({ length: 10 }, () => ({
             parts: [], group: { tag: 'div', classes: 'ui-guide-cell home-hourglass-field-cell home-hourglass-empty' }
         }))
@@ -549,35 +549,35 @@ const sections = [
                         parts: [
                             {
                                 parts: [
-                                    rift('/bonuses/images/hourglass/gold_rift.png?v=b67756524c', 'goldRift'),
+                                    rift('/bonuses/images/hourglass/gold_rift.png', 'goldRift'),
                                     { text: copy('5.highest-priority'), plain: true, tag: 'span', classes: 'ui-guide-positive' },
                                 ],
                                 group: { tag: 'div', classes: 'home-hourglass-row ui-guide-divider' },
                             },
                             {
                                 parts: [
-                                    riftPair(rift('/bonuses/images/hourglass/orange_chroma_rift.png?v=b3bbc45274', 'chromaRift'), rift('/bonuses/images/hourglass/orange_chroma_rift_2.png?v=6e2f3e52a0', 'chromaRift2')),
+                                    riftPair(rift('/bonuses/images/hourglass/orange_chroma_rift.png', 'chromaRift'), rift('/bonuses/images/hourglass/orange_chroma_rift_2.png', 'chromaRift2')),
                                     { text: copy('5.high-priority'), plain: true, tag: 'span', classes: 'ui-guide-positive' },
                                 ],
                                 group: { tag: 'div', classes: 'home-hourglass-row ui-guide-divider' },
                             },
                             {
                                 parts: [
-                                    rift('/bonuses/images/hourglass/rebirth_rift.png?v=a52fef8d91', 'rebirthRift'),
+                                    rift('/bonuses/images/hourglass/rebirth_rift.png', 'rebirthRift'),
                                     { text: copy('5.high-priority'), plain: true, tag: 'span', classes: 'ui-guide-positive' },
                                 ],
                                 group: { tag: 'div', classes: 'home-hourglass-row ui-guide-divider' },
                             },
                             {
                                 parts: [
-                                    rift('/bonuses/images/hourglass/sands_of_time_rift.png?v=33e8751604', 'sandRift'),
+                                    rift('/bonuses/images/hourglass/sands_of_time_rift.png', 'sandRift'),
                                     { text: copy('5.early-game-only'), plain: true, tag: 'span', classes: 'ui-guide-accent' },
                                 ],
                                 group: { tag: 'div', classes: 'home-hourglass-row ui-guide-divider' },
                             },
                             {
                                 parts: [
-                                    riftPair(rift('/bonuses/images/hourglass/sands_of_time_rift_2.png?v=5746f194cd', 'sandRift2'), rift('/bonuses/images/hourglass/sands_of_time_rift_3.png?v=b5fbc9a2ee', 'sandRift3')),
+                                    riftPair(rift('/bonuses/images/hourglass/sands_of_time_rift_2.png', 'sandRift2'), rift('/bonuses/images/hourglass/sands_of_time_rift_3.png', 'sandRift3')),
                                     { text: copy('5.avoid'), plain: true, tag: 'span', classes: 'ui-guide-critical' },
                                 ],
                                 group: { tag: 'div', classes: 'home-hourglass-row ui-guide-divider' },
@@ -613,11 +613,11 @@ const sections = [
                 parts: [
                     {
                         parts: [
-                            diagramCell(image('/bonuses/images/hourglass/gold_rift.png?v=b67756524c', 'diagram'), term('goldRift')),
+                            diagramCell(image('/bonuses/images/hourglass/gold_rift.png', 'diagram'), term('goldRift')),
                             { visual: 'arrow' },
-                            diagramCell(image('/bonuses/images/hourglass/gold_rift_gold.png?v=9d14a82095', 'diagram'), phrase('6.currency')),
+                            diagramCell(image('/bonuses/images/hourglass/gold_rift_gold.png', 'diagram'), phrase('6.currency')),
                             { visual: 'arrow' },
-                            diagramCell(image('/bonuses/images/hourglass/shop_curio.png?v=256a10d229', 'diagram'), phrase('6.items')),
+                            diagramCell(image('/bonuses/images/hourglass/shop_curio.png', 'diagram'), phrase('6.items')),
                         ],
                         group: { tag: 'div', classes: 'ui-diagram-flow ui-diagram-flow-equal' },
                     },
@@ -680,7 +680,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/red.png?v=0b57bf5acc', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/red.png', variant: 'heading' } },
                                             ' ',
                                             { text: copy('8.red'), plain: true },
                                         ],
@@ -695,7 +695,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/blue.png?v=7ca64a54d6', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/blue.png', variant: 'heading' } },
                                             ' ',
                                             { text: copy('8.blue'), plain: true },
                                         ],
@@ -710,7 +710,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/green.png?v=2317c207b3', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/green.png', variant: 'heading' } },
                                             ' ',
                                             { text: copy('8.green'), plain: true },
                                         ],
@@ -725,7 +725,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/gold.png?v=29d8f7ab18', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/gold.png', variant: 'heading' } },
                                             ' ',
                                             { text: copy('8.golden'), plain: true },
                                         ],
@@ -740,7 +740,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/black.png?v=852534f31c', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/black.png', variant: 'heading' } },
                                             ' ',
                                             { text: copy('8.black'), plain: true },
                                         ],
@@ -778,7 +778,7 @@ const sections = [
                                         panel: { tag: 'div', classes: 'ui-guide-panel-flow' },
                                         parts: [
                                             { group: { tag: 'div' }, parts: [
-                                                dragon('/shell/images/mechanics/hourglass/green.png?v=2317c207b3', 'ui-guide-positive', 'green'),
+                                                dragon('/shell/images/mechanics/hourglass/green.png', 'ui-guide-positive', 'green'),
                                                 '<br>',
                                                 { text: copy('8.main-priority'), plain: true },
                                             ] },
@@ -788,7 +788,7 @@ const sections = [
                                         panel: { tag: 'div', classes: 'ui-guide-panel-flow' },
                                         parts: [
                                             { group: { tag: 'div' }, parts: [
-                                                combine(dragon('/shell/images/mechanics/hourglass/red.png?v=0b57bf5acc', 'ui-guide-critical', 'red'), dragon('/shell/images/mechanics/hourglass/blue.png?v=7ca64a54d6', 'ui-guide-blue', 'blue')),
+                                                combine(dragon('/shell/images/mechanics/hourglass/red.png', 'ui-guide-critical', 'red'), dragon('/shell/images/mechanics/hourglass/blue.png', 'ui-guide-blue', 'blue')),
                                                 '<br>',
                                                 { text: copy('8.train-with-time-left-over'), plain: true },
                                             ] },
@@ -805,11 +805,11 @@ const sections = [
                                         panel: { tag: 'div', classes: 'ui-guide-panel-flow' },
                                         parts: [
                                             { group: { tag: 'div' }, parts: [
-                                                dragon('/shell/images/mechanics/hourglass/green.png?v=2317c207b3', 'ui-guide-positive', 'green'),
+                                                dragon('/shell/images/mechanics/hourglass/green.png', 'ui-guide-positive', 'green'),
                                                 ' ',
                                                 { text: copy('8.and'), plain: true },
                                                 ' ',
-                                                dragon('/shell/images/mechanics/hourglass/gold.png?v=29d8f7ab18', 'ui-guide-accent', 'golden'),
+                                                dragon('/shell/images/mechanics/hourglass/gold.png', 'ui-guide-accent', 'golden'),
                                                 '<br>',
                                                 { text: copy('8.train-evenly'), plain: true },
                                             ] },
@@ -819,7 +819,7 @@ const sections = [
                                         panel: { tag: 'div', classes: 'ui-guide-panel-flow' },
                                         parts: [
                                             { group: { tag: 'div' }, parts: [
-                                                combine(dragon('/shell/images/mechanics/hourglass/red.png?v=0b57bf5acc', 'ui-guide-critical', 'red'), dragon('/shell/images/mechanics/hourglass/blue.png?v=7ca64a54d6', 'ui-guide-blue', 'blue')),
+                                                combine(dragon('/shell/images/mechanics/hourglass/red.png', 'ui-guide-critical', 'red'), dragon('/shell/images/mechanics/hourglass/blue.png', 'ui-guide-blue', 'blue')),
                                                 '<br>',
                                                 { text: copy('8.train-with-time-left-over'), plain: true },
                                             ] },
@@ -830,19 +830,19 @@ const sections = [
                             },
                             { divider: true },
                             { parts: [{ text: copy('8.after-unlocking-the-black-dragon'), plain: true }], group: { tag: 'b' } },
-                            grouped('p', 'ui-guide-inline-art', [image('/shell/images/mechanics/hourglass/black.png?v=852534f31c', 'mini'), phrase('8.train-the-black-dragon-exclusively')]),
+                            grouped('p', 'ui-guide-inline-art', [image('/shell/images/mechanics/hourglass/black.png', 'mini'), phrase('8.train-the-black-dragon-exclusively')]),
                             {
                                 panel: { tag: 'div', classes: 'ui-guide-panel-flow' },
                                 parts: [
                                     {
                                         parts: [
-                                            diagramCell(dragon('/shell/images/mechanics/hourglass/black.png?v=852534f31c', 'ui-guide-muted', 'black')),
+                                            diagramCell(dragon('/shell/images/mechanics/hourglass/black.png', 'ui-guide-muted', 'black')),
                                             { visual: 'arrow' },
                                             diagramCell(grouped('span', 'ui-guide-inline-art', [
-                                                '/shell/images/mechanics/hourglass/red.png?v=0b57bf5acc',
-                                                '/shell/images/mechanics/hourglass/blue.png?v=7ca64a54d6',
-                                                '/shell/images/mechanics/hourglass/green.png?v=2317c207b3',
-                                                '/shell/images/mechanics/hourglass/gold.png?v=29d8f7ab18',
+                                                '/shell/images/mechanics/hourglass/red.png',
+                                                '/shell/images/mechanics/hourglass/blue.png',
+                                                '/shell/images/mechanics/hourglass/green.png',
+                                                '/shell/images/mechanics/hourglass/gold.png',
                                             ].map(src => image(src, 'mini'))), phrase('8.all-other-dragons')),
                                         ],
                                         group: { tag: 'div', classes: 'ui-diagram-flow ui-diagram-flow-tight ui-diagram-flow-wrap' },
@@ -899,7 +899,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            grouped('span', 'ui-guide-inline-art', [{ sprite: { src: '/shell/images/mechanics/hourglass/locked.png?v=20c401324d', variant: 'mini' } }, { parts: [{ symbol: '×2' }], group: { tag: 'b', classes: 'ui-guide-positive' } }]),
+                                            grouped('span', 'ui-guide-inline-art', [{ sprite: { src: '/shell/images/mechanics/hourglass/locked.png', variant: 'mini' } }, { parts: [{ symbol: '×2' }], group: { tag: 'b', classes: 'ui-guide-positive' } }]),
                                             { term: ['hourglassUi', 'allGenerators'] },
                                         ],
                                         group: { tag: 'div', classes: 'ui-guide-cell ui-diagram-step' },
@@ -907,7 +907,7 @@ const sections = [
                                     { visual: 'arrow' },
                                     {
                                         parts: [
-                                            grouped('span', 'ui-guide-inline-art', [{ sprite: { src: '/shell/images/mechanics/hourglass/reroll.png?v=24e49a38da', variant: 'mini' } }, { symbol: '×3' }]),
+                                            grouped('span', 'ui-guide-inline-art', [{ sprite: { src: '/shell/images/mechanics/hourglass/reroll.png', variant: 'mini' } }, { symbol: '×3' }]),
                                             { text: copy('9.generator-12'), plain: true },
                                         ],
                                         group: { tag: 'div', classes: 'ui-guide-cell ui-diagram-step' },
@@ -915,7 +915,7 @@ const sections = [
                                     { visual: 'arrow' },
                                     {
                                         parts: [
-                                            grouped('span', 'ui-guide-inline-art', [{ sprite: { src: '/shell/images/mechanics/hourglass/reroll.png?v=24e49a38da', variant: 'mini' } }, { symbol: '×2' }]),
+                                            grouped('span', 'ui-guide-inline-art', [{ sprite: { src: '/shell/images/mechanics/hourglass/reroll.png', variant: 'mini' } }, { symbol: '×2' }]),
                                             { text: copy('9.generator-8'), plain: true },
                                         ],
                                         group: { tag: 'div', classes: 'ui-guide-cell ui-diagram-step' },
@@ -958,7 +958,7 @@ const sections = [
                                     { text: copy('9.improving'), plain: true, tag: 'p', classes: 'ui-guide-accent' },
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/reroll.png?v=24e49a38da', variant: 'mini' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/reroll.png', variant: 'mini' } },
                                             ' ',
                                             { text: copy('9.rolling-for-a-bonus'), plain: true },
                                         ],
@@ -966,7 +966,7 @@ const sections = [
                                     },
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/reroll.png?v=24e49a38da', variant: 'mini' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/reroll.png', variant: 'mini' } },
                                             ' ',
                                             { text: copy('9.rolling-for-a-bonus'), plain: true },
                                         ],
@@ -974,7 +974,7 @@ const sections = [
                                     },
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/reroll.png?v=24e49a38da', variant: 'mini' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/reroll.png', variant: 'mini' } },
                                             ' ',
                                             { text: copy('9.rolling-for-a-bonus'), plain: true },
                                         ],
@@ -1024,7 +1024,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/sand.png?v=fd66be593a', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/sand.png', variant: 'heading' } },
                                             ' ',
                                             { term: ['hourglassUi', 'sand'] },
                                         ],
@@ -1038,7 +1038,7 @@ const sections = [
                                 parts: [
                                     {
                                         parts: [
-                                            { sprite: { src: '/shell/images/mechanics/hourglass/engine.png?v=9e38435921', variant: 'heading' } },
+                                            { sprite: { src: '/shell/images/mechanics/hourglass/engine.png', variant: 'heading' } },
                                             ' ',
                                             { term: ['hourglassUi', 'engine'] },
                                         ],
@@ -1138,17 +1138,17 @@ const sections = [
 ];
 
 const sectionIcons = [
-    '/shell/images/mechanics/hourglass.png?v=ba8ea853ab',
-    '/shell/images/mechanics/hourglass/sand.png?v=fd66be593a',
-    '/shell/images/mechanics/hourglass/section-upgrades.png?v=5289c4dcbe',
-    '/shell/images/mechanics/hourglass/engine.png?v=9e38435921',
-    '/shell/images/mechanics/hourglass/section-awakening.png?v=3f5a662c1b',
-    '/shell/images/mechanics/hourglass/section-rifts.png?v=b575c962f2',
-    '/shell/images/mechanics/hourglass/section-shop.png?v=99846235e5',
-    '/shell/images/mechanics/hourglass/section-restoration.png?v=1ab4775c13',
-    '/shell/images/mechanics/hourglass/section-dragons.png?v=0b57bf5acc',
-    '/shell/images/mechanics/hourglass/section-knowledge.png?v=ae6810b2c6',
-    '/shell/images/mechanics/hourglass/section-rebirth.png?v=4644e47fb9',
+    '/shell/images/mechanics/hourglass.png',
+    '/shell/images/mechanics/hourglass/sand.png',
+    '/shell/images/mechanics/hourglass/section-upgrades.png',
+    '/shell/images/mechanics/hourglass/engine.png',
+    '/shell/images/mechanics/hourglass/section-awakening.png',
+    '/shell/images/mechanics/hourglass/section-rifts.png',
+    '/shell/images/mechanics/hourglass/section-shop.png',
+    '/shell/images/mechanics/hourglass/section-restoration.png',
+    '/shell/images/mechanics/hourglass/section-dragons.png',
+    '/shell/images/mechanics/hourglass/section-knowledge.png',
+    '/shell/images/mechanics/hourglass/section-rebirth.png',
 ];
 
 export const hourglassSections = sections.map((section, index) => ({

@@ -5,7 +5,7 @@ const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
 
 assert.match(
     source,
-    /import \{ runWithGlobalShellLoader \} from '\.\.\/shell\/loading\/shellLoader\.js\?v=[0-9a-f]+';/,
+    /import \{ runWithGlobalShellLoader \} from '\.\.\/shell\/loading\/shellLoader\.js';/,
     'bonuses app should import the shared shell loader helper'
 );
 

@@ -1,19 +1,19 @@
-import { renderAccountTimeline } from './homepageAccount.js?v=4ed619724d';
-import { renderQuests } from './homepageQuests.js?v=05bf90df20';
-import cardData from '../../cards/cards.json?v=4f25bf6132' with { type: 'json' };
-import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
-import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js?v=93682ee61f';
-import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
-import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=76d7b21e29';
-import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
-import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
-import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
-import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=ce40942f09';
-import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=23a2c9eb6e';
+import { renderAccountTimeline } from './homepageAccount.js';
+import { renderQuests } from './homepageQuests.js';
+import cardData from '../../cards/cards.json' with { type: 'json' };
+import { availableCardModes } from '../../cards/app/cardDataModel.js';
+import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js';
+import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js';
+import { paintGuidePlots } from '../ui/guidePlots.js';
+import { localeState } from '../../i18n/localeState.js';
+import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js';
+import { formatVal, unitFor } from '../../bonuses/lib/utils.js';
+import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js';
+import { openOverlay } from '../ui/overlays.js';
+import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js';
+import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js';
 
-const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=a35e65096d', import.meta.url);
+const atlasUrl = new URL('../../generated/image-atlas-manifest.json', import.meta.url);
 
 function bonfireMessage(key) {
     const terms = {
@@ -320,42 +320,42 @@ export function renderMechanicsOverlayMarkup(card, definitions, failed = false) 
 }
 
 const detailSprites = {
-    camp: '/shell/images/mechanics/camp.png?v=c53d891ad8',
+    camp: '/shell/images/mechanics/camp.png',
     difficulties: difficultiesSprite,
-    engineer: '/shell/images/mechanics/engineer.png?v=9fdd456e5e',
-    engineeringSpeed: '/items/images/engineer/blueprint.png?v=bd6dace299',
-    engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png?v=7f3ee62ec2',
-    engineeringBalance: '/items/images/engineer/idea.png?v=aabed75749',
-    bonfire: '/shell/images/mechanics/bonfire.png?v=a5f843a585',
-    curio: '/shell/images/mechanics/curios.png?v=24edd58f5f',
-    pets: '/shell/images/mechanics/pets.png?v=c97029d64e',
-    runes: '/shell/images/mechanics/runes.png?v=f515672ddb',
+    engineer: '/shell/images/mechanics/engineer.png',
+    engineeringSpeed: '/items/images/engineer/blueprint.png',
+    engineeringUpgrades: '/bonuses/images/engineer_upgrades/remote_engineering.png',
+    engineeringBalance: '/items/images/engineer/idea.png',
+    bonfire: '/shell/images/mechanics/bonfire.png',
+    curio: '/shell/images/mechanics/curios.png',
+    pets: '/shell/images/mechanics/pets.png',
+    runes: '/shell/images/mechanics/runes.png',
 
-    sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png?v=74431d7d4c',
-    anvil: '/shell/images/mechanics/smithing.png?v=d7251243d6',
-    hunter: '/shell/images/mechanics/hunter.png?v=f86f6857cf',
-    hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png?v=71d00bc467',
-    hunterRefund: '/bonuses/images/engineer_upgrades/hunter_tax_returns.png?v=2c952e64b1',
-    hunterCostCruncher: '/bonuses/images/gem_shop/hunter_cost_cruncher.png?v=e492690721',
-    attack: '/items/images/gear/act1/copper_sword.png?v=09f867792a',
-    loot: '/items/images/gold.png?v=68c77ec774',
-    cards: '/items/images/cards/hard/act1_hard_card.png?v=6c30c996dd',
-    time: '/items/images/usables/1_hour_hourglass.png?v=d6840536f9',
-    fuel: '/items/images/materials/act1/solid_fuel.png?v=c6508299d4',
-    armor: '/bonuses/images/hourglass/phys_defence.png?v=a80cf45e7f',
-    afk: '/bonuses/images/hourglass/combat_offline_gains.png?v=d69529b3a5',
-    pickaxe: '/items/images/gear/act1/copper_pickaxe.png?v=70d0b2c4f4',
-    smeltery: '/items/images/smeltery/copper_bar.png?v=ed80dc7d62',
-    miningSpeed: '/bonuses/images/progression/mining_speed.png?v=bc9381d8cf',
-    miningLoot: '/bonuses/images/progression/mining_multiloot.png?v=c1e138d2fc',
-    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png?v=e9e48213a2',
-    axe: '/items/images/gear/act1/copper_axe.png?v=c03dfe69fc',
-    charcoal: '/items/images/smeltery/charcoal.png?v=80e376486f',
-    woodSpeed: '/bonuses/images/progression/woodcutting_speed.png?v=0b4b0da516',
-    woodLoot: '/bonuses/images/progression/woodcutting_multiloot.png?v=5b1e663cf6',
-    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png?v=078fc06fa5',
-    fishingRod: '/items/images/gear/act1/ash_fishing_rod.png?v=5b6670d50b',
-    fishingAfk: '/bonuses/images/progression/fishing_offline.png?v=05acbdb3f2'
+    sacrificeRefund: '/bonuses/images/engineer_upgrades/humble_sacrifices.png',
+    anvil: '/shell/images/mechanics/smithing.png',
+    hunter: '/shell/images/mechanics/hunter.png',
+    hunterCostReduction: '/bonuses/images/hunter_upgrades/hunter_cost_reduction.png',
+    hunterRefund: '/bonuses/images/engineer_upgrades/hunter_tax_returns.png',
+    hunterCostCruncher: '/bonuses/images/gem_shop/hunter_cost_cruncher.png',
+    attack: '/items/images/gear/act1/copper_sword.png',
+    loot: '/items/images/gold.png',
+    cards: '/items/images/cards/hard/act1_hard_card.png',
+    time: '/items/images/usables/1_hour_hourglass.png',
+    fuel: '/items/images/materials/act1/solid_fuel.png',
+    armor: '/bonuses/images/hourglass/phys_defence.png',
+    afk: '/bonuses/images/hourglass/combat_offline_gains.png',
+    pickaxe: '/items/images/gear/act1/copper_pickaxe.png',
+    smeltery: '/items/images/smeltery/copper_bar.png',
+    miningSpeed: '/bonuses/images/progression/mining_speed.png',
+    miningLoot: '/bonuses/images/progression/mining_multiloot.png',
+    miningAfk: '/bonuses/images/hourglass/mining_offline_gains.png',
+    axe: '/items/images/gear/act1/copper_axe.png',
+    charcoal: '/items/images/smeltery/charcoal.png',
+    woodSpeed: '/bonuses/images/progression/woodcutting_speed.png',
+    woodLoot: '/bonuses/images/progression/woodcutting_multiloot.png',
+    woodAfk: '/bonuses/images/hourglass/woodcutting_offline_gains.png',
+    fishingRod: '/items/images/gear/act1/ash_fishing_rod.png',
+    fishingAfk: '/bonuses/images/progression/fishing_offline.png'
 };
 
 function renderCalculatorIcon(classes = '') {
@@ -770,7 +770,7 @@ function renderCurioPedestals() {
         </div>`).join('')}</div>`;
 }
 
-const petDiagramSprite = '/items/images/pets/basic_bat.png?v=4b0ffd915c';
+const petDiagramSprite = '/items/images/pets/basic_bat.png';
 
 const petCopy = key => renderGuideText('home.pets.' + key);
 const petTier = () => escapeMarkup(gameTerm('petUi', 'pet_tier', t('home.pets.tier')));
@@ -807,8 +807,8 @@ function renderPetUpgradeCycle() {
 function renderPetFlow() {
     const layout = 'ui-diagram-step-captioned';
     return renderDiagramFlow([
-        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png?v=07b6429238') + petCopy('egg'), layout),
-        renderDiagramStep(petSprite('/items/images/pets/slyme.png?v=7550b11e17') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme'))), layout),
+        renderDiagramStep(petSprite('/shell/images/mechanics/pet-egg.png') + petCopy('egg'), layout),
+        renderDiagramStep(petSprite('/items/images/pets/slyme.png') + escapeMarkup(gameTerm('petUi', 'slyme', t('home.pets.slyme'))), layout),
         renderDiagramStep(petSprite(petDiagramSprite) + petCopy('tierUp'), layout)
     ], {
         classes: 'ui-diagram-flow-centered ui-diagram-flow-wide',
@@ -817,19 +817,19 @@ function renderPetFlow() {
 }
 
 const runeRarities = [
-    ['common', '/items/images/runes/rys.png?v=ae81b87414'],
-    ['rare', '/items/images/runes/lum.png?v=5f76ee3563'],
-    ['epic', '/items/images/runes/ort.png?v=d92a08a044'],
-    ['legendary', '/items/images/runes/vex.png?v=881d016025']
+    ['common', '/items/images/runes/rys.png'],
+    ['rare', '/items/images/runes/lum.png'],
+    ['epic', '/items/images/runes/ort.png'],
+    ['legendary', '/items/images/runes/vex.png']
 ];
 
 // The example follows runes_rune_word_1 in bonuses/sources/runes.json.
 const runeWordExample = {
     name: 'GOR + MU + HAS',
     runes: [
-        ['gor', '/items/images/runes/gor.png?v=c73b96728f', [['hp', 22, 'flat']]],
-        ['mu', '/items/images/runes/mu.png?v=6de6fb3470', [['gold_multiplier', 1, 'percent']]],
-        ['has', '/items/images/runes/has.png?v=933ee2f87a', [['all_experience', 1, 'percent']]]
+        ['gor', '/items/images/runes/gor.png', [['hp', 22, 'flat']]],
+        ['mu', '/items/images/runes/mu.png', [['gold_multiplier', 1, 'percent']]],
+        ['has', '/items/images/runes/has.png', [['all_experience', 1, 'percent']]]
     ],
     bonuses: [['hp', 200, 'flat'], ['portal_kills', 1, 'flat'], ['all_experience', 10, 'percent']]
 };
@@ -1224,7 +1224,7 @@ export function bindAboutSection(mount) {
         atlasResources.then(resources => enhanceHomepageAtlasImages(root, resources, { staged: true })).catch(() => {});
     }
 
-    const configUrl = '/bonuses/bonuses.json?v=ba7dea02cb';
+    const configUrl = '/bonuses/bonuses.json';
     const loadConfig = readHomepageData(configUrl);
     const bonusSources = new Map();
     function loadGuideBonuses(type) {

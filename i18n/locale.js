@@ -1,9 +1,9 @@
-import en from './ui-en.js?v=9862a9ac80';
-import ru from './ui-ru.js?v=d7a179bf76';
-import gameEn from './game-en.js?v=db2edad2ae';
-import gameRu from './game-ru.js?v=76e8a2b500';
-import sectionRu, { petDisplayNames } from './section-ru.js?v=18ff3c55db';
-import { localeState } from './localeState.js?v=4b16b5aec1';
+import en from './ui-en.js';
+import ru from './ui-ru.js';
+import gameEn from './game-en.js';
+import gameRu from './game-ru.js';
+import sectionRu, { petDisplayNames } from './section-ru.js';
+import { localeState } from './localeState.js';
 
 function classGuideTerms(messages) {
     const keys = ['beginner', 'strength', 'dexterity', 'intelligence'];

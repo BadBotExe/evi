@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import Fuse from '../vendor/fuse/7.1.0/fuse.min.mjs';
 import * as engine from './searchEngine.js';
-import { createSearchLoader } from './searchLoader.js';
+import { createSearchLoader } from '../../dist/shell/search/searchLoader.js';
 
 const manifest = { v: 1, file: 'index.json' };
 const index = {

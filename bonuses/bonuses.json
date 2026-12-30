@@ -342,29 +342,29 @@
     { "id": "lone_wolf", "label": "Lone Wolf", "key": "l" }
   ],
   "source_files": [
-    "sources/base_stats.json?v=870d2d01b9",
-    "sources/hunter_upgrades.json?v=f7d8544e20",
-    "sources/cards.json?v=56b787b7a1",
-    "sources/progression.json?v=8461ee2099",
-    "sources/gear.json?v=c3bac5111f",
-    "sources/pets.json?v=1103c0ff0f",
-    "sources/bonfire_bonuses.json?v=f7093fafdc",
-    "sources/bonfire_ash.json?v=a1a813ad68",
-    "sources/bonfire_sacrifice.json?v=c929ea9f02",
-    "sources/runes.json?v=4af6d2d1b9",
-    "sources/curios.json?v=190a9468fc",
-    "sources/gem_shop.json?v=9d586e3ffc",
-    "sources/hourglass.json?v=2d099b4651",
-    "sources/hourglass_timeline.json?v=a6cc204df0",
-    "sources/engineer_upgrades.json?v=9b78f7f130",
-    "sources/camp_production.json?v=e982e4e5c1",
-    "sources/engineering_production.json?v=0332a534dd",
-    "sources/lone_wolf.json?v=3f874faf90"
+    "sources/base_stats.json",
+    "sources/hunter_upgrades.json",
+    "sources/cards.json",
+    "sources/progression.json",
+    "sources/gear.json",
+    "sources/pets.json",
+    "sources/bonfire_bonuses.json",
+    "sources/bonfire_ash.json",
+    "sources/bonfire_sacrifice.json",
+    "sources/runes.json",
+    "sources/curios.json",
+    "sources/gem_shop.json",
+    "sources/hourglass.json",
+    "sources/hourglass_timeline.json",
+    "sources/engineer_upgrades.json",
+    "sources/camp_production.json",
+    "sources/engineering_production.json",
+    "sources/lone_wolf.json"
   ],
   "item_files": [
-    "../items/items.json?v=ef8596e9aa"
+    "../items/items.json"
   ],
   "item_source_files": [
-    "../items/item-sources.json?v=3f3249df6d"
+    "../items/item-sources.json"
   ]
 }

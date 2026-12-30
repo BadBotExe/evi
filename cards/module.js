@@ -1,11 +1,11 @@
-import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=c1362012e1';
-import { preservePublishedHref } from '../shell/routing/routeResolver.js?v=93682ee61f';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
-import { createLocalizedCardsData } from './app/localizedCardsData.js?v=7ff2dfcde5';
-import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js?v=76d7b21e29';
-import { adjustedDropRate, formatDropRate } from './app/dropRates.js?v=bcf9933720';
-import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js?v=95c0ab640a';
+import { closeShellTextPopover, createActionSheetSubpage, openOverlay } from '../shell/ui/overlays.js';
+import { searchIcon } from '../shell/layout/shellLayout.js';
+import { preservePublishedHref } from '../shell/routing/routeResolver.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { createLocalizedCardsData } from './app/localizedCardsData.js';
+import { gameTerm, onLocaleChange, t, translateMarkup } from '../i18n/locale.js';
+import { adjustedDropRate, formatDropRate } from './app/dropRates.js';
+import { appendFishingDrops, hasPersonalizedFishing, resetFishingCalculation } from './app/fishingDrops.js';
 import {
     buildCardIndex,
     buildFooterItems,
@@ -15,15 +15,15 @@ import {
     resolveCardFooter,
     resolveItemReference,
     resolveSelectedCardId
-} from './app/cardDataModel.js?v=3c6beeba3f';
+} from './app/cardDataModel.js';
 import {
     loadCardsData
-} from './app/cardsDataLoader.js?v=918959e408';
+} from './app/cardsDataLoader.js';
 import {
     decodeCardsRouteState,
     normalizeCardsRouteState,
     serializeCardsRouteState
-} from './app/urlState.js?v=2dec42a3e8';
+} from './app/urlState.js';
 import {
     buildDesktopBrowserSections,
     buildMobileBrowserSections,
@@ -34,13 +34,13 @@ import {
     desktopCardCategories,
     desktopCategorySelection,
     normalizeCardSearchQuery
-} from './app/browserModel.js?v=38cdfe5ac1';
+} from './app/browserModel.js';
 import {
     atlasSourcePathToImageAsset,
     isAtlasImageAsset,
     resolveAtlasPathFromManifest
-} from '../shell/lib/imageAtlas.js?v=2593e30b08';
-import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js?v=55923b6437';
+} from '../shell/lib/imageAtlas.js';
+import { runWithGlobalShellLoader } from '../shell/loading/shellLoader.js';
 
 const DROP_QUANTITY_FIELD = `<label class="ui-field">
     <span class="ui-field-label" data-i18n="stat:drop_quantity">Drop Quantity</span>
@@ -222,7 +222,7 @@ function resolveCardsBaseUrl(moduleUrl = import.meta.url) {
 }
 
 function resolveCardsAtlasManifestUrl(moduleUrl = import.meta.url) {
-    return new URL('../generated/image-atlas-manifest.json?v=a35e65096d', moduleUrl).toString();
+    return new URL('../generated/image-atlas-manifest.json', moduleUrl).toString();
 }
 
 function resolveLegacyCardsAtlasManifestUrl(moduleUrl = import.meta.url) {

@@ -1,8 +1,8 @@
-import { createRouteSyncBuffer } from './urlState.js?v=ad1dd919d8';
-import { installVueLocale } from '../../i18n/vueLocale.js?v=436a463f5a';
-import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js?v=93682ee61f';
+import { createRouteSyncBuffer } from './urlState.js';
+import { installVueLocale } from '../../i18n/vueLocale.js';
+import { effectiveRouteSearch } from '../../shell/routing/routeResolver.js';
 
-const SECTION_TEMPLATE_URL = new URL('../section.html?v=cc9dbfe70c', import.meta.url);
+const SECTION_TEMPLATE_URL = new URL('../section.html', import.meta.url);
 if (globalThis.document?.getElementById('shell-root')?.hasAttribute('data-ssg-path')) {
     SECTION_TEMPLATE_URL.pathname = new URL('./section/', SECTION_TEMPLATE_URL).pathname;
 }

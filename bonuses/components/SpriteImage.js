@@ -1,4 +1,4 @@
-import { isAtlasImageAsset, resolveImageAssetCandidate } from '../../shell/lib/imageAtlas.js?v=2593e30b08';
+import { isAtlasImageAsset, resolveImageAssetCandidate } from '../../shell/lib/imageAtlas.js';
 
 export const SpriteImage = {
     props: {

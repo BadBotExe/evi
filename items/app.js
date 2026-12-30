@@ -1,21 +1,21 @@
-import { localeState } from '../i18n/localeState.js?v=4b16b5aec1';
-import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js?v=c411872a46';
-import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js?v=76d7b21e29';
-import { loadSmithData } from '../smith/app/dataLoader.js?v=a9b17b4b22';
-import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js?v=b17d0e3282';
-import { searchIcon } from '../shell/layout/shellLayout.js?v=c1362012e1';
-import { effectiveRouteSearch, preservePublishedHref, resolveTopLevelRoute, resolvePublishedPath } from '../shell/routing/routeResolver.js?v=93682ee61f';
-import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js?v=1ba8cdb95c';
-import { openOverlay } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js?v=2593e30b08';
-import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js?v=b35f588051';
-import gameRu from '../i18n/game-ru.js?v=76e8a2b500';
-import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch, sourceLocation } from './catalog.js?v=5515a31c0a';
-import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js?v=fbb4b3cf04';
+import { localeState } from '../i18n/localeState.js';
+import { formatFixedNumber, formatFishQuantity } from '../bonuses/lib/utils.js';
+import { gameTerm, onLocaleChange, t, translateLabel } from '../i18n/locale.js';
+import { loadSmithData } from '../smith/app/dataLoader.js';
+import { createAssetNode, renderSmithRecipeRows } from '../smith/module.js';
+import { searchIcon } from '../shell/layout/shellLayout.js';
+import { effectiveRouteSearch, preservePublishedHref, resolveTopLevelRoute, resolvePublishedPath } from '../shell/routing/routeResolver.js';
+import { publishedLinkHref, syncPublishedMetadata } from '../shell/routing/publishedRoutes.js';
+import { openOverlay } from '../shell/ui/overlays.js';
+import { isAtlasImageAsset } from '../shell/lib/imageAtlas.js';
+import { buildFlattenedSmithRecipeRows, hasSmithRecipe } from '../smith/app/recipeTree.js';
+import gameRu from '../i18n/game-ru.js';
+import { buildCatalog, catalogBonusSourceHref, catalogFilterTypes, catalogHref, catalogQueryLimit, catalogRouteKeys, catalogSourceGroups, catalogSubtypeOptions, filterCatalog, filterDesktopCatalog, parseCatalogFilters, parseCatalogSearch, sourceLocation } from './catalog.js';
+import { createCatalogDesktop, createCatalogTabs } from './catalogDesktop.js';
 
-import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
-import { buildItemUsage } from './itemUsage.js?v=ad842e222a';
-import { renderItemUsage } from './itemUsageContent.js?v=520a5ba32f';
+import { createCatalogFilterControls } from './catalogFilterControls.js';
+import { buildItemUsage } from './itemUsage.js';
+import { renderItemUsage } from './itemUsageContent.js';
 
 async function readJson(url) {
     const response = await fetch(url, { cache: 'no-cache' });
@@ -223,7 +223,7 @@ function createItemCard(item, openItem, typeLabel, atlasAsset, keyById) {
 
 export async function mountCatalog(root, getBonusesApp) {
     const [data, initialBonuses, initialSmith] = await Promise.all([
-        Promise.all(['/items/items.json?v=ef8596e9aa', '/items/item-sources.json?v=3f3249df6d', '/cards/cards.json?v=4f25bf6132'].map(readJson)),
+        Promise.all(['/items/items.json', '/items/item-sources.json', '/cards/cards.json'].map(readJson)),
         getBonusesApp().catch(error => { console.error(error); return null; }),
         loadSmithData().catch(error => { console.error(error); return null; })
     ]);

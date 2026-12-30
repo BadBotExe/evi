@@ -1,5 +1,5 @@
-import { sourceMechanics } from '../../items/catalog.js?v=5515a31c0a';
-import { t, translateLabel } from '../../i18n/locale.js?v=76d7b21e29';
+import { sourceMechanics } from '../../items/catalog.js';
+import { t, translateLabel } from '../../i18n/locale.js';
 function mapItemAssetPath(assetPath) {
     if (typeof assetPath !== 'string') return null;
     const trimmed = assetPath.trim();
@@ -101,7 +101,7 @@ function buildItemsById(rawItems, rawDropItems = {}) {
             ...itemsById.exp,
             id: 'exp',
             name: translateLabel('Experience'),
-            image: '../cards/images/items/exp.png?v=a52a7b2c15'
+            image: '../cards/images/items/exp.png'
         };
     }
 
@@ -242,26 +242,26 @@ export function buildCardsData(rawCardsData, rawBonusData, rawBonusesCatalog, ra
 }
 
 export function resolveCardsDataUrl(moduleUrl = import.meta.url) {
-    return new URL('./cards.json?v=4f25bf6132', moduleUrl).toString();
+    return new URL('./cards.json', moduleUrl).toString();
 }
 
 export function resolveCardsBonusDataUrl(moduleUrl = import.meta.url) {
-    return new URL('../bonuses/sources/cards.json?v=56b787b7a1', moduleUrl).toString();
+    return new URL('../bonuses/sources/cards.json', moduleUrl).toString();
 }
 
 export function resolveBonusesCatalogUrl(moduleUrl = import.meta.url) {
-    return new URL('../bonuses/bonuses.json?v=ba7dea02cb', moduleUrl).toString();
+    return new URL('../bonuses/bonuses.json', moduleUrl).toString();
 }
 
 export function resolveItemsDataUrl(moduleUrl = import.meta.url) {
-    return new URL('../items/items.json?v=ef8596e9aa', moduleUrl).toString();
+    return new URL('../items/items.json', moduleUrl).toString();
 }
 
 export async function loadCardsData({
     fetchImpl = fetch,
     moduleUrl = import.meta.url
 } = {}) {
-    const itemSourcesUrl = new URL('../items/item-sources.json?v=3f3249df6d', moduleUrl).toString();
+    const itemSourcesUrl = new URL('../items/item-sources.json', moduleUrl).toString();
     const [cardsResponse, cardBonusesResponse, bonusesCatalogResponse, itemsResponse, itemSourcesResponse] = await Promise.all([
         fetchImpl(resolveCardsDataUrl(moduleUrl)),
         fetchImpl(resolveCardsBonusDataUrl(moduleUrl)),

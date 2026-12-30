@@ -8,7 +8,7 @@
     {
       "id": "gem_shop_smeltery_speed",
       "name": "Smeltery Speed",
-      "image": "images/gem_shop/smeltery_speed.png?v=53f2b506a1",
+      "image": "images/gem_shop/smeltery_speed.png",
       "category": "gem_shop_act1",
       "bonuses": [
         { "bonus": "smeltery_speed", "unit_type": "multiplier", "tiers_formula": { "init": 1, "coeff": 0.5, "max_tier": 4 } }
@@ -20,7 +20,7 @@
     {
       "id": "gem_shop_smeltery_capacity",
       "name": "Smeltery Capacity",
-      "image": "images/gem_shop/smeltery_capacity.png?v=ba03dc89b2",
+      "image": "images/gem_shop/smeltery_capacity.png",
       "category": "gem_shop_act1",
       "bonuses": [
         { "bonus": "smeltery_capacity", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 2 } }
@@ -32,7 +32,7 @@
     {
       "id": "gem_shop_smeltery_multicraft",
       "name": "Smeltery Multicraft",
-      "image": "images/gem_shop/smeltery_multicraft.png?v=720ce1f6a7",
+      "image": "images/gem_shop/smeltery_multicraft.png",
       "category": "gem_shop_act1",
       "bonuses": [
         { "bonus": "smeltery_multicraft", "unit_type": "percent", "tiers_formula": { "coeff": 50, "max_tier": 4 } }
@@ -44,7 +44,7 @@
     {
       "id": "gem_shop_hunter_cost_cruncher",
       "name": "Hunter Cost Cruncher",
-      "image": "images/gem_shop/hunter_cost_cruncher.png?v=e492690721",
+      "image": "images/gem_shop/hunter_cost_cruncher.png",
       "category": "gem_shop_act1",
       "bonuses": [
         { "bonus": "Hunter Cost Reduction", "format": "plain", "value": "10% → 99%" }
@@ -56,7 +56,7 @@
     {
       "id": "gem_shop_fuel_efficiency",
       "name": "Fuel Efficiency",
-      "image": "images/gem_shop/fuel_efficiency.png?v=bbd5c01684",
+      "image": "images/gem_shop/fuel_efficiency.png",
       "category": "gem_shop_act2",
       "bonuses": [
         { "bonus": "fuel_efficiency", "unit_type": "percent", "tiers_formula": { "coeff": 25, "max_tier": 5 } }
@@ -68,7 +68,7 @@
     {
       "id": "gem_shop_basic_ash_collection",
       "name": "Basic Ash Collection",
-      "image": "images/gem_shop/basic_ash_collection.png?v=349693034a",
+      "image": "images/gem_shop/basic_ash_collection.png",
       "category": "gem_shop_act2",
       "bonuses": [
         { "bonus": "ash_chance", "unit_type": "multiplier", "tiers_formula": { "init":  1, "coeff": 0.2, "max_tier": 8 } }
@@ -80,7 +80,7 @@
     {
       "id": "gem_shop_engineer_slot_upgrade",
       "name": "Engineer Slot Upgrade",
-      "image": "images/gem_shop/engineer_slot_upgrade.png?v=beee89dfc1",
+      "image": "images/gem_shop/engineer_slot_upgrade.png",
       "category": "gem_shop_act1",
       "bonuses": [
         { "bonus": "engineer_production_speed", "unit_type": "multiplier", "value": 2 }
@@ -92,7 +92,7 @@
     {
       "id": "gem_shop_bonfire_capacity",
       "name": "Bonfire Capacity",
-      "image": "images/gem_shop/bonfire_capacity.png?v=38857939b1",
+      "image": "images/gem_shop/bonfire_capacity.png",
       "category": "gem_shop_act2",
       "bonuses": [
         { "bonus": "fuel_capacity", "unit_type": "flat", "tiers_formula": { "coeff": 100000, "max_tier": 4 } }
@@ -104,7 +104,7 @@
     {
       "id": "gem_shop_rune_socket_unlock",
       "name": "Rune Socket Unlock",
-      "image": "images/gem_shop/rune_socket_unlock.png?v=ddadee778e",
+      "image": "images/gem_shop/rune_socket_unlock.png",
       "category": "gem_shop_act2",
       "bonuses": [
         { "bonus": "rune_socket", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 9 } }
@@ -116,7 +116,7 @@
     {
       "id": "gem_shop_rune_inventory_unlock",
       "name": "Rune Inventory Unlock",
-      "image": "images/gem_shop/rune_inventory_unlock.png?v=024dd0069a",
+      "image": "images/gem_shop/rune_inventory_unlock.png",
       "category": "gem_shop_act2",
       "bonuses": [
         { "bonus": "rune_inventory", "unit_type": "flat", "tiers_formula": { "coeff": 4, "max_tier": 9 } }
@@ -128,7 +128,7 @@
     {
       "id": "gem_shop_premium_rune",
       "name": "Premium Rune",
-      "image": "images/gem_shop/premium_rune.png?v=32533476b3",
+      "image": "images/gem_shop/premium_rune.png",
       "category": "gem_shop_act2",
       "bonuses": [
         { "bonus": "premium_rune", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 6 } }
@@ -140,7 +140,7 @@
     {
       "id": "gem_shop_rune_preset_page",
       "name": "Rune Preset Page",
-      "image": "images/gem_shop/rune_preset_page.png?v=5af55e740d",
+      "image": "images/gem_shop/rune_preset_page.png",
       "category": "gem_shop_act2",
       "description": "Unlocks one Rune preset page per tier.",
       "bonuses": [
@@ -153,7 +153,7 @@
     {
       "id": "gem_shop_curio_coin_cap",
       "name": "Curio Coin Cap",
-      "image": "images/gem_shop/curio_coin_cap.png?v=d257ceb1b9",
+      "image": "images/gem_shop/curio_coin_cap.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "curio_coin_capacity", "unit_type": "flat", "tiers_formula": { "coeff": 500, "max_tier": 6 } }
@@ -165,7 +165,7 @@
     {
       "id": "gem_shop_daily_fate_spiral",
       "name": "Daily Fate Spiral",
-      "image": "images/gem_shop/daily_fate_spiral.png?v=135577dad5",
+      "image": "images/gem_shop/daily_fate_spiral.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "daily_fate_spiral", "unit_type": "flat", "value": 1 }
@@ -177,7 +177,7 @@
     {
       "id": "gem_shop_curio_inventory_unlock",
       "name": "Curio Inventory Unlock",
-      "image": "images/gem_shop/curio_inventory_unlock.png?v=84f1667b36",
+      "image": "images/gem_shop/curio_inventory_unlock.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "curio_inventory", "unit_type": "flat", "tiers_formula": { "coeff": 2, "max_tier": 12 } }
@@ -189,7 +189,7 @@
     {
       "id": "gem_shop_curio_sand_generator_speed",
       "name": "Generator Speed",
-      "image": "images/gem_shop/generator_speed.png?v=3c092b928e",
+      "image": "images/gem_shop/generator_speed.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "sand_generator_speed", "unit_type": "multiplier", "tiers_formula": { "init": 1, "coeff": 1, "max_tier": 4 } }
@@ -201,7 +201,7 @@
     {
       "id": "gem_shop_curio_timeline_engine_speed",
       "name": "Timeline Engine Speed",
-      "image": "images/gem_shop/timeline_engine_speed.png?v=b473856e6d",
+      "image": "images/gem_shop/timeline_engine_speed.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "timeline_engine_speed", "unit_type": "multiplier", "tiers_formula": { "init": 1, "coeff": 1, "max_tier": 4 } }
@@ -213,7 +213,7 @@
     {
       "id": "gem_shop_curio_awakening_amplifier",
       "name": "Awakening Amplifier",
-      "image": "images/gem_shop/awakening_amplifier.png?v=30c7dba1fb",
+      "image": "images/gem_shop/awakening_amplifier.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "awakening_amplifier", "unit_type": "multiplier", "value": 2 }
@@ -225,7 +225,7 @@
     {
       "id": "gem_shop_curio_extra_rift_worker",
       "name": "Extra Rift Worker",
-      "image": "images/gem_shop/extra_rift_worker.png?v=bd3b12a4eb",
+      "image": "images/gem_shop/extra_rift_worker.png",
       "category": "gem_shop_act3",
       "bonuses": [
         { "bonus": "rift_worker", "unit_type": "flat", "value": 1 }
@@ -237,7 +237,7 @@
     {
       "id": "gem_shop_time_echo_milestones",
       "name": "Time Echo Milestones",
-      "image": "images/gem_shop/time_echo_milestones.png?v=bd29f9a661",
+      "image": "images/gem_shop/time_echo_milestones.png",
       "category": "gem_shop_act3",
       "description": "Every 50 Time Echoes double Eternal Essence income in Restoration of Eternity.",
       "bonuses": [
@@ -250,7 +250,7 @@
     {
       "id": "gem_shop_dragon_milestones",
       "name": "Dragon Milestones",
-      "image": "images/gem_shop/dragon_milestones.png?v=9feaf426a8",
+      "image": "images/gem_shop/dragon_milestones.png",
       "category": "gem_shop_act3",
       "description": "Every 25 levels double the effect of Red, Green, and Blue Dragons.",
       "bonuses": [
@@ -263,7 +263,7 @@
     {
       "id": "gem_shop_secret_knowledge_page",
       "name": "Secret Knowledge Page",
-      "image": "images/gem_shop/secret_knowledge_page.png?v=4eec4625be",
+      "image": "images/gem_shop/secret_knowledge_page.png",
       "category": "gem_shop_act3",
       "description": "Unlocks one Secret Knowledge page per tier.",
       "bonuses": [
@@ -276,7 +276,7 @@
     {
       "id": "gem_shop_secret_knowledge_discount",
       "name": "Secret Knowledge Discount",
-      "image": "images/gem_shop/secret_knowledge_discount.png?v=fbe7898981",
+      "image": "images/gem_shop/secret_knowledge_discount.png",
       "category": "gem_shop_act3",
       "description": "Secret Knowledge rerolls cost half as much and grant half as much Knowledge.",
       "bonuses": [
@@ -289,7 +289,7 @@
     {
       "id": "gem_shop_five_item_merge",
       "name": "Five-Item Merge",
-      "image": "images/gem_shop/five_item_merge.png?v=b1395e27d7",
+      "image": "images/gem_shop/five_item_merge.png",
       "category": "gem_shop_act3",
       "description": "In Rebirth, merging five identical items gives two items of the next tier.",
       "bonuses": [
@@ -302,7 +302,7 @@
     {
       "id": "gem_shop_curio_preset_page",
       "name": "Curio Preset Page",
-      "image": "images/gem_shop/curio_preset_page.png?v=624fd6cda2",
+      "image": "images/gem_shop/curio_preset_page.png",
       "category": "gem_shop_act3",
       "description": "Unlocks one Curio preset page per tier.",
       "bonuses": [
@@ -315,7 +315,7 @@
     {
       "id": "gem_shop_camp_active_cat",
       "name": "Camp: Active Cat",
-      "image": "images/gem_shop/camp_active_cat.png?v=4c438594df",
+      "image": "images/gem_shop/camp_active_cat.png",
       "category": "gem_shop_camp",
       "bonuses": [
         { "bonus": "camp_active_cats", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 3 } }
@@ -327,7 +327,7 @@
     {
       "id": "gem_shop_camp_tavern_candidate",
       "name": "Camp: Tavern Candidate",
-      "image": "images/gem_shop/camp_tavern_candidate.png?v=7745531f8c",
+      "image": "images/gem_shop/camp_tavern_candidate.png",
       "category": "gem_shop_camp",
       "bonuses": [
         { "bonus": "camp_tavern_offers", "unit_type": "flat", "tiers_formula": { "coeff": 1, "max_tier": 1 } }
@@ -339,7 +339,7 @@
     {
       "id": "gem_shop_camp_squad_size",
       "name": "Camp: Squad Size",
-      "image": "images/gem_shop/camp_squad_size.png?v=4c438594df",
+      "image": "images/gem_shop/camp_squad_size.png",
       "category": "gem_shop_camp",
       "bonuses": [
         { "bonus": "camp_squad_size", "unit_type": "flat", "tiers_formula": { "coeff": 4, "max_tier": 4 } }
@@ -351,7 +351,7 @@
     {
       "id": "gem_shop_camp_chest_slots",
       "name": "Camp: Chest Slots",
-      "image": "images/gem_shop/camp_chest_slots.png?v=a4a2737861",
+      "image": "images/gem_shop/camp_chest_slots.png",
       "category": "gem_shop_camp",
       "bonuses": [
         { "bonus": "camp_storage_item_slots", "unit_type": "flat", "tiers_formula": { "coeff": 2, "max_tier": 4 } }
@@ -363,7 +363,7 @@
     {
       "id": "gem_shop_curio_pack",
       "name": "Curio Pack",
-      "image": "images/gem_shop/curio_pack.png?v=34903098e9",
+      "image": "images/gem_shop/curio_pack.png",
       "category": "gem_shop_pack",
       "bonuses": [
         { "bonus": "daily_fate_spiral", "unit_type": "flat", "value": 1 },

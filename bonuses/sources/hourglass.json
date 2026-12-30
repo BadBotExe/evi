@@ -7,7 +7,7 @@
     {
       "id": "hourglass_awakening_mobs1",
       "name": "All Generator Income I",
-      "image": "../items/images/materials/act3/sun_essence.png?v=691474bb63",
+      "image": "../items/images/materials/act3/sun_essence.png",
       "category": "hourglass_awakening",
       "infinite": true,
       "bonuses": [
@@ -24,7 +24,7 @@
     {
       "id": "hourglass_awakening_boss",
       "name": "Timeline Engine Speed",
-      "image": "../items/images/materials/act3/gate_building_blocks.png?v=e9c0c2579c",
+      "image": "../items/images/materials/act3/gate_building_blocks.png",
       "category": "hourglass_awakening",
       "infinite": true,
       "bonuses": [
@@ -40,7 +40,7 @@
     {
       "id": "hourglass_awakening_wood",
       "name": "All Generator Income II",
-      "image": "../items/images/materials/act3/palm_tree_log.png?v=2d4fb7b5c3",
+      "image": "../items/images/materials/act3/palm_tree_log.png",
       "category": "hourglass_awakening",
       "infinite": true,
       "bonuses": [
@@ -56,7 +56,7 @@
     {
       "id": "hourglass_awakening_mobs2",
       "name": "All Generator Income III",
-      "image": "../items/images/materials/act3/fez_fez.png?v=8348770993",
+      "image": "../items/images/materials/act3/fez_fez.png",
       "category": "hourglass_awakening",
       "infinite": true,
       "bonuses": [
@@ -73,7 +73,7 @@
     {
       "id": "hourglass_awakening_mobs3",
       "name": "All Generator Income IV",
-      "image": "../items/images/materials/act3/bow_tie.png?v=9ce06e4cdb",
+      "image": "../items/images/materials/act3/bow_tie.png",
       "category": "hourglass_awakening",
       "infinite": true,
       "bonuses": [
@@ -90,7 +90,7 @@
     {
       "id": "hourglass_awakening_ore",
       "name": "All Generator Income V",
-      "image": "../items/images/materials/act3/sunstone_ore.png?v=ae4df2618b",
+      "image": "../items/images/materials/act3/sunstone_ore.png",
       "category": "hourglass_awakening",
       "infinite": true,
       "bonuses": [
@@ -106,7 +106,7 @@
     {
       "id": "hourglass_sands_of_time_rift",
       "name": "Sands of Time Rift (8 hours)",
-      "image": "images/hourglass/sands_of_time_rift.png?v=33e8751604",
+      "image": "images/hourglass/sands_of_time_rift.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Sands of Time (per hour)", "unit_type": "flat", "tiers_formula": { "type": "exponential", "init": 3750, "growth": 1.1, "max_tier": 50, "init_at_unlock_tier": true }, "label": "Sands of Time / Hour", "show_tier_formula": true },
@@ -117,7 +117,7 @@
     {
       "id": "hourglass_gold_rift",
       "name": "Gold Rift (20 hours)",
-      "image": "images/hourglass/gold_rift.png?v=b67756524c",
+      "image": "images/hourglass/gold_rift.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Gold (per hour)", "unit_type": "flat", "tiers_formula": { "type": "exponential", "init": 4, "growth": 1.1, "max_tier": 30, "init_at_unlock_tier": true }, "label": "Gold / Hour", "show_tier_formula": true },
@@ -128,7 +128,7 @@
     {
       "id": "hourglass_yellow_chroma_rift",
       "name": "Orange Chroma Rift (12 hours)",
-      "image": "images/hourglass/orange_chroma_rift.png?v=b3bbc45274",
+      "image": "images/hourglass/orange_chroma_rift.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Orange Chroma (per hour)", "unit_type": "flat", "tiers_formula": { "type": "linear", "init": 39.5833333333, "coeff": 4.1666666667, "max_tier": 40, "init_at_unlock_tier": true }, "label": "Orange Chroma / Hour", "show_tier_formula": true },
@@ -139,7 +139,7 @@
     {
       "id": "hourglass_yellow_chroma_rift_2",
       "name": "Orange Chroma Rift II (20 hours)",
-      "image": "images/hourglass/orange_chroma_rift_2.png?v=6e2f3e52a0",
+      "image": "images/hourglass/orange_chroma_rift_2.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Orange Chroma (per hour)", "unit_type": "flat", "tiers_formula": { "type": "linear", "init": 200, "coeff": 35, "max_tier": 35, "init_at_unlock_tier": true }, "label": "Orange Chroma / Hour", "show_tier_formula": true },
@@ -150,7 +150,7 @@
     {
       "id": "hourglass_merge_rift",
       "name": "Rebirth Rift (20 hours)",
-      "image": "images/hourglass/rebirth_rift.png?v=a52fef8d91",
+      "image": "images/hourglass/rebirth_rift.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Merge Currency (per hour)", "unit_type": "flat", "tiers_formula": { "type": "linear", "init": 0.4, "coeff": 0.05, "max_tier": 40, "init_at_unlock_tier": true }, "label": "Merge Currency / Hour", "show_tier_formula": true },
@@ -161,7 +161,7 @@
     {
       "id": "hourglass_sands_of_time_rift_2",
       "name": "Sands of Time Rift II (10 hours)",
-      "image": "images/hourglass/sands_of_time_rift_2.png?v=5746f194cd",
+      "image": "images/hourglass/sands_of_time_rift_2.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Sands of Time (per hour)", "unit_type": "flat", "tiers_formula": { "type": "exponential", "init": 953000000000, "growth": 1.3311, "growth2_from": 26, "growth2": 1.4619, "max_tier": 80, "init_at_unlock_tier": true }, "label": "Sands of Time / Hour", "show_tier_formula": true },
@@ -172,7 +172,7 @@
     {
       "id": "hourglass_sands_of_time_rift_3",
       "name": "Sands of Time Rift III (20 hours)",
-      "image": "images/hourglass/sands_of_time_rift_3.png?v=b5fbc9a2ee",
+      "image": "images/hourglass/sands_of_time_rift_3.png",
       "category": "hourglass_rift",
       "bonuses": [
         { "bonus": "Sands of Time (per hour)", "unit_type": "flat", "tiers_formula": { "type": "exponential", "init": 9.75e+24, "growth": 2.211, "max_tier": 35, "init_at_unlock_tier": true }, "label": "Sands of Time / Hour", "show_tier_formula": true },
@@ -183,13 +183,13 @@
     {
       "id": "hourglass_shop_curio",
       "name": "Curio",
-      "image": "images/hourglass/shop_curio.png?v=256a10d229",
+      "image": "images/hourglass/shop_curio.png",
       "category": "hourglass_shop",
       "tiers_formula": {
         "label_prefix": "Purchase"
       },
       "bonuses": [
-        { "bonus": "Curio Price", "unit_type": "flat", "image": "images/hourglass/gold_rift_gold.png?v=9d14a82095", "tiers_formula": { "type": "exponential", "init": 76.92308044433594, "growth": 1.2999999523162842, "max_tier": 10, "rounding": "none", "precision": "float32" }, "label": "Curio Price", "totals_title": "Purchase Cost", "totals_note": "Total Curio Price for selected purchases.", "show_tier_formula": true, "show_tier_totals": true }
+        { "bonus": "Curio Price", "unit_type": "flat", "image": "images/hourglass/gold_rift_gold.png", "tiers_formula": { "type": "exponential", "init": 76.92308044433594, "growth": 1.2999999523162842, "max_tier": 10, "rounding": "none", "precision": "float32" }, "label": "Curio Price", "totals_title": "Purchase Cost", "totals_note": "Total Curio Price for selected purchases.", "show_tier_formula": true, "show_tier_totals": true }
       ]
     }
   ]

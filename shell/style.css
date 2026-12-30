@@ -1,8 +1,8 @@
-@import url('/shell/app-theme.css?v=bc882effb0');
-@import url('/shell/ui/controls.css?v=e8f02379a7');
-@import url('/shell/ui/surfaces.css?v=89f7c8524b');
-@import url('/shell/ui/overlays.css?v=c0fbcafbb8');
-@import url('./search/searchPanel.css?v=02e0a5a23e');
+@import url('/shell/app-theme.css');
+@import url('/shell/ui/controls.css');
+@import url('/shell/ui/surfaces.css');
+@import url('/shell/ui/overlays.css');
+@import url('./search/searchPanel.css');
 
 :root {
     --sidebar-w: 360px;
@@ -59,7 +59,7 @@
     }
 
     #shell-root[data-ssg-rendered]:not([data-shell-startup-failed]) .shell-loader-frame-host {
-        background: url('/images/loading/flying_1.png?v=8e1486f6e2') center / contain no-repeat;
+        background: url('/images/loading/flying_1.png') center / contain no-repeat;
     }
 }
 

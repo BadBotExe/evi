@@ -63,7 +63,7 @@ export const saveActionMethods = {
     },
 
     async _parseSaveText(saveText) {
-        const { parseSaveText } = await import('./saveCodec.js?v=79a926973a');
+        const { parseSaveText } = await import('./saveCodec.js');
         return parseSaveText(saveText);
     },
 

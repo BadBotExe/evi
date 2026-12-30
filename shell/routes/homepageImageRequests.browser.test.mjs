@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js';
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
+const root = fileURLToPath(new URL('../../dist/', import.meta.url));
 const manifest = JSON.parse(await readFile(join(root, 'generated/image-atlas-manifest.json'), 'utf8'));
 const sourceFiles = [
     'aboutSection', 'homepageContent', 'homepageCamp', 'homepageHourglass',
@@ -89,7 +89,7 @@ async function visitHomepageGuides() {
 test('the browser loads atlas sheets across the homepage and all guide overlays', { timeout: 35000 }, async t => {
     const requests = [];
     const result = Promise.withResolvers();
-    const html = await readFile(join(root, 'index.html'), 'utf8');
+    const html = await readFile(join(root, '..', 'index.html'), 'utf8');
     const types = {
         '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
         '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png'
@@ -110,8 +110,9 @@ test('the browser loads atlas sheets across the homepage and all guide overlays'
             response.end(html.replace('</body>', '<script>(' + visitHomepageGuides + ')()</script></body>'));
             return;
         }
-        const file = resolve(root, '.' + decodeURIComponent(url.pathname));
-        if (relative(root, file).startsWith('..') || !existsSync(file)) {
+        const base = url.pathname.startsWith('/generated/') || url.pathname.endsWith('/__atlas.png') ? root : resolve(root, '..');
+        const file = resolve(base, '.' + decodeURIComponent(url.pathname));
+        if (relative(base, file).startsWith('..') || !existsSync(file)) {
             response.writeHead(404).end();
             return;
         }

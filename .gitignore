@@ -2,3 +2,7 @@
 /node_modules/
 /extractor-path.md
 /dist/
+**/__atlas.png
+**/__atlas.json
+/generated/image-atlas-manifest.json
+/generated/search/

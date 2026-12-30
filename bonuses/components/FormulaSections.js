@@ -1,4 +1,4 @@
-import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
+import { SpriteImage } from './SpriteImage.js';
 
 export const FormulaSections = {
     components: { SpriteImage },

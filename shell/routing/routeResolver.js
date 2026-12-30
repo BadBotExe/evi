@@ -1,4 +1,4 @@
-import { publishedDestination, publishedLinkHref } from './publishedRoutes.js?v=1ba8cdb95c';
+import { publishedDestination, publishedLinkHref } from './publishedRoutes.js';
 
 export const TOP_LEVEL_ROUTES = Object.freeze({
     about: '/',

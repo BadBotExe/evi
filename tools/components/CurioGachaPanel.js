@@ -1,4 +1,4 @@
-import { SpriteImage } from '../../bonuses/components/SpriteImage.js?v=a6508ec846';
+import { SpriteImage } from '../../bonuses/components/SpriteImage.js';
 import {
     defaultPityClaimPulls,
     filterCurioEventsByPullRange,
@@ -6,7 +6,7 @@ import {
     paginateCurioEventRows,
     simulateCurioGacha,
     validatePityClaimPulls
-} from '../lib/curioGacha.js?v=48a6341b03';
+} from '../lib/curioGacha.js';
 
 export const CurioGachaPanel = {
     props: ['app'],

@@ -42,10 +42,10 @@
     { "id": "nightmare", "key": "nm", "label": "Nightmare", "color": "#cc4444" }
   ],
   "statDefs": [
-    { "key": "hp",   "label": "Health",     "icon": "images/heart.png?v=8dee9f3b6e" },
-    { "key": "atk",  "label": "Attack",     "icon": "images/sword.png?v=ea8722bc73" },
-    { "key": "dur",  "label": "Durability", "icon": "images/durability.png?v=9675b5878b", "wide": true },
-    { "key": "tier", "label": "Tier",       "icon": "images/tier.png?v=a3a5ba5261", "wide": true }
+    { "key": "hp",   "label": "Health",     "icon": "images/heart.png" },
+    { "key": "atk",  "label": "Attack",     "icon": "images/sword.png" },
+    { "key": "dur",  "label": "Durability", "icon": "images/durability.png", "wide": true },
+    { "key": "tier", "label": "Tier",       "icon": "images/tier.png", "wide": true }
   ],
   "categories": [
     {
@@ -72,8 +72,8 @@
           "id": "boar", "key": "bo",
           "spawn": 2, "max_spawns": 7,
           "item_id": "boar_card",
-          "image_card":  "images/boar.png?v=33d2ad21ca",
-          "image_thumb": "images/boar.png?v=33d2ad21ca",
+          "image_card":  "images/boar.png",
+          "image_thumb": "images/boar.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -116,8 +116,8 @@
           "id": "wasp", "key": "wa",
           "spawn": 2, "max_spawns": 12,
           "item_id": "wasp_card",
-          "image_card":  "images/wasp.png?v=ccc2b5e099",
-          "image_thumb": "images/wasp.png?v=ccc2b5e099",
+          "image_card":  "images/wasp.png",
+          "image_thumb": "images/wasp.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -160,8 +160,8 @@
           "id": "pebble", "key": "pe",
           "spawn": 2, "max_spawns": 16,
           "item_id": "pebble_card",
-          "image_card":  "images/pebble.png?v=d5d0f7eb15",
-          "image_thumb": "images/pebble.png?v=d5d0f7eb15",
+          "image_card":  "images/pebble.png",
+          "image_thumb": "images/pebble.png",
           "modes": {
             "normal": {
               "stats": { "hp": "21", "atk": "1" },
@@ -206,8 +206,8 @@
           "id": "stump", "key": "st",
           "spawn": 2, "max_spawns": 16,
           "item_id": "stump_card",
-          "image_card":  "images/stump.png?v=81a73924f2",
-          "image_thumb": "images/stump.png?v=81a73924f2",
+          "image_card":  "images/stump.png",
+          "image_thumb": "images/stump.png",
           "modes": {
             "normal": {
               "stats": { "hp": "40", "atk": "10" },
@@ -249,8 +249,8 @@
           "id": "plant", "key": "pl",
           "spawn": 2, "max_spawns": 16,
           "item_id": "plant_card",
-          "image_card":  "images/plant.png?v=9ab20b69df",
-          "image_thumb": "images/plant.png?v=9ab20b69df",
+          "image_card":  "images/plant.png",
+          "image_thumb": "images/plant.png",
           "thumb_x": 50,
           "modes": {
             "normal": {
@@ -293,8 +293,8 @@
           "id": "wolf", "key": "wo",
           "item_id": "wolf_card",
           "spawn": 2, "max_spawns": 16,
-          "image_card":  "images/wolf.png?v=701c303899",
-          "image_thumb": "images/wolf.png?v=701c303899",
+          "image_card":  "images/wolf.png",
+          "image_thumb": "images/wolf.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -343,8 +343,8 @@
           "id": "gnoll", "key": "gn",
           "spawn": 2, "max_spawns": 18,
           "item_id": "gnoll_card",
-          "image_card":  "images/gnoll.png?v=2fe5bc403b",
-          "image_thumb": "images/gnoll.png?v=2fe5bc403b",
+          "image_card":  "images/gnoll.png",
+          "image_thumb": "images/gnoll.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -393,8 +393,8 @@
           "id": "animated_armor", "key": "aa",
           "spawn": 2, "max_spawns": 12,
           "item_id": "animated_armor_card",
-          "image_card":  "images/animated_armor.png?v=2977d5a20a",
-          "image_thumb": "images/animated_armor.png?v=2977d5a20a",
+          "image_card":  "images/animated_armor.png",
+          "image_thumb": "images/animated_armor.png",
           "modes": {
             "normal": {
               "stats": { "hp": "2000", "atk": "100" },
@@ -442,8 +442,8 @@
           "id": "crab", "key": "cr",
           "spawn": 2, "max_spawns": 14,
           "item_id": "crab_card",
-          "image_card":  "images/crab.png?v=17577f49ed",
-          "image_thumb": "images/crab.png?v=17577f49ed",
+          "image_card":  "images/crab.png",
+          "image_thumb": "images/crab.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -495,8 +495,8 @@
           "id": "bat", "key": "ba",
           "spawn": 2, "max_spawns": 8,
           "item_id": "bat_card",
-          "image_card":  "images/bat.png?v=00a6ea5f51",
-          "image_thumb": "images/bat.png?v=00a6ea5f51",
+          "image_card":  "images/bat.png",
+          "image_thumb": "images/bat.png",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -539,8 +539,8 @@
           "id": "kobold", "key": "ko",
           "spawn": 2, "max_spawns": 10,
           "item_id": "kobold_card",
-          "image_card":  "images/kobold.png?v=372244633e",
-          "image_thumb": "images/kobold.png?v=372244633e",
+          "image_card":  "images/kobold.png",
+          "image_thumb": "images/kobold.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -583,8 +583,8 @@
           "id": "weird_book", "key": "wb",
           "spawn": 2, "max_spawns": 10,
           "item_id": "weird_book_card",
-          "image_card":  "images/weird_book.png?v=3ed27e57ee",
-          "image_thumb": "images/weird_book.png?v=3ed27e57ee",
+          "image_card":  "images/weird_book.png",
+          "image_thumb": "images/weird_book.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -627,8 +627,8 @@
           "id": "slime_cube", "key": "sc",
           "spawn": 2, "max_spawns": 10,
           "item_id": "slime_cube_card",
-          "image_card":  "images/slime_cube.png?v=76948847af",
-          "image_thumb": "images/slime_cube.png?v=76948847af",
+          "image_card":  "images/slime_cube.png",
+          "image_thumb": "images/slime_cube.png",
           "thumb_x": 35,
           "modes": {
             "normal": {
@@ -671,8 +671,8 @@
           "id": "fire_elemental", "key": "fe",
           "spawn": 2, "max_spawns": 14,
           "item_id": "fire_elemental_card",
-          "image_card":  "images/fire_elemental.png?v=1c30001786",
-          "image_thumb": "images/fire_elemental.png?v=1c30001786",
+          "image_card":  "images/fire_elemental.png",
+          "image_thumb": "images/fire_elemental.png",
           "thumb_x": 40,
           "modes": {
             "normal": {
@@ -714,8 +714,8 @@
         {
           "id": "bringer_of_death", "key": "bd",
           "item_id": "bringer_of_death_card",
-          "image_card":  "images/bringer_of_death.png?v=43bb010d76",
-          "image_thumb": "images/bringer_of_death.png?v=43bb010d76",
+          "image_card":  "images/bringer_of_death.png",
+          "image_thumb": "images/bringer_of_death.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -767,8 +767,8 @@
         {
           "id": "the_crab", "key": "tc",
           "item_id": "the_crab_card",
-          "image_card":  "images/the_crab.png?v=dd565ea361",
-          "image_thumb": "images/the_crab.png?v=dd565ea361",
+          "image_card":  "images/the_crab.png",
+          "image_thumb": "images/the_crab.png",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -818,8 +818,8 @@
           "id": "yrsainir", "key": "yr", "name": "Yrsainir, Champion of the Red",
           "item_id": "yrsainir_card",
           "short_name": "Yrsainir",
-          "image_card":  "images/yrsainir.png?v=6a69f31d82",
-          "image_thumb": "images/yrsainir.png?v=6a69f31d82",
+          "image_card":  "images/yrsainir.png",
+          "image_thumb": "images/yrsainir.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -896,8 +896,8 @@
           "id": "iceboar", "key": "ib",
           "item_id": "iceboar_card",
           "spawn": 2, "max_spawns": 7,
-          "image_card":  "images/iceboar.png?v=1ca206e2c4",
-          "image_thumb": "images/iceboar.png?v=1ca206e2c4",
+          "image_card":  "images/iceboar.png",
+          "image_thumb": "images/iceboar.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -950,8 +950,8 @@
           "id": "helmet", "key": "he",
           "item_id": "helmet_card",
           "spawn": 2, "max_spawns": 12,
-          "image_card":  "images/helmet.png?v=5a2b254695",
-          "image_thumb": "images/helmet.png?v=5a2b254695",
+          "image_card":  "images/helmet.png",
+          "image_thumb": "images/helmet.png",
           "thumb_x": 47,
           "modes": {
             "normal": {
@@ -1004,8 +1004,8 @@
           "id": "ghost", "key": "gh",
           "item_id": "ghost_card",
           "spawn": 2, "max_spawns": 16,
-          "image_card":  "images/ghost.png?v=b38a9946ee",
-          "image_thumb": "images/ghost.png?v=b38a9946ee",
+          "image_card":  "images/ghost.png",
+          "image_thumb": "images/ghost.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1055,8 +1055,8 @@
           "id": "yeti", "key": "ye",
           "spawn": 2, "max_spawns": 16,
           "item_id": "yeti_card",
-          "image_card":  "images/yeti.png?v=78fcc2e76c",
-          "image_thumb": "images/yeti.png?v=78fcc2e76c",
+          "image_card":  "images/yeti.png",
+          "image_thumb": "images/yeti.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1109,8 +1109,8 @@
           "id": "ratatoskr", "key": "ra",
           "spawn": 2, "max_spawns": 8,
           "item_id": "ratatoskr_card",
-          "image_card":  "images/ratatoskr.png?v=b1aa48b307",
-          "image_thumb": "images/ratatoskr.png?v=b1aa48b307",
+          "image_card":  "images/ratatoskr.png",
+          "image_thumb": "images/ratatoskr.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1160,8 +1160,8 @@
           "id": "watches", "key": "wt",
           "item_id": "watches_card",
           "spawn": 2, "max_spawns": 10,
-          "image_card":  "images/watches.png?v=7059d505b0",
-          "image_thumb": "images/watches.png?v=7059d505b0",
+          "image_card":  "images/watches.png",
+          "image_thumb": "images/watches.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1211,8 +1211,8 @@
           "id": "snowman", "key": "sn",
           "item_id": "snowman_card",
           "spawn": 2, "max_spawns": 8,
-          "image_card":  "images/snowman.png?v=c760d945c9",
-          "image_thumb": "images/snowman.png?v=c760d945c9",
+          "image_card":  "images/snowman.png",
+          "image_thumb": "images/snowman.png",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -1262,8 +1262,8 @@
           "id": "troll", "key": "tr",
           "item_id": "troll_card",
           "spawn": 2, "max_spawns": 14,
-          "image_card":  "images/troll.png?v=e42e621a76",
-          "image_thumb": "images/troll.png?v=e42e621a76",
+          "image_card":  "images/troll.png",
+          "image_thumb": "images/troll.png",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -1313,8 +1313,8 @@
           "id": "penguin", "key": "pg",
           "item_id": "penguin_card",
           "spawn": 2, "max_spawns": 10,
-          "image_card":  "images/penguin.png?v=e406d308a8",
-          "image_thumb": "images/penguin.png?v=e406d308a8",
+          "image_card":  "images/penguin.png",
+          "image_thumb": "images/penguin.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1367,8 +1367,8 @@
           "id": "glass", "key": "gl",
           "item_id": "glass_card",
           "spawn": 2, "max_spawns": 11,
-          "image_card":  "images/glass.png?v=2cc62dfce4",
-          "image_thumb": "images/glass.png?v=2cc62dfce4",
+          "image_card":  "images/glass.png",
+          "image_thumb": "images/glass.png",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -1421,8 +1421,8 @@
           "id": "matryoshka", "key": "mt",
           "spawn": 2, "max_spawns": 11,
           "item_id": "matryoshka_card",
-          "image_card":  "images/matryoshka.png?v=39dba69c45",
-          "image_thumb": "images/matryoshka.png?v=39dba69c45",
+          "image_card":  "images/matryoshka.png",
+          "image_thumb": "images/matryoshka.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1475,8 +1475,8 @@
           "id": "draugr", "key": "dr",
           "item_id": "draugr_card",
           "spawn": 2, "max_spawns": 14,
-          "image_card":  "images/draugr.png?v=7e6c2ee732",
-          "image_thumb": "images/draugr.png?v=7e6c2ee732",
+          "image_card":  "images/draugr.png",
+          "image_thumb": "images/draugr.png",
           "thumb_x": 60,
           "modes": {
             "normal": {
@@ -1528,8 +1528,8 @@
         {
           "id": "ice_mammoth", "key": "im",
           "item_id": "ice_mammoth_card",
-          "image_card":  "images/ice_mammoth.png?v=0ad32b81b6",
-          "image_thumb": "images/ice_mammoth.png?v=0ad32b81b6",
+          "image_card":  "images/ice_mammoth.png",
+          "image_thumb": "images/ice_mammoth.png",
           "thumb_x": 20,
           "modes": {
             "normal": {
@@ -1590,8 +1590,8 @@
           "id": "jotunn", "key": "jo", "name": "Jötunn, son of Jötunn",
           "item_id": "jotunn_card",
           "short_name": "Jötunn",
-          "image_card":  "images/jotunn.png?v=98af04efb6",
-          "image_thumb": "images/jotunn.png?v=98af04efb6",
+          "image_card":  "images/jotunn.png",
+          "image_thumb": "images/jotunn.png",
           "modes": {
             "normal": {
               "stats": { "hp": "4800000", "atk": "900" },
@@ -1651,8 +1651,8 @@
           "id": "maevath", "key": "mv", "name": "Maevath, Champion of the Blue",
           "item_id": "maevath_card",
           "short_name": "Maevath",
-          "image_card":  "images/maevath.png?v=bdbe126429",
-          "image_thumb": "images/maevath.png?v=bdbe126429",
+          "image_card":  "images/maevath.png",
+          "image_thumb": "images/maevath.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1724,8 +1724,8 @@
           "id": "sun_boy", "key": "sb",
           "item_id": "sun_boy_card",
           "spawn": 2, "max_spawns": 11,
-          "image_card":  "images/sun_boy.png?v=947c73e6f6",
-          "image_thumb": "images/sun_boy.png?v=947c73e6f6",
+          "image_card":  "images/sun_boy.png",
+          "image_thumb": "images/sun_boy.png",
           "modes": {
             "normal": {
               "stats": { "hp": "1500000", "atk": "1500" },
@@ -1763,8 +1763,8 @@
           "id": "dung_beetle", "key": "db",
           "spawn": 2, "max_spawns": 13,
           "item_id": "dung_beetle_card",
-          "image_card":  "images/dung_beetle.png?v=949b648313",
-          "image_thumb": "images/dung_beetle.png?v=949b648313",
+          "image_card":  "images/dung_beetle.png",
+          "image_thumb": "images/dung_beetle.png",
           "modes": {
             "normal": {
               "stats": { "hp": "2500000", "atk": "1700" },
@@ -1802,8 +1802,8 @@
           "id": "cactus_mommy", "key": "cm",
           "spawn": 2, "max_spawns": 14,
           "item_id": "cactus_mommy_card",
-          "image_card":  "images/cactus_mommy.png?v=62d5f7c385",
-          "image_thumb": "images/cactus_mommy.png?v=62d5f7c385",
+          "image_card":  "images/cactus_mommy.png",
+          "image_thumb": "images/cactus_mommy.png",
           "modes": {
             "normal": {
               "stats": { "hp": "4500000", "atk": "1900" },
@@ -1841,8 +1841,8 @@
           "id": "kangaroo", "key": "ka",
           "item_id": "kangaroo_card",
           "spawn": 2, "max_spawns": 10,
-          "image_card":  "images/kangaroo.png?v=b35d9a052d",
-          "image_thumb": "images/kangaroo.png?v=b35d9a052d",
+          "image_card":  "images/kangaroo.png",
+          "image_thumb": "images/kangaroo.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -1881,8 +1881,8 @@
           "id": "fez", "key": "fz",
           "spawn": 2, "max_spawns": 12,
           "item_id": "fez_card",
-          "image_card":  "images/fez.png?v=d37a74b455",
-          "image_thumb": "images/fez.png?v=d37a74b455",
+          "image_card":  "images/fez.png",
+          "image_thumb": "images/fez.png",
           "modes": {
             "normal": {
               "stats": { "hp": "11500000", "atk": "2500" },
@@ -1920,8 +1920,8 @@
           "id": "winged_serpent", "key": "ws",
           "spawn": 2, "max_spawns": 16,
           "item_id": "winged_serpent_card",
-          "image_card":  "images/winged_serpent.png?v=49aa1ca8ce",
-          "image_thumb": "images/winged_serpent.png?v=49aa1ca8ce",
+          "image_card":  "images/winged_serpent.png",
+          "image_thumb": "images/winged_serpent.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -1960,8 +1960,8 @@
           "id": "bandiff", "key": "bf",
           "item_id": "bandiff_card",
           "spawn": 2, "max_spawns": 8,
-          "image_card":  "images/bandiff.png?v=707c477580",
-          "image_thumb": "images/bandiff.png?v=707c477580",
+          "image_card":  "images/bandiff.png",
+          "image_thumb": "images/bandiff.png",
           "thumb_x": 20,
           "modes": {
             "normal": {
@@ -2000,8 +2000,8 @@
           "id": "beetleman", "key": "bm",
           "spawn": 2, "max_spawns": 12,
           "item_id": "beetleman_card",
-          "image_card":  "images/beetleman.png?v=ade32155fd",
-          "image_thumb": "images/beetleman.png?v=ade32155fd",
+          "image_card":  "images/beetleman.png",
+          "image_thumb": "images/beetleman.png",
           "thumb_x": 40,
           "modes": {
             "normal": {
@@ -2040,8 +2040,8 @@
           "id": "ciphered_billding", "key": "cb",
           "spawn": 2, "max_spawns": 11,
           "item_id": "ciphered_billding_card",
-          "image_card":  "images/ciphered_billding.png?v=687b9ea4dc",
-          "image_thumb": "images/ciphered_billding.png?v=687b9ea4dc",
+          "image_card":  "images/ciphered_billding.png",
+          "image_thumb": "images/ciphered_billding.png",
           "thumb_x": 40,
           "modes": {
             "normal": {
@@ -2080,8 +2080,8 @@
           "id": "mummy", "key": "mu",
           "item_id": "mummy_card",
           "spawn": 2, "max_spawns": 13,
-          "image_card":  "images/mummy.png?v=bece4be69c",
-          "image_thumb": "images/mummy.png?v=bece4be69c",
+          "image_card":  "images/mummy.png",
+          "image_thumb": "images/mummy.png",
           "thumb_x": 80,
           "modes": {
             "normal": {
@@ -2120,8 +2120,8 @@
           "id": "djinn", "key": "dj",
           "item_id": "djinn_card",
           "spawn": 2, "max_spawns": 13,
-          "image_card":  "images/djinn.png?v=228f2c6c63",
-          "image_thumb": "images/djinn.png?v=228f2c6c63",
+          "image_card":  "images/djinn.png",
+          "image_thumb": "images/djinn.png",
           "thumb_x": 20,
           "modes": {
             "normal": {
@@ -2160,8 +2160,8 @@
           "id": "horus", "key": "ho",
           "item_id": "horus_card",
           "spawn": 2, "max_spawns": 9,
-          "image_card":  "images/horus.png?v=867b9f214a",
-          "image_thumb": "images/horus.png?v=867b9f214a",
+          "image_card":  "images/horus.png",
+          "image_thumb": "images/horus.png",
           "thumb_x": 45,
           "modes": {
             "normal": {
@@ -2199,8 +2199,8 @@
         {
           "id": "zhai_haluds_gate", "key": "zh", "name": "Zhai Halud's Gate",
           "item_id": "zhai_halud_card",
-          "image_card":  "images/zhai_haluds_gate.png?v=3b56bf5a6c",
-          "image_thumb": "images/zhai_haluds_gate.png?v=3b56bf5a6c",
+          "image_card":  "images/zhai_haluds_gate.png",
+          "image_thumb": "images/zhai_haluds_gate.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -2237,8 +2237,8 @@
         {
           "id": "choissiadyr", "key": "ch",
           "item_id": "choissiadyr_card",
-          "image_card":  "images/choissiadyr.png?v=a5d7f3e588",
-          "image_thumb": "images/choissiadyr.png?v=a5d7f3e588",
+          "image_card":  "images/choissiadyr.png",
+          "image_thumb": "images/choissiadyr.png",
           "thumb_x": 10,
           "modes": {
             "normal": {
@@ -2280,8 +2280,8 @@
           "name": "Kepria, the Mindbreaker",
           "short_name": "Kepria",
           "item_id": "kepria_card",
-          "image_card": "images/kepria.png?v=d4218c827b",
-          "image_thumb": "images/kepria.png?v=d4218c827b",
+          "image_card": "images/kepria.png",
+          "image_thumb": "images/kepria.png",
           "thumb_x": 70,
           "modes": {
             "normal": {
@@ -2325,8 +2325,8 @@
           "key": "ke",
           "spawn": 2, "max_spawns": 11,
           "item_id": "ketos_card",
-          "image_card": "images/ketos.png?v=331965c879",
-          "image_thumb": "images/ketos.png?v=331965c879",
+          "image_card": "images/ketos.png",
+          "image_thumb": "images/ketos.png",
           "thumb_x": 30,
           "modes": {
             "normal": {
@@ -2345,8 +2345,8 @@
           "key": "hy",
           "spawn": 2, "max_spawns": 13,
           "item_id": "harpy_card",
-          "image_card": "images/harpy.png?v=4789706257",
-          "image_thumb": "images/harpy.png?v=4789706257",
+          "image_card": "images/harpy.png",
+          "image_thumb": "images/harpy.png",
           "thumb_x": 45,
           "modes": {
             "normal": {
@@ -2365,8 +2365,8 @@
           "key": "uc",
           "spawn": 2, "max_spawns": 14,
           "item_id": "urn_crab_card",
-          "image_card": "images/urn_crab.png?v=206c9144b9",
-          "image_thumb": "images/urn_crab.png?v=206c9144b9",
+          "image_card": "images/urn_crab.png",
+          "image_thumb": "images/urn_crab.png",
           "thumb_x": 40,
           "modes": {
             "normal": {
@@ -2385,8 +2385,8 @@
           "key": "hd",
           "spawn": 2, "max_spawns": 10,
           "item_id": "hydra_card",
-          "image_card": "images/hydra.png?v=a385bff2b4",
-          "image_thumb": "images/hydra.png?v=a385bff2b4",
+          "image_card": "images/hydra.png",
+          "image_thumb": "images/hydra.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -2409,8 +2409,8 @@
         {
           "id": "copper_vein", "key": "cv",
           "item_id": "copper_card",
-          "image_card":  "images/copper_vein.png?v=4e7fc25dc5",
-          "image_thumb": "images/copper_vein.png?v=4e7fc25dc5",
+          "image_card":  "images/copper_vein.png",
+          "image_thumb": "images/copper_vein.png",
           "modes": {
             "normal": {
               "stats": { "dur": "3", "tier": "0" },
@@ -2451,8 +2451,8 @@
         {
           "id": "tin_vein", "key": "tv",
           "item_id": "tin_card",
-          "image_card":  "images/tin_vein.png?v=1864855ed3",
-          "image_thumb": "images/tin_vein.png?v=1864855ed3",
+          "image_card":  "images/tin_vein.png",
+          "image_thumb": "images/tin_vein.png",
           "modes": {
             "normal": {
               "stats": { "dur": "45", "tier": "1" },
@@ -2493,8 +2493,8 @@
         {
           "id": "iron_vein", "key": "iv",
           "item_id": "iron_card",
-          "image_card":  "images/iron_vein.png?v=3a01bcf934",
-          "image_thumb": "images/iron_vein.png?v=3a01bcf934",
+          "image_card":  "images/iron_vein.png",
+          "image_thumb": "images/iron_vein.png",
           "modes": {
             "normal": {
               "stats": { "dur": "500", "tier": "2" },
@@ -2535,8 +2535,8 @@
         {
           "id": "thorium_vein", "key": "th",
           "item_id": "thorium_card",
-          "image_card":  "images/thorium_vein.png?v=d8bee1ab88",
-          "image_thumb": "images/thorium_vein.png?v=d8bee1ab88",
+          "image_card":  "images/thorium_vein.png",
+          "image_thumb": "images/thorium_vein.png",
           "modes": {
             "normal": {
               "stats": { "dur": "4K", "tier": "3" },
@@ -2583,8 +2583,8 @@
         {
           "id": "sunstone_vein", "key": "sv",
           "item_id": "sunstone_card",
-          "image_card":  "images/sunstone_vein.png?v=e799ed3d60",
-          "image_thumb": "images/sunstone_vein.png?v=e799ed3d60",
+          "image_card":  "images/sunstone_vein.png",
+          "image_thumb": "images/sunstone_vein.png",
           "modes": {
             "normal": {
               "stats": { "dur": "20K", "tier": "4" },
@@ -2617,8 +2617,8 @@
         {
           "id": "ash_tree", "key": "at",
           "item_id": "ash_card",
-          "image_card":  "images/ash_tree.png?v=5bbf95022f",
-          "image_thumb": "images/ash_tree.png?v=5bbf95022f",
+          "image_card":  "images/ash_tree.png",
+          "image_thumb": "images/ash_tree.png",
           "modes": {
             "normal": {
               "stats": { "dur": "2", "tier": "0" },
@@ -2659,8 +2659,8 @@
         {
           "id": "goak_tree", "key": "go",
           "item_id": "goak_card",
-          "image_card":  "images/goak_tree.png?v=e19600d2a1",
-          "image_thumb": "images/goak_tree.png?v=e19600d2a1",
+          "image_card":  "images/goak_tree.png",
+          "image_thumb": "images/goak_tree.png",
           "modes": {
             "normal": {
               "stats": { "dur": "50", "tier": "1" },
@@ -2701,8 +2701,8 @@
         {
           "id": "pyrewood_tree", "key": "pt",
           "item_id": "pyrewood_card",
-          "image_card":  "images/pyrewood_tree.png?v=89f7e28abe",
-          "image_thumb": "images/pyrewood_tree.png?v=89f7e28abe",
+          "image_card":  "images/pyrewood_tree.png",
+          "image_thumb": "images/pyrewood_tree.png",
           "modes": {
             "normal": {
               "stats": { "dur": "450", "tier": "2" },
@@ -2743,8 +2743,8 @@
         {
           "id": "ironwood_tree", "key": "iw",
           "item_id": "ironwood_card",
-          "image_card":  "images/ironwood_tree.png?v=f2114bae06",
-          "image_thumb": "images/ironwood_tree.png?v=f2114bae06",
+          "image_card":  "images/ironwood_tree.png",
+          "image_thumb": "images/ironwood_tree.png",
           "modes": {
             "normal": {
               "stats": { "dur": "3.5K", "tier": "3" },
@@ -2791,8 +2791,8 @@
         {
           "id": "palm_tree", "key": "pa",
           "item_id": "palm_log_card",
-          "image_card":  "images/palm_tree.png?v=6d23c189eb",
-          "image_thumb": "images/palm_tree.png?v=6d23c189eb",
+          "image_card":  "images/palm_tree.png",
+          "image_thumb": "images/palm_tree.png",
           "modes": {
             "normal": {
               "stats": { "dur": "18K", "tier": "4" },
@@ -2831,8 +2831,8 @@
         {
           "id": "pond_shallows", "key": "ps", "name": "Pond: Shallows", "legacy_keys": ["fish11"],
           "item_id": "pond_shallows_card",
-          "image_card": "images/fishing/pond_shallows_card.png?v=58c0af9699",
-          "image_thumb": "../items/images/cards/fishing/pond_shallows_card.png?v=44dd284e5f",
+          "image_card": "images/fishing/pond_shallows_card.png",
+          "image_thumb": "../items/images/cards/fishing/pond_shallows_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -2861,8 +2861,8 @@
         {
           "id": "pond_depths", "key": "pd", "name": "Pond: Depths", "legacy_keys": ["fish12"],
           "item_id": "pond_depths_card",
-          "image_card": "images/fishing/pond_depths_card.png?v=b126031136",
-          "image_thumb": "../items/images/cards/fishing/pond_depths_card.png?v=871f08cbe0",
+          "image_card": "images/fishing/pond_depths_card.png",
+          "image_thumb": "../items/images/cards/fishing/pond_depths_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -2891,8 +2891,8 @@
         {
           "id": "pond_pool", "key": "pp", "name": "Pond: Pool", "legacy_keys": ["fish13"],
           "item_id": "pond_pool_card",
-          "image_card": "images/fishing/pond_pool_card.png?v=81586ed667",
-          "image_thumb": "../items/images/cards/fishing/pond_pool_card.png?v=b24ced9e97",
+          "image_card": "images/fishing/pond_pool_card.png",
+          "image_thumb": "../items/images/cards/fishing/pond_pool_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -2921,8 +2921,8 @@
         {
           "id": "river_shallows", "key": "rs", "name": "River: Shallows", "legacy_keys": ["fish21"],
           "item_id": "river_shallows_card",
-          "image_card": "images/fishing/river_shallows_card.png?v=1429adbd35",
-          "image_thumb": "../items/images/cards/fishing/river_shallows_card.png?v=fb221c66da",
+          "image_card": "images/fishing/river_shallows_card.png",
+          "image_thumb": "../items/images/cards/fishing/river_shallows_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -2951,8 +2951,8 @@
         {
           "id": "river_depths", "key": "rd", "name": "River: Depths", "legacy_keys": ["fish22"],
           "item_id": "river_depths_card",
-          "image_card": "images/fishing/river_depths_card.png?v=9ca5803ca5",
-          "image_thumb": "../items/images/cards/fishing/river_depths_card.png?v=71161c614d",
+          "image_card": "images/fishing/river_depths_card.png",
+          "image_thumb": "../items/images/cards/fishing/river_depths_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -2981,8 +2981,8 @@
         {
           "id": "river_pool", "key": "rp", "name": "River: Pool", "legacy_keys": ["fish23"],
           "item_id": "river_pool_card",
-          "image_card": "images/fishing/river_pool_card.png?v=71d7486c0d",
-          "image_thumb": "../items/images/cards/fishing/river_pool_card.png?v=cb1a0bc670",
+          "image_card": "images/fishing/river_pool_card.png",
+          "image_thumb": "../items/images/cards/fishing/river_pool_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -3011,8 +3011,8 @@
         {
           "id": "sea_shallows", "key": "ss", "name": "Sea: Shallows", "legacy_keys": ["fish31"],
           "item_id": "sea_shallows_card",
-          "image_card": "images/fishing/sea_shallows_card.png?v=ce4a835a70",
-          "image_thumb": "../items/images/cards/fishing/sea_shallows_card.png?v=250b460ae3",
+          "image_card": "images/fishing/sea_shallows_card.png",
+          "image_thumb": "../items/images/cards/fishing/sea_shallows_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -3034,8 +3034,8 @@
         {
           "id": "sea_depths", "key": "sd", "name": "Sea: Depths", "legacy_keys": ["fish32"],
           "item_id": "sea_depths_card",
-          "image_card": "images/fishing/sea_depths_card.png?v=a4b23f6787",
-          "image_thumb": "../items/images/cards/fishing/sea_depths_card.png?v=0634609e8b",
+          "image_card": "images/fishing/sea_depths_card.png",
+          "image_thumb": "../items/images/cards/fishing/sea_depths_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -3057,8 +3057,8 @@
         {
           "id": "sea_pool", "key": "sp", "name": "Sea: Pool", "legacy_keys": ["fish33"],
           "item_id": "sea_pool_card",
-          "image_card": "images/fishing/sea_pool_card.png?v=2bbc436daa",
-          "image_thumb": "../items/images/cards/fishing/sea_pool_card.png?v=a5c43450a4",
+          "image_card": "images/fishing/sea_pool_card.png",
+          "image_thumb": "../items/images/cards/fishing/sea_pool_card.png",
           "thumb_x": 0,
           "modes": {
             "normal": {
@@ -3086,8 +3086,8 @@
         {
           "id": "act_1_hard", "key": "a1h",
           "item_id": "act1_hard_card",
-          "image_card":  "images/act1_hard.png?v=a00ec1a9aa",
-          "image_thumb": "images/act1_hard_thumb.png?v=6c30c996dd",
+          "image_card":  "images/act1_hard.png",
+          "image_thumb": "images/act1_hard_thumb.png",
           "modes": {
             "hard": {
               "drops": [
@@ -3103,8 +3103,8 @@
         {
           "id": "act_1_nightmare", "key": "a1n",
           "item_id": "act1_nightmare_card",
-          "image_card":  "images/act1_nightmare.png?v=44aa2bb2d8",
-          "image_thumb": "images/act1_nightmare_thumb.png?v=157b046cf8",
+          "image_card":  "images/act1_nightmare.png",
+          "image_thumb": "images/act1_nightmare_thumb.png",
           "modes": {
             "nightmare": {
               "drops": [
@@ -3118,8 +3118,8 @@
         {
           "id": "act_2_hard", "key": "a2h",
           "item_id": "act2_hard_card",
-          "image_card":  "images/act2_hard.png?v=afb837f139",
-          "image_thumb": "images/act2_hard_thumb.png?v=bd26ad4735",
+          "image_card":  "images/act2_hard.png",
+          "image_thumb": "images/act2_hard_thumb.png",
           "modes": {
             "hard": {
               "drops": [
@@ -3133,8 +3133,8 @@
         {
           "id": "act_2_nightmare", "key": "a2n",
           "item_id": "act2_nightmare_card",
-          "image_card":  "images/act2_nightmare.png?v=24e43c631a",
-          "image_thumb": "images/act2_nightmare_thumb.png?v=8efb534cc9",
+          "image_card":  "images/act2_nightmare.png",
+          "image_thumb": "images/act2_nightmare_thumb.png",
           "modes": {
             "nightmare": {
               "drops": [
@@ -3149,8 +3149,8 @@
           "id": "act_3_hard",
           "key": "a3h",
           "item_id": "act3_hard_card",
-          "image_card": "images/act_3_hard.png?v=00c46a7eab",
-          "image_thumb": "../items/images/cards/hard/act3_hard_card.png?v=868762dd79",
+          "image_card": "images/act_3_hard.png",
+          "image_thumb": "../items/images/cards/hard/act3_hard_card.png",
           "modes": {
             "hard": {
               "drops": [

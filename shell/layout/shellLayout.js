@@ -1,7 +1,7 @@
-import { renderLanguageSelect } from '../lib/siteLanguage.js?v=63b99347e9';
-import { renderDrawerHeader } from '../ui/overlays.js?v=dde5391c8e';
+import { renderLanguageSelect } from '../lib/siteLanguage.js';
+import { renderDrawerHeader } from '../ui/overlays.js';
 
-export { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../ui/overlays.js?v=dde5391c8e';
+export { closeShellTextPopover, toggleShellPopover, toggleShellTextPopover } from '../ui/overlays.js';
 
 export const searchIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>';
 

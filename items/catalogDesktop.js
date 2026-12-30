@@ -1,6 +1,6 @@
-import { connectInlineDropdown } from '../shell/ui/overlays.js?v=dde5391c8e';
-import { connectTabNavigation, connectTabScrolling, createTabScrollButtons } from '../shell/ui/horizontalTabs.js?v=bb36030279';
-import { createCatalogFilterControls } from './catalogFilterControls.js?v=f71a0e1cfd';
+import { connectInlineDropdown } from '../shell/ui/overlays.js';
+import { connectTabNavigation, connectTabScrolling, createTabScrollButtons } from '../shell/ui/horizontalTabs.js';
+import { createCatalogFilterControls } from './catalogFilterControls.js';
 
 const MIN_DETAILS_WIDTH = 360;
 const DIVIDER_WIDTH = 12;

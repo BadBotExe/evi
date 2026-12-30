@@ -5,13 +5,13 @@ const source = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
 
 assert.match(
     source,
-    /import \{[\s\S]*createShellLoaderController,[\s\S]*installGlobalShellLoader,[\s\S]*runWithGlobalShellLoader[\s\S]*\} from '\.\/loading\/shellLoader\.js\?v=[0-9a-f]+';/,
+    /import \{[\s\S]*createShellLoaderController,[\s\S]*installGlobalShellLoader,[\s\S]*runWithGlobalShellLoader[\s\S]*\} from '\.\/loading\/shellLoader\.js';/,
     'shell app should import the shared loader controller helpers'
 );
 
 assert.match(
     source,
-    /import \{ syncShellRouteStyles \} from '\.\/loading\/routeStyles\.js\?v=[0-9a-f]+';/,
+    /import \{ syncShellRouteStyles \} from '\.\/loading\/routeStyles\.js';/,
     'shell app should import the route stylesheet synchronizer'
 );
 
@@ -53,7 +53,7 @@ assert.match(
 
 assert.match(
     source,
-    /async function ensureSmithSection\(search = window\.location\.search\) \{[\s\S]*?await import\('\/smith\/app\.js\?v=[0-9a-f]+'\);[\s\S]*?section\.handle = await mountSmithSection\(/,
+    /async function ensureSmithSection\(search = window\.location\.search\) \{[\s\S]*?await import\('\/smith\/app\.js'\);[\s\S]*?section\.handle = await mountSmithSection\(/,
     'shell app should lazy-load smith through the shared section mount pattern'
 );
 

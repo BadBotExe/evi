@@ -1,4 +1,4 @@
-import { computeEngineeringSteadyStateThroughput, computeEngineeringThroughput } from '../../bonuses/lib/engineeringThroughput.js?v=d8856f548a';
+import { computeEngineeringSteadyStateThroughput, computeEngineeringThroughput } from '../../bonuses/lib/engineeringThroughput.js';
 
 function buildProducerMap(slots) {
     const producedByItem = new Map();

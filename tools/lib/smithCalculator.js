@@ -4,8 +4,8 @@ import {
     calculateSmelteryMulticraftMultiplier,
     calculateSmelteryEffectiveTime,
     formatSmelterySeconds
-} from '../../smith/app/smelteryModel.js?v=af4efceeda';
-import { resolveSmelteryOutputMultiplier } from '../../smith/app/recipeTree.js?v=b35f588051';
+} from '../../smith/app/smelteryModel.js';
+import { resolveSmelteryOutputMultiplier } from '../../smith/app/recipeTree.js';
 
 function normalizePositiveQuantity(value) {
     const numeric = Number(value);

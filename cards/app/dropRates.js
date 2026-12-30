@@ -1,5 +1,5 @@
-import { t } from '../../i18n/locale.js?v=76d7b21e29';
-import { formatFixedNumber } from '../../bonuses/lib/utils.js?v=c411872a46';
+import { t } from '../../i18n/locale.js';
+import { formatFixedNumber } from '../../bonuses/lib/utils.js';
 
 export function dropRateMultiplier(dr) {
     return 1 + dr / 100;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { installSiteLanguage, resolveSiteLocale } from './siteLanguage.js';
 import { onLocaleChange, setLocale } from '../../i18n/locale.js';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
+import { localeState } from '../../i18n/localeState.js';
 
 const available = { en: 'English', ru: 'Russian', 'pt-BR': 'Portuguese', zh: 'Chinese', 'zh-Hant': 'Traditional Chinese' };
 

@@ -1,10 +1,10 @@
-import { translateLabel } from '../../i18n/locale.js?v=76d7b21e29';
-import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { formatVal, formatValExact, normalizeValue, sharedDisplayDecimals } from '../lib/utils.js?v=c411872a46';
-import { optimize } from '../lib/optimizer.v2.js?v=b72ef6935b';
-import { compoundTotalFromItems } from '../lib/compoundMath.js?v=08c3a5f452';
-import { buildPlacementInstances, canPlaceSelectionInContainers } from '../lib/slotPlacement.js?v=7af26bc9f4';
-import { buildRuneLayout, canPlaceRuneSelection, getRuneAddLimitFromLayout } from '../lib/runeLayout.js?v=f42ab7c042';
+import { translateLabel } from '../../i18n/locale.js';
+import { localeState } from '../../i18n/localeState.js';
+import { formatVal, formatValExact, normalizeValue, sharedDisplayDecimals } from '../lib/utils.js';
+import { optimize } from '../lib/optimizer.v2.js';
+import { compoundTotalFromItems } from '../lib/compoundMath.js';
+import { buildPlacementInstances, canPlaceSelectionInContainers } from '../lib/slotPlacement.js';
+import { buildRuneLayout, canPlaceRuneSelection, getRuneAddLimitFromLayout } from '../lib/runeLayout.js';
 
 /**
  * Bonus calculation mixin.

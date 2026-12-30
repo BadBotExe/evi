@@ -1,3 +1,4 @@
+import { resolve, relative } from 'node:path';
 import { readFile } from 'node:fs/promises';
 
 export const localBrowserNetworkArgs = [
@@ -15,8 +16,10 @@ export function localizeBrowserTestAssets(content) {
 
 const assetReads = new Map();
 
-// Browser scenarios only serve checked-in files. Share concurrent reads across fixture servers.
+// Generated resources are available only in the publication tree.
 export function readBrowserTestAsset(file, encoding) {
+    const path = relative(process.cwd(), file).replaceAll('\\', '/');
+    if (path.startsWith('generated/') || path.endsWith('/__atlas.png')) file = resolve('dist', path);
     const key = `${encoding ?? 'buffer'}:${file}`;
     if (!assetReads.has(key)) {
         assetReads.set(key, readFile(file, encoding).catch(error => {

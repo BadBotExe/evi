@@ -1,5 +1,5 @@
-import RussianStemmer from '../vendor/snowball/3.2.0/russian-stemmer.js?v=a6eb0eaa06';
-import { isShortSearchQuery, normalizeSearchText } from './searchQuery.js?v=ba06b3a3e8';
+import RussianStemmer from '../vendor/snowball/3.2.0/russian-stemmer.js';
+import { isShortSearchQuery, normalizeSearchText } from './searchQuery.js';
 
 export const SEARCH_INDEX_VERSION = 1;
 

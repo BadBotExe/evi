@@ -1,9 +1,9 @@
-import { searchIcon } from '../../shell/layout/shellLayout.js?v=c1362012e1';
+import { searchIcon } from '../../shell/layout/shellLayout.js';
 import { markRaw } from 'vue';
-import { openOverlay } from '../../shell/ui/overlays.js?v=dde5391c8e';
-import { ItemNavigation } from './ItemNavigation.js?v=cb5956612a';
-import { SpriteImage } from './SpriteImage.js?v=a6508ec846';
-import { t } from '../../i18n/locale.js?v=76d7b21e29';
+import { openOverlay } from '../../shell/ui/overlays.js';
+import { ItemNavigation } from './ItemNavigation.js';
+import { SpriteImage } from './SpriteImage.js';
+import { t } from '../../i18n/locale.js';
 
 const bonusCategories = [
     ['Combat Stats', ['attack', 'attack_speed', 'crit_chance', 'crit_damage', 'phys_defence', 'magic_defence', 'movement_speed']],

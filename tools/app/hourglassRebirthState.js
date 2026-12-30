@@ -1,4 +1,4 @@
-﻿import { CHAINS, GOALS, normalizeHourglassCount } from '../lib/hourglassRebirthCalculator.js?v=dfc6a45030';
+﻿import { CHAINS, GOALS, normalizeHourglassCount } from '../lib/hourglassRebirthCalculator.js';
 
 const STORAGE_KEY = 'evitania_hourglass_rebirth';
 const DEFAULTS = {
