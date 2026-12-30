@@ -1,10 +1,11 @@
+import { expectedRu } from '../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { filterDesktopCatalog } from './catalog.js';
 import { catalogSplitWidth, createCatalogTabs } from './catalogDesktop.js';
 
 const items = [
-    { id: 'a', name: 'Ёлка', types: ['wood', 'material'], mechanics: new Set(['logging']) },
+    { id: 'a', name: expectedRu.catalogDesktoptest1, types: ['wood', 'material'], mechanics: new Set(['logging']) },
     { id: 'b', name: 'Ore', types: ['ore', 'material'], mechanics: new Set(['mining', 'craft']) },
     { id: 'c', name: 'Iron Axe', types: ['gear'], mechanics: new Set(['logging', 'craft']) },
     { id: 'd', name: 'Iron Coin', types: ['currency'], mechanics: new Set(['shop']) }
@@ -17,7 +18,7 @@ test('catalog combines search, OR within categories, and AND across categories',
     assert.deepEqual(all.filtered.map(item => item.id), ['a', 'c']);
     assert.deepEqual([...all.counts.type], [['wood', 1], ['material', 1], ['gear', 1], ['currency', 1]]);
     assert.deepEqual([...all.counts.mechanic], [['logging', 2], ['craft', 1]]);
-    const searched = filterDesktopCatalog(items, 'елка', selections, names);
+    const searched = filterDesktopCatalog(items, expectedRu.catalogDesktoptest2, selections, names);
     assert.deepEqual(searched.filtered.map(item => item.id), ['a']);
     assert.equal(searched.counts.type.get('gear') ?? 0, 0);
     assert.equal(searched.counts.mechanic.get('shop') ?? 0, 0);

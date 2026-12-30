@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
@@ -9,16 +10,16 @@ import { homepageDetails, homepageGuideSections } from './homepageContent.js';
 
 const sections = homepageGuideSections.hourglass;
 const expectations = [
-    [/unlocks in Act 3/, /открываются в третьем акте/],
-    [/30 generators/, /Из 30 генераторов/],
-    [/42 upgrade tiers/, /42 тира улучшений/],
-    [/When to reset the Timeline/, /Когда сбрасывать/],
-    [/no level cap/, /не ограничен[.]/],
-    [/Highest priority/, /Наивысший приоритет/],
-    [/10 Curio Rolls per week/, /За неделю можно купить до 10 попыток/],
-    [/every 50 levels/, /каждые 50 уровней/],
-    [/gains 150%/, /получает 150%/],
-    [/All-generator bonus/, /Универсальный бонус/],
+    [/unlocks in Act 3/, expectedRu.homepageHourglasstest1],
+    [/30 generators/, expectedRu.homepageHourglasstest2],
+    [/42 upgrade tiers/, expectedRu.homepageHourglasstest3],
+    [/When to reset the Timeline/, expectedRu.homepageHourglasstest4],
+    [/no level cap/, expectedRu.homepageHourglasstest5],
+    [/Highest priority/, expectedRu.homepageHourglasstest6],
+    [/10 Curio Rolls per week/, expectedRu.homepageHourglasstest7],
+    [/every 50 levels/, expectedRu.homepageHourglasstest8],
+    [/gains 150%/, expectedRu.homepageHourglasstest9],
+    [/All-generator bonus/, expectedRu.homepageHourglasstest10],
     [/3 × 3.*5 × 5/, /3 × 3.*5 × 5/]
 ];
 

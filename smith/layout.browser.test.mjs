@@ -1,3 +1,4 @@
+import { expectedRu } from '../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -479,8 +480,8 @@ test('smith desktop calculation settings expand, recalculate and reset using sha
         expression: `import(${encodeProtocol(localeUrl)}).then(locale => locale.setLocale('ru'))`,
         awaitPromise: true
     });
-    assert.deepEqual(await names(send, '#smith-stats-table td'), ['Базовое время', '10 с', 'Эффективное время', '10 с']);
-    assert.deepEqual(await evaluate(send, "[...document.querySelectorAll('#smith-smeltery-calc-content input')].map(field => field.placeholder)"), ['чч', 'мм', 'сс']);
+    assert.deepEqual(await names(send, '#smith-stats-table td'), [expectedRu.layoutbrowsertest1, expectedRu.layoutbrowsertest2, expectedRu.layoutbrowsertest3, expectedRu.layoutbrowsertest2]);
+    assert.deepEqual(await evaluate(send, "[...document.querySelectorAll('#smith-smeltery-calc-content input')].map(field => field.placeholder)"), [expectedRu.layoutbrowsertest4, expectedRu.layoutbrowsertest5, expectedRu.layoutbrowsertest6]);
     await send('Runtime.evaluate', {
         expression: `import(${encodeProtocol(localeUrl)}).then(locale => locale.setLocale('en'))`,
         awaitPromise: true

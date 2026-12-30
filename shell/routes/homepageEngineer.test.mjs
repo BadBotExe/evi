@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -45,7 +46,7 @@ test('Engineer keeps the template sections, sprite chain, warning, and upgrade d
 });
 
 test('Improve engineering keeps the explicit negative balance and every calculator opens production mode', () => {
-    for (const [locale, total] of [['en', '−20/hr'], ['ru', '−20/ч']]) {
+    for (const [locale, total] of [['en', '−20/hr'], ['ru', expectedRu.homepageEngineertest1]]) {
         setLocale(locale);
         try {
             const engineer = render('engineer');

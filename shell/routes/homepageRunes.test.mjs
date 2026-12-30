@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ test('Runes chip, direct URL, section order, and contextual links follow the tem
     try {
         for (const [locale, headings] of [
             ['en', ['Rune rarity', 'Combining runes', 'Runewords', 'Rune sockets']],
-            ['ru', ['Редкость рун', 'Объединение рун', 'Рунные слова', 'Слоты для рун']]
+            ['ru', [expectedRu.homepageRunestest1, expectedRu.homepageRunestest2, expectedRu.homepageRunestest3, expectedRu.homepageRunestest4]]
         ]) {
             setLocale(locale);
             const markup = render();

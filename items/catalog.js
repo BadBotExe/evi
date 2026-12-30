@@ -1,3 +1,4 @@
+import { searchFold } from '../i18n/search-ru.js';
 import { t, translateLabel } from '../i18n/locale.js';
 
 export function sourceLocation(source, drop) {
@@ -189,7 +190,7 @@ export function filterCatalog(items, { query = '', type = '', mechanic = '', ids
         const byId = new Map(items.map(item => [item.id, item]));
         return ids.map(id => byId.get(id)).filter(Boolean);
     }
-    const normalize = value => value.toLowerCase().replaceAll('ё', 'е').replaceAll('_', ' ');
+    const normalize = value => value.toLowerCase().replaceAll(...searchFold).replaceAll('_', ' ');
     const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
     return items.filter(item =>
         (!type || item.types.includes(type)) &&

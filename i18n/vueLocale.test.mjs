@@ -1,3 +1,4 @@
+import { expectedRu } from './fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SpriteImage } from '../bonuses/components/SpriteImage.js';
@@ -11,7 +12,7 @@ test('Vue can render localized components before section setup installs the root
     const label = app.config.globalProperties.$label;
     try {
         setLocale('ru');
-        assert.equal(label('Recipe'), 'Рецепт');
+        assert.equal(label('Recipe'), expectedRu.vueLocaletest1);
         installVueLocale(app, { childNodes: [] });
         assert.equal(app.config.globalProperties.$label, label);
         assert.equal(cleanups.length, 1);

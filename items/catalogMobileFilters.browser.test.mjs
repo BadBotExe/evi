@@ -1,3 +1,4 @@
+import { expectedRu } from '../i18n/fixtures-ru.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../scripts/browserTestRuntime.js';
 import { localizeBrowserTestAssets, readBrowserTestAsset } from '../scripts/browserTestAssets.js';
 import assert from 'node:assert/strict';
@@ -197,8 +198,8 @@ test('mobile Items uses live catalog filters and an accessible scrolling sheet',
     assert.equal(await ui.attribute(chip('rune_word'), 'aria-pressed'), 'true');
     assert.equal(await ui.attribute(chip('rune_phys_defence'), 'aria-pressed'), 'true');
     await locale('ru');
-    assert.equal(await ui.attribute(sheet, 'aria-label'), 'Фильтры');
-    assert.equal(await ui.text(show), 'Показать предметы (' + filtered + ')');
+    assert.equal(await ui.attribute(sheet, 'aria-label'), expectedRu.catalogMobileFiltersbrowsertest1);
+    assert.equal(await ui.text(show), expectedRu.catalogMobileFiltersbrowsertest2 + filtered + ')');
     assert.ok((await ui.rect(show)).right <= 320);
     assert.ok((await ui.rect(sheet + ' .mobile-drawer-close')).right <= 320);
     assert.equal(await ui.run('document.documentElement.scrollWidth'), 320);

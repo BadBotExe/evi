@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -86,13 +87,13 @@ test('Bonfire detail renders localized terminology and complete copy in both lan
             }
             const copy = Object.fromEntries(localized.map(([, key, value]) => [key, value]));
             const expectedIntro = locale === 'ru'
-                ? 'Костёр - это механика второго акта. Он доступен в городе второго акта.'
+                ? expectedRu.homepageBonfiretest1
                 : `Bonfire is an ${gameTerm('display', 'Act 2')} mechanic. Bonfire is available in the Act 2 town.`;
             assert.ok(copy['home.bonfire.intro'].startsWith(expectedIntro));
-            assert.match(render(), new RegExp(`href="/items\\?t=wd" data-shell-link><span[^>]*>${locale === 'ru' ? 'брёвна' : 'logs'}</span>`));
-            assert.match(render(), new RegExp(`href="/items\\?i=chd,plf" data-shell-link><span[^>]*>${locale === 'ru' ? 'уголь' : 'coal'}</span>`));
+            assert.match(render(), new RegExp(`href="/items\\?t=wd" data-shell-link><span[^>]*>${locale === 'ru' ? expectedRu.homepageBonfiretest2 : 'logs'}</span>`));
+            assert.match(render(), new RegExp(`href="/items\\?i=chd,plf" data-shell-link><span[^>]*>${locale === 'ru' ? expectedRu.homepageBonfiretest3 : 'coal'}</span>`));
             if (locale === 'en') assert.ok(copy['home.bonfire.capSources'].includes(gameTerm('stat', 'sacrifice_max_level')));
-            else assert.equal(copy['home.bonfire.capSources'], 'Источники увеличения максимального уровня жертвоприношений');
+            else assert.equal(copy['home.bonfire.capSources'], expectedRu.homepageBonfiretest4);
         }
     } finally {
         setLocale('en');

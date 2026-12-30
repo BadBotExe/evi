@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setLocale, translateLabel } from '../../i18n/locale.js';
@@ -21,7 +22,7 @@ test('engineering help translates its notes and fields in every planner mode', (
                 context.isItemsInputMode = isItemsInputMode;
                 setLocale('ru');
                 context.ratioText = ratioText.call(context);
-                assert.equal(context.ratioText, 'Идея 1420 : Солнечный свиток 1');
+                assert.equal(context.ratioText, expectedRu.engineeringPlannerLocalizationtest1);
                 for (const note of helpNotes.call(context)) assert.doesNotMatch(note, /[a-z]/i);
                 for (const { field, description } of helpRows.call(context)) {
                     assert.notEqual(translateLabel(field), field);

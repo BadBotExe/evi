@@ -14,6 +14,7 @@ const types = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -181,10 +182,10 @@ async function browserScenario() {
 
     locale.setLocale('ru');
     click('#catalog-tab-runeword_2');
-    check(find(panel + ' .ui-location-label')?.textContent === 'Город акта 2', 'Russian town label');
+    check(find(panel + ' .ui-location-label')?.textContent === expectedRu.catalogDesktopRefinementsbrowsertest1, 'Russian town label');
     click('#catalog-tab-fruit');
-    check(all(panel + ' .ui-location-label').some(label => label.textContent === 'Акт 1, зона 7'), 'Russian zone label');
-    checkCrafting('влож.', 'Бревно Железного Дерева', 'Идея');
+    check(all(panel + ' .ui-location-label').some(label => label.textContent === expectedRu.catalogDesktopRefinementsbrowsertest2), 'Russian zone label');
+    checkCrafting(expectedRu.catalogDesktopRefinementsbrowsertest3, expectedRu.catalogDesktopRefinementsbrowsertest4, expectedRu.catalogDesktopRefinementsbrowsertest5);
     click('#catalog-tab-infinite_longsword_1');
     const count = all(recipe + ' .smith-ingredient').length;
     const ingredientName = find(recipe + ' .smith-ingredient-name');
@@ -241,17 +242,17 @@ async function browserScenario() {
     const reset = find('.catalog-desktop-reset');
     check(Math.abs(rect(reset.parentElement).right - rect(reset).right - 5) < 1, 'reset does not have a 5px right inset');
     const curioChip = '.catalog-desktop-chips [data-filter="curio"]';
-    check(find(curioChip)?.firstChild.textContent === 'Диковинки', 'Russian Curios type label');
+    check(find(curioChip)?.firstChild.textContent === expectedRu.catalogDesktopRefinementsbrowsertest6, 'Russian Curios type label');
     click('#catalog-desktop-filter-mechanic');
-    check(find(curioChip)?.firstChild.textContent === 'Диковинки', 'Russian Curios mechanic label');
+    check(find(curioChip)?.firstChild.textContent === expectedRu.catalogDesktopRefinementsbrowsertest6, 'Russian Curios mechanic label');
     const curio = '[data-catalog-item="curio_elden_monolith"]';
-    check(find(curio + ' .catalog-item-type').textContent === 'Диковинки - Обычные диковинки', 'Russian Curios rarity label');
+    check(find(curio + ' .catalog-item-type').textContent === expectedRu.catalogDesktopRefinementsbrowsertest7, 'Russian Curios rarity label');
     click(curio);
-    check(find(panel + ' details[data-section="characteristics"] a.ui-contextual-link').textContent === 'Все диковинки',
+    check(find(panel + ' details[data-section="characteristics"] a.ui-contextual-link').textContent === expectedRu.catalogDesktopRefinementsbrowsertest8,
         'Russian Curios group link');
     const curioSource = panel + ' details[data-section="acquisition"]';
-    check(find(curioSource + ' .ui-location-label')?.textContent === 'Город акта 3' &&
-        find(curioSource).textContent.includes('Раскопки за спирали судьбы'), 'Russian Curios acquisition');
+    check(find(curioSource + ' .ui-location-label')?.textContent === expectedRu.catalogDesktopRefinementsbrowsertest9 &&
+        find(curioSource).textContent.includes(expectedRu.catalogDesktopRefinementsbrowsertest10), 'Russian Curios acquisition');
     locale.setLocale('en');
     check(find(curioChip)?.firstChild.textContent === 'Curios', 'English Curios mechanic label');
     check(find(curioSource + ' .ui-location-label')?.textContent === 'Act 3 town' &&

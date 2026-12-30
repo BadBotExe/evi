@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
@@ -23,7 +24,7 @@ test('Hourglass cross-references render as localized controls for the correct se
             expected.forEach((targets, index) => {
                 const controls = select(section(index), node => Object.hasOwn(attrs(node), 'data-guide-reference'));
                 assert.deepEqual(controls.map(node => Number(attrs(node)['data-guide-reference'])), targets);
-                assert.ok(controls.every(node => node.tagName === 'button' && node.childNodes[0].value.includes(locale === 'ru' ? 'уров' : 'level')));
+                assert.ok(controls.every(node => node.tagName === 'button' && node.childNodes[0].value.includes(locale === 'ru' ? expectedRu.homepageHourglassVisualstest1 : 'level')));
                 assert.doesNotMatch(markup(index), /\{section:/);
                 assert.ok(existsSync(new URL('../..' + hourglassSections[index].icon, import.meta.url)));
             });

@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { formatCompactNumber, formatEngineeringNumber, formatFishQuantity } from './utils.js';
 
@@ -24,5 +25,5 @@ assert.equal(formatEngineeringNumber(-3250000000000000), '-3.25e15');
 console.log('bonuses/lib/utils.test.mjs passed');
 
 assert.equal(formatFishQuantity(2000000), '200,000 kg');
-assert.equal(formatFishQuantity(2000000, 'ru'), '200,000 кг');
-assert.equal(formatFishQuantity(3, 'ru'), '0.3 кг');
+assert.equal(formatFishQuantity(2000000, 'ru'), expectedRu.utilstest1);
+assert.equal(formatFishQuantity(3, 'ru'), expectedRu.utilstest2);

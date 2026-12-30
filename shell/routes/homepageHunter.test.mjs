@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -117,10 +118,10 @@ test('Hunter copy uses the game terminology in both languages', () => {
             }
             const intro = t('home.hunter.intro', terms);
             assert.ok(intro.includes(terms.hunter));
-            assert.ok(intro.includes(locale === 'ru' ? 'механика первого акта' : `${terms.act} mechanic`));
-            assert.ok(intro.includes(locale === 'ru' ? 'в городе первого акта' : `in the ${terms.act} town`));
+            assert.ok(intro.includes(locale === 'ru' ? expectedRu.homepageHuntertest1 : `${terms.act} mechanic`));
+            assert.ok(intro.includes(locale === 'ru' ? expectedRu.homepageHuntertest2 : `in the ${terms.act} town`));
             assert.ok(t('home.hunter.discountCopy', terms).includes(terms.gemShop));
-            assert.equal(t('home.hunter.day', { day: 10 }), locale === 'ru' ? 'День 10' : 'Day 10');
+            assert.equal(t('home.hunter.day', { day: 10 }), locale === 'ru' ? expectedRu.homepageHuntertest3 : 'Day 10');
         }
     } finally {
         setLocale('en');

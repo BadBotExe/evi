@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -18,8 +19,8 @@ test('Curio chip opens a dedicated detail with the template section order in bot
         for (const [locale, headings, inlineLabel, catalogLabel] of [
             ['en', ['Curio rarity', 'Pedestals', 'Upgrading Curios', 'Curio Coin production', 'Dismantling Curios'],
                 'Fate Spirals', 'Curios and their stats'],
-            ['ru', ['Редкость диковинок', 'Пьедесталы', 'Улучшение диковинок', 'Производство монет диковинок', 'Разбор диковинок'],
-                'спирали судьбы', 'Диковинки и их характеристики']
+            ['ru', [expectedRu.homepageCuriotest1, expectedRu.homepageCuriotest2, expectedRu.homepageCuriotest3, expectedRu.homepageCuriotest4, expectedRu.homepageCuriotest5],
+                expectedRu.homepageCuriotest6, expectedRu.homepageCuriotest7]
         ]) {
             setLocale(locale);
             const markup = render();

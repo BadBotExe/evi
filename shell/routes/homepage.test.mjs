@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -60,17 +61,17 @@ test('About the game opens from the first homepage card and uses responsive comp
         const homepage = renderAboutSectionMarkup(definitions);
         assert.equal(homepage.match(/data-home-card="0:0" data-home-detail="([^"]+)"/)?.[1], 'about-game');
         assert.match(homepage, /<img class="home-sprite" src="\/shell\/images\/mechanics\/evitania-online\.png" alt="">/);
-        assert.match(homepage, />Об игре<\/strong>/);
+        assert.match(homepage, expectedRu.homepagetest1);
         assert.equal(resolveHomepageDetail('#ag'), 'about-game');
         const detail = homepageDetails['about-game'];
-        assert.equal(ru[detail.title], 'Что такое Evitania Online?');
+        assert.equal(ru[detail.title], expectedRu.homepagetest2);
         const markup = renderHomepageDetailMarkup(detail, definitions);
-        assert.match(markup, /<strong[^>]*>Evitania Online<\/strong> <span[^>]*>представляет собой/);
+        assert.match(markup, expectedRu.homepagetest3);
         assert.deepEqual([...markup.matchAll(/<h2[^>]*>(?:<span[^>]*data-guide-icon="[^"]+"[^>]*><\/span>)?<span[^>]*>([^<]+)<\/span><\/h2>/g)].map(([, heading]) => heading), [
-            'Одиночная игра и социальные механики',
-            'Неспешный и долгосрочный прогресс',
-            'Ранний доступ и монетизация',
-            'Кому подойдёт эта игра?'
+            expectedRu.homepagetest4,
+            expectedRu.homepagetest5,
+            expectedRu.homepagetest6,
+            expectedRu.homepagetest7
         ]);
         assert.deepEqual([...markup.matchAll(/data-guide-icon="([^"]+)"/g)].map(([, icon]) => icon),
             ['people', 'clock', 'cart', 'check-circle', 'alert-circle']);
@@ -79,10 +80,10 @@ test('About the game opens from the first homepage card and uses responsive comp
         assert.match(markup, /<h3 class="ui-guide-heading ui-guide-critical">/);
         const lists = [...markup.matchAll(/<ul class="ui-bulleted-list">([\s\S]*?)<\/ul>/g)];
         assert.deepEqual(lists.map(([, list]) => [...list.matchAll(/<li data-i18n="([^"]+)"/g)].map(([, key]) => ru[key])), [
-            ['Неспешное и долгосрочное развитие персонажей.', 'Оптимизация характеристик и добычи ресурсов.',
-                'Управление несколькими персонажами.', 'Игры для второго монитора или телефона.'],
-            ['Полноценную MMORPG.', 'Глубокое социальное взаимодействие.',
-                'Развитый сюжет и активный экшен.', 'Быстрое прохождение игрового контента.']
+            [expectedRu.homepagetest8, expectedRu.homepagetest9,
+                expectedRu.homepagetest10, expectedRu.homepagetest11],
+            [expectedRu.homepagetest12, expectedRu.homepagetest13,
+                expectedRu.homepagetest14, expectedRu.homepagetest15]
         ]);
     } finally {
         setLocale('en');
@@ -139,7 +140,7 @@ test('Kill faster keeps the compact reference order and separate detail and calc
     assert.match(card, /^<header class="home-goal-heading">[\s\S]*?<\/header>\s*<p data-i18n="home.killCopy">[^<]+<\/p>\s*<button\b[\s\S]*?data-home-detail="kill-faster"[\s\S]*?<\/button>\s*<div class="home-goal-pilot-divider" aria-hidden="true"><\/div>\s*<a class="ui-calculator-link" href="\/tools\?x=a"[\s\S]*?<\/a>$/);
     assert.doesNotMatch(card, /<ul|<li|home-goal-links/);
     assert.equal(en['home.pilot.details'], 'How to improve efficiency');
-    assert.equal(ru['home.pilot.details'], 'Как повысить эффективность');
+    assert.equal(ru['home.pilot.details'], expectedRu.homepagetest16);
 });
 
 test('all mechanics overlays render their destinations as compact text links', () => {
@@ -391,8 +392,8 @@ test('Woodcutting entries keep the template order, sprites, charts, and filtered
             assert.match(locale[label], /100/);
         }
     }
-    assert.equal(gameRu.stat.woodcutting_speed, 'Скор. Рубки Леса');
-    assert.equal(gameRu.stat.woodcutting_crit_damage, 'Крит. Урон Рубки леса');
+    assert.equal(gameRu.stat.woodcutting_speed, expectedRu.homepagetest17);
+    assert.equal(gameRu.stat.woodcutting_crit_damage, expectedRu.homepagetest18);
     const data = buildCardsData(cardData, readJson('../../bonuses/sources/cards.json'),
         readJson('../../bonuses/bonuses.json'), itemData, itemSources);
     const { filter } = decodeCardsRouteState(resolveCardsRouteState('?f=tr'), { data });
@@ -484,8 +485,8 @@ test('story quests preserve act totals, rewards and filters', async context => {
     for (const act of acts) {
         assert.equal(filterQuests(act, true, '').length, act.rewards);
     }
-    assert.equal(filterQuests(acts[0], true, 'АВТОБОЙ')[0].number, 1);
-    assert.equal(filterQuests(acts[2], false, 'Кеприю')[0].number, 25);
+    assert.equal(filterQuests(acts[0], true, expectedRu.homepagetest19)[0].number, 1);
+    assert.equal(filterQuests(acts[2], false, expectedRu.homepagetest20)[0].number, 25);
     const sections = homepageGuideSections.quests;
     assert.deepEqual(homepageGuideNavigation.quests.labels, { navigation: 'home.quests.navigation' });
     assert.deepEqual(sections.map((_, index) => homepageDetailHref('quests', index)), ['/#q', '/#q2', '/#q3']);
@@ -496,18 +497,18 @@ test('story quests preserve act totals, rewards and filters', async context => {
         assert.doesNotMatch(page, /data-acts/);
     }
     const markup = renderHomepageDetailMarkup(homepageDetails.quests, definitions);
-    assert.match(markup, /href="\/cards\?c=bo"[^>]*>Кабанов<\/a> ×3/);
-    assert.match(markup, /href="\/items\?i=anbo"[^>]*>Кость животного<\/a>, /);
-    assert.match(markup, /href="\/items\?i=bome"[^>]*>Мясо кабана<\/a> ×5/);
-    assert.match(markup, /Создай оружие<small/);
-    assert.match(markup, /<div class="home-quest-reward">Карта<\/div>/);
-    assert.match(markup, /href="\/items\?i=bd"[^>]*>Карта Вестника Смерти<\/a>/);
+    assert.match(markup, expectedRu.homepagetest21);
+    assert.match(markup, expectedRu.homepagetest22);
+    assert.match(markup, expectedRu.homepagetest23);
+    assert.match(markup, expectedRu.homepagetest24);
+    assert.match(markup, expectedRu.homepagetest25);
+    assert.match(markup, expectedRu.homepagetest26);
     assert.doesNotMatch(markup, /data-home-overlay-detail|<small class="ui-guide-caption"><a/);
-    assert.match(markup, /Всего золота: 416,100/);
+    assert.match(markup, expectedRu.homepagetest27);
     assert.doesNotMatch(markup, /href="\/items\?i=go1"|<div class="home-quest-gold"><a/);
     assert.doesNotMatch(markup, /ui-contextual-link|data-contextual-link/);
     assert.equal(markup.match(/<a class="ui-stat-link"/g)?.length, markup.match(/<a /g)?.length);
-    assert.equal(filterQuests(acts[0], true, 'Кость животного, Мясо кабана')[0].number, 2);
+    assert.equal(filterQuests(acts[0], true, expectedRu.homepagetest28)[0].number, 2);
     for (const act of acts) {
         for (const row of act.rows) {
             assert.doesNotMatch(row.reward, /×1\b/);
@@ -515,7 +516,7 @@ test('story quests preserve act totals, rewards and filters', async context => {
             assert.doesNotMatch(row.title, /\]\((?!\/(?:items\?i|cards\?c)=[a-z0-9]+\))/);
         }
     }
-    assert.match(markup, /Предметные награды/);
+    assert.match(markup, expectedRu.homepagetest29);
     assert.match(markup, /<div class="global-search-field">\s*<svg[^>]*>.*?<\/svg>\s*<input type="search" class="global-search-input ui-input"/s);
     assert.doesNotMatch(markup, /data-road|data-number=/);
     assert.equal(markup.match(/<small class="ui-guide-caption">/g)?.length, acts[0].rows.length);

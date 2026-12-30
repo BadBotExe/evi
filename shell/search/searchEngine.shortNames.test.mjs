@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import { readPublishedJson } from '../../scripts/lib/build-config.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -16,8 +17,8 @@ test('two-character queries return only exact names and aliases from the live in
             const rows = engine.search(query, { locale }).flatMap(group => group.results);
             assert.deepEqual(rows.map(row => [row.id, row.href]), [['rune_ro', '/items?i=ruro']]);
         }
-        assert.deepEqual(engine.search('ОЗ', { locale })[0].results.map(row => row.id), ['hp']);
-        for (const query of ['ро', 'ры', 'р-о']) assert.deepEqual(engine.search(query, { locale }), []);
+        assert.deepEqual(engine.search(expectedRu.searchEngineshortNamestest1, { locale })[0].results.map(row => row.id), ['hp']);
+        for (const query of [expectedRu.searchEngineshortNamestest2, expectedRu.searchEngineshortNamestest3, expectedRu.searchEngineshortNamestest4]) assert.deepEqual(engine.search(query, { locale }), []);
     }
 });
 

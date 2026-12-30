@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -17,12 +18,12 @@ test('the same game IDs render in both locales and remain searchable', async () 
     try {
         setLocale('ru');
         const russian = build();
-        assert.equal(boar(russian).name, 'Кабан');
-        assert.equal(russian.items.boar_card.name, 'Карточка: Кабан');
+        assert.equal(boar(russian).name, expectedRu.localizedCardsDatatest1);
+        assert.equal(russian.items.boar_card.name, expectedRu.localizedCardsDatatest2);
         assert.equal(russian.modes[0].label, gameTerm('difficulty', 'normal'));
-        assert.ok(matchesCardSearchQuery(boar(russian), 'кабан'));
+        assert.ok(matchesCardSearchQuery(boar(russian), expectedRu.localizedCardsDatatest3));
         assert.ok(matchesCardSearchQuery(boar(russian), 'boar'));
-        assert.equal(t('cards.odds', { count: 1, total: 30 }), '1 из 30');
+        assert.equal(t('cards.odds', { count: 1, total: 30 }), expectedRu.localizedCardsDatatest4);
 
         setLocale('en');
         const english = build();

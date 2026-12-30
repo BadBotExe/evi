@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BonusNavigation, groupBonusNavigation } from './BonusDesktopControls.js';
@@ -52,8 +53,8 @@ assert.deepEqual(navigation.groups.find(section => section.id === 'bonus-section
 
 setLocale('ru');
 assert.equal(BonusNavigation.computed.navigation.call(navigationContext).groups.flatMap(section => section.children)
-    .find(node => node.id === 'bonus-category:curios').label, 'Диковинки');
+    .find(node => node.id === 'bonus-category:curios').label, expectedRu.BonusDesktopControlstest1);
 for (const group of groups) assert.notEqual(translateLabel(group.label), group.label, group.label);
-assert.equal(BonusNavigation.computed.navigation.call(navigationContext).groups.find(section => section.id === 'bonus-section:professions').label, 'Профессии');
-assert.equal(translateLabel('Character Settings'), 'Настройки персонажа');
+assert.equal(BonusNavigation.computed.navigation.call(navigationContext).groups.find(section => section.id === 'bonus-section:professions').label, expectedRu.BonusDesktopControlstest2);
+assert.equal(translateLabel('Character Settings'), expectedRu.BonusDesktopControlstest3);
 setLocale('en');

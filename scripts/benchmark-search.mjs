@@ -1,3 +1,4 @@
+import { queries } from '../i18n/search-ru.js';
 import { readPublishedJson } from './lib/build-config.js';
 import { performance } from 'node:perf_hooks';
 import { createSearchLoader } from '../shell/search/searchLoader.js';
@@ -6,11 +7,7 @@ const fetchFile = url => ({ ok: true, json: () => readPublishedJson(url) });
 const manifestUrl = new URL('../shell/search/manifest.json', import.meta.url);
 const { file } = fetchFile(manifestUrl).json();
 const { records } = fetchFile(new URL(file, manifestUrl)).json();
-const queries = [
-    'copper sword', 'медный меч', 'copp', 'opper', 'coper sword', 'coper меч',
-    'чорной пятницы', 'atk', 'оз', 'boar', 'кабан', 'ледяной кабан',
-    'оловянная жил', 'animated armor', 'act 1 zone 1', ''
-];
+
 
 function elapsed(run) {
     const start = performance.now();

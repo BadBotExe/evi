@@ -1,3 +1,4 @@
+import { languageName } from './common-ru.js';
 import en from './ui-en.js';
 import ru from './ui-ru.js';
 import gameEn from './game-en.js';
@@ -16,7 +17,7 @@ const catalog = {
         game: { ...gameEn, classGuide: classGuideTerms(en), mechanic: { hunter: en['home.hunter'], bonfire: en['home.bonfire'], gem_shop: 'Gem Shop' } }
     },
     ru: {
-        label: 'Русский', messages: ru, sectionLabels: sectionRu, petDisplayNames,
+        label: languageName, messages: ru, sectionLabels: sectionRu, petDisplayNames,
         game: { ...gameRu, classGuide: classGuideTerms(ru), mechanic: { hunter: ru['home.hunter'], bonfire: ru['home.bonfire'], gem_shop: sectionRu['Gem Shop'] } }
     }
 };

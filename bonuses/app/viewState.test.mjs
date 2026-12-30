@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { viewStateComputed } from './viewState.js';
 import { setLocale, translateLabel } from '../../i18n/locale.js';
@@ -12,11 +13,11 @@ for (const locale of ['en', 'ru']) {
         ] },
         $label: translateLabel
     };
-    for (const query of ['АТК', 'атака', 'ATK', 'Attack', 'атак', 'attac', '  АтаКа  ']) {
+    for (const query of [expectedRu.viewStatetest1, expectedRu.viewStatetest2, 'ATK', 'Attack', expectedRu.viewStatetest3, 'attac', expectedRu.viewStatetest4]) {
         context.bonusSearch = query;
         assert.deepEqual(viewStateComputed.filteredBonusTypes.call(context).map(entry => entry.id).sort(),
             ['attack', 'attack_speed'], locale + ' bonus search: ' + query);
-        const names = ['ATK', 'Attack', 'АТК', 'Атака', 'HP'];
+        const names = ['ATK', 'Attack', expectedRu.viewStatetest1, expectedRu.viewStatetest5, 'HP'];
         const result = viewStateComputed.filteredGroupedSources.call({
             groupedSources: { gear: names.map(name => ({ src: { name } })) },
             bonusSourceSearch: query,
@@ -29,12 +30,12 @@ for (const locale of ['en', 'ru']) {
 for (const locale of ['ru', 'en']) {
     setLocale(locale);
     for (const [id, label, queries] of [
-        ['hp', 'HP', ['ОЗ', 'очки здоровья', 'health points', 'hit points']],
-        ['mining_power', 'Mining Power', ['сила горн. дела', 'сила горн дела', 'сила горного дела']],
-        ['hp_regeneration', 'HP Regeneration', ['реген. оз', 'регенерация очков здоровья']],
-        ['movement_speed', 'Movement Speed', ['скорость движения', 'скор движ']],
-        ['crit_damage', 'Crit Damage', ['критический урон', 'critical damage']],
-        ['phys_defence', 'Phys. Defence', ['физическая защита', 'physical defence']]
+        ['hp', 'HP', [expectedRu.viewStatetest6, expectedRu.viewStatetest7, 'health points', 'hit points']],
+        ['mining_power', 'Mining Power', [expectedRu.viewStatetest8, expectedRu.viewStatetest9, expectedRu.viewStatetest10]],
+        ['hp_regeneration', 'HP Regeneration', [expectedRu.viewStatetest11, expectedRu.viewStatetest12]],
+        ['movement_speed', 'Movement Speed', [expectedRu.viewStatetest13, expectedRu.viewStatetest14]],
+        ['crit_damage', 'Crit Damage', [expectedRu.viewStatetest15, 'critical damage']],
+        ['phys_defence', 'Phys. Defence', [expectedRu.viewStatetest16, 'physical defence']]
     ]) {
         for (const bonusSearch of queries) {
             const results = viewStateComputed.filteredBonusTypes.call({

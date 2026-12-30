@@ -15,7 +15,7 @@ const repository = fileURLToPath(new URL('../..', import.meta.url));
 const manifest = JSON.parse(await readFile(join(root, 'images/image-atlas-manifest.json'), 'utf8'));
 const sourceFiles = [
     'aboutSection', 'homepageContent', 'homepageCamp', 'homepageHourglass',
-    'homepageFishing', 'homepageFishingTemplate'
+    'homepageFishing', '../../i18n/fishing-ru'
 ];
 const sourcePaths = new Set((await Promise.all(sourceFiles.map(async file =>
     (await readFile(join(repository, 'shell/routes', file + '.js'), 'utf8'))

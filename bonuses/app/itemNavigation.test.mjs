@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -120,19 +121,19 @@ test('sidebar group labels and existing game terminology localize without changi
     }
     const label = (nodes, id) => nodes.find(node => node.id === id).label;
     assert.equal(label(en, 'group:mechanics'), 'Game Mechanics');
-    assert.equal(label(ru, 'group:mechanics'), 'Игровые механики');
-    for (const [nodes, title, limits] of [[en, 'Curios', 'Curio Limits'], [ru, 'Диковинки', 'Лимиты диковинок']]) {
+    assert.equal(label(ru, 'group:mechanics'), expectedRu.itemNavigationtest1);
+    for (const [nodes, title, limits] of [[en, 'Curios', 'Curio Limits'], [ru, expectedRu.itemNavigationtest2, expectedRu.itemNavigationtest3]]) {
         assert.equal(label(nodes, 'type:curios'), title);
         assert.equal(label(nodes, 'type:base_stats/category:base_stats_curios'), limits);
         assert.equal(nodes.filter(node => node.label === title).length, 1);
     }
     assert.equal(label(en, 'type:hunter_upgrades'), 'Hunter');
-    assert.equal(label(ru, 'type:hunter_upgrades'), 'Охотник');
+    assert.equal(label(ru, 'type:hunter_upgrades'), expectedRu.itemNavigationtest4);
     assert.equal(label(en, 'type:camp_production'), 'Camp');
-    assert.equal(label(ru, 'type:camp_production'), 'Лагерь');
+    assert.equal(label(ru, 'type:camp_production'), expectedRu.itemNavigationtest5);
     assert.equal(label(en, 'type:progression/category:progression_rogue'), 'Rogue');
-    assert.equal(label(ru, 'type:progression/category:progression_rogue'), 'Разбойник');
-    assert.equal(label(ru, 'type:gear/slot:chest'), 'Нагрудник');
+    assert.equal(label(ru, 'type:progression/category:progression_rogue'), expectedRu.itemNavigationtest6);
+    assert.equal(label(ru, 'type:gear/slot:chest'), expectedRu.itemNavigationtest7);
     app.itemType = 'gear';
     assert.equal(app.itemSubfilterEntries.find(entry => entry.id === 'chest').label, label(ru, 'type:gear/slot:chest'));
     setLocale('en');
@@ -143,7 +144,7 @@ test('Hourglass Awakening uses the menu translation in the section heading', asy
     t.after(() => setLocale('en'));
     const app = makeApp();
     await app.selectItemNavigation(app.itemNavigation.destinations.find(entry => entry.id === 'type:hourglass').target);
-    for (const [locale, expected] of [['ru', 'Пробуждение'], ['en', 'Awakening']]) {
+    for (const [locale, expected] of [['ru', expectedRu.itemNavigationtest8], ['en', 'Awakening']]) {
         setLocale(locale);
         const section = app.renderedItemSections.find(entry => entry.id === 'hourglass_awakening');
         assert.equal(section.label, expected);
@@ -283,8 +284,8 @@ test('base stats groups cover all 37 values and use the shared category filters'
     app.itemSearch = 'Fishing Power';
     assert.deepEqual(app.visibleItemSections.map(section => section.id), ['base_stats_gathering']);
     setLocale('ru');
-    assert.equal(app.itemNavigation.groups[0].children[0].children[0].label, 'Персонаж');
-    assert.equal(translateLabel(characterCards[1].name), 'Боевые характеристики');
+    assert.equal(app.itemNavigation.groups[0].children[0].children[0].label, expectedRu.itemNavigationtest9);
+    assert.equal(translateLabel(characterCards[1].name), expectedRu.itemNavigationtest10);
     app.itemSearch = translateLabel('Fishing Power');
     assert.deepEqual(app.visibleItemSections.map(section => section.id), ['base_stats_gathering']);
 });

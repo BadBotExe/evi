@@ -2,8 +2,7 @@ import { escapeQuotedAttribute } from '../lib/markup.js';
 import { renderGuidePlot } from '../ui/guidePlots.js';
 import { gameTerm, translateLabel } from '../../i18n/locale.js';
 import { localeState } from '../../i18n/localeState.js';
-import { fishingCopy } from './homepageFishingCopy.js';
-import { fishingTemplate } from './homepageFishingTemplate.js';
+import { fishingCopy, fishingTemplate, extraCopy, questionPrefix, powerExample, fishingNotation } from '../../i18n/fishing-ru.js';
 import { prepareFishingGuide } from './homepageFishingCalculators.js';
 
 const key = name => 'home.fishingGuide.' + name;
@@ -33,14 +32,6 @@ const terms = new Map([
 
 const sortedTerms = [...terms].sort(([a], [b]) => b.length - a.length);
 
-const extraCopy = new Map([
-    ['B: бонус веса данного вида, %.', 'B: weight bonus for this species, %.'],
-    ['Рекорд, кг', 'Record, kg'],
-    ['Максимум +1500%. Рекорды обновляются онлайн и офлайн.', 'The maximum is +1500%. Records update online and offline.'],
-    ['Игровой код и конфигурация от 25 ноября 2026 года.', 'Game code and configuration as of November 25, 2026.'],
-    ['Drop Quantity, единицы', 'Drop Quantity, points']
-]);
-
 function localizeText(text) {
     const phrase = text.trim().replace(/\?$/,'').replace(/\s*→$/, '').trim();
     if (!phrase) return text;
@@ -49,7 +40,7 @@ function localizeText(text) {
     const term = terms.get(localized);
     const copy = term ? gameTerm(...term, translateLabel(localized)) : english ? localized :
         sortedTerms.reduce((value, [word, term]) => value.replaceAll(word, gameTerm(...term, translateLabel(word))), localized);
-    const headingPunctuation = /^(Почему |Why )/.test(copy) ? '?' : '';
+    const headingPunctuation = questionPrefix.test(copy) ? '?' : '';
     return text.replace(text.trim(), copy + headingPunctuation);
 }
 
@@ -61,13 +52,13 @@ function localizeMath(text) {
     const notation = new Map([
         ['b₀', 'b_0'], ['bᵢ', 'b_i'], ['qᵢ', 'q_i'], ['Pᵢ', 'P_i'],
         ['r₁', 'r_1'], ['r₄', 'r_4'], ['Fishing Power = 1000', 'FP=1000'],
-        ['Сила рыбалки = 1000', 'FP=1000'], ['FPmin', 'FP_{\\min}'], ['wmax', 'w_{\\max}'], ['Mfocus', 'M_{\\mathrm{focus}}'],
+        [powerExample, 'FP=1000'], ['FPmin', 'FP_{\\min}'], ['wmax', 'w_{\\max}'], ['Mfocus', 'M_{\\mathrm{focus}}'],
         ['1.5K', '1.5K'], ['2K', '2K'], ['12K', '12K'], ['Φ', '\\Phi'],
         ['5 = 1/0.2', '5=\\frac{1}{0.2}'], ['FP=200', 'FP=200'],
         ['P=1', 'P=1'], ['P=0', 'P=0'], ['20% × 75% = 15%', '20\\%\\times75\\%=15\\%']
     ]);
     if (/^(?:[BCDdEFikKLMNPRrSQTtWwz]|FP|ln)$/.test(text.trim())) return math(text.trim());
-    return text.replace(/20% × 75% = 15%|5 = 1\/0\.2|(?:Fishing Power|Сила рыбалки) = 1000|FP=200|P=[01]|FPmin|wmax|Mfocus|[bqP]ᵢ|b₀|r[₁₄]|Φ|\b[A-DRSTQekrz](?=:)|(?<=^)\d+(?:\.\d+)?K(?=$)/gu,
+    return text.replace(fishingNotation,
         token => math(notation.get(token) ?? token));
 }
 

@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import { readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { runBrowserHarness as runHarnessPage } from '../../scripts/browserTestRuntime.js';
 import { once } from 'node:events';
@@ -108,11 +109,11 @@ async function run(width) {
 
     const locale = await loadedModule(view, '/i18n/locale.js');
     locale.setLocale('ru');
-    check(active().textContent.includes('Рыбалка'), 'open panel did not update language');
-    search(input, 'ЧЕРНОЙ');
+    check(active().textContent.includes('${expectedRu.searchPanelbrowsertest1}'), 'open panel did not update language');
+    search(input, '${expectedRu.searchPanelbrowsertest2}');
     const names = allRows().map(row => row.querySelector('.global-search-name'));
-    check(names.some(name => name.textContent.includes('Чёрной пятницы') && !name.querySelector('mark')),
-        'Russian ё did not match a plain-text result');
+    check(names.some(name => name.textContent.includes('${expectedRu.searchPanelbrowsertest3}') && !name.querySelector('mark')),
+        'Russian ${expectedRu.searchPanelbrowsertest4} did not match a plain-text result');
     search(input, 'zzzzqxxxxx');
     check(!allRows().length && !panel().querySelector('.global-search-status').hidden, 'empty state missing');
     key(input, 'Escape');
@@ -341,7 +342,7 @@ async function checkHomepageSearch(width) {
         ];
         const cases = [
             ['Offline', 'Ore', 'Bandiff', 'Jotunn', 'Combat'],
-            ['Офлайн', 'Руда', 'Бандифф', 'Йотунн', 'Бой']
+            ['${expectedRu.searchPanelbrowsertest5}', '${expectedRu.searchPanelbrowsertest6}', '${expectedRu.searchPanelbrowsertest7}', '${expectedRu.searchPanelbrowsertest8}', '${expectedRu.searchPanelbrowsertest9}']
         ];
         const locale = await loadedModule(view, '/i18n/locale.js');
         for (const [localeIndex, queries] of cases.entries()) {
@@ -349,8 +350,8 @@ async function checkHomepageSearch(width) {
             const buttons = [...examples.querySelectorAll('button')];
             check(buttons.length === queries.length, 'example query count');
             if (localeIndex === 1) {
-                check(field.placeholder === 'Поиск предметов, характеристик, механик и инструментов…', 'Russian placeholder');
-                check(examples.firstElementChild.textContent === 'Попробуйте:', 'Russian example prefix');
+                check(field.placeholder === '${expectedRu.searchPanelbrowsertest10}…', 'Russian placeholder');
+                check(examples.firstElementChild.textContent === '${expectedRu.searchPanelbrowsertest11}:', 'Russian example prefix');
             }
             for (const [index, button] of buttons.entries()) {
                 const query = queries[index];
@@ -368,7 +369,7 @@ async function checkHomepageSearch(width) {
                 const keyboardHint = form.querySelector('.global-search-footer');
                 const expectedHint = localeIndex === 0
                     ? '↑ ↓ Navigate · Enter Open · Esc Close'
-                    : '↑ ↓ Выбор · Enter Открыть · Esc Закрыть';
+                    : '↑ ↓ ${expectedRu.searchPanelbrowsertest12} · Enter ${expectedRu.searchPanelbrowsertest13} · Esc ${expectedRu.searchPanelbrowsertest14}';
                 check(keyboardHint.textContent === expectedHint && keyboardHint.getClientRects().length > 0,
                     'homepage keyboard hint missing or untranslated: ' + query);
                 check(doc.activeElement === field, 'example moved focus away from the homepage field: ' + query);
@@ -604,8 +605,8 @@ async function checkSearchInput(width) {
             field.value = value;
             field.dispatchEvent(new view.Event('input', { bubbles: true }));
         };
-        search('р');
-        check(field.value === 'р' && doc.activeElement === field, 'first Cyrillic letter was not retained');
+        search('${expectedRu.searchPanelbrowsertest15}');
+        check(field.value === '${expectedRu.searchPanelbrowsertest15}' && doc.activeElement === field, 'first Cyrillic letter was not retained');
         const style = view.getComputedStyle(field);
         const lineHeight = parseFloat(style.lineHeight);
         const paddingTop = parseFloat(style.paddingTop);
@@ -614,7 +615,7 @@ async function checkSearchInput(width) {
             'search input lacks vertical room for Cyrillic descenders at ' + width);
         const context = doc.createElement('canvas').getContext('2d');
         context.font = style.fontSize + ' ' + style.fontFamily;
-        const glyph = context.measureText('р');
+        const glyph = context.measureText('${expectedRu.searchPanelbrowsertest15}');
         check(glyph.actualBoundingBoxDescent > 0 &&
             field.getBoundingClientRect().height - paddingTop - paddingBottom >=
                 glyph.actualBoundingBoxAscent + glyph.actualBoundingBoxDescent,
@@ -640,14 +641,14 @@ async function checkSearchInput(width) {
             view.getComputedStyle(rune.querySelector('.global-search-name')).textDecorationLine === 'underline',
             'search result underlined content outside its name at ' + width);
         field.focus({ preventScroll: true });
-        search('ры');
+        search('${expectedRu.searchPanelbrowsertest16}');
         check(!host.querySelector('.global-search-result'), 'two-character fragment rendered results at ' + width);
         if (inline) check(home.querySelector('.home-global-search-dropdown').hidden, 'empty exact lookup opened the dropdown');
 
-        search('рыб');
+        search('${expectedRu.searchPanelbrowsertest17}');
         await until(() => host.querySelector('.global-search-result'), 'results after the third character');
         check(requests === 1, 'search did not reuse one index request');
-        search('ры');
+        search('${expectedRu.searchPanelbrowsertest16}');
         check(!host.querySelector('.global-search-result'), 'shortening the query left old results visible');
         if (inline) check(home.querySelector('.home-global-search-dropdown').hidden, 'short query left an open dropdown');
     } finally {
@@ -679,7 +680,7 @@ async function checkEmptySearchCaret(width) {
             'search text and caret have no inline inset at ' + width);
         check(field.matches(':placeholder-shown') && visiblePlaceholder() && caret() !== transparent,
             'focused empty search should show the placeholder and native caret at ' + width);
-        field.value = 'р';
+        field.value = '${expectedRu.searchPanelbrowsertest15}';
         field.dispatchEvent(new view.Event('input', { bubbles: true }));
         check(doc.activeElement === field && caret() !== transparent,
             'search caret disappeared after typing at ' + width);

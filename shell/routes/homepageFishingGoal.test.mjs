@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setLocale, t } from '../../i18n/locale.js';
@@ -21,7 +22,7 @@ test('the fishing goal presents four localized trophy paragraphs before its char
 
     try {
         for (const [locale, phrases] of Object.entries({
-            ru: [/95%.*68%.*148%/, /с каждым новым рекордом/, /0%/, /достаточную силу рыбалки/],
+            ru: [/95%.*68%.*148%/, expectedRu.homepageFishingGoaltest1, /0%/, expectedRu.homepageFishingGoaltest2],
             en: [/95%.*68%.*148%/, /every new record/, /0%/, /enough Fishing Power/]
         })) {
             setLocale(locale);
@@ -36,18 +37,18 @@ test('the fishing goal presents four localized trophy paragraphs before its char
 test('the fishing goal localizes fishing stats and explanations in Russian', () => {
     try {
         setLocale('ru');
-        const label = 'Офлайн-доход рыбалки';
+        const label = expectedRu.homepageFishingGoaltest3;
         assert.equal(t('home.fishGoal.stat.fishing_offline_gains'), label);
-        assert.equal(t('home.fishGoal.afk'), 'Увеличить офлайн-доход рыбалки');
+        assert.equal(t('home.fishGoal.afk'), expectedRu.homepageFishingGoaltest4);
         assert.ok(t('home.fishGoal.afkCopy').startsWith(label));
         assert.doesNotMatch(t('home.fishGoal.afkCopy'), /Fishing AFK/i);
-        assert.equal(t('home.fishGoal.stat.drop_quantity'), 'Кол-во трофеев');
-        assert.match(t('home.fishGoal.magicFindCopy'), /Кол-во трофеев/);
+        assert.equal(t('home.fishGoal.stat.drop_quantity'), expectedRu.homepageFishingGoaltest5);
+        assert.match(t('home.fishGoal.magicFindCopy'), expectedRu.homepageFishingGoaltest6);
         for (const [stat, expected] of Object.entries({
-            fishing_power: 'Сила рыбалки',
-            fishing_speed: 'Скорость рыбалки',
-            fishing_multiloot: 'Мульт. рыбалки',
-            fishing_weight: 'Вес рыбы'
+            fishing_power: expectedRu.homepageFishingGoaltest7,
+            fishing_speed: expectedRu.homepageFishingGoaltest8,
+            fishing_multiloot: expectedRu.homepageFishingGoaltest9,
+            fishing_weight: expectedRu.homepageFishingGoaltest10
         })) {
             assert.equal(t('home.fishGoal.stat.' + stat), expected);
         }

@@ -31,7 +31,7 @@ export async function onRequest(context) {
 
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-  // Явно сбрасываем Cloudflare edge cache
+  // Reset the Cloudflare edge cache
   headers.set('CDN-Cache-Control', 'no-store');
   headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
   if (hiddenCalculator || url.hostname.endsWith('.pages.dev') || url.hostname.endsWith('.workers.dev')) {

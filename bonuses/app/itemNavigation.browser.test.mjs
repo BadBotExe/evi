@@ -14,6 +14,7 @@ const textTypes = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -106,8 +107,8 @@ async function browserScenario() {
     const language = find('[data-site-language]');
     language.value = 'ru';
     language.dispatchEvent(new view.Event('change', { bubbles: true }));
-    await until(() => selection(rogue).textContent.includes('Разбойник') &&
-        findAll(nav + ' .item-sidebar-heading').some(node => node.textContent === 'Игровые механики'), 'live Russian labels');
+    await until(() => selection(rogue).textContent.includes(expectedRu.itemNavigationbrowsertest1) &&
+        findAll(nav + ' .item-sidebar-heading').some(node => node.textContent === expectedRu.itemNavigationbrowsertest2), 'live Russian labels');
     check(activeId() === rogue && searchParam('is') === 'pr', 'language leaves stable selection and URL');
     language.value = 'en';
     language.dispatchEvent(new view.Event('change', { bubbles: true }));

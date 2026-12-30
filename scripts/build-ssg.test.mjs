@@ -1,3 +1,4 @@
+import { expectedRu } from '../i18n/fixtures-ru.js';
 import { fileURLToPath } from 'node:url';
 import { publicationRoot } from './lib/build-config.js';
 import { compilePictures, pictureMarkup } from './lib/imageAtlas.js';
@@ -58,8 +59,8 @@ test('quest targets and rewards use localized card and item links', () => {
             assert.ok(target, href);
             assert.ok(['monster', 'item'].includes(target.kind), href);
         }
-        for (const [ru, en, entity] of [['Кабанов', 'Boars', 'monster:boar'], ['Кость животного', 'Animal Bone', 'item:animal_bone'],
-            ['Мясо кабана', 'Boar Meat', 'item:boar_meat'], ['Летучая мышь', 'Bat', 'item:pet_basic_bat']]) {
+        for (const [ru, en, entity] of [[expectedRu.buildssgtest1, 'Boars', 'monster:boar'], [expectedRu.buildssgtest2, 'Animal Bone', 'item:animal_bone'],
+            [expectedRu.buildssgtest3, 'Boar Meat', 'item:boar_meat'], [expectedRu.buildssgtest4, 'Bat', 'item:pet_basic_bat']]) {
             const label = locale === 'ru' ? ru : en;
             const target = catalog.byEntity.get(entity);
             assert.ok(target, entity);
@@ -157,8 +158,8 @@ test('bonus source pages have indexable metadata and legacy URLs redirect to the
     assert.equal(publishedLinkHref('/ru/bonuses/?v=i&iy=hg', 'ru', registry), path);
     assert.equal(publishedLinkHref('/bonuses?v=i&iy=hg&is=hr&iq=rift', 'ru', registry), '/ru/mechanics/hourglass/rift/?iq=rift');
     const page = documentFor('bonus-source', 'hourglass', 'ru');
-    assert.match(content(page.find(node => node.tagName === 'title')), /Песочные часы/);
-    assert.match(content(page.find(node => node.tagName === 'main')), /Рифт песков времени/);
+    assert.match(content(page.find(node => node.tagName === 'title')), expectedRu.buildssgtest5);
+    assert.match(content(page.find(node => node.tagName === 'main')), expectedRu.buildssgtest6);
     const response = await onRequest({
         request: new Request(siteOrigin + '/ru/bonuses/?v=i&iy=hg'),
         env: { ASSETS: { fetch: async request => {
@@ -222,8 +223,8 @@ test('homepage and guides contain localized gameplay information and crawlable l
 test('item, bonus, card and calculator pages use current catalog data and original application destinations', () => {
     const blueprint = documentFor('item', 'blueprint', 'ru');
     const main = blueprint.find(node => node.tagName === 'main');
-    assert.match(content(main), /Чертёж/);
-    assert.match(content(main), /Инженер/);
+    assert.match(content(main), expectedRu.buildssgtest7);
+    assert.match(content(main), expectedRu.buildssgtest8);
     const root = blueprint.find(node => attr(node, 'id') === 'shell-root');
     assert.equal(attr(root, 'data-page-href'), '/items?i=bl');
     assert.equal(attr(root, 'data-page-path'), '/ru/items/blueprint/');
@@ -254,7 +255,7 @@ test('SEO metadata describes actual localized content and distinguishes seasonal
         }
         const blueprint = documentFor('item', 'blueprint', locale);
         const description = attr(blueprint.find(node => attr(node, 'name') === 'description'), 'content');
-        assert.match(description, locale === 'ru' ? /Инженер.*Город акта 1/ : /Engineer.*Act 1 town/);
+        assert.match(description, locale === 'ru' ? expectedRu.buildssgtest9 : /Engineer.*Act 1 town/);
         assert(blueprint.some(node => node.tagName === 'a' && attr(node, 'href') === '/' + locale + '/guides/engineer/'));
         const home = documentFor('section', 'about', locale);
         const icons = home.filter(node => attr(node, 'rel') === 'icon');
@@ -282,13 +283,13 @@ test('bonus and mechanic pages have individually written localized previews cove
         }
         for (const page of stats) {
             assert.match(pageMetadata(page, data, catalog, locale).description, locale === 'ru'
-                ? /Расчёт (?:максимальн|минимальн)/ : /Calculate the maximum|Calculate maximum|Calculate the minimum/);
+                ? expectedRu.buildssgtest10 : /Calculate the maximum|Calculate maximum|Calculate the minimum/);
         }
     }
     const ru = page => pageMetadata(page, data, catalog, 'ru').description;
-    assert.equal(ru(catalog.byEntity.get('bonus-source:hourglass')), 'Бонусы линии времени к боевым характеристикам, профессиям, опыту, золоту, добыче и офлайн-доходу. Таблицы дохода и прокачки рифтов. Цены диковинок в магазине.');
-    assert.equal(ru(catalog.byEntity.get('bonus-source:base_stats')), 'Базовые характеристики Evitania Online. Начальные значения здоровья, атаки, маны, скорости добычи ресурсов, вместимости хранилищ и других игровых параметров.');
-    assert.equal(ru(catalog.byEntity.get('stat:attack_speed')), 'Источники бонусов к скорости атаки от оружия, талантов, улучшений охотника, питомцев и диковинок. Расчёт максимальной скорости атаки.');
+    assert.equal(ru(catalog.byEntity.get('bonus-source:hourglass')), expectedRu.buildssgtest11);
+    assert.equal(ru(catalog.byEntity.get('bonus-source:base_stats')), expectedRu.buildssgtest12);
+    assert.equal(ru(catalog.byEntity.get('stat:attack_speed')), expectedRu.buildssgtest13);
 });
 
 test('publication preserves existing asset policies and makes all generated HTML revalidate', () => {
@@ -416,7 +417,7 @@ test('complete output contains every sitemap page and deployable public assets',
         assert(home.includes('<time datetime="' + today + '">'));
         assert(home.includes('data-build-date="' + today + '"'));
         assert.match(home, /data-i18n="home.gameVersion"[^]*?<strong>\d+\.\d+\.\d+<\/strong>/);
-        assert(home.includes(locale === 'ru' ? 'Последнее обновление сайта:' : 'Site last updated:'));
+        assert(home.includes(locale === 'ru' ? expectedRu.buildssgtest14 : 'Site last updated:'));
         assert(home.indexOf('home.intro') < home.indexOf('class="site-version"'));
     }
     assert.equal(result.pages, catalog.pages.length * addressLocales.length);

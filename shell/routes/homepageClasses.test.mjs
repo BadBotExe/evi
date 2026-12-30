@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setLocale } from '../../i18n/locale.js';
@@ -21,7 +22,7 @@ test('class progression keeps its four routes and localized primary attributes',
     try {
         for (const [locale, terms] of [
             ['en', ['Novice', 'Strength', 'Dexterity', 'Intelligence']],
-            ['ru', ['Новичок', 'Сила', 'Ловкость', 'Интеллект']]
+            ['ru', [expectedRu.homepageClassestest1, expectedRu.homepageClassestest2, expectedRu.homepageClassestest3, expectedRu.homepageClassestest4]]
         ]) {
             setLocale(locale);
             const markup = classes();

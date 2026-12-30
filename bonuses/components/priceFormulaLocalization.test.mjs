@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setLocale, translateLabel } from '../../i18n/locale.js';
@@ -13,14 +14,14 @@ test('price breakdown labels and rendered formula variables follow the site loca
     const { customTotalsSummary } = PriceBreakdownPopover.computed;
     try {
         setLocale('ru');
-        assert.equal(translateLabel('Totals grouped by 50 levels.'), 'Итоги сгруппированы по уровням с шагом 50.');
+        assert.equal(translateLabel('Totals grouped by 50 levels.'), expectedRu.priceFormulaLocalizationtest1);
         assert.match(translateLabel('Totals grouped by 25 levels.'), /25\.$/);
-        assert.match(customTotalsSummary.call(finite), /Максимум - 50/);
-        assert.equal(customTotalsSummary.call(infinite), 'Стоимость улучшений за выбранный диапазон уровней.');
+        assert.match(customTotalsSummary.call(finite), expectedRu.priceFormulaLocalizationtest2);
+        assert.equal(customTotalsSummary.call(infinite), expectedRu.priceFormulaLocalizationtest3);
         const localized = formula._formatFormulaExpressionHtml(expression);
-        assert.match(localized, />Тир</);
-        assert.match(localized, />Всего потрачено монет диковинок</);
-        assert.match(formula._formatFormulaExpressionHtml('round(lvl + Level)'), />уровень</);
+        assert.match(localized, expectedRu.priceFormulaLocalizationtest4);
+        assert.match(localized, expectedRu.priceFormulaLocalizationtest5);
+        assert.match(formula._formatFormulaExpressionHtml('round(lvl + Level)'), expectedRu.priceFormulaLocalizationtest6);
         assert.match(localized, /250/);
         assert.match(localized, /&times;/);
         setLocale('en');

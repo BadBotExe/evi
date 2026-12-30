@@ -1,3 +1,4 @@
+import { kilograms } from '../../i18n/common-ru.js';
 /* ==========================================
    CONSTANTS
 ========================================== */
@@ -13,7 +14,7 @@ export function formatFishQuantity(units, locale = 'en') {
         maximumFractionDigits: 2,
         wholeNumberFrom: Infinity
     });
-    return `${weight} ${ru ? 'кг' : 'kg'}`;
+    return `${weight} ${ru ? kilograms : 'kg'}`;
 }
 
 export const DEFAULT_UNITS = { flat: '', percent: '%', multiplier: '' };

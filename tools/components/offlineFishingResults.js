@@ -62,14 +62,14 @@ export function offlineRecordPlot(plan, runs, index, name) {
         shapes.push(['path', '', '--gold-lt', 1, '', '4 3', `M${left} ${y(gameWeightLimit)} H${right}`]);
     }
     const labels = [
-        [left, 22, copy('Weight, kg', 'Вес, кг')],
+        [left, 22, copy('Weight, kg')],
         ...weightTicks.map(weight => [left / 2, y(weight) + 6, formatFixedNumber(weight)]),
         ...[0, 0.5, 1].map(fraction => [
             left + (right - left) * fraction, 190, formatFishingTime(duration * fraction)
         ]),
-        [(left + right) / 2, 211, copy('Fishing time', 'Время рыбалки')]
+        [(left + right) / 2, 211, copy('Fishing time')]
     ];
-    const caption = copy('Trophy record growth', 'Рост трофейного рекорда');
+    const caption = copy('Trophy record growth');
     return {
         markup: `<h4 class="ui-guide-heading">${caption}</h4>` + plot(shapes, width, plotHeight, labels, caption + ' · ' + name),
         limitLabel: translateLabel('Game weight limit: {0}', [formatFishingWeight(gameWeightLimit)]),
@@ -106,6 +106,6 @@ export function offlineFishingResults(plan, runs, data) {
     return {
         fish, items,
         totalWeight: formatFishingWeight(median(runs.map(run => run.totals[0] + run.totals[1]))),
-        summary: `${formatFixedNumber(plan.rate)} ${copy('casts/hour', 'забросов в час')} · ${formatFixedNumber(runs.length)} ${copy('simulations', 'прогонов')}`
+        summary: `${formatFixedNumber(plan.rate)} ${copy('casts/hour')} · ${formatFixedNumber(runs.length)} ${copy('simulations')}`
     };
 }

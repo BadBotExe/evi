@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setLocale } from '../../i18n/locale.js';
@@ -15,7 +16,7 @@ test('the localized matrix and chart share the same difficulty order', () => {
     try {
         for (const [locale, names] of [
             ['en', ['Normal', 'Hard', 'Nightmare']],
-            ['ru', ['Обычная', 'Сложно', 'Кошмар']]
+            ['ru', [expectedRu.homepageDifficultiestest1, expectedRu.homepageDifficultiestest2, expectedRu.homepageDifficultiestest3]]
         ]) {
             setLocale(locale);
             const markup = render();

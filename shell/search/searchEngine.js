@@ -1,3 +1,4 @@
+import { russianWord } from '../../i18n/search-ru.js';
 import RussianStemmer from '../vendor/snowball/3.2.0/russian-stemmer.js';
 import { isShortSearchQuery, normalizeSearchText } from './searchQuery.js';
 
@@ -11,7 +12,7 @@ function normalizedFields(values) {
 }
 
 function russianWordStem(word, stemmer) {
-    if (!/^[а-я]{3,}$/.test(word)) return null;
+    if (!russianWord.test(word)) return null;
     const stem = stemmer.stem(word);
     return stem.length >= 2 ? stem : null;
 }

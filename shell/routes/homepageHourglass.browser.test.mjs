@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import { readBrowserTestAsset } from '../../scripts/browserTestAssets.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
@@ -323,11 +324,11 @@ for (const mobile of [false, true]) {
         await click(send, '[data-guide-section="9"]', mobile);
         await evaluate(send, "(() => { const select = document.querySelector('.site-language-home-select'); select.value = 'ru'; select.dispatchEvent(new Event('change', { bubbles: true })); })()");
         const translated = await waitForSection(send, 9);
-        assert.equal(translated.title, '9. Тайные знания');
-        assert.equal(translated.header.trim(), 'Песочные часы вечности');
+        assert.equal(translated.title, expectedRu.homepageHourglassbrowsertest1);
+        assert.equal(translated.header.trim(), expectedRu.homepageHourglassbrowsertest2);
         assert.equal(translated.separateHeaderVisible, true);
-        assert.equal(translated.overview.label, 'Обзор');
-        assert.equal(translated.navLabel, 'Разделы гайда по песочным часам');
+        assert.equal(translated.overview.label, expectedRu.homepageHourglassbrowsertest3);
+        assert.equal(translated.navLabel, expectedRu.homepageHourglassbrowsertest4);
         await send('Page.enable');
         await send('Page.addScriptToEvaluateOnNewDocument', {
             source: 'Object.defineProperty(navigator, "languages", { value: ["ru"] });'
@@ -349,7 +350,7 @@ for (const mobile of [false, true]) {
         await until(() => evaluate(send, 'location.hash === "" && !document.querySelector(' +
             encodeProtocol(selectors.panel) + ')'), 'close the Hourglass popover');
         await evaluate(send, 'document.querySelector(' + encodeProtocol(selectors.trigger) + ').click()');
-        assert.equal((await waitForSection(send, 0)).title, 'Обзор');
+        assert.equal((await waitForSection(send, 0)).title, expectedRu.homepageHourglassbrowsertest3);
         await verifyOverviewDiagram(send, mobile);
     });
 }

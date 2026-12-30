@@ -14,6 +14,7 @@ const types = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -111,17 +112,17 @@ async function browserScenario() {
     find('#catalog-tab-pet_mimic').click();
     const monthlyDates = [...frame.contentDocument.querySelectorAll(panel + ' .catalog-source-group .catalog-source-row')]
         .map(row => row.textContent);
-    check(monthlyDates.includes('Июнь 2026') && monthlyDates.includes('Декабрь 2026'),
+    check(monthlyDates.includes(expectedRu.catalogDesktopAcquisitionbrowsertest1) && monthlyDates.includes(expectedRu.catalogDesktopAcquisitionbrowsertest2),
         'Russian monthly reward dates should begin with a capital letter');
     find('#catalog-tab-hunting_key').click();
-    check(find(hunterQuests + ' h3')?.textContent === 'Задания', 'Russian quest heading missing');
-    check(groupTexts().join('|') === 'Используй песочные часы|Собери огненную эссенцию с огненных элементалей|' +
-        'Достигни 60-го уровня персонажа|Достигни 70-го уровня персонажа', 'Russian quest labels retain prefixes or are out of order');
+    check(find(hunterQuests + ' h3')?.textContent === expectedRu.catalogDesktopAcquisitionbrowsertest3, 'Russian quest heading missing');
+    check(groupTexts().join('|') === expectedRu.catalogDesktopAcquisitionbrowsertest4 +
+        expectedRu.catalogDesktopAcquisitionbrowsertest5, 'Russian quest labels retain prefixes or are out of order');
     const topRows = [...find(hunterList).children];
-    check(topRows.length === 3 && topRows[0].textContent === 'Магазин гильдии' &&
-        topRows[1].querySelector('h3')?.textContent === 'Награды' && !topRows[0].querySelector('h3') &&
+    check(topRows.length === 3 && topRows[0].textContent === expectedRu.catalogDesktopAcquisitionbrowsertest6 &&
+        topRows[1].querySelector('h3')?.textContent === expectedRu.catalogDesktopAcquisitionbrowsertest7 && !topRows[0].querySelector('h3') &&
         [...topRows[1].querySelectorAll('li')].map(row => row.textContent).join('|') ===
-            'Награда за ежедневные задания|Частая награда игровых событий', 'Hunter Key reward grouping changed');
+            expectedRu.catalogDesktopAcquisitionbrowsertest8, 'Hunter Key reward grouping changed');
     check(style(find(group + ' .ui-bulleted-list')).listStyleType === 'none' &&
         style(find(group + ' .ui-bulleted-list > li')).display === 'grid', 'grouped sources should use flat, markerless rows');
     check(style(find(group + ' h3')).borderTopWidth === '1px', 'group after standalone sources needs a divider');
@@ -129,13 +130,13 @@ async function browserScenario() {
 
     find('#catalog-tab-fate_spiral').click();
     const questGroup = [...frame.contentDocument.querySelectorAll(group)]
-        .find(entry => entry.firstElementChild.textContent === 'Задания');
+        .find(entry => entry.firstElementChild.textContent === expectedRu.catalogDesktopAcquisitionbrowsertest3);
     check(questGroup?.querySelectorAll('li').length === 2 &&
         !questGroup.querySelector('.ui-location-label') &&
-        questGroup.textContent.includes('Открой сундук диковинок в городе акта 3'), 'quest group lost instructions or repeats the town badge');
+        questGroup.textContent.includes(expectedRu.catalogDesktopAcquisitionbrowsertest9), 'quest group lost instructions or repeats the town badge');
 
     find('#catalog-tab-party_dungeons_chestplate').click();
-    check(find(group + ' h3')?.textContent === 'Магазин события', 'repeated shops must use their common source name');
+    check(find(group + ' h3')?.textContent === expectedRu.catalogDesktopAcquisitionbrowsertest10, 'repeated shops must use their common source name');
     const groupHeading = find(group + ' h3');
     const groupStyle = style(groupHeading);
     const rootStyle = style(groupHeading.ownerDocument.documentElement);
@@ -143,10 +144,10 @@ async function browserScenario() {
         groupStyle.fontWeight === '600' && groupStyle.letterSpacing === 'normal' && groupStyle.textTransform === 'none',
         'acquisition headings should use the shared item subsection typography');
     check(groupStyle.borderTopWidth === '0px', 'first source group must not have a top divider');
-    const russianEvents = 'Групповые подземелья 2026|Хэллоуин 2026|Праздник урожая 2026';
+    const russianEvents = expectedRu.catalogDesktopAcquisitionbrowsertest11;
     check(groupTexts().join('|') === russianEvents, 'shop rows must contain only their events');
     find('#catalog-tab-pet_spiney').click();
-    check(find(group + ' h3')?.textContent === 'Награда за событие' &&
+    check(find(group + ' h3')?.textContent === expectedRu.catalogDesktopAcquisitionbrowsertest12 &&
         groupTexts().join('|') === russianEvents, 'grouping by source ID must also work for rewards');
     locale.setLocale('en');
     find('#catalog-tab-party_dungeons_chestplate').click();
@@ -220,8 +221,8 @@ async function browserScenario() {
     await until(() => gearLabels().length === 16, 'gear tiers 0 through 15');
     check(gearLabels().every((label, index) => label === 'Tier ' + index), 'English gear tier labels changed');
     locale.setLocale('ru');
-    await until(() => gearLabels()[0] === 'Тир 0', 'Russian gear tier labels');
-    check(gearLabels().length === 16 && gearLabels().every((label, index) => label === 'Тир ' + index),
+    await until(() => gearLabels()[0] === expectedRu.catalogDesktopAcquisitionbrowsertest13, 'Russian gear tier labels');
+    check(gearLabels().length === 16 && gearLabels().every((label, index) => label === expectedRu.catalogDesktopAcquisitionbrowsertest14 + index),
         'Russian gear tier labels mix tiers and levels');
     locale.setLocale('en');
     find('#tier-popover .popover-close').click();

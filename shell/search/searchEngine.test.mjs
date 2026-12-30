@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import { createSearchLoader } from './searchLoader.js';
 import { publicationRoot, readPublishedJson } from '../../scripts/lib/build-config.js';
 import assert from 'node:assert/strict';
@@ -14,10 +15,10 @@ const results = (query, options) => engine.search(query, options).flatMap(group 
 const first = (query, options) => results(query, options)[0];
 
 test('finds English and Russian names in either locale and preserves result data', () => {
-    const english = first('медный меч');
+    const english = first(expectedRu.searchEnginetest1);
     const russian = first('Copper Sword', { locale: 'ru' });
     assert.equal(english.name, 'Copper Sword');
-    assert.equal(russian.name, 'Медный Меч');
+    assert.equal(russian.name, expectedRu.searchEnginetest2);
     assert.deepEqual(russian, { ...english, name: english.nameRu });
     assert.equal(english.href, '/items?i=csw');
     assert.match(english.icon, /^\/items\/images\/gear\/act1\/copper_sword\.png\?v=/);
@@ -27,19 +28,19 @@ test('finds English and Russian names in either locale and preserves result data
 
 test('folds fullwidth characters, Unicode composition, case, separators, and Russian yo', () => {
     assert.equal(first('  ＣＯＰＰＥＲ__ sword  ').id, 'copper_sword');
-    assert.equal(first('ЧЕ\u0308РНОЙ-пятницы').id, 'black_friday_belt');
-    assert.equal(first('черной пятницы').id, 'black_friday_belt');
+    assert.equal(first(expectedRu.searchEnginetest3).id, 'black_friday_belt');
+    assert.equal(first(expectedRu.searchEnginetest4).id, 'black_friday_belt');
     assert.equal(first('Act_1 / Zone-1').id, 'boar');
 });
 
 test('matches typos, word prefixes, interior fragments and mixed-language tokens', () => {
     for (const [query, id] of [
         ['coper sword', 'copper_sword'],
-        ['чорной пятницы', 'black_friday_belt'],
+        [expectedRu.searchEnginetest5, 'black_friday_belt'],
         ['copp swo', 'copper_sword'],
         ['opper wor', 'copper_sword'],
-        ['copper меч', 'copper_sword'],
-        ['coper меч', 'copper_sword']
+        [expectedRu.searchEnginetest6, 'copper_sword'],
+        [expectedRu.searchEnginetest7, 'copper_sword']
     ]) {
         assert.equal(first(query).id, id, query);
     }
@@ -47,7 +48,7 @@ test('matches typos, word prefixes, interior fragments and mixed-language tokens
 
 test('short abbreviations stay literal and an empty normalized query returns no groups', () => {
     assert.equal(first('ATK').id, 'attack');
-    assert.equal(first('оз').id, 'hp');
+    assert.equal(first(expectedRu.searchEnginetest8).id, 'hp');
     const fuzzyTokens = [];
     class TrackingFuse extends Fuse {
         search(token) {
@@ -57,7 +58,7 @@ test('short abbreviations stay literal and an empty normalized query returns no 
     }
     const tracked = createSearchEngine(index, TrackingFuse);
     assert.equal(tracked.search('atk')[0].results[0].id, 'attack');
-    assert.equal(tracked.search('coper меч')[0].results[0].id, 'copper_sword');
+    assert.equal(tracked.search(expectedRu.searchEnginetest7)[0].results[0].id, 'copper_sword');
     assert.deepEqual(fuzzyTokens, ['coper']);
     for (const query of [undefined, '', ' ', '  - / _  ']) assert.deepEqual(engine.search(query), []);
 });

@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -7,7 +8,7 @@ import { createSearchLoader } from './searchLoader.js';
 
 const manifest = { v: 1, file: 'index.json' };
 const index = {
-    v: 1, kinds: ['item'], records: [[0, 'gold', 'Gold', 'Золото', '/items?i=g', null, null, null]]
+    v: 1, kinds: ['item'], records: [[0, 'gold', 'Gold', expectedRu.searchLoadertest1, '/items?i=g', null, null, null]]
 };
 const response = body => ({ ok: true, json: async () => body });
 const modules = [engine, { default: Fuse }];
@@ -33,7 +34,7 @@ test('loads nothing until requested and shares the same in-flight and resolved s
     assert.deepEqual(requests[0][1], { cache: 'no-cache' });
     releaseManifest(response(manifest));
     const search = await first;
-    assert.equal(search.search('золото')[0].results[0].name, 'Gold');
+    assert.equal(search.search(expectedRu.searchLoadertest2)[0].results[0].name, 'Gold');
     assert.equal(load(), first);
     assert.equal(requests.length, 3);
     assert(requests[2][0].endsWith('/' + manifest.file));

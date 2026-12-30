@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -19,8 +20,8 @@ test('the warrior defence popover preserves each node label and its own point ra
     const pointLabel = data.tiers_formula.label_prefix + ' 1';
     setLocale('ru');
     try {
-        assert.deepEqual(rows.map(row => translateLabel(row.label)), ['Узлы 1-3', 'Узел 4', 'Узлы 5-6']);
-        assert.equal(translateLabel(pointLabel), 'Добавлено очков: 1');
+        assert.deepEqual(rows.map(row => translateLabel(row.label)), [expectedRu.progressionPopovertest1, expectedRu.progressionPopovertest2, expectedRu.progressionPopovertest3]);
+        assert.equal(translateLabel(pointLabel), expectedRu.progressionPopovertest4);
     } finally {
         setLocale('en');
     }

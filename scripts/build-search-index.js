@@ -1,3 +1,4 @@
+import { searchSynonyms } from '../i18n/search-ru.js';
 import { publicationRoot } from './lib/build-config.js';
 import { attackSynonyms, expandSearchAbbreviations } from '../shell/search/searchQuery.js';
 const escapes = { '"': '\\"', '\\': '\\\\' };
@@ -76,17 +77,7 @@ function localizedTitle(key) {
     return id === undefined ? t(key, {}, '') : gameTerm(group, id, '');
 }
 
-const searchSynonyms = [
-    {
-        terms: ['AFK', 'Offline', 'АФК', 'офлайн'],
-        pattern: /(?<![\p{L}\p{M}\p{N}])(?:afk|offline|афк|офлайн)(?![\p{L}\p{M}\p{N}])/giu
-    },
-    attackSynonyms,
-    {
-        terms: ['Curio', 'Curios', 'курио', 'диковинка', 'диковинки', 'диковинок'],
-        pattern: /(?<![\p{L}\p{M}\p{N}])(?:curios?|курио|диковинк[аи]|диковинок)(?![\p{L}\p{M}\p{N}])/giu
-    }
-];
+
 
 // Version 1 tuple: kind index, source ID, English, Russian, URL, artwork, aliases, metadata.
 function record(kind, id, names, href, icon = null, aliases = [], metadata = null) {

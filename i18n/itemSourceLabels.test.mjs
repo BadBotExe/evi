@@ -1,3 +1,4 @@
+import { expectedRu } from './fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -22,7 +23,7 @@ test('all catalog item source labels are translated in Russian and preserved in 
     assert.ok(labels.size > 0);
     setLocale('ru');
     try {
-        assert.equal(translateLabel('Act 1 All Zones (with bosses)'), 'Акт 1: Все зоны (включая боссов)');
+        assert.equal(translateLabel('Act 1 All Zones (with bosses)'), expectedRu.itemSourceLabelstest1);
         for (const label of labels) {
             assert.doesNotMatch(translateLabel(label).replaceAll('Steam', ''), /[a-z]{3,}/i, label);
         }

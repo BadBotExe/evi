@@ -1,3 +1,4 @@
+import { otherCategory } from '../../i18n/common-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSearchIndex } from '../build-search-index.js';
@@ -70,7 +71,7 @@ function bonusSourcePages(data, pages) {
                 const names = Object.fromEntries(siteLocales.map(locale => {
                     setLocale(locale);
                     const name = translateLabel(definition.label);
-                    const label = section === undefined ? name : name + ': ' + (filter ? resolveDisplayLabel(filter, section, translateLabel) : (locale === 'ru' ? 'Прочее' : 'Other'));
+                    const label = section === undefined ? name : name + ': ' + (filter ? resolveDisplayLabel(filter, section, translateLabel) : (locale === 'ru' ? otherCategory : 'Other'));
                     return [locale, label];
                 }));
                 const sourceFilter = section === undefined ? null : { mode, section };

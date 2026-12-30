@@ -14,6 +14,7 @@ const types = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -81,8 +82,8 @@ async function browserScenario() {
     click(tab('gear'));
     check(find(chip('axe')).getAttribute('aria-pressed') === 'true', 'gear subtype selection lost');
     locale.setLocale('ru');
-    check(find(tab('gear')).textContent === 'Экипировка (2)', 'Russian tab label missing');
-    check(find(chip('axe')).textContent.includes('Топор'), 'Russian subtype label missing');
+    check(find(tab('gear')).textContent === expectedRu.catalogSubtypeTabsbrowsertest1, 'Russian tab label missing');
+    check(find(chip('axe')).textContent.includes(expectedRu.catalogSubtypeTabsbrowsertest2), 'Russian subtype label missing');
 
     const beforeReload = frame.contentDocument;
     const href = view.location.href;

@@ -1,3 +1,4 @@
+import { expectedRu } from './fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -23,10 +24,10 @@ test('Russian pet labels distinguish pets from their unlock items and translate 
     setLocale('ru');
     try {
         assert.equal(translateLabel('Mony'), 'Mony');
-        assert.equal(gameTerm('item', 'pet_mony'), 'Разблокировка: Mony');
+        assert.equal(gameTerm('item', 'pet_mony'), expectedRu.petLabelstest1);
         assert.equal(translateLabel('Chestershire'), 'Chestershire');
-        assert.equal(translateLabel('Screek'), 'Скрик');
-        assert.equal(translateLabel('Pump Kin'), 'Тыквоголовый');
+        assert.equal(translateLabel('Screek'), expectedRu.petLabelstest2);
+        assert.equal(translateLabel('Pump Kin'), expectedRu.petLabelstest3);
         assert.equal(labels.length, 3);
         for (const label of labels) assert.doesNotMatch(translateLabel(label), /[A-Za-z]/);
         assert.ok(ItemPopoverContent.template.includes('sourceEntries.map(entry => $label(entry.label))'));

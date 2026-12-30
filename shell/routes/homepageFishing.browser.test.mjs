@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import { localizeBrowserTestAssets, readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
@@ -155,25 +156,25 @@ async function verifyOverview(send, lang) {
         '/bonuses?b=dq', '/bonuses?b=faf', '/bonuses?b=fex', '/bonuses?b=e'
     ]);
     assert.deepEqual(resources.lastHeadings, lang === 'ru'
-        ? ['Удочки', 'Прогресс', 'Пропуск времени', 'Связанные характеристики']
+        ? [expectedRu.homepageFishingbrowsertest1, expectedRu.homepageFishingbrowsertest2, expectedRu.homepageFishingbrowsertest3, expectedRu.homepageFishingbrowsertest4]
         : ['Fishing Rods', 'Progression', 'Time skip', 'Related stats']);
     assert.equal(resources.timeSkipCopy, lang === 'ru'
-        ? 'проматывают время рыбалки. Игра считает, что текущий персонаж провёл это время в офлайне, и начисляет ему улов за этот период по правилам офлайн-рыбалки.'
+        ? expectedRu.homepageFishingbrowsertest5
         : 'fast-forward time in fishing. Your current character receives the catch they would have earned offline during that time, calculated using offline fishing rules.');
     assert.ok(resources.timeSkipRecords.includes(lang === 'ru'
-        ? 'оставшиеся 7 часов уже рассчитываются с повышенным бонусом веса этой рыбы'
+        ? expectedRu.homepageFishingbrowsertest6
         : 'the remaining 7 hours are calculated using the increased weight bonus for that species'));
     assert.equal(resources.formulasLast, true);
     assert.equal(resources.backlink, '/#mf');
-    assert.deepEqual(resources.modeHeadings, lang === 'ru' ? ['Онлайн', 'Офлайн'] : ['Online', 'Offline']);
+    assert.deepEqual(resources.modeHeadings, lang === 'ru' ? [expectedRu.homepageFishingbrowsertest7, expectedRu.homepageFishingbrowsertest8] : ['Online', 'Offline']);
     assert.deepEqual(resources.modeIcons, [
         '/items/images/gear/act1/ash_fishing_rod.png', '/bonuses/images/progression/fishing_offline.png'
     ].map(expectedAtlasArtwork));
-    assert.equal(resources.moreFish, lang === 'ru' ? 'Как поймать больше рыбы' : 'How to catch more fish');
+    assert.equal(resources.moreFish, lang === 'ru' ? expectedRu.homepageFishingbrowsertest9 : 'How to catch more fish');
     assert.deepEqual(resources.groups, lang === 'ru' ? [
-        ['Эффективность рыбалки', 'Сила рыбалки', 'Скорость рыбалки'],
-        ['Награды за рыбалку', 'Мульт. рыбалки', 'Мульт. рыбалки в мини-игре', 'Мульт. рыбалки за заряд концентрации',
-            'Вес рыбы', 'Кол-во трофеев', 'Офлайн доход рыбалки', 'Опыт рыбалки', 'Весь Опыт']
+        [expectedRu.homepageFishingbrowsertest10, expectedRu.homepageFishingbrowsertest11, expectedRu.homepageFishingbrowsertest12],
+        [expectedRu.homepageFishingbrowsertest13, expectedRu.homepageFishingbrowsertest14, expectedRu.homepageFishingbrowsertest15, expectedRu.homepageFishingbrowsertest16,
+            expectedRu.homepageFishingbrowsertest17, expectedRu.homepageFishingbrowsertest18, expectedRu.homepageFishingbrowsertest19, expectedRu.homepageFishingbrowsertest20, expectedRu.homepageFishingbrowsertest21]
     ] : [
         ['Fishing Efficiency', 'Fishing Power', 'Fishing Speed'],
         ['Fishing Rewards', 'Fishing Multiloot', 'Minigame Fishing Multiloot', 'Fishing Multiloot per Focus Stack',
@@ -243,21 +244,21 @@ async function verifyOverview(send, lang) {
         };
     })()`);
     assert.equal(overview.power, lang === 'ru'
-        ? 'Максимальный вес (кг) = Сила рыбалки / 100' : 'Maximum weight (kg) = Fishing Power / 100');
-    assert.equal(overview.example, lang === 'ru' ? 'Пример: Сила рыбалки = 1000' : 'Example: Fishing Power = 1000');
+        ? expectedRu.homepageFishingbrowsertest22 : 'Maximum weight (kg) = Fishing Power / 100');
+    assert.equal(overview.example, lang === 'ru' ? expectedRu.homepageFishingbrowsertest23 : 'Example: Fishing Power = 1000');
     assert.equal(overview.mathNodes, 0);
     assert.ok(overview.branchHorizontal && overview.branchCentered);
     assert.deepEqual(overview.rows, [true, true, true]);
     assert.deepEqual(overview.trophyLabels, [true, true, true, true]);
     assert.deepEqual(overview.focus, {
-        name: lang === 'ru' ? 'Бонусы концентрации при двух навыках' : 'Fishing Focus bonuses with both talents',
+        name: lang === 'ru' ? expectedRu.homepageFishingbrowsertest24 : 'Fishing Focus bonuses with both talents',
         size: [350, 210],
         bars: [1, 19, 38, 57, 76, 95, 114],
         multiloot: ['+0%', '+20%', '+40%', '+60%', '+80%', '+100%', '+120%'],
         weight: ['+0%', '+2%', '+2%', '+2%', '+2%', '+2%', '+2%'],
         minutes: ['0', '5', '10', '15', '20', '25', '30'],
-        legend: lang === 'ru' ? ['● Мульт. рыбалки', '● Вес рыбы'] : ['● Fishing Multiloot', '● Fish Weight'],
-        caption: lang === 'ru' ? 'Оба навыка концентрации изучены.' : 'Both Focus talents learned.',
+        legend: lang === 'ru' ? [expectedRu.homepageFishingbrowsertest25, expectedRu.homepageFishingbrowsertest26] : ['● Fishing Multiloot', '● Fish Weight'],
+        caption: lang === 'ru' ? expectedRu.homepageFishingbrowsertest27 : 'Both Focus talents learned.',
         readable: true
     });
     assert.equal(overview.chartSizes.length, 2);
@@ -291,7 +292,7 @@ async function verifyFishingSpotsNavigation(send, link, lang) {
     const option = element(selector + ' [data-category="fishing"]');
     assert.equal(await evaluate(send, option + '.getAttribute("aria-pressed")'), 'true');
     assert.equal(await evaluate(send, option + '.firstChild.textContent'),
-        lang === 'ru' ? "Рыбалка" : 'Fishing');
+        lang === 'ru' ? expectedRu.homepageFishingbrowsertest28 : 'Fishing');
     if (mobile) await evaluate(send, element('.ui-action-sheet .ui-overlay-close') + '.click()');
 }
 
@@ -318,13 +319,13 @@ async function testFishingGuide(send, url, mobile, lang) {
         await evaluate(send, element(trigger) + '.click()');
         assert.equal(await evaluate(send, 'location.hash'), '#fi');
         assert.equal(await evaluate(send, element(pane + ' h3') + '.textContent'),
-            lang === 'ru' ? 'Места ловли' : 'Fishing Spots');
+            lang === 'ru' ? expectedRu.homepageFishingbrowsertest29 : 'Fishing Spots');
         assert.equal(await evaluate(send, element(home) + '.getClientRects().length'), 0);
         await verifyOverview(send, lang);
-        const limitTitle = lang === 'ru' ? 'Лимит поимок при ручной рыбалке' : 'Manual Fishing Catch Limit';
+        const limitTitle = lang === 'ru' ? expectedRu.homepageFishingbrowsertest30 : 'Manual Fishing Catch Limit';
         assert.ok((await evaluate(send, element(pane) + '.textContent')).includes(limitTitle));
         assert.ok((await evaluate(send, element(pane) + '.textContent')).includes(
-            lang === 'ru' ? 'концентрация продолжает накапливаться' : 'Focus keeps building'));
+            lang === 'ru' ? expectedRu.homepageFishingbrowsertest31 : 'Focus keeps building'));
         await until(() => evaluate(send, 'Boolean(' + element('[data-fishing-overview-mf="300"] span') + ')'), 'main guide probability chart');
         if (mobile) await until(async () => Math.abs((await evaluate(send, panelBounds))[1]) < .01, 'mobile entrance animation');
         const overviewBounds = (await evaluate(send, panelBounds)).map(Math.round);
@@ -362,12 +363,12 @@ async function testFishingGuide(send, url, mobile, lang) {
         assert.notEqual(fields.buttonRadius, fields.inputRadius);
         const referenceTitle = element('details summary') + '.textContent';
         const defaultTitle = lang === 'ru'
-            ? 'Например, базовые вероятности выпадения в лунке «Река: Отмель»'
+            ? expectedRu.homepageFishingbrowsertest32
             : 'For example, base drop probabilities at “River: Shallows”';
         assert.equal(await evaluate(send, referenceTitle), defaultTitle);
         await change(send, '[name="location"]', 'river_depths');
         assert.equal(await evaluate(send, referenceTitle), lang === 'ru'
-            ? 'Например, базовые вероятности выпадения в лунке «Река: Глубина»'
+            ? expectedRu.homepageFishingbrowsertest33
             : 'For example, base drop probabilities at “River: Depths”');
         assert.equal(await evaluate(send, 'Boolean(document.querySelector("details table"))'), false);
         await change(send, '[name="location"]', 'river_shallows');
@@ -415,7 +416,7 @@ async function testFishingGuide(send, url, mobile, lang) {
                     'yellowfin_tang', 'tube_zander', 'ghost_snapper', 'swordfish',
                     'sun_sprattus', 'horned_snapper', 'pog_blowfish', 'bolt_fish'
                 ]);
-                assert.equal(reference.fish[0][1], lang === 'ru' ? '0,3 кг' : '0.3 kg');
+                assert.equal(reference.fish[0][1], lang === 'ru' ? expectedRu.homepageFishingbrowsertest34 : '0.3 kg');
             }
             if ([2, 3, 4, 5].includes(page)) {
                 const species = '[name="species"]';
@@ -493,7 +494,7 @@ async function testFishingGuide(send, url, mobile, lang) {
                 assert.equal(await evaluate(send, value), '80/180');
                 await evaluate(send, element('[data-calc="8"] .home-fishing-reset') + '.click()');
                 assert.equal(await evaluate(send, value), '180/180');
-                assert.match(await evaluate(send, output), /3 (min|мин)/);
+                assert.match(await evaluate(send, output), expectedRu.homepageFishingbrowsertest35);
                 await change(send, '[data-calc="8"] [name=b5]', '0');
             }
             if (page < 9) await evaluate(send, element(next) + '.click()');
@@ -573,7 +574,7 @@ async function testFishingGoal(send, url, mobile) {
             select.value = "${lang}";
             select.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
-        const title = lang === 'ru' ? 'Ловить больше рыбы' : 'Catch more fish';
+        const title = lang === 'ru' ? expectedRu.homepageFishingbrowsertest36 : 'Catch more fish';
         await until(() => evaluate(send, `document.documentElement.lang === "${lang}" &&
             document.querySelector('.ui-guide-overlay').getAttribute('aria-label') === ${encodeProtocol(title)} &&
             ${element(goalGuide)}.querySelectorAll('a[href]').length === ${goalLinks.length}`), 'localized goal and resolved links');
@@ -604,14 +605,14 @@ async function testFishingGoal(send, url, mobile) {
         })()`);
         assert.equal(guide.title, title);
         assert.deepEqual(guide.headings, lang === 'ru' ? [
-            'Увеличить силу рыбалки', 'Увеличить скорость рыбалки', 'Увеличить бонусы к добыче',
-            'Улучшить трофейные рекорды', 'Выбрать подходящее место ловли', 'Увеличить онлайн-добычу',
-            'Увеличить офлайн-доход рыбалки', 'Связанные ресурсы'
+            expectedRu.homepageFishingbrowsertest37, expectedRu.homepageFishingbrowsertest38, expectedRu.homepageFishingbrowsertest39,
+            expectedRu.homepageFishingbrowsertest40, expectedRu.homepageFishingbrowsertest41, expectedRu.homepageFishingbrowsertest42,
+            expectedRu.homepageFishingbrowsertest43, expectedRu.homepageFishingbrowsertest44
         ] : [
             'Increase Fishing Power', 'Increase Fishing Speed', 'Increase loot bonuses', 'Improve trophy records',
             'Choose the right fishing spot', 'Increase online catches', 'Increase Fishing AFK', 'Related resources'
         ]);
-        assert.match(guide.text, lang === 'ru' ? /30 минут[\s\S]*180 успешных ручных поимок/ : /30 minutes[\s\S]*180 successful manual catches/);
+        assert.match(guide.text, lang === 'ru' ? expectedRu.homepageFishingbrowsertest45 : /30 minutes[\s\S]*180 successful manual catches/);
         assert.deepEqual(guide.links, goalLinks);
         assert.deepEqual(guide.power, ['100% ✓', '100% ✓', '100% ✓', '0% ×', '75%']);
         assert.deepEqual(guide.trophies, ['+0%', '+40%', '+460%', '+1500%']);
@@ -688,7 +689,7 @@ fishingScenario('Fishing overview and formulas use the shared fullscreen guide a
     await waitForPage(send, 1);
     assert.deepEqual((await evaluate(send, panelBounds)).map(Math.round), bounds.map(Math.round));
     await checkHeader(true);
-    assert.match(await evaluate(send, title + '.textContent'), /Формулы|Formulas/);
+    assert.match(await evaluate(send, title + '.textContent'), expectedRu.homepageFishingbrowsertest46);
     await evaluate(send, element(home) + '.click()');
     await until(() => evaluate(send, `Boolean(${element(open)})`), 'return to Fishing overview');
     await checkHeader(false);
@@ -718,12 +719,12 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
             throw new Error([error.message, page, ...send.diagnostics].join('\n'));
         });
     const labels = await evaluate(send, `${element(panel + ' form')}.textContent`);
-    assert.match(labels, /Мультиулов рыбалки, %/);
-    assert.match(labels, /Кол-во трофеев/);
-    assert.match(labels, /80 забросов в час/);
-    assert.match(labels, /Пустые поля бонусов и рекордов считаются нулём/);
-    assert.doesNotMatch(labels, /цель|fishing_multiloot/iu);
-    assert.match(labels, /Акт 1/);
+    assert.match(labels, expectedRu.homepageFishingbrowsertest47);
+    assert.match(labels, expectedRu.homepageFishingbrowsertest48);
+    assert.match(labels, expectedRu.homepageFishingbrowsertest49);
+    assert.match(labels, expectedRu.homepageFishingbrowsertest50);
+    assert.doesNotMatch(labels, expectedRu.homepageFishingbrowsertest51);
+    assert.match(labels, expectedRu.homepageFishingbrowsertest52);
     const fish = panel + ' [data-fishing-species]';
     const pond = element(panel + ' [name="pond"]');
     const difficulty = element(panel + ' [name="difficulty"]');
@@ -733,7 +734,7 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     assert.equal(await evaluate(send, `document.querySelectorAll('${fish}').length`), 0);
     await evaluate(send, `${pond}.value = 'pond_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
     assert.equal(await evaluate(send, `${difficulty}.value`), '');
-    assert.match(await evaluate(send, `${element(panel + ' form')}.textContent`), /Укажите текущий рекорд каждой рыбы/);
+    assert.match(await evaluate(send, `${element(panel + ' form')}.textContent`), expectedRu.homepageFishingbrowsertest53);
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${fish}')].map(node => node.dataset.fishingSpecies)`),
         ['grey_bream', 'orange_snapper']);
     assert.equal(await evaluate(send, `document.querySelectorAll('${fish} :is(img, svg image)').length`), 2);
@@ -765,16 +766,16 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     const chart = panel + ' [data-fishing-chart="grey_bream"]';
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] canvas')]
         .map(node => node.getAttribute('aria-label'))`),
-        ['Рост трофейного рекорда · Серый лещ', 'Рост трофейного рекорда · Оранжевый луциан']);
+        [expectedRu.homepageFishingbrowsertest54, expectedRu.homepageFishingbrowsertest55]);
     const hasLimitLine = selector => evaluate(send, `${element(selector + ' canvas')}
         .dataset.guidePlot.includes('path||--gold-lt|1||4 3|')`);
     assert.equal(await hasLimitLine(chart), false);
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} [data-fishing-chart] .tools-fishing-chart + p')]
         .map(label => label.textContent.trim())`),
-        ['Предел веса в игре: 10.8 кг', 'Предел веса в игре: 21.6 кг']);
+        [expectedRu.homepageFishingbrowsertest56, expectedRu.homepageFishingbrowsertest57]);
     assert.deepEqual(await evaluate(send, `[...document.querySelectorAll('${panel} table:first-of-type tbody tr')].map(row =>
         [row.cells[0].textContent.trim(), row.cells[0].querySelectorAll('img, svg image').length])`),
-        [['Серый лещ', 1], ['Оранжевый луциан', 1], ['Вся рыба', 0]]);
+        [[expectedRu.homepageFishingbrowsertest58, 1], [expectedRu.homepageFishingbrowsertest59, 1], [expectedRu.homepageFishingbrowsertest60, 0]]);
     assert.equal(await evaluate(send, `Boolean(${element(panel + ' table')}.compareDocumentPosition(${element(chart)}) &
         Node.DOCUMENT_POSITION_FOLLOWING) && !${element(panel + ' form')}.querySelector('canvas')`), true);
     const graph = chart + ' .tools-fishing-chart';
@@ -789,32 +790,32 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
         }));
     })()`);
     await choosePoint(0);
-    assert.match(await pointText(), /0 ч рыбалки · Медиана 0 кг/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest61);
     await choosePoint(0.5);
-    assert.match(await pointText(), /12 ч рыбалки · Медиана/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest62);
     assert.equal(await evaluate(send, `${element(panel + ' table tbody')}.rows.length`), 3);
     await change(send, panel + ' [name="days"]', '2');
-    assert.match(await pointText(), /12 ч рыбалки · Медиана/);
-    assert.match(await evaluate(send, `${element(panel)}.textContent`), /Параметры изменены/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest62);
+    assert.match(await evaluate(send, `${element(panel)}.textContent`), expectedRu.homepageFishingbrowsertest63);
     assert.equal(await evaluate(send, `${element(panel + ' button[type="submit"]')}.disabled`), false);
     await choosePoint(1);
-    assert.match(await pointText(), /1 д рыбалки · Медиана/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest64);
     await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
-    await until(async () => (await pointText()).includes('2 д рыбалки'), 'hourly chart updates after clicking Calculate');
+    await until(async () => (await pointText()).includes(expectedRu.homepageFishingbrowsertest65), 'hourly chart updates after clicking Calculate');
     await choosePoint(0.25);
-    assert.match(await pointText(), /12 ч рыбалки · Медиана/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest62);
     assert.equal(await evaluate(send, `Boolean(${element(panel + ' input[type="range"], ' + panel + ' [name="interval"]')})`), false);
     assert.equal(await evaluate(send, `getComputedStyle(${element(chart + ' .ui-diagram-label:last-child')}).whiteSpace`), 'nowrap');
     await change(send, panel + ' [name="days"]', '11.5');
     await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
     await until(() => evaluate(send, `!${element(panel + ' button[type="submit"]')}.disabled`), 'mixed hourly and daily chart');
     await choosePoint(10 / 11.5);
-    assert.match(await pointText(), /10 д рыбалки · Медиана/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest66);
     const nextPoint = () => evaluate(send, `${element(graph)}.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
     await nextPoint();
-    assert.match(await pointText(), /11 д рыбалки · Медиана/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest67);
     await nextPoint();
-    assert.match(await pointText(), /11 д 12 ч рыбалки · Медиана/);
+    assert.match(await pointText(), expectedRu.homepageFishingbrowsertest68);
     await evaluate(send, `${pond}.value = 'river_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
     assert.equal(await evaluate(send, `Boolean(${element(chart + ' canvas')})`), true);
     await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
@@ -826,7 +827,7 @@ fishingScenario('Offline fishing opens in Calculators and plots both species', a
     await change(send, panel + ' [name="power"]', '0');
     await evaluate(send, `${element(panel + ' button[type="submit"]')}.click()`);
     const longRun = panel + ' [data-fishing-chart="yellowfin_tang"] .tools-fishing-chart';
-    await until(() => evaluate(send, `${element(longRun)}.getAttribute('aria-label').includes('350 д рыбалки')`),
+    await until(() => evaluate(send, `${element(longRun)}.getAttribute('aria-label').includes('350 ${expectedRu.homepageFishingbrowsertest69}')`),
         'calculation above one million casts');
     await evaluate(send, `${pond}.value = 'pond_shallows'; ${pond}.dispatchEvent(new Event('change', { bubbles: true }))`);
     await change(send, panel + ' [name="primaryRecord"]', '10.8');
@@ -1020,20 +1021,20 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
         select.value = 'ru';
         select.dispatchEvent(new Event('change', { bubbles: true }));
     })()`);
-    await until(() => evaluate(send, element('#cards-calculation-status') + ".textContent === 'Базовые шансы выпадения'"),
+    await until(() => evaluate(send, element('#cards-calculation-status') + expectedRu.homepageFishingbrowsertest70),
         'Russian calculation status');
-    await check(`${element(summaryLabel)}.textContent === 'Настроить расчёт' &&
-        ${element(chip('ore'))}.firstChild.textContent === 'Руда' && ${element(settings)}.open`, 'locale refresh preserves settings state');
-    assert.equal(await evaluate(send, element("#mode-group") + ".getAttribute('aria-label')"), 'Сложность');
-    assert.equal(await evaluate(send, element(".cards-desktop .drop-title") + ".textContent"), 'Таблица добычи');
-    assert.equal(await evaluate(send, element("#cards-category-chips [data-category=trees]") + ".firstChild.textContent"), 'Рубка');
-    assert.equal(await evaluate(send, element(".fish-selection-label") + ".textContent"), 'Шанс выбора');
-    assert.equal(await evaluate(send, element(".fish-metrics > div:first-child > span") + ".textContent"), 'Сила для 100% офлайн (оценка)');
-    assert.equal(await evaluate(send, element(".fish-personalized-metric > span") + ".textContent"), 'Шанс поимки офлайн (оценка)');
-    assert.equal(await evaluate(send, element(".fish-personalized-metric:last-child > span") + ".textContent"), 'Гарантированно до');
-    assert.match(await evaluate(send, element('.fish-personalized-metric:last-child strong') + '.textContent'), / кг$/);
+    await check(`${element(summaryLabel)}.textContent === '${expectedRu.homepageFishingbrowsertest71}' &&
+        ${element(chip('ore'))}.firstChild.textContent === '${expectedRu.homepageFishingbrowsertest72}' && ${element(settings)}.open`, 'locale refresh preserves settings state');
+    assert.equal(await evaluate(send, element("#mode-group") + ".getAttribute('aria-label')"), expectedRu.homepageFishingbrowsertest73);
+    assert.equal(await evaluate(send, element(".cards-desktop .drop-title") + ".textContent"), expectedRu.homepageFishingbrowsertest74);
+    assert.equal(await evaluate(send, element("#cards-category-chips [data-category=trees]") + ".firstChild.textContent"), expectedRu.homepageFishingbrowsertest75);
+    assert.equal(await evaluate(send, element(".fish-selection-label") + ".textContent"), expectedRu.homepageFishingbrowsertest76);
+    assert.equal(await evaluate(send, element(".fish-metrics > div:first-child > span") + ".textContent"), expectedRu.homepageFishingbrowsertest77);
+    assert.equal(await evaluate(send, element(".fish-personalized-metric > span") + ".textContent"), expectedRu.homepageFishingbrowsertest78);
+    assert.equal(await evaluate(send, element(".fish-personalized-metric:last-child > span") + ".textContent"), expectedRu.homepageFishingbrowsertest79);
+    assert.match(await evaluate(send, element('.fish-personalized-metric:last-child strong') + '.textContent'), expectedRu.homepageFishingbrowsertest80);
     await change(send, powerInput, '10000');
-    assert.equal(await status(), 'Персональный расчёт');
+    assert.equal(await status(), expectedRu.homepageFishingbrowsertest81);
     assert.equal(await state('c'), 'ps');
     assert.equal(await state('t'), 'd');
 
@@ -1069,7 +1070,7 @@ test('desktop Cards catalog, difficulty, stars and loot settings', { timeout: 50
         'existing mobile layout is retained');
     assert.deepEqual(await evaluate(send, `Array.from(
         document.querySelectorAll('.mobile-tab-bar .m-tab [data-i18n]'), label => label.textContent
-    )`), ['Карточка', 'Добыча', 'Список'], 'mobile card tabs are localized in Russian');
+    )`), [expectedRu.homepageFishingbrowsertest82, expectedRu.homepageFishingbrowsertest83, expectedRu.homepageFishingbrowsertest84], 'mobile card tabs are localized in Russian');
     await check("document.querySelectorAll('#m-browse-content .m-thumb').length === 2",
         'legacy mobile bonus filter remains active');
     assert.equal(await state('t'), 'b');

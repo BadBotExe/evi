@@ -1,3 +1,4 @@
+import { expectedRu } from '../i18n/fixtures-ru.js';
 import { publicationRoot } from './lib/build-config.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -33,34 +34,34 @@ test('stat links use full IDs for all definitions with ambiguous route keys', ()
         assert.equal(find('stat', id)[4], '/bonuses?b=' + id);
     }
     const hp = find('stat', 'hp');
-    assert.deepEqual(hp.slice(2, 5), ['HP', 'ОЗ', '/bonuses?b=hp']);
+    assert.deepEqual(hp.slice(2, 5), ['HP', expectedRu.buildsearchindextest1, '/bonuses?b=hp']);
 });
 
 test('localized records preserve source artwork, location aliases, and Smithing joins', () => {
     const sword = find('item', 'copper_sword');
-    assert.deepEqual(sword.slice(2, 5), ['Copper Sword', 'Медный Меч', '/items?i=csw']);
+    assert.deepEqual(sword.slice(2, 5), ['Copper Sword', expectedRu.buildsearchindextest2, '/items?i=csw']);
     assert.match(sword[5], /^\/items\/images\/gear\/act1\/copper_sword\.png$/);
     assert.deepEqual(sword[7].smith, ['/smith?a=a1&i=csw']);
     assert.equal(recordsOf('item').filter(row => row[7]?.smith).length, 118);
     assert.deepEqual(find('item', 'rune_rys').slice(2, 4), ['RYS', null]);
     const aboutGame = find('guide', 'about-game');
     assert.deepEqual(aboutGame.slice(2, 5),
-        ['What is Evitania Online?', 'Что такое Evitania Online?', '/#ag']);
+        ['What is Evitania Online?', expectedRu.buildsearchindextest3, '/#ag']);
     assert.match(aboutGame[5], /^\/shell\/images\/mechanics\/evitania-online\.png$/);
     const flask = find('item', 'upgrade_flask');
-    assert.deepEqual(flask.slice(2, 5), ['Upgrade Flask', 'Флакон улучшения', '/items?i=ufl']);
+    assert.deepEqual(flask.slice(2, 5), ['Upgrade Flask', expectedRu.buildsearchindextest4, '/items?i=ufl']);
     const items = JSON.parse(readFileSync(new URL('../items/items.json', import.meta.url), 'utf8'));
     const flaskArtwork = items.find(item => item.id === 'upgrade_flask').icon;
     assert.equal(new URL(flask[5], 'https://test.invalid').pathname, '/items/images/usables/upgrade_flask.png');
     assert.equal(flask[5], '/items/' + flaskArtwork);
-    assert.deepEqual(find('guide', 'fishing').slice(2, 5), ['Fishing', 'Рыбалка', '/#fi']);
-    assert.deepEqual(find('tool', 'camp').slice(2, 5), ['Camp Calculator', 'Калькулятор лагеря', '/tools?x=c']);
+    assert.deepEqual(find('guide', 'fishing').slice(2, 5), ['Fishing', expectedRu.buildsearchindextest5, '/#fi']);
+    assert.deepEqual(find('tool', 'camp').slice(2, 5), ['Camp Calculator', expectedRu.buildsearchindextest6, '/tools?x=c']);
     assert.deepEqual(find('tool', 'offline-fishing').slice(2, 5),
-        ['Offline Fishing Calculator', 'Калькулятор офлайн-рыбалки', '/tools?x=f']);
+        ['Offline Fishing Calculator', expectedRu.buildsearchindextest7, '/tools?x=f']);
 
     const boar = find('monster', 'boar');
-    assert.deepEqual(boar.slice(2, 5), ['Boar', 'Кабан', '/cards?c=bo']);
-    assert.deepEqual(boar[6], ['Act 1 Zone 1', 'Акт 1, зона 1', 'Boars', 'Кабаны']);
+    assert.deepEqual(boar.slice(2, 5), ['Boar', expectedRu.buildsearchindextest8, '/cards?c=bo']);
+    assert.deepEqual(boar[6], ['Act 1 Zone 1', expectedRu.buildsearchindextest9, 'Boars', expectedRu.buildsearchindextest10]);
     assert.deepEqual(boar[7], { itemId: 'boar_card', sourceIds: ['act1_zone_1'], act: 1, zone: 1, thumbX: 0 });
     assert.equal(find('item', 'boar_card')[4], '/items?i=bo');
     assert.deepEqual(find('resource', 'copper_vein')[7].sourceIds, ['copper_vein']);

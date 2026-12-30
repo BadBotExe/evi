@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import { readBrowserTestAsset, siteRoot } from '../../scripts/browserTestAssets.js';
 import { encodeProtocol, evaluate, startBrowser, until } from '../../scripts/browserTestRuntime.js';
 import assert from 'node:assert/strict';
@@ -141,8 +142,8 @@ for (const mobile of [false, true]) {
         assert.match(await evaluate(send, "document.querySelector('.ui-guide-overlay').getAttribute('aria-label')"), /Lone Wolf/);
         const locale = await evaluate(send, "performance.getEntriesByType('resource').find(entry => new URL(entry.name).pathname === '/i18n/locale.js').name");
         await send('Runtime.evaluate', { expression: "import(" + encodeProtocol(locale) + ").then(module => module.setLocale('ru'))", awaitPromise: true });
-        await until(() => evaluate(send, "document.querySelector('.ui-guide-overlay').getAttribute('aria-label') === 'Одиночка'"), 'Russian title');
-        assert.match(await evaluate(send, "document.querySelector('.ui-guide-overlay').innerText"), /Характеристика/);
+        await until(() => evaluate(send, expectedRu.homepageLoneWolfbrowsertest1), 'Russian title');
+        assert.match(await evaluate(send, "document.querySelector('.ui-guide-overlay').innerText"), expectedRu.homepageLoneWolfbrowsertest2);
         assert.equal(await sourceCount(), 1);
         assert.deepEqual(await readStatLinks(), expectedLinks('ru'));
         await send('Page.navigate', { url: url + '/?direct=1#lw' });

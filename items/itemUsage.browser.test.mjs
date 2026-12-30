@@ -14,6 +14,7 @@ const types = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -40,7 +41,7 @@ async function browserScenario() {
         check(quantities('details[data-section="recipe"]').includes('200,000 kg'), 'recipe converts fish units to kilograms');
         locale.setLocale('ru');
         const localizedRecipe = quantities('details[data-section="recipe"]');
-        for (const value of ['200,000 кг', '100,000', '1,500,000', '10,000']) {
+        for (const value of [expectedRu.itemUsagebrowsertest1, '100,000', '1,500,000', '10,000']) {
             check(localizedRecipe.includes(value), 'Russian recipe displays the common number format: ' + value);
         }
         locale.setLocale('en');
@@ -48,7 +49,7 @@ async function browserScenario() {
         await until(() => find(usage + ' .smith-ingredient'), 'reverse fish usage');
         check(quantities(usage).includes('200,000 kg'), 'reverse usage converts fish units to kilograms');
         locale.setLocale('ru');
-        check(quantities(usage).includes('200,000 кг'), 'Russian fish weight');
+        check(quantities(usage).includes(expectedRu.itemUsagebrowsertest1), 'Russian fish weight');
         return;
     }
     if (mobile) {
@@ -75,8 +76,8 @@ async function browserScenario() {
         row.querySelector('.smith-ingredient-quantity-value'), 'usage shows the recipe sprite, link, and quantity');
     find(usage).open = false;
     locale.setLocale('ru');
-    check(!find(usage).open && find(usage + ' summary').textContent === 'Где используется', 'Russian and retained collapse state');
-    check(find(usage + ' h3').textContent === 'Крафт', 'Russian Crafting label');
+    check(!find(usage).open && find(usage + ' summary').textContent === expectedRu.itemUsagebrowsertest2, 'Russian and retained collapse state');
+    check(find(usage + ' h3').textContent === expectedRu.itemUsagebrowsertest3, 'Russian Crafting label');
     find(usage).open = true;
     const link = find(recipeRow + ' a');
     const targetName = link.textContent;

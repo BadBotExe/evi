@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -14,8 +15,8 @@ test('Pets chip has a direct detail URL and preserves section order in both loca
         for (const [locale, item, rank, headings] of [
             ['en', 'Canned Knowledge', 'Tier', ['Obtaining pets', 'Stats and tiers', 'Upgrading pets',
                 'Instant leveling', 'Slymes', 'Managing pets']],
-            ['ru', 'Консервированные Знания', 'Ранг', ['Получение питомцев', 'Характеристики и ранги',
-                'Улучшение питомцев', 'Мгновенное повышение уровня', 'Слизни', 'Управление питомцами']]
+            ['ru', expectedRu.homepagePetstest1, expectedRu.homepagePetstest2, [expectedRu.homepagePetstest3, expectedRu.homepagePetstest4,
+                expectedRu.homepagePetstest5, expectedRu.homepagePetstest6, expectedRu.homepagePetstest7, expectedRu.homepagePetstest8]]
         ]) {
             setLocale(locale);
             const markup = render();
@@ -56,8 +57,8 @@ test('Pets guide explains tiering up and salvaging in both locales', () => {
         assert.match(render(), /Tiering up.*Once a pet reaches level 50, you can increase its tier using Slymes, other pets, or Pet Dust\..*Salvaging pets.*The amount of dust you receive equals the tier XP the pet would grant if sacrificed directly\. This frees up pet slots without losing upgrade resources\./s);
         setLocale('ru');
         const markup = render();
-        assert.ok(markup.includes('<strong>Повышение тира</strong><p>После достижения 50-го уровня можно повысить тир питомца, используя слаймов, других питомцев или пыль питомцев.</p>'));
-        assert.ok(markup.includes('<strong>Распыление питомцев</strong><p>Ненужных питомцев можно превратить в пыль для повышения тира. Количество полученной пыли соответствует очкам, которые питомец дал бы при непосредственном жертвоприношении. Это позволяет освободить слоты питомцев без потери ресурсов для улучшения.</p>'));
+        assert.ok(markup.includes(expectedRu.homepagePetstest9));
+        assert.ok(markup.includes(expectedRu.homepagePetstest10));
     } finally {
         setLocale('en');
     }

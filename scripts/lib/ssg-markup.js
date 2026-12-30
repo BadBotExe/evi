@@ -1,3 +1,4 @@
+import { titleSuffix, homeTitles, dropsDescription, catalogDescription, mechanicsDescription, bonusesDescription } from '../../i18n/metadata-ru.js';
 import assert from 'node:assert/strict';
 import { parse, parseFragment, serialize } from 'parse5';
 import { gameTerm, setLocale, t, translateLabel } from '../../i18n/locale.js';
@@ -61,14 +62,8 @@ function article(title, body) {
     return `<div class="layout about-view"><div class="content-center about-shell ui-guide-stack"><h1>${text(title)}</h1>${body}</div></div>`;
 }
 const siteName = 'Evitania Online';
-const titleSuffix = {
-    en: { smith: 'Smithing recipe', item: 'Item guide', stat: 'Bonus sources', 'bonus-source': 'Bonus catalog', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
-    ru: { smith: 'Рецепт кузницы', 'bonus-source': 'Каталог бонусов', item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
-};
-const homeTitles = {
-    en: 'Evitania Online: game guides, item catalog and calculators',
-    ru: 'Evitania Online: гайды, каталог предметов и калькуляторы'
-};
+
+
 
 function itemSources(item) {
     return [...new Set([...catalogSourceGroups(item).values()].flat().map(({ source, drop }) => {
@@ -110,18 +105,18 @@ function description(page, data, locale) {
         const { card, cat } = data.cardIndex[page.id];
         const drops = [...new Set(Object.values(card.modes).flatMap(mode => (mode.drops ?? [])
             .filter(drop => (drop.rollChance ?? drop.baseRate) > 0).map(drop => gameTerm('item', drop.item, data.items.get(drop.item)?.name ?? drop.item))))].slice(0, 4);
-        return [heading, translateLabel(cat.label) + '.', t('about.cards.copy'), drops.length ? (ru ? 'Добыча: ' : 'Drops: ') + drops.join(', ') + '.' : ''].filter(Boolean).join(' ');
+        return [heading, translateLabel(cat.label) + '.', t('about.cards.copy'), drops.length ? (ru ? dropsDescription : 'Drops: ') + drops.join(', ') + '.' : ''].filter(Boolean).join(' ');
     }
     const copy = { about: 'home.intro', bonuses: 'about.bonus.copy', cards: 'about.cards.copy',
         catalog: 'catalog.acquisition', smith: 'about.smith.copy', tools: 'about.tools.copy' };
     if (page.id === 'about') return homeTitles[locale] + '. ' + t('home.intro');
-    if (page.id === 'catalog') return ru ? 'Каталог предметов Evitania Online: источники получения, характеристики, рецепты и применение.'
+    if (page.id === 'catalog') return ru ? catalogDescription
         : 'Evitania Online item catalog: acquisition sources, stats, recipes and item usage.';
     if (page.id === 'mechanics') return ru
-        ? 'Справочник игровых механик Evitania Online. Базовые характеристики, таланты, снаряжение, улучшения и их эффекты.'
+        ? mechanicsDescription
         : 'Evitania Online game mechanics reference. Base stats, talents, equipment, upgrades and their effects.';
     if (page.id === 'bonuses') return ru
-        ? 'Справочник бонусов Evitania Online. Источники характеристик персонажа и игровых механик. Расчёт максимально достижимых значений с учётом класса и выбранных условий.'
+        ? bonusesDescription
         : 'Evitania Online bonus reference. Sources of character stats and game mechanics bonuses. Calculate maximum values for your class and selected conditions.';
     return heading + ' ' + t(copy[page.id]);
 }

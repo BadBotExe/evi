@@ -14,6 +14,7 @@ const types = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -68,9 +69,9 @@ async function browserScenario() {
         check(!find('.catalog-popover-tabs') && find(detail('acquisition') + ' .catalog-sources li'),
             'mobile detail does not use desktop sections');
         locale.setLocale('ru');
-        check(find(detail('acquisition') + ' summary')?.textContent === 'Как получить', 'mobile Russian acquisition label: ' + find(detail('acquisition') + ' summary')?.textContent);
-        check(find(detail('characteristics') + ' summary').textContent === 'Характеристики', 'mobile Russian stats label');
-        check(find(selection + ' h2').textContent === 'Выбранные предметы (8)', 'Russian mobile selection heading');
+        check(find(detail('acquisition') + ' summary')?.textContent === expectedRu.catalogDesktopbrowsertest1, 'mobile Russian acquisition label: ' + find(detail('acquisition') + ' summary')?.textContent);
+        check(find(detail('characteristics') + ' summary').textContent === expectedRu.catalogDesktopbrowsertest2, 'mobile Russian stats label');
+        check(find(selection + ' h2').textContent === expectedRu.catalogDesktopbrowsertest3, 'Russian mobile selection heading');
         click(overlay + ' .mobile-drawer-close');
         await until(() => !find(overlay) && view.history.state?.catalogItemOverlay?.index === 0, 'mobile overlay close');
         check(view.scrollY === catalogScroll && cards().length === 8, 'close did not restore the selection list');
@@ -226,9 +227,9 @@ async function browserScenario() {
     check(all(recipe + ' .smith-ingredient').length > originalRows, 'catalog lost nested recipe state during navigation');
 
     locale.setLocale('ru');
-    check(find(selected + ' h2').textContent === 'Выбранные предметы (8)', 'Russian direct link heading');
-    check(/^Показать весь каталог \(\d+\)$/.test(find(selected + ' a').textContent), 'Russian full catalog link');
-    check(find(recipe + ' summary').textContent === 'Крафт', 'Russian recipe heading');
+    check(find(selected + ' h2').textContent === expectedRu.catalogDesktopbrowsertest3, 'Russian direct link heading');
+    check(expectedRu.catalogDesktopbrowsertest4.test(find(selected + ' a').textContent), 'Russian full catalog link');
+    check(find(recipe + ' summary').textContent === expectedRu.catalogDesktopbrowsertest5, 'Russian recipe heading');
     locale.setLocale('en');
     const count = Number(find(selected + ' a').textContent.match(/\d+/)[0]);
     click(selected + ' a');

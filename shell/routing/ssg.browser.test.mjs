@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -108,8 +109,8 @@ test('smith URLs follow the recipient browser and preserve the recipe on languag
         }
         assert.equal(await evaluate(send, 'document.querySelector("#smith-item-name").textContent'), recipe);
         await navigate(send, base + '/smith/copper-boots/?mc=0', ready);
-        for (const [slug, name] of [['copper-gloves', language === 'ru' ? 'Медные Перчатки' : 'Copper Gloves'],
-            ['copper-boots', language === 'ru' ? 'Медные Сапоги' : 'Copper Boots']]) {
+        for (const [slug, name] of [['copper-gloves', language === 'ru' ? expectedRu.ssgbrowsertest1 : 'Copper Gloves'],
+            ['copper-boots', language === 'ru' ? expectedRu.ssgbrowsertest2 : 'Copper Boots']]) {
             const path = '/smith/' + slug + '/';
             const selected = 'document.querySelector("#smith-item-name")?.textContent.trim() === ' + encodeProtocol(name);
             await evaluate(send, '[...document.querySelectorAll(".smith-cell")].find(cell => cell.textContent.trim() === ' + encodeProtocol(name) + ').click()');
@@ -165,14 +166,14 @@ test('published pages render without JavaScript and activate original routes wit
     await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
     await send('Emulation.setScriptExecutionDisabled', { value: true });
     await navigate(send, base + '/items/blueprint/', "document.querySelector('main')?.textContent.includes('Blueprint') && document.documentElement.lang === 'en'");
-    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('main')?.textContent.includes('Чертёж') && document.querySelector('#shell-root')?.hasAttribute('data-page-rendered')`);
+    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('main')?.textContent.includes('${expectedRu.ssgbrowsertest3}') && document.querySelector('#shell-root')?.hasAttribute('data-page-rendered')`);
     assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
     await until(() => evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).position === 'fixed'`), 'shell stylesheet applied without JavaScript');
     assert.notEqual(await evaluate(send, `getComputedStyle(document.querySelector('#shell-route-host')).display`), 'none');
     assert.equal(await evaluate(send, `getComputedStyle(document.querySelector('#shell-loader')).visibility`), 'hidden');
     await send('Emulation.setScriptExecutionDisabled', { value: false });
     await send('Page.navigate', { url: 'about:blank' });
-    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('Чертёж') && !document.querySelector('#shell-root')?.hasAttribute('data-page-rendered')`);
+    await navigate(send, base + '/ru/items/blueprint/', `document.querySelector('#catalog-desktop-details')?.innerText.includes('${expectedRu.ssgbrowsertest3}') && !document.querySelector('#shell-root')?.hasAttribute('data-page-rendered')`);
     assert.equal(await evaluate(send, 'location.pathname'), '/ru/items/blueprint/');
     assert.equal(await evaluate(send, 'document.documentElement.lang'), 'ru');
     assert.equal(await evaluate(send, `document.querySelector('meta[property="og:locale"]').content`), 'ru_RU');
@@ -295,7 +296,7 @@ test('all section navigation keeps the current language and language changes kee
         await until(() => evaluate(send, `location.pathname.startsWith('${path}') && document.querySelector('${selector}') && document.documentElement.lang === 'ru' && ${ready}`), 'Russian section ' + route, 400);
         assert.equal(await evaluate(send, 'window.__ssgLanguageMarker'), 'same-document');
     }
-    await navigate(send, base + '/ru/bonuses/?v=b&c=w', `document.querySelector('.bonus-character-button')?.textContent.includes('Воин') && document.documentElement.lang === 'ru'`);
+    await navigate(send, base + '/ru/bonuses/?v=b&c=w', `document.querySelector('.bonus-character-button')?.textContent.includes('${expectedRu.ssgbrowsertest4}') && document.documentElement.lang === 'ru'`);
     const before = await evaluate(send, `(() => {
         const select = document.querySelector('.site-language-desktop');
         const before = document.documentElement.lang;

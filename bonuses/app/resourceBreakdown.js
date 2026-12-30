@@ -1,3 +1,4 @@
+import { kilograms } from '../../i18n/common-ru.js';
 import { isPlainObject, deepCloneJson, deepMergeObjects, formatEngineeringNumber, formatFishQuantity, FISH_UNITS_PER_KG } from '../lib/utils.js';
 
 import { localeState } from '../../i18n/localeState.js';
@@ -597,7 +598,7 @@ export const resourceBreakdownMethods = {
 
     _resourceBreakdownWeightUnit(itemId) {
         if (this.data?.items?.get(itemId)?.category !== 'fish') return '';
-        return localeState.current === 'ru' ? 'кг' : 'kg';
+        return localeState.current === 'ru' ? kilograms : 'kg';
     },
 
     formatResourceBreakdownAmount(value, itemId) {

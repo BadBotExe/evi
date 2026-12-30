@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -22,7 +23,7 @@ function renderHomepageLinks() {
 }
 
 test('homepage ends with a localized catalog license link', () => {
-    for (const [locale, label] of [['ru', 'Лицензия на данные'], ['en', 'Data license']]) {
+    for (const [locale, label] of [['ru', expectedRu.homepageLinkstest1], ['en', 'Data license']]) {
         setLocale(locale);
         const markup = renderAboutSectionMarkup(definitions);
         const footer = markup.slice(markup.lastIndexOf('</section>') + '</section>'.length).replace(/>\s+</g, '><').trim();

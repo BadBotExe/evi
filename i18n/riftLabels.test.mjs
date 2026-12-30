@@ -1,3 +1,4 @@
+import { expectedRu } from './fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ test('all hourly rift identifiers and visible labels agree in Russian', () => {
                 assert.doesNotMatch(translated, /[a-z]{2,}/i, bonus);
                 if (bonus.endsWith(' (per hour)')) {
                     assert.equal(translated, translateLabel(label));
-                    assert.match(translated, /в час$/);
+                    assert.match(translated, expectedRu.riftLabelstest1);
                 }
             }
             setLocale('en');

@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setLocale } from '../../i18n/locale.js';
@@ -18,7 +19,7 @@ test('paired rifts each have an icon and label on their own row with one shared 
 
 test('dragon labels share capitalization and the strategy caveat uses the warning panel', () => {
     try {
-        for (const [locale, title] of [['en', 'Golden'], ['ru', 'Жёлтый']]) {
+        for (const [locale, title] of [['en', 'Golden'], ['ru', expectedRu.homepageHourglassRiftsAndDragonstest1]]) {
             setLocale(locale);
             const rendered = markup(8);
             assert.match(rendered, new RegExp('gold\\.png(?:\\?v=[a-f0-9]+)?"[^>]*>' + title + '</span>'));

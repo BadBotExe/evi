@@ -14,6 +14,7 @@ const types = new Map([
 ]);
 
 async function browserScenario() {
+    const { expectedRu } = await import('/i18n/fixtures-ru.js');
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     async function until(probe, stage) {
         for (let attempt = 0; attempt < 160; attempt++) {
@@ -127,7 +128,7 @@ async function browserScenario() {
         .find(entry => new URL(entry.name).pathname === '/i18n/locale.js').name;
     const locale = await view.eval('import(' + "'" + localeUrl + "'" + ')');
     locale.setLocale('ru');
-    check(find(selected + ' h2').textContent === 'Выбранные предметы (20)' && !find('.item-catalog h1'),
+    check(find(selected + ' h2').textContent === expectedRu.catalogDesktopVisualCorrectionsbrowsertest1 && !find('.item-catalog h1'),
         'Russian selection heading or layout is wrong');
     click(selected + ' a');
     await until(() => !find('.catalog-controls').hidden && all(results).length > 20, 'full catalog');
@@ -149,7 +150,7 @@ async function browserScenario() {
     list.scrollTop = 0;
     inactive('rune_ang');
     check(cardStyle('steam_belt').borderTopColor === activeBorder, 'full catalog lost the active style');
-    check(count() === 'Найдено: ' + all(results).length, 'Russian result count');
+    check(count() === expectedRu.catalogDesktopVisualCorrectionsbrowsertest2 + all(results).length, 'Russian result count');
     const counter = find('.catalog-count span');
     const counterBlock = style(counter.parentElement);
     check(counterBlock.marginLeft === '5px' && counterBlock.marginTop === '6px', 'incorrect counter offsets');

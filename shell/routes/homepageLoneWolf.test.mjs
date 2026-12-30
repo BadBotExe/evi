@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 ﻿import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -22,7 +23,7 @@ test('Lone Wolf has one homepage trigger, direct route and localized search reco
     const records = buildSearchIndex().records.filter(row => row.includes('/#lw'));
     assert.equal(records.length, 1);
     assert.ok(records[0].includes('Lone Wolf'));
-    assert.ok(records[0].includes('Одиночка'));
+    assert.ok(records[0].includes(expectedRu.homepageLoneWolftest1));
 });
 
 test('Lone Wolf renders each supplied bonus with its source link and formatted value', () => {

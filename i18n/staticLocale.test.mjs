@@ -1,3 +1,4 @@
+import { expectedRu } from './fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { setLocale } from './locale.js';
@@ -19,7 +20,7 @@ test('static label translation leaves layout whitespace intact', () => {
         setLocale('ru');
         const refresh = bindStaticLabels(root);
         refresh();
-        assert.deepEqual(nodes.map(node => node.data), ['\n        ', 'Рецепт', '\n    ']);
+        assert.deepEqual(nodes.map(node => node.data), ['\n        ', expectedRu.staticLocaletest1, '\n    ']);
         setLocale('en');
         refresh();
         assert.deepEqual(nodes.map(node => node.data), ['\n        ', 'Recipe', '\n    ']);

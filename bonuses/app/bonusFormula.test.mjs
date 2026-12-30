@@ -1,3 +1,4 @@
+import { expectedRu } from '../../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setLocale } from '../../i18n/locale.js';
@@ -318,23 +319,23 @@ try {
     const source = { ...curioShop, _file_tiers_formula: hourglass.tiers_formula };
     const price = source.bonuses[0];
     const [group] = itemBonusContext.getTierGroups({ src: source, bonuses: [price] });
-    assert.equal(group.rows[0].label, 'Покупка 1');
+    assert.equal(group.rows[0].label, expectedRu.bonusFormulatest1);
     assert.match(group.rows.at(-1).valText, /^\+1\s060,45$/);
-    assert.equal(group.totalsConfig.title, 'Стоимость покупок');
-    assert.equal(group.totalsConfig.note, 'Суммарная стоимость диковинок за выбранные покупки.');
+    assert.equal(group.totalsConfig.title, expectedRu.bonusFormulatest2);
+    assert.equal(group.totalsConfig.note, expectedRu.bonusFormulatest3);
     assert.match(itemBonusContext.tierTotalsForRange(source, price, 1, 10)[0].amountText, /^4\s261,95$/);
     const [{ costs: [formula] }] = group.formulaSections;
-    assert.match(formula.expressionHtml, /Покупка/);
+    assert.match(formula.expressionHtml, expectedRu.bonusFormulatest4);
     assert.match(formula.expressionHtml, />1[.]29999995</);
 
     const rift = hourglass.bonuses.find(entry => entry.id === 'hourglass_merge_rift');
     const riftSource = { ...rift, _file_tiers_formula: hourglass.tiers_formula };
     for (const bonus of rift.bonuses.slice(0, 2)) {
         const [{ costs: [riftFormula] }] = itemBonusContext.tierFormulaSections(riftSource, bonus);
-        assert.equal(riftFormula.expression, '+0,05 за уровень (уровни 1–40)');
+        assert.equal(riftFormula.expression, expectedRu.bonusFormulatest5);
     }
     const stepped = { ...rift.bonuses[0], tiers_formula: { type: 'linear', label_prefix: 'Tier', coeff: 2, step: 3, max_tier: 10 } };
-    assert.equal(itemBonusContext._formatItemFormula(riftSource, stepped), '+2 с шагом 3 (тиры 1–10)');
+    assert.equal(itemBonusContext._formatItemFormula(riftSource, stepped), expectedRu.bonusFormulatest6);
 } finally {
     setLocale('en');
 }

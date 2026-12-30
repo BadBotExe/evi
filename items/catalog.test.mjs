@@ -1,3 +1,4 @@
+import { expectedRu } from '../i18n/fixtures-ru.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -14,11 +15,11 @@ const names = item => [item.name, gameRu.item[item.id]].filter(Boolean);
 test('catalog exposes every item and combines bilingual search, type and mechanics', () => {
     assert.equal(catalog.length, new Set(items.map(item => item.id)).size);
     assert.equal(byId('grassy_core').name, 'Grassy Core');
-    for (const query of ['bream', 'серый лещ', 'grey_bream']) {
+    for (const query of ['bream', expectedRu.catalogtest1, 'grey_bream']) {
         assert.deepEqual(filterCatalog(catalog, { query, type: 'fish', mechanic: 'fishing' }, names)
             .map(item => item.id), ['grey_bream']);
     }
-    assert.deepEqual(filterCatalog(catalog, { query: 'серый лещ', mechanic: 'tree' }, names), []);
+    assert.deepEqual(filterCatalog(catalog, { query: expectedRu.catalogtest1, mechanic: 'tree' }, names), []);
     assert.ok(byId('boar_card').types.includes('card'));
     assert.ok(byId('goak_log').mechanics.has('tree'));
 });

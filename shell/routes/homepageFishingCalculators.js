@@ -72,7 +72,7 @@ function typeset(container) {
         if (!styles.isConnected) doc.head.append(styles);
     }).catch(() => {
         for (const node of elements) {
-            if (node.isConnected) node.textContent = copy('Formula unavailable', 'Формула недоступна');
+            if (node.isConnected) node.textContent = copy('Formula unavailable');
         }
     });
 }
@@ -144,8 +144,7 @@ function bindReference(details, page, data, species, locationField) {
     const update = fields => {
         if (probabilityTitle) {
             const location = locationField.selectedOptions[0].label;
-            const title = copy('For example, base drop probabilities at “' + location + '”',
-                'Например, базовые вероятности выпадения в лунке «' + location + '»');
+            const title = copy('For example, base drop probabilities at “{location}”').replace('{location}', () => location);
             if (probabilityTitle.textContent !== title) probabilityTitle.textContent = title;
         }
         if (!details.open) return;
@@ -243,7 +242,7 @@ export function prepareFishingGuide() {
                     }
                 }).catch(() => {
                     for (const bar of article.querySelectorAll('[data-fishing-overview-mf]')) {
-                        bar.textContent = copy('Fishing data unavailable', 'Данные рыбалки недоступны');
+                        bar.textContent = copy('Fishing data unavailable');
                     }
                 });
                 return;
@@ -264,7 +263,7 @@ export function prepareFishingGuide() {
             }).catch(() => {
                 if (!article.isConnected) return;
                 for (const node of article.querySelectorAll('.home-fishing-result')) node.textContent =
-                    copy('Fishing data could not be loaded.', 'Не удалось загрузить данные рыбалки.');
+                    copy('Fishing data could not be loaded.');
             });
         }
     };
