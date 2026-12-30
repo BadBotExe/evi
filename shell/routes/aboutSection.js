@@ -1,17 +1,17 @@
-import { renderAccountTimeline } from './homepageAccount.js?v=889d1520b5';
-import { renderQuests } from './homepageQuests.js?v=928c85a285';
+import { renderAccountTimeline } from './homepageAccount.js?v=4ed619724d';
+import { renderQuests } from './homepageQuests.js?v=05bf90df20';
 import cardData from '../../cards/cards.json?v=4f25bf6132' with { type: 'json' };
 import { availableCardModes } from '../../cards/app/cardDataModel.js?v=3c6beeba3f';
 import { effectiveRouteHash, effectiveRouteSearch, publishedRouteDestination } from '../routing/routeResolver.js?v=93682ee61f';
 import { publishedLinkHref, refreshPublishedLinks, syncPublishedMetadata } from '../routing/publishedRoutes.js?v=1ba8cdb95c';
 import { paintGuidePlots } from '../ui/guidePlots.js?v=7824861aa3';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
-import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=0457713597';
+import { domMessage, gameTerm, t, translateLabel, translateMarkup } from '../../i18n/locale.js?v=76d7b21e29';
 import { formatVal, unitFor } from '../../bonuses/lib/utils.js?v=c411872a46';
 import { atlasSourcePathToImageAsset } from '../lib/imageAtlas.js?v=2593e30b08';
 import { openOverlay } from '../ui/overlays.js?v=dde5391c8e';
 import { createGuideAtlasSprite, getGuideCardIconSource, escapeMarkup, guideArtAttributes, renderGuideIcon, renderGuideSprite, stageHomepageImages } from '../ui/guideIcons.js?v=ce40942f09';
-import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=d76cc1976c';
+import { bonusDestination, classGuideSprites, talentsSprite, link as homepageLink, difficultiesSprite, homepageDetailHref, homepageDetailKeys, homepageDetails, homepageGuideNavigation, homepageGuideSections, homepageGoals, homepageGuides, homepageSections } from './homepageContent.js?v=23a2c9eb6e';
 
 const atlasUrl = new URL('../../generated/image-atlas-manifest.json?v=a35e65096d', import.meta.url);
 

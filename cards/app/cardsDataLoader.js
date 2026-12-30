@@ -1,5 +1,5 @@
-import { sourceMechanics } from '../../items/catalog.js?v=f28b208636';
-import { t, translateLabel } from '../../i18n/locale.js?v=0457713597';
+import { sourceMechanics } from '../../items/catalog.js?v=5515a31c0a';
+import { t, translateLabel } from '../../i18n/locale.js?v=76d7b21e29';
 function mapItemAssetPath(assetPath) {
     if (typeof assetPath !== 'string') return null;
     const trimmed = assetPath.trim();

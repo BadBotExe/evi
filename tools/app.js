@@ -1,1 +1,1 @@
-export { mountToolsSection, resolveToolsRouteState } from './app/sectionMount.js?v=7609ebc272';
+export { mountToolsSection, resolveToolsRouteState } from './app/sectionMount.js?v=f78ea18270';

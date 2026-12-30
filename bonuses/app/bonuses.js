@@ -1,4 +1,4 @@
-import { translateLabel } from '../../i18n/locale.js?v=0457713597';
+import { translateLabel } from '../../i18n/locale.js?v=76d7b21e29';
 import { localeState } from '../../i18n/localeState.js?v=4b16b5aec1';
 import { formatVal, formatValExact, normalizeValue, sharedDisplayDecimals } from '../lib/utils.js?v=c411872a46';
 import { optimize } from '../lib/optimizer.v2.js?v=b72ef6935b';
