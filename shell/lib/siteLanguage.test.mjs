@@ -70,3 +70,33 @@ test('changing the language of a public page navigates before changing the old i
         assert.deepEqual(changes, []);
     } finally { stop(); setLocale(original); }
 });
+
+test('opening a published URL preserves its prefix until a menu selection', async () => {
+    const { configurePublishedRoutes, publishedLinkHref } = await import('../routing/navigation.js');
+    configurePublishedRoutes([['/items/icy-needles/', '/items/?i=1']]);
+    for (const prefix of ['/ru', '/en', '']) {
+        const location = new URL('https://evitania.local' + prefix + '/items/icy-needles/?a=1#info');
+        const destinations = [];
+        location.assign = url => destinations.push(url);
+        const menu = { addEventListener(event, listener) { this[event] = listener; } };
+        const doc = {
+            querySelectorAll: () => [menu],
+            getElementById: () => ({ dataset: { pagePath: location.pathname } }),
+            documentElement: {},
+            defaultView: { location }
+        };
+        installSiteLanguage(doc, { languages: ['ru-RU'] }, { en: 'English', ru: 'Russian' });
+        assert.equal(publishedLinkHref(location.pathname), location.pathname);
+        assert.equal(menu.value, prefix.slice(1));
+        assert.deepEqual(destinations, []);
+        for (const choice of ['ru', '', 'en']) {
+            menu.value = choice;
+            menu.change();
+            const target = (choice === 'en' ? '/en' : '') + '/items/icy-needles/?a=1#info';
+            if (target !== location.pathname + location.search + location.hash) {
+                assert.equal(destinations.pop(), target);
+            }
+            assert.deepEqual(destinations, []);
+        }
+    }
+});

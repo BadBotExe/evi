@@ -93,7 +93,7 @@ test('smith URLs follow the recipient browser and preserve the recipe on languag
         await send('Emulation.setDeviceMetricsOverride', { width: 1300, height: 900, deviceScaleFactor: 1, mobile: false });
         await send('Page.addScriptToEvaluateOnNewDocument', { source: 'localStorage.setItem("evitania_site_locale", "' + (language === 'ru' ? 'en' : 'ru') + '");' });
         await navigate(send, base + '/' + language + '/smith/?i=bdg', ready);
-        assert.equal(await evaluate(send, 'location.pathname + location.search'), shared);
+        assert.equal(await evaluate(send, 'location.pathname + location.search'), '/' + language + shared);
         await send('Page.navigate', { url: 'about:blank' });
         await navigate(send, base + shared, ready + ' && document.documentElement.lang === "' + language + '"');
         assert.equal(await evaluate(send, 'location.pathname + location.search'), shared);

@@ -167,9 +167,20 @@ async function verifyOverview(send, lang) {
     assert.equal(resources.formulasLast, true);
     assert.equal(resources.backlink, '/#mf');
     assert.deepEqual(resources.modeHeadings, lang === 'ru' ? [expectedRu.homepageFishingbrowsertest7, expectedRu.homepageFishingbrowsertest8] : ['Online', 'Offline']);
-    assert.deepEqual(resources.modeIcons, [
+    const expectedIcons = [
         '/items/images/gear/act1/ash_fishing_rod.png', '/bonuses/images/progression/fishing_offline.png'
-    ].map(expectedAtlasArtwork));
+    ].map(expectedAtlasArtwork);
+    assert.equal(resources.modeIcons.length, expectedIcons.length);
+    for (const [index, [source, width, height, ...offsets]] of expectedIcons.entries()) {
+        const [actualSource, actualWidth, actualHeight, ...actualOffsets] = resources.modeIcons[index];
+        assert.equal(actualSource, source);
+        assert.deepEqual(actualOffsets, offsets);
+        // Compare in thousandths of a pixel to avoid floating-point error at the tolerance boundary.
+        for (const [actual, expected] of [[actualWidth, width], [actualHeight, height]]) {
+            assert.ok(Math.abs(Math.round(actual * 1000) - Math.round(expected * 1000)) <= 1,
+                source + ' expected ' + expected + 'px, got ' + actual + 'px');
+        }
+    }
     assert.equal(resources.moreFish, lang === 'ru' ? expectedRu.homepageFishingbrowsertest9 : 'How to catch more fish');
     assert.deepEqual(resources.groups, lang === 'ru' ? [
         [expectedRu.homepageFishingbrowsertest10, expectedRu.homepageFishingbrowsertest11, expectedRu.homepageFishingbrowsertest12],

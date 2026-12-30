@@ -1,6 +1,6 @@
 import { setLocale, SITE_LOCALES } from '../../i18n/locale.js';
 import { resolvePublishedPath } from '../routing/routeResolver.js';
-import { hasPagePath, publicPath, setBrowserLocale, unprefixedPath } from '../routing/navigation.js';
+import { hasPagePath, publicPath, setPageLocale, unprefixedPath } from '../routing/navigation.js';
 
 export { SITE_LOCALES };
 
@@ -52,11 +52,12 @@ export function installSiteLanguage(
     const controls = [...doc.querySelectorAll('[data-site-language]')];
     const languages = browser.languages?.length ? browser.languages : [browser.language].filter(Boolean);
     const automatic = resolveSiteLocale('', languages, available);
-    setBrowserLocale(automatic);
+
 
     function applyPreference(value) {
-        const preference = Object.hasOwn(available, value) && value !== automatic ? value : '';
+        const preference = Object.hasOwn(available, value) ? value : '';
         const locale = preference || automatic;
+        setPageLocale(preference);
         doc.documentElement.lang = locale;
         setLocale(locale);
         controls.forEach(control => {
@@ -69,6 +70,13 @@ export function installSiteLanguage(
     const publishedPage = hasPagePath(doc) || published?.locale;
     applyPreference(published?.locale);
     controls.forEach(control => {
+        if (published?.locale === automatic && control.hasAttribute?.('data-site-language-resolved')) {
+            const option = doc.createElement('option');
+            option.value = '';
+            option.dataset.i18n = 'shell.browserLanguage';
+            option.textContent = 'Browser language';
+            control.prepend(option);
+        }
         control.addEventListener('change', () => {
             const nextPreference = Object.hasOwn(available, control.value) ? control.value : '';
             const prefix = nextPreference === automatic ? '' : nextPreference;
@@ -81,7 +89,7 @@ export function installSiteLanguage(
                     return;
                 }
             }
-            applyPreference(nextPreference);
+            applyPreference(prefix);
         });
     });
 }

@@ -2,16 +2,15 @@ import { isHiddenCalculatorRequest } from '../../tools/app/calculatorEntries.js'
 
 const base = 'https://evitania.local';
 const locales = ['en', 'ru'];
-let browserLocale;
+let pageLocale;
 let registry = { byPath: new Map(), byLegacy: new Map(), byEntity: new Map() };
 
-export function setBrowserLocale(locale) {
-    browserLocale = locale;
+export function setPageLocale(locale) {
+    pageLocale = locale;
 }
 
 function linkLocale() {
-    const locale = globalThis.document?.documentElement?.lang;
-    return locale === browserLocale ? '' : locale;
+    return pageLocale ?? globalThis.document?.documentElement?.lang;
 }
 
 export function publicPath(path, locale) {
