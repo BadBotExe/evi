@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { localeState } from '../i18n/localeState.js';
+import { setLocale, t } from '../i18n/locale.js';
 import { buildItemUsage } from './itemUsage.js';
 
 const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -88,4 +90,16 @@ test('reforge materials reflect eligible trinket rarities', () => {
     assert.ok(feather.equipment_uses.reforge.includes('void_knot'));
     assert.ok(feather.equipment_uses.reforge.includes('abyssal_heart'));
     assert.ok(!feather.equipment_uses.reforge.includes('captive_sun'));
+});
+
+test('hourglass usage covers all three acts in both languages', () => {
+    const original = localeState.current;
+    try {
+        setLocale('en');
+        assert.equal(t('catalog.usage.hourglassTimeskip'), 'Skips time in locations in Acts 1, 2 and 3.');
+        setLocale('ru');
+        assert.match(t('catalog.usage.hourglassTimeskip'), /I, II .* III/);
+    } finally {
+        setLocale(original);
+    }
 });

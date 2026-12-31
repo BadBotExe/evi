@@ -221,6 +221,8 @@ test('homepage and guides contain localized gameplay information and crawlable l
 });
 
 test('item, bonus, card and calculator pages use current catalog data and original application destinations', () => {
+    const englishItem = documentFor('item', 'blueprint', 'en');
+    assert.match(content(englishItem.find(node => node.tagName === 'title')), /Item Catalog/);
     const blueprint = documentFor('item', 'blueprint', 'ru');
     const main = blueprint.find(node => node.tagName === 'main');
     assert.match(content(main), expectedRu.buildssgtest7);

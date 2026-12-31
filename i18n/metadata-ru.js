@@ -218,8 +218,8 @@ export const statDescriptions = {
 
 export const calculationSuffix = ' Расчёт максимально достижимого значения.';
 export const titleSuffix = {
-    en: { smith: 'Smithing recipe', item: 'Item guide', stat: 'Bonus sources', 'bonus-source': 'Bonus catalog', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
-    ru: { smith: 'Рецепт кузницы', 'bonus-source': 'Каталог бонусов', item: 'Предмет', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
+    en: { smith: 'Smithing recipe', item: 'Item Catalog', stat: 'Bonus sources', 'bonus-source': 'Bonus catalog', monster: 'Monster card', resource: 'Resource card', pond: 'Fishing card', card: 'Card', guide: 'Game guide' },
+    ru: { smith: 'Рецепт кузницы', 'bonus-source': 'Каталог бонусов', item: 'Каталог предметов', stat: 'Источники бонуса', monster: 'Карточка монстра', resource: 'Карточка ресурса', pond: 'Карточка рыбалки', card: 'Карточка', guide: 'Игровое руководство' }
 };
 export const homeTitles = {
     en: 'Evitania Online: game guides, item catalog and calculators',

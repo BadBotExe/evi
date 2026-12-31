@@ -455,7 +455,7 @@ export default {
     'catalog.usage.curioCoinSummary': 'Расходуется на улучшение любых курио.',
     'catalog.usage.engineerSummary': 'Расходуется на улучшение инженера.',
     'catalog.usage.engineerSummaryWithProduction': 'Расходуется на улучшение инженера и производство других предметов:',
-    'catalog.usage.hourglassTimeskip': 'Позволяет пропускать время в локациях I и II актов.',
+    'catalog.usage.hourglassTimeskip': 'Позволяет пропускать время в локациях I, II и III актов.',
     'catalog.usage.trinketEnhance': 'Для заточки можно выбрать {stones} или любой тринкет.',
     'catalog.usage.trinketDismantle': 'При разборе получается {stones}.',
     'catalog.usage.equipmentTarget.reforge': 'Перековывает эти тринкеты на максимальном уровне',

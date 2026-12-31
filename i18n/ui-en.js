@@ -455,7 +455,7 @@ export default {
     'catalog.usage.curioCoinSummary': 'Used to upgrade any Curio.',
     'catalog.usage.engineerSummary': 'Used to upgrade the Engineer.',
     'catalog.usage.engineerSummaryWithProduction': 'Used to upgrade the Engineer and produce other items:',
-    'catalog.usage.hourglassTimeskip': 'Skips time in locations in Acts 1 and 2.',
+    'catalog.usage.hourglassTimeskip': 'Skips time in locations in Acts 1, 2 and 3.',
     'catalog.usage.trinketEnhance': 'To upgrade this trinket, choose {stones} or any trinket.',
     'catalog.usage.trinketDismantle': 'Disassembling this trinket yields {stones}.',
     'catalog.usage.equipmentTarget.reforge': 'Trinkets it reforges at max level',

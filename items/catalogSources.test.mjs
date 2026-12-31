@@ -92,3 +92,15 @@ test('catalog lists individual bosses once when they cover a source group', () =
     assert.equal(catalogSourceGroups(withModes(['normal'])).has('source_group'), false);
     assert.deepEqual(catalogSourceGroups(withModes(['normal', 'hard'])).get('source_group')[0].modes, ['normal', 'hard']);
 });
+
+test('timeskip hourglasses use only the common reward for event sources', () => {
+    const items = buildCatalog(read('./items.json'), read('./item-sources.json'), read('../cards/cards.json'));
+    for (const item of items.filter(entry => entry.id.endsWith('_hour_hourglass'))) {
+        for (const { source } of [...catalogSourceGroups(item).values()].flat()) {
+            assert.ok(!source.during?.length && source.type !== 'event', item.id);
+            if (source.mechanic === 'event' || source.id.startsWith('event_')) {
+                assert.equal(source.id, 'common_event_reward', item.id);
+            }
+        }
+    }
+});
